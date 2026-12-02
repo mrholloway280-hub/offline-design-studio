@@ -146,6 +146,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
   int activeTab = 0;
   final List<Color> studioSwatches = const [Color(0xFFF4F1E8), Color(0xFF171920), Color(0xFFD5F36A), Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5), Color(0xFF6AA8FF), Color(0xFFFFC857)];
   bool grid = false;
+  double? verticalGuideX;
+  double? horizontalGuideY;
   double zoom = 1;
   String preset = 'Default';
   List<Color> canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)];
@@ -270,11 +272,49 @@ class _StudioHomePageState extends State<StudioHomePage> {
   }
 
   void moveLayer(int id, Offset delta, double side) {
-    final matches = layers.where((layer) => layer.id == id);
-    if (matches.isEmpty || matches.first.locked || side <= 0) return;
+    final index = layers.indexWhere((layer) => layer.id == id);
+    if (index < 0 || layers[index].locked || side <= 0) return;
+    final moving = layers[index];
+    final proposedX = (moving.x + delta.dx / side).clamp(0.0, .88);
+    final proposedY = (moving.y + delta.dy / side).clamp(0.0, .88);
+    final threshold = 10 / side;
+    double? snappedX;
+    double? snappedY;
+    final xTargets = <double>[.04, .42, .80];
+    final yTargets = <double>[.04, .42, .80];
+    for (final other in layers) {
+      if (other.id == id || !other.visible) continue;
+      xTargets.add(other.x);
+      yTargets.add(other.y);
+    }
+    double snap(double value, List<double> targets, void Function(double) report) {
+      double result = value;
+      double distance = threshold;
+      for (final target in targets) {
+        final candidateDistance = (value - target).abs();
+        if (candidateDistance <= distance) {
+          distance = candidateDistance;
+          result = target;
+          report(target);
+        }
+      }
+      return result;
+    }
+    final nextX = snap(proposedX, xTargets, (value) => snappedX = value);
+    final nextY = snap(proposedY, yTargets, (value) => snappedY = value);
     setState(() {
-      matches.first.x = (matches.first.x + delta.dx / side).clamp(0.0, .88);
-      matches.first.y = (matches.first.y + delta.dy / side).clamp(0.0, .88);
+      moving.x = nextX;
+      moving.y = nextY;
+      verticalGuideX = snappedX == null ? null : (snappedX == .42 ? .5 : snappedX);
+      horizontalGuideY = snappedY == null ? null : (snappedY == .42 ? .5 : snappedY);
+    });
+  }
+
+  void endLayerMove() {
+    if (verticalGuideX == null && horizontalGuideY == null) return;
+    setState(() {
+      verticalGuideX = null;
+      horizontalGuideY = null;
     });
   }
 
@@ -963,7 +1003,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: editText, onShape: () => add(LayerKind.shape))),
-            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() { selectedId = id; final item = layers.firstWhere((entry) => entry.id == id); activeTab = item.kind == LayerKind.text ? 1 : item.kind == LayerKind.shape ? 2 : 3; }), onMove: moveLayer, onMoveStart: _recordHistory, onResize: resizeLayer, onRotate: rotateLayer)),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() { selectedId = id; final item = layers.firstWhere((entry) => entry.id == id); activeTab = item.kind == LayerKind.text ? 1 : item.kind == LayerKind.shape ? 2 : 3; }), onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: verticalGuideX, horizontalGuideY: horizontalGuideY)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
           ])
         : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory, onResize: resizeLayer, onRotate: rotateLayer)),
@@ -1051,7 +1091,7 @@ class _TopToolbar extends StatelessWidget {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.backgroundColors, required this.onSelect, required this.onMove, required this.onMoveStart, required this.onResize, required this.onRotate});
+  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.backgroundColors, required this.onSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
   final GlobalKey repaintKey;
   final List<DesignLayer> layers;
   final int selectedId;
@@ -1061,6 +1101,9 @@ class _CanvasArea extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final void Function(int, Offset, double) onMove;
   final VoidCallback onMoveStart;
+  final VoidCallback onMoveEnd;
+  final double? verticalGuideX;
+  final double? horizontalGuideY;
   final void Function(int, double) onResize;
   final void Function(int, double) onRotate;
   @override
@@ -1073,7 +1116,9 @@ class _CanvasArea extends StatelessWidget {
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
         child: Stack(children: [
           if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
-          ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, onTap: () => onSelect(layer.id), onMove: (delta) => onMove(layer.id, delta, side), onMoveStart: onMoveStart, onResize: (delta) => onResize(layer.id, delta), onRotate: (delta) => onRotate(layer.id, delta))),
+          ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, onTap: () => onSelect(layer.id), onMove: (delta) => onMove(layer.id, delta, side), onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta), onRotate: (delta) => onRotate(layer.id, delta))),
+          if (verticalGuideX != null || horizontalGuideY != null)
+            Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
         ]),
       )))),
       Positioned(left: 12, bottom: 8, child: Text('1080 × 1080 px  •  ' + (zoom * 100).round().toString() + '%',
@@ -1083,13 +1128,14 @@ class _CanvasArea extends StatelessWidget {
 }
 
 class _CanvasLayer extends StatelessWidget {
-  const _CanvasLayer({required this.layer, required this.selected, required this.canvasSide, required this.onTap, required this.onMove, required this.onMoveStart, required this.onResize, required this.onRotate});
+  const _CanvasLayer({required this.layer, required this.selected, required this.canvasSide, required this.onTap, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate});
   final DesignLayer layer;
   final bool selected;
   final double canvasSide;
   final VoidCallback onTap;
   final ValueChanged<Offset> onMove;
   final VoidCallback onMoveStart;
+  final VoidCallback onMoveEnd;
   final ValueChanged<double> onResize;
   final ValueChanged<double> onRotate;
 
@@ -1129,6 +1175,7 @@ class _CanvasLayer extends StatelessWidget {
     return Positioned(left: layer.x * canvasSide, top: layer.y * canvasSide,
       child: GestureDetector(onTap: onTap, onPanStart: (_) { onTap(); onMoveStart(); },
         onPanUpdate: (details) => onMove(details.delta),
+        onPanEnd: (_) => onMoveEnd(), onPanCancel: onMoveEnd,
         child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
           child: Transform.rotate(angle: layer.rotation,
             child: Transform.scale(scale: layer.scale, child: Transform.scale(
@@ -1151,6 +1198,32 @@ class _CanvasLayer extends StatelessWidget {
   }
 }
 
+
+class _SnapGuidePainter extends CustomPainter {
+  const _SnapGuidePainter({this.vertical, this.horizontal});
+  final double? vertical;
+  final double? horizontal;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFF39D9C4)
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    if (vertical != null) {
+      final x = vertical! * size.width;
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    if (horizontal != null) {
+      final y = horizontal! * size.height;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SnapGuidePainter oldDelegate) =>
+      oldDelegate.vertical != vertical || oldDelegate.horizontal != horizontal;
+}
 
 class _TransformHandle extends StatelessWidget {
   const _TransformHandle({required this.icon});
