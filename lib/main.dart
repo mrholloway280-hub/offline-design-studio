@@ -1006,7 +1006,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
             Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() { selectedId = id; final item = layers.firstWhere((entry) => entry.id == id); activeTab = item.kind == LayerKind.text ? 1 : item.kind == LayerKind.shape ? 2 : 3; }), onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: verticalGuideX, horizontalGuideY: horizontalGuideY)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
           ])
-        : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory, onResize: resizeLayer, onRotate: rotateLayer)),
+        : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer)),
       if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
   });
