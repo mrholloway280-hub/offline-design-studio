@@ -53,6 +53,22 @@ void main() {
     expect(find.text('Rectangle'), findsOneWidget);
     expect(find.text('Circle'), findsOneWidget);
   });
+  testWidgets('layer workspace exposes alignment and transform controls', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('Layers').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('ALIGN & TRANSFORM'), findsOneWidget);
+    expect(find.text('Left'), findsOneWidget);
+    expect(find.text('Center'), findsOneWidget);
+    expect(find.text('Rotate +15°'), findsOneWidget);
+  });
+
   test('image adjustment properties survive project serialization', () {
     final layer = DesignLayer(7, 'Portrait', LayerKind.image)
       ..imageData = 'aGVsbG8='
