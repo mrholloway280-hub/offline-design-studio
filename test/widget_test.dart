@@ -170,4 +170,41 @@ void main() {
     expect(historyCopy.shadowEnabled, isTrue);
   });
 
+
+  testWidgets('Font Studio exposes local import and downloadable font library', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('Text').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Import font'), findsOneWidget);
+    expect(find.text('Download fonts'), findsOneWidget);
+    await tester.ensureVisible(find.text('Download fonts'));
+    await tester.tap(find.text('Download fonts'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Poppins'), findsOneWidget);
+    expect(find.text('Montserrat'), findsOneWidget);
+    expect(find.text('Download for offline use'), findsWidgets);
+  });
+
+  testWidgets('More tools exposes editable project export', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Export project file'), findsOneWidget);
+    expect(find.text('Export SVG'), findsOneWidget);
+  });
+
+
 }
