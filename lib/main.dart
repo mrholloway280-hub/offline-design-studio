@@ -146,7 +146,6 @@ class _StudioHomePageState extends State<StudioHomePage> {
   int activeTab = 0;
   final List<Color> studioSwatches = const [Color(0xFFF4F1E8), Color(0xFF171920), Color(0xFFD5F36A), Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5), Color(0xFF6AA8FF), Color(0xFFFFC857)];
   bool grid = false;
-  bool showToolPanel = false;
   double zoom = 1;
   String preset = 'Default';
   List<Color> canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)];
@@ -877,10 +876,50 @@ class _StudioHomePageState extends State<StudioHomePage> {
           )),
         ]);
     }
-    return Container(
-      height: 170, width: double.infinity,
-      decoration: const BoxDecoration(color: studioPanel, border: Border(top: BorderSide(color: Color(0xFF353B48)))),
-      child: SafeArea(top: false, child: SingleChildScrollView(child: content)),
+    return content;
+  }
+
+  void _openToolPanel(int index) {
+    setState(() => activeTab = index);
+    final titles = ['DESIGN & CANVAS', 'TEXT TOOLS', 'SHAPE TOOLS', 'IMAGE TOOLS', 'LAYERS & POSITION'];
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: studioPanel,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: .58,
+        minChildSize: .32,
+        maxChildSize: .9,
+        builder: (context, scrollController) => Column(children: [
+          const SizedBox(height: 10),
+          Container(width: 38, height: 4, decoration: BoxDecoration(
+            color: Colors.white30, borderRadius: BorderRadius.circular(8))),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 10, 8),
+            child: Row(children: [
+              Expanded(child: Text(titles[index], style: const TextStyle(
+                color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800,
+                letterSpacing: 1.1))),
+              IconButton(
+                tooltip: 'Close tools panel',
+                onPressed: () => Navigator.pop(sheetContext),
+                icon: const Icon(Icons.close, color: Colors.white70),
+              ),
+            ]),
+          ),
+          const Divider(height: 1, color: Color(0xFF353B48)),
+          Expanded(child: SingleChildScrollView(
+            controller: scrollController,
+            padding: const EdgeInsets.only(bottom: 24),
+            child: _buildToolPanel(),
+          )),
+        ]),
+      ),
     );
   }
 
@@ -906,20 +945,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
           ])
         : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory)),
-      if (!desktop && showToolPanel && activeTab == 0) _PresetTray(preset: preset,
-        onPreset: (value) => setState(() => preset = value),
-        onProjects: openProject),
-      if (!desktop && showToolPanel) _buildToolPanel(),
-      if (!desktop) _BottomBar(active: activeTab, onTap: (index) {
-        setState(() {
-          if (activeTab == index) {
-            showToolPanel = !showToolPanel;
-          } else {
-            activeTab = index;
-            showToolPanel = true;
-          }
-        });
-      }),
+      if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
   });
 }
