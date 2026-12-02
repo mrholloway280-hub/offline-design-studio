@@ -187,7 +187,6 @@ class _StudioHomePageState extends State<StudioHomePage> {
   void moveLayer(int id, Offset delta, double side) {
     final matches = layers.where((layer) => layer.id == id);
     if (matches.isEmpty || matches.first.locked || side <= 0) return;
-    _recordHistory();
     setState(() {
       matches.first.x = (matches.first.x + delta.dx / side).clamp(0.0, .88);
       matches.first.y = (matches.first.y + delta.dy / side).clamp(0.0, .88);
@@ -403,10 +402,10 @@ class _StudioHomePageState extends State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: editText, onShape: () => add(LayerKind.shape))),
-            Expanded(child: _CanvasArea(key: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer)),
+            Expanded(child: _CanvasArea(key: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
           ])
-        : _CanvasArea(layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer)),
+        : _CanvasArea(layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory)),
       if (!desktop) _PresetTray(preset: preset,
         onPreset: (value) => setState(() => preset = value),
         onProjects: openProject),
@@ -452,13 +451,14 @@ class _TopToolbar extends StatelessWidget {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({super.key, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.onSelect, required this.onMove});
+  const _CanvasArea({super.key, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.onSelect, required this.onMove, required this.onMoveStart});
   final List<DesignLayer> layers;
   final int selectedId;
   final double zoom;
   final bool grid;
   final ValueChanged<int> onSelect;
   final void Function(int, Offset, double) onMove;
+  final VoidCallback onMoveStart;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
     final side = (constraints.maxWidth - 16).clamp(120.0, constraints.maxHeight - 28);
@@ -469,7 +469,7 @@ class _CanvasArea extends StatelessWidget {
         decoration: const BoxDecoration(color: Colors.white),
         child: Stack(children: [
           if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
-          ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, onTap: () => onSelect(layer.id), onMove: (delta) => onMove(layer.id, delta, side))),
+          ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, onTap: () => onSelect(layer.id), onMove: (delta) => onMove(layer.id, delta, side), onMoveStart: onMoveStart)),
         ]),
       )))),
       Positioned(left: 12, bottom: 8, child: Text('1080 × 1080 px  •  ' + (zoom * 100).round().toString() + '%',
@@ -479,12 +479,13 @@ class _CanvasArea extends StatelessWidget {
 }
 
 class _CanvasLayer extends StatelessWidget {
-  const _CanvasLayer({required this.layer, required this.selected, required this.canvasSide, required this.onTap, required this.onMove});
+  const _CanvasLayer({required this.layer, required this.selected, required this.canvasSide, required this.onTap, required this.onMove, required this.onMoveStart});
   final DesignLayer layer;
   final bool selected;
   final double canvasSide;
   final VoidCallback onTap;
   final ValueChanged<Offset> onMove;
+  final VoidCallback onMoveStart;
 
   @override
   Widget build(BuildContext context) {
@@ -504,7 +505,7 @@ class _CanvasLayer extends StatelessWidget {
           height: 1, fontWeight: FontWeight.w800)));
     }
     return Positioned(left: layer.x * canvasSide, top: layer.y * canvasSide,
-      child: GestureDetector(onTap: onTap, onPanStart: (_) => onTap(),
+      child: GestureDetector(onTap: onTap, onPanStart: (_) { onTap(); onMoveStart(); },
         onPanUpdate: (details) => onMove(details.delta),
         child: Opacity(opacity: layer.visible ? 1 : 0, child: content)));
   }
