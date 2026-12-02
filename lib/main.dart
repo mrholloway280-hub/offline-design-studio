@@ -437,6 +437,50 @@ class _StudioHomePageState extends State<StudioHomePage> {
     } catch (error) { toast('Export failed: $error'); }
   }
 
+  String _xml(String value) => value
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;');
+
+  Future<void> exportSvg() async {
+    try {
+      final elements = <String>[];
+      for (final layer in layers.where((item) => item.visible)) {
+        final x = (layer.x * 1080).round();
+        final y = (layer.y * 1080).round();
+        final angle = layer.rotation * 180 / math.pi;
+        final transform = 'translate($x $y) rotate($angle) scale(${layer.scale})';
+        final opacity = layer.opacity.clamp(0.0, 1.0).toStringAsFixed(2);
+        if (layer.kind == LayerKind.text) {
+          final anchor = layer.textAlign == TextAlign.left ? 'start' :
+              layer.textAlign == TextAlign.right ? 'end' : 'middle';
+          final weight = layer.bold ? '700' : '400';
+          final italic = layer.italic ? 'italic' : 'normal';
+          elements.add('<g transform="$transform" opacity="$opacity"><text x="0" y="0" text-anchor="$anchor" font-family="${_xml(layer.fontFamily)}" font-size="${layer.fontSize}" font-weight="$weight" font-style="$italic" letter-spacing="${layer.letterSpacing}" fill="#${layer.color.value.toRadixString(16).substring(2)}">${_xml(layer.text)}</text></g>');
+        } else if (layer.kind == LayerKind.image && layer.imageData != null) {
+          elements.add('<g transform="$transform" opacity="$opacity"><image x="0" y="0" width="160" height="160" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,${layer.imageData}"/></g>');
+        } else if (layer.kind == LayerKind.shape) {
+          final fill = '#${layer.color.value.toRadixString(16).substring(2)}';
+          final stroke = layer.shapeStrokeWidth > 0 ? '#${layer.shapeStrokeColor.value.toRadixString(16).substring(2)}' : 'none';
+          String shape;
+          switch (layer.shapeType) {
+            case 'Circle': shape = '<circle cx="56" cy="56" r="51" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>'; break;
+            case 'Triangle': shape = '<polygon points="56,4 108,108 4,108" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>'; break;
+            case 'Star': shape = '<polygon points="56,2 69,39 108,40 77,64 88,105 56,81 24,105 35,64 4,40 43,39" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>'; break;
+            default: shape = '<rect x="4" y="4" width="104" height="104" rx="4" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>';
+          }
+          elements.add('<g transform="$transform" opacity="$opacity">$shape</g>');
+        }
+      }
+      final background = '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${canvasBackgroundColors.first.value.toRadixString(16).substring(2)}"/><stop offset="1" stop-color="#${canvasBackgroundColors.last.value.toRadixString(16).substring(2)}"/></linearGradient></defs><rect width="1080" height="1080" fill="url(#bg)"/>';
+      final svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1080" viewBox="0 0 1080 1080">$background${elements.join()}</svg>';
+      final path = await FilePicker.platform.saveFile(
+        dialogTitle: 'Export editable SVG', fileName: 'design_studio.svg',
+        type: FileType.custom, allowedExtensions: ['svg'], bytes: utf8.encode(svg));
+      if (path != null) toast('SVG exported successfully.');
+    } catch (error) { toast('SVG export failed: $error'); }
+  }
+
   void editText() {
     final controller = TextEditingController(
       text: selected != null && selected!.kind == LayerKind.text ? selected!.text : '');
@@ -818,6 +862,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
           Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
             active: canvasBackgroundColors.last,
             onPick: (color) => setState(() => canvasBackgroundColors = [canvasBackgroundColors.first, color]))),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: actionChip('Export editable SVG', Icons.code, exportSvg)),
           heading('DESIGN PRESETS', 'Choose a starting look for your artwork'),
           SizedBox(height: 78, child: ListView(
             scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
