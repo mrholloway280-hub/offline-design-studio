@@ -51,11 +51,14 @@ class DesignLayer {
   bool locked = false;
   String? imageData;
   String shapeType = 'Rectangle';
+  double rotation = 0;
+  double scale = 1;
 
   Map<String, dynamic> toJson() => {
     'id': id, 'name': name, 'kind': kind.name, 'text': text,
     'x': x, 'y': y, 'fontSize': fontSize, 'color': color.value,
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType,
+    'rotation': rotation, 'scale': scale,
   };
 
   factory DesignLayer.fromJson(Map<String, dynamic> json) {
@@ -72,7 +75,9 @@ class DesignLayer {
     )..visible = json['visible'] as bool? ?? true
      ..locked = json['locked'] as bool? ?? false
      ..imageData = json['imageData'] as String?
-     ..shapeType = json['shapeType'] as String? ?? 'Rectangle';
+     ..shapeType = json['shapeType'] as String? ?? 'Rectangle'
+     ..rotation = (json['rotation'] as num?)?.toDouble() ?? 0
+     ..scale = (json['scale'] as num?)?.toDouble() ?? 1;
   }
 }
 
@@ -107,7 +112,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
   List<DesignLayer> _copyLayers() => layers.map((item) => DesignLayer(
     item.id, item.name, item.kind, text: item.text, x: item.x, y: item.y,
     fontSize: item.fontSize, color: item.color,
-  )..visible = item.visible..locked = item.locked..imageData = item.imageData..shapeType = item.shapeType).toList();
+  )..visible = item.visible..locked = item.locked..imageData = item.imageData..shapeType = item.shapeType
+    ..rotation = item.rotation..scale = item.scale).toList();
 
   void _recordHistory() {
     undoStack.add(_copyLayers());
@@ -150,6 +156,15 @@ class _StudioHomePageState extends State<StudioHomePage> {
     });
   }
 
+  void transformSelected({double rotationDelta = 0, double scaleFactor = 1}) {
+    if (selected == null || selected!.locked) return;
+    _recordHistory();
+    setState(() {
+      selected!.rotation += rotationDelta;
+      selected!.scale = (selected!.scale * scaleFactor).clamp(.2, 4.0);
+    });
+  }
+
   void addShape(String type) {
     _recordHistory();
     setState(() {
@@ -178,7 +193,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
         text: source.text, x: (source.x + .04).clamp(0.0, .88),
         y: (source.y + .04).clamp(0.0, .88), fontSize: source.fontSize, color: source.color)
         ..visible = source.visible..locked = false
-        ..imageData = source.imageData..shapeType = source.shapeType;
+        ..imageData = source.imageData..shapeType = source.shapeType
+        ..rotation = source.rotation..scale = source.scale;
       layers.insert(0, copy);
       selectedId = copy.id;
     });
@@ -376,6 +392,12 @@ class _StudioHomePageState extends State<StudioHomePage> {
           GestureDetector(onTap: () {
             if (title == 'Design presets') setState(() => preset = option);
             if (title == 'Shapes') addShape(option);
+            if (title == 'More tools') {
+              if (option == 'Rotate left') transformSelected(rotationDelta: -math.pi / 12);
+              if (option == 'Rotate right') transformSelected(rotationDelta: math.pi / 12);
+              if (option == 'Scale up') transformSelected(scaleFactor: 1.15);
+              if (option == 'Scale down') transformSelected(scaleFactor: .87);
+            }
             Navigator.pop(sheetContext);
           }, child: Container(width: 118, margin: const EdgeInsets.all(8),
             decoration: BoxDecoration(gradient: LinearGradient(colors: _colors(option)), borderRadius: BorderRadius.circular(7)),
@@ -393,7 +415,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         onSave: saveProject,
         onShare: exportPng,
         onText: editText,
-        onMore: () => showOptions('More tools', ['Canvas size', 'Resize', 'Export settings', 'Preferences']),
+        onMore: () => showOptions('More tools', ['Rotate left', 'Rotate right', 'Scale up', 'Scale down', 'Canvas size', 'Export settings', 'Preferences']),
         onUndo: undo,
         onZoom: () => setState(() => zoom = zoom >= 1.5 ? .75 : zoom + .25),
         onGrid: () => setState(() => grid = !grid),
@@ -508,7 +530,9 @@ class _CanvasLayer extends StatelessWidget {
     return Positioned(left: layer.x * canvasSide, top: layer.y * canvasSide,
       child: GestureDetector(onTap: onTap, onPanStart: (_) { onTap(); onMoveStart(); },
         onPanUpdate: (details) => onMove(details.delta),
-        child: Opacity(opacity: layer.visible ? 1 : 0, child: content)));
+        child: Opacity(opacity: layer.visible ? 1 : 0,
+          child: Transform.rotate(angle: layer.rotation,
+            child: Transform.scale(scale: layer.scale, child: content)))));
   }
 }
 
