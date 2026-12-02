@@ -165,6 +165,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   final GlobalKey canvasKey = GlobalKey();
   String projectTitle = 'Untitled design';
   int activeTab = 0;
+  StateSetter? _toolPanelSetState;
   final List<Color> studioSwatches = const [Color(0xFFF4F1E8), Color(0xFF171920), Color(0xFFD5F36A), Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5), Color(0xFF6AA8FF), Color(0xFFFFC857)];
   bool grid = false;
   double? verticalGuideX;
@@ -180,19 +181,13 @@ class _StudioHomePageState extends State<StudioHomePage> {
     return null;
   }
 
-  List<DesignLayer> _copyLayers() => layers.map((item) => DesignLayer(
-    item.id, item.name, item.kind, text: item.text, x: item.x, y: item.y,
-    fontSize: item.fontSize, color: item.color,
-  )..visible = item.visible..locked = item.locked..imageData = item.imageData..shapeType = item.shapeType
-    ..shapeStrokeWidth = item.shapeStrokeWidth..shapeStrokeColor = item.shapeStrokeColor
-    ..imageFilter = item.imageFilter..brightness = item.brightness
-    ..contrast = item.contrast..saturation = item.saturation..blur = item.blur
-    ..flipHorizontal = item.flipHorizontal
-    ..rotation = item.rotation..scale = item.scale
-    ..bold = item.bold..italic = item.italic..fontFamily = item.fontFamily
-    ..letterSpacing = item.letterSpacing..textAlign = item.textAlign
-    ..opacity = item.opacity..outlineWidth = item.outlineWidth..outlineColor = item.outlineColor
-    ..shadowEnabled = item.shadowEnabled..shadowBlur = item.shadowBlur).toList();
+  List<DesignLayer> _copyLayers() =>
+      layers.map((item) => DesignLayer.fromJson(item.toJson())).toList();
+
+  void _updateToolPanel(VoidCallback update) {
+    setState(update);
+    _toolPanelSetState?.call(() {});
+  }
 
   void _recordHistory() {
     undoStack.add(_copyLayers());
@@ -308,18 +303,13 @@ class _StudioHomePageState extends State<StudioHomePage> {
     final source = matches.first;
     _recordHistory();
     setState(() {
-      final copy = DesignLayer(nextId++, '${source.name} copy', source.kind,
-        text: source.text, x: (source.x + .04).clamp(0.0, .88),
-        y: (source.y + .04).clamp(0.0, .88), fontSize: source.fontSize, color: source.color)
-        ..visible = source.visible..locked = false
-        ..imageData = source.imageData..shapeType = source.shapeType
-        ..shapeStrokeWidth = source.shapeStrokeWidth..shapeStrokeColor = source.shapeStrokeColor
-        ..imageFilter = source.imageFilter..flipHorizontal = source.flipHorizontal
-        ..rotation = source.rotation..scale = source.scale
-        ..bold = source.bold..italic = source.italic..fontFamily = source.fontFamily
-        ..letterSpacing = source.letterSpacing..textAlign = source.textAlign
-        ..opacity = source.opacity..outlineWidth = source.outlineWidth..outlineColor = source.outlineColor
-        ..shadowEnabled = source.shadowEnabled..shadowBlur = source.shadowBlur;
+      final copyData = Map<String, dynamic>.from(source.toJson())
+        ..['id'] = nextId++
+        ..['name'] = '${source.name} copy'
+        ..['x'] = (source.x + .04).clamp(0.0, .88)
+        ..['y'] = (source.y + .04).clamp(0.0, .88)
+        ..['locked'] = false;
+      final copy = DesignLayer.fromJson(copyData);
       layers.insert(0, copy);
       selectedId = copy.id;
     });
@@ -788,7 +778,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
               Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextFormField(
                 key: ValueKey('text-content-${layer.id}'), initialValue: layer.text,
                 minLines: 1, maxLines: 2,
-                onChanged: (value) => setState(() => layer.text = value),
+                onChanged: (value) => _updateToolPanel(() => layer.text = value),
                 style: const TextStyle(fontSize: 13, color: Colors.white),
                 decoration: InputDecoration(
                   hintText: 'Type your text', isDense: true, filled: true, fillColor: const Color(0xFF303644),
@@ -800,63 +790,63 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 const Text('SIZE', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 Expanded(child: Slider(
                   min: 12, max: 100, divisions: 44, value: layer.fontSize.clamp(12, 100).toDouble(),
-                  onChanged: (value) => setState(() => layer.fontSize = value),
+                  onChanged: (value) => _updateToolPanel(() => layer.fontSize = value),
                 )),
                 SizedBox(width: 34, child: Text(layer.fontSize.round().toString(), style: const TextStyle(fontSize: 11, color: Colors.white))),
               ])),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
-                active: layer.color, onPick: (color) { _recordHistory(); setState(() => layer.color = color); })),
+                active: layer.color, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.color = color); })),
               Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 6), child: Wrap(spacing: 7, runSpacing: 6, children: [
-                actionChip(layer.bold ? 'Bold on' : 'Bold', Icons.format_bold, () { _recordHistory(); setState(() => layer.bold = !layer.bold); }),
-                actionChip(layer.italic ? 'Italic on' : 'Italic', Icons.format_italic, () { _recordHistory(); setState(() => layer.italic = !layer.italic); }),
-                actionChip('Align left', Icons.format_align_left, () { _recordHistory(); setState(() => layer.textAlign = TextAlign.left); }),
-                actionChip('Center', Icons.format_align_center, () { _recordHistory(); setState(() => layer.textAlign = TextAlign.center); }),
-                actionChip('Align right', Icons.format_align_right, () { _recordHistory(); setState(() => layer.textAlign = TextAlign.right); }),
+                actionChip(layer.bold ? 'Bold on' : 'Bold', Icons.format_bold, () { _recordHistory(); _updateToolPanel(() => layer.bold = !layer.bold); }),
+                actionChip(layer.italic ? 'Italic on' : 'Italic', Icons.format_italic, () { _recordHistory(); _updateToolPanel(() => layer.italic = !layer.italic); }),
+                actionChip('Align left', Icons.format_align_left, () { _recordHistory(); _updateToolPanel(() => layer.textAlign = TextAlign.left); }),
+                actionChip('Center', Icons.format_align_center, () { _recordHistory(); _updateToolPanel(() => layer.textAlign = TextAlign.center); }),
+                actionChip('Align right', Icons.format_align_right, () { _recordHistory(); _updateToolPanel(() => layer.textAlign = TextAlign.right); }),
               ])),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Row(children: [
                 const Text('TRACKING', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 Expanded(child: Slider(min: -2, max: 8, divisions: 20, value: layer.letterSpacing.clamp(-2, 8).toDouble(),
-                  onChanged: (value) => setState(() => layer.letterSpacing = value))),
+                  onChanged: (value) => _updateToolPanel(() => layer.letterSpacing = value))),
                 SizedBox(width: 32, child: Text(layer.letterSpacing.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Wrap(spacing: 7, runSpacing: 6, children: [
-                actionChip(layer.gradientEnabled ? 'Gradient on' : 'Gradient fill', Icons.gradient, () { _recordHistory(); setState(() => layer.gradientEnabled = !layer.gradientEnabled); }),
-                actionChip(layer.backgroundEnabled ? 'Background on' : 'Text background', Icons.format_color_fill, () { _recordHistory(); setState(() => layer.backgroundEnabled = !layer.backgroundEnabled); }),
-                actionChip(layer.shadowEnabled ? 'Shadow on' : 'Shadow', Icons.blur_on, () { _recordHistory(); setState(() => layer.shadowEnabled = !layer.shadowEnabled); }),
-                actionChip(layer.outlineWidth > 0 ? 'Outline on' : 'Outline', Icons.border_color, () { _recordHistory(); setState(() => layer.outlineWidth = layer.outlineWidth > 0 ? 0 : 2); }),
-                actionChip(layer.uppercase ? 'lowercase' : 'UPPERCASE', Icons.text_fields, () { _recordHistory(); setState(() => layer.uppercase = !layer.uppercase); }),
+                actionChip(layer.gradientEnabled ? 'Gradient on' : 'Gradient fill', Icons.gradient, () { _recordHistory(); _updateToolPanel(() => layer.gradientEnabled = !layer.gradientEnabled); }),
+                actionChip(layer.backgroundEnabled ? 'Background on' : 'Text background', Icons.format_color_fill, () { _recordHistory(); _updateToolPanel(() => layer.backgroundEnabled = !layer.backgroundEnabled); }),
+                actionChip(layer.shadowEnabled ? 'Shadow on' : 'Shadow', Icons.blur_on, () { _recordHistory(); _updateToolPanel(() => layer.shadowEnabled = !layer.shadowEnabled); }),
+                actionChip(layer.outlineWidth > 0 ? 'Outline on' : 'Outline', Icons.border_color, () { _recordHistory(); _updateToolPanel(() => layer.outlineWidth = layer.outlineWidth > 0 ? 0 : 2); }),
+                actionChip(layer.uppercase ? 'lowercase' : 'UPPERCASE', Icons.text_fields, () { _recordHistory(); _updateToolPanel(() => layer.uppercase = !layer.uppercase); }),
               ])),
               if (layer.gradientEnabled) ...[
                 Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Text('GRADIENT START', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
-                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.gradientStart, onPick: (color) { _recordHistory(); setState(() => layer.gradientStart = color); })),
+                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.gradientStart, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.gradientStart = color); })),
                 Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Text('GRADIENT END', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
-                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.gradientEnd, onPick: (color) { _recordHistory(); setState(() => layer.gradientEnd = color); })),
+                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.gradientEnd, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.gradientEnd = color); })),
               ],
               if (layer.backgroundEnabled) ...[
-                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.textBackgroundColor, onPick: (color) { _recordHistory(); setState(() => layer.textBackgroundColor = color); })),
+                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.textBackgroundColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.textBackgroundColor = color); })),
                 Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                   const Text('PADDING', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
-                  Expanded(child: Slider(min: 0, max: 24, divisions: 12, value: layer.backgroundPadding.clamp(0, 24).toDouble(), onChangeStart: (_) => _recordHistory(), onChanged: (v) => setState(() => layer.backgroundPadding = v))),
+                  Expanded(child: Slider(min: 0, max: 24, divisions: 12, value: layer.backgroundPadding.clamp(0, 24).toDouble(), onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() => layer.backgroundPadding = v))),
                   SizedBox(width: 28, child: Text(layer.backgroundPadding.round().toString(), style: const TextStyle(fontSize: 10, color: Colors.white))),
                 ])),
               ],
               if (layer.shadowEnabled) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                 const Text('SHADOW', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
-                Expanded(child: Slider(min: 0, max: 24, divisions: 24, value: layer.shadowBlur.clamp(0, 24).toDouble(), onChangeStart: (_) => _recordHistory(), onChanged: (v) => setState(() => layer.shadowBlur = v))),
+                Expanded(child: Slider(min: 0, max: 24, divisions: 24, value: layer.shadowBlur.clamp(0, 24).toDouble(), onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() => layer.shadowBlur = v))),
                 SizedBox(width: 28, child: Text(layer.shadowBlur.round().toString(), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
               if (layer.outlineWidth > 0) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                 const Text('STROKE', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
-                Expanded(child: Slider(min: 1, max: 8, divisions: 14, value: layer.outlineWidth.clamp(1, 8).toDouble(), onChangeStart: (_) => _recordHistory(), onChanged: (v) => setState(() => layer.outlineWidth = v))),
+                Expanded(child: Slider(min: 1, max: 8, divisions: 14, value: layer.outlineWidth.clamp(1, 8).toDouble(), onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() => layer.outlineWidth = v))),
                 SizedBox(width: 28, child: Text(layer.outlineWidth.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
               if (layer.outlineWidth > 0)
                 Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(
-                  active: layer.outlineColor, onPick: (color) { _recordHistory(); setState(() => layer.outlineColor = color); })),
+                  active: layer.outlineColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.outlineColor = color); })),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                 const Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.opacity.clamp(0, 1).toDouble(),
-                  onChanged: (value) => setState(() => layer.opacity = value))),
+                  onChanged: (value) => _updateToolPanel(() => layer.opacity = value))),
                 SizedBox(width: 34, child: Text('${(layer.opacity * 100).round()}%', style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Row(children: [
@@ -874,7 +864,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                     DropdownMenuItem(value: 'Monospace', child: Text('Monospace')),
                     DropdownMenuItem(value: 'Cursive', child: Text('Cursive')),
                   ],
-                  onChanged: (value) { if (value != null) { _recordHistory(); setState(() => layer.fontFamily = value); } },
+                  onChanged: (value) { if (value != null) { _recordHistory(); _updateToolPanel(() => layer.fontFamily = value); } },
                 )),
               ])),
             ]);
@@ -891,14 +881,14 @@ class _StudioHomePageState extends State<StudioHomePage> {
           )),
           if (layer != null && layer.kind == LayerKind.shape) ...[
             Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
-              active: layer.color, onPick: (color) { _recordHistory(); setState(() => layer.color = color); })),
+              active: layer.color, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.color = color); })),
             Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Wrap(spacing: 7, children: [
               actionChip(layer.shapeStrokeWidth > 0 ? 'Remove outline' : 'Add outline', Icons.border_outer,
-                () { _recordHistory(); setState(() => layer.shapeStrokeWidth = layer.shapeStrokeWidth > 0 ? 0 : 3); }),
+                () { _recordHistory(); _updateToolPanel(() => layer.shapeStrokeWidth = layer.shapeStrokeWidth > 0 ? 0 : 3); }),
             ])),
             if (layer.shapeStrokeWidth > 0)
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
-                active: layer.shapeStrokeColor, onPick: (color) { _recordHistory(); setState(() => layer.shapeStrokeColor = color); })),
+                active: layer.shapeStrokeColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.shapeStrokeColor = color); })),
           ],
         ]);
         break;
@@ -912,14 +902,14 @@ class _StudioHomePageState extends State<StudioHomePage> {
               actionChip('Rotate +15°', Icons.rotate_right, () => transformSelected(rotationDelta: math.pi / 12)),
               actionChip('Scale +', Icons.zoom_in, () => transformSelected(scaleFactor: 1.12)),
               actionChip('Scale −', Icons.zoom_out, () => transformSelected(scaleFactor: .89)),
-              actionChip('Flip horizontal', Icons.flip, () { _recordHistory(); setState(() => layer.flipHorizontal = !layer.flipHorizontal); }),
+              actionChip('Flip horizontal', Icons.flip, () { _recordHistory(); _updateToolPanel(() => layer.flipHorizontal = !layer.flipHorizontal); }),
             ],
           ])),
           if (layer != null && layer.kind == LayerKind.image) ...[
             Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 2), child: const Text('IMAGE LOOKS', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
             Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 6, children: [
               for (final filter in ['Original', 'Mono', 'Warm', 'Cool', 'Vintage', 'Invert'])
-                actionChip(filter, Icons.filter_vintage, () { _recordHistory(); setState(() => layer.imageFilter = filter); }),
+                actionChip(filter, Icons.filter_vintage, () { _recordHistory(); _updateToolPanel(() => layer.imageFilter = filter); }),
             ])),
             ...[
               ('BRIGHTNESS', layer.brightness, -1.0, 1.0, (double v) => layer.brightness = v),
@@ -933,14 +923,14 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 Expanded(child: Slider(min: setting.$3, max: setting.$4, divisions: 40,
                   value: setting.$2.clamp(setting.$3, setting.$4).toDouble(),
                   onChangeStart: (_) => _recordHistory(),
-                  onChanged: (value) => setState(() => setting.$5(value)))),
+                  onChanged: (value) => _updateToolPanel(() => setting.$5(value)))),
                 SizedBox(width: 34, child: Text(setting.$2.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ]),
             )),
             Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Row(children: [
               const Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
               Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.opacity.clamp(0, 1).toDouble(),
-                onChanged: (value) => setState(() => layer.opacity = value))),
+                onChanged: (value) => _updateToolPanel(() => layer.opacity = value))),
               SizedBox(width: 34, child: Text('${(layer.opacity * 100).round()}%', style: const TextStyle(fontSize: 10, color: Colors.white))),
             ])),
           ],
@@ -992,7 +982,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
               const Text('SIZE', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
               Expanded(child: Slider(min: .2, max: 4, divisions: 38, value: layer.scale.clamp(.2, 4).toDouble(),
                 onChangeStart: (_) => _recordHistory(),
-                onChanged: (value) => setState(() => layer.scale = value))),
+                onChanged: (value) => _updateToolPanel(() => layer.scale = value))),
               SizedBox(width: 38, child: Text('${(layer.scale * 100).round()}%', style: const TextStyle(fontSize: 10, color: Colors.white))),
             ])),
             Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, children: [
@@ -1006,25 +996,25 @@ class _StudioHomePageState extends State<StudioHomePage> {
         content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           heading('CANVAS & BACKGROUND', 'Choose a colour or gradient for your artboard'),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 6, children: [
-            actionChip('Ivory', Icons.circle, () => setState(() => canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)])),
-            actionChip('Midnight', Icons.dark_mode, () => setState(() => canvasBackgroundColors = [const Color(0xFF111827), const Color(0xFF273449)])),
-            actionChip('Sunset', Icons.wb_twilight, () => setState(() => canvasBackgroundColors = [const Color(0xFFFF8066), const Color(0xFFFFC857)])),
-            actionChip('Ocean', Icons.water, () => setState(() => canvasBackgroundColors = [const Color(0xFF123C69), const Color(0xFF2A9D8F)])),
-            actionChip('Violet', Icons.gradient, () => setState(() => canvasBackgroundColors = [const Color(0xFF42275A), const Color(0xFF734B6D)])),
+            actionChip('Ivory', Icons.circle, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)])),
+            actionChip('Midnight', Icons.dark_mode, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF111827), const Color(0xFF273449)])),
+            actionChip('Sunset', Icons.wb_twilight, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFFFF8066), const Color(0xFFFFC857)])),
+            actionChip('Ocean', Icons.water, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF123C69), const Color(0xFF2A9D8F)])),
+            actionChip('Violet', Icons.gradient, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF42275A), const Color(0xFF734B6D)])),
           ])),
           Padding(padding: const EdgeInsets.fromLTRB(16, 5, 16, 0), child: Text('BACKGROUND COLOURS', style: const TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
             active: canvasBackgroundColors.first,
-            onPick: (color) => setState(() => canvasBackgroundColors = [color, canvasBackgroundColors.last]))),
+            onPick: (color) => _updateToolPanel(() => canvasBackgroundColors = [color, canvasBackgroundColors.last]))),
           Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
             active: canvasBackgroundColors.last,
-            onPick: (color) => setState(() => canvasBackgroundColors = [canvasBackgroundColors.first, color]))),
+            onPick: (color) => _updateToolPanel(() => canvasBackgroundColors = [canvasBackgroundColors.first, color]))),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: actionChip('Export editable SVG', Icons.code, exportSvg)),
           heading('DESIGN PRESETS', 'Choose a starting look for your artwork'),
           SizedBox(height: 78, child: ListView(
             scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
             children: ['Default', 'Editorial', 'Minimal', 'Bold', 'Neon'].map((name) => GestureDetector(
-              onTap: () => setState(() => preset = name),
+              onTap: () => _updateToolPanel(() => preset = name),
               child: Container(width: 94, margin: const EdgeInsets.only(right: 9), alignment: Alignment.center,
                 decoration: BoxDecoration(gradient: LinearGradient(colors: _colors(name)), borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: preset == name ? studioBlue : Colors.black12, width: preset == name ? 2 : 1)),
@@ -1047,7 +1037,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
-      builder: (sheetContext) => DraggableScrollableSheet(
+      builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
+        _toolPanelSetState = setSheetState;
+        return DraggableScrollableSheet(
         expand: false,
         initialChildSize: .58,
         minChildSize: .32,
@@ -1076,8 +1068,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
             child: _buildToolPanel(),
           )),
         ]),
-      ),
-    );
+        );
+      }),
+    ).whenComplete(() => _toolPanelSetState = null);
   }
 
   @override
