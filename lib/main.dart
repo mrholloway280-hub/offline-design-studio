@@ -138,6 +138,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
     DesignLayer(1, 'Headline', LayerKind.text, text: 'YOUR DESIGN\nSTARTS HERE'),
   ];
   int selectedId = 1;
+  final Set<int> selectedIds = {1};
+  final Set<int> groupedIds = {};
   int nextId = 2;
   final List<List<DesignLayer>> undoStack = [];
   final List<List<DesignLayer>> redoStack = [];
@@ -202,6 +204,30 @@ class _StudioHomePageState extends State<StudioHomePage> {
       content: Text(message), behavior: SnackBarBehavior.floating));
   }
 
+  void selectLayer(int id) {
+    setState(() { selectedId = id; selectedIds..clear()..add(id); });
+  }
+
+  void toggleLayerSelection(int id) {
+    setState(() {
+      if (selectedIds.contains(id)) { if (selectedIds.length > 1) selectedIds.remove(id); }
+      else { selectedIds.add(id); }
+      selectedId = id;
+    });
+  }
+
+  void groupSelected() {
+    if (selectedIds.length < 2) return;
+    setState(() { groupedIds..clear()..addAll(selectedIds); });
+    toast('Objects grouped. Drag any selected object to move them together.');
+  }
+
+  void ungroupSelected() {
+    if (groupedIds.isEmpty) return;
+    setState(() { groupedIds.clear(); });
+    toast('Group separated.');
+  }
+
   void add(LayerKind kind) {
     _recordHistory();
     setState(() {
@@ -211,6 +237,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         text: kind == LayerKind.text ? 'DOUBLE TAP TO EDIT' : '');
       layers.insert(0, item);
       selectedId = item.id;
+      selectedIds..clear()..add(item.id);
     });
   }
 
@@ -230,6 +257,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       layer.shapeType = type;
       layers.insert(0, layer);
       selectedId = layer.id;
+      selectedIds..clear()..add(layer.id);
     });
   }
 
@@ -242,8 +270,11 @@ class _StudioHomePageState extends State<StudioHomePage> {
     }
     _recordHistory();
     setState(() {
-      layers.removeAt(index);
+      layers.removeWhere((item) => selectedIds.contains(item.id) && !item.locked);
+      groupedIds.removeWhere((id) => !layers.any((item) => item.id == id));
+      selectedIds.clear();
       selectedId = layers.isEmpty ? -1 : layers[math.min(index, layers.length - 1)].id;
+      if (selectedId >= 0) selectedIds.add(selectedId);
     });
     toast('Object deleted. Use Undo to restore it.');
   }
@@ -275,6 +306,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
     final index = layers.indexWhere((layer) => layer.id == id);
     if (index < 0 || layers[index].locked || side <= 0) return;
     final moving = layers[index];
+    final movingIds = groupedIds.contains(id) ? groupedIds.toSet() : (selectedIds.contains(id) && selectedIds.length > 1 ? selectedIds.toSet() : <int>{id});
     final proposedX = (moving.x + delta.dx / side).clamp(0.0, .88);
     final proposedY = (moving.y + delta.dy / side).clamp(0.0, .88);
     final threshold = 10 / side;
@@ -303,8 +335,14 @@ class _StudioHomePageState extends State<StudioHomePage> {
     final nextX = snap(proposedX, xTargets, (value) => snappedX = value);
     final nextY = snap(proposedY, yTargets, (value) => snappedY = value);
     setState(() {
-      moving.x = nextX;
-      moving.y = nextY;
+      final dx = nextX - moving.x;
+      final dy = nextY - moving.y;
+      for (final item in layers) {
+        if (movingIds.contains(item.id) && !item.locked) {
+          item.x = (item.x + dx).clamp(0.0, .88);
+          item.y = (item.y + dy).clamp(0.0, .88);
+        }
+      }
       verticalGuideX = snappedX == null ? null : (snappedX == .42 ? .5 : snappedX);
       horizontalGuideY = snappedY == null ? null : (snappedY == .42 ? .5 : snappedY);
     });
@@ -868,22 +906,30 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 itemCount: layers.length, itemBuilder: (context, index) {
                   final item = layers[index];
                   return GestureDetector(
-                    onTap: () => setState(() => selectedId = item.id),
+                    onTap: () => selectLayer(item.id),
+                    onLongPress: () => toggleLayerSelection(item.id),
                     child: Container(
                       width: 112, margin: const EdgeInsets.only(right: 8), padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(color: item.id == selectedId ? const Color(0xFF39402D) : const Color(0xFF303644),
-                        borderRadius: BorderRadius.circular(10), border: Border.all(color: item.id == selectedId ? studioBlue : Colors.white10)),
+                      decoration: BoxDecoration(color: selectedIds.contains(item.id) ? const Color(0xFF39402D) : const Color(0xFF303644),
+                        borderRadius: BorderRadius.circular(10), border: Border.all(color: selectedIds.contains(item.id) ? studioBlue : Colors.white10)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Icon(item.kind == LayerKind.text ? Icons.title : item.kind == LayerKind.shape ? Icons.category_outlined : Icons.image_outlined,
-                          color: item.id == selectedId ? studioBlue : studioMuted, size: 18),
+                          color: selectedIds.contains(item.id) ? studioBlue : studioMuted, size: 18),
                         const Spacer(),
                         Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600)),
+                        if (selectedIds.contains(item.id)) const Text('SELECTED', style: TextStyle(fontSize: 7, color: studioBlue, fontWeight: FontWeight.w800)),
                         Text(item.kind.name.toUpperCase(), style: const TextStyle(fontSize: 8, color: studioMuted)),
                       ]),
                     ),
                   );
                 },
               )),
+          Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 8), child: Wrap(spacing: 7, runSpacing: 7, children: [
+            actionChip('Select multiple', Icons.library_add_check, () => toast('Long-press layer cards to add or remove them from the selection.')),
+            if (selectedIds.length > 1 && groupedIds.isEmpty) actionChip('Group selected', Icons.group_work, groupSelected),
+            if (groupedIds.isNotEmpty) actionChip('Ungroup', Icons.workspaces_outline, ungroupSelected),
+            if (selectedIds.length > 1) actionChip('Delete selected', Icons.delete_outline, () { for (final id in selectedIds.toList()) { deleteLayer(id); } }),
+          ])),
           if (layer != null) ...[
             heading('ALIGN & TRANSFORM', 'Position and resize the selected object'),
             Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 7, children: [
