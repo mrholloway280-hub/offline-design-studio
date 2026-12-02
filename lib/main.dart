@@ -174,7 +174,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   }
 
   Future<void> _registerFont(String family, List<int> bytes) async {
-    final loader = ui.FontLoader(family)..addFont(Future.value(typed.ByteData.sublistView(typed.Uint8List.fromList(bytes))));
+    final loader = FontLoader(family)..addFont(Future.value(typed.ByteData.sublistView(typed.Uint8List.fromList(bytes))));
     await loader.load();
   }
 
