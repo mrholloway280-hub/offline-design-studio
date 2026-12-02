@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -7,7 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -218,42 +217,110 @@ class _StudioHomePageState extends State<StudioHomePage> {
     });
   }
 
+  Map<String, dynamic> _projectDocument() => {
+    'format': 'offline-design-studio', 'version': 1, 'title': projectTitle,
+    'canvas': {'width': 1080, 'height': 1080},
+    'layers': layers.map((item) => item.toJson()).toList(),
+  };
+
   Future<void> saveProject() async {
     try {
-      final root = await getApplicationDocumentsDirectory();
-      final folder = Directory('${root.path}/DesignStudio/projects');
-      await folder.create(recursive: true);
-      final safeName = projectTitle.replaceAll(RegExp(r'[^a-zA-Z0-9_-]+'), '_');
-      final file = File('${folder.path}/${safeName}_${DateTime.now().millisecondsSinceEpoch}.json');
-      final document = {
-        'format': 'offline-design-studio', 'version': 1, 'title': projectTitle,
-        'canvas': {'width': 1080, 'height': 1080},
-        'layers': layers.map((item) => item.toJson()).toList(),
-      };
-      await file.writeAsString(const JsonEncoder.withIndent('  ').convert(document));
-      toast('Project saved: ${file.path}');
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList('studio_projects_v1') ?? <String>[];
+      final document = _projectDocument();
+      final encoded = jsonEncode(document);
+      final id = DateTime.now().millisecondsSinceEpoch.toString();
+      saved.removeWhere((entry) {
+        try { return (jsonDecode(entry) as Map<String, dynamic>)['id'] == id; }
+        catch (_) { return false; }
+      });
+      saved.insert(0, jsonEncode({'id': id, 'title': projectTitle, 'savedAt': DateTime.now().toIso8601String(), 'document': document}));
+      if (saved.length > 50) saved.removeRange(50, saved.length);
+      await prefs.setStringList('studio_projects_v1', saved);
+      toast('Project saved on this device.');
     } catch (error) { toast('Could not save project: $error'); }
   }
 
-  Future<void> openProject() async {
+  void _restoreProject(Map<String, dynamic> data) {
+    if (data['format'] != 'offline-design-studio' || data['layers'] is! List) {
+      toast('This is not a supported Design Studio project.'); return;
+    }
+    final restored = (data['layers'] as List)
+      .map((item) => DesignLayer.fromJson(Map<String, dynamic>.from(item as Map))).toList();
+    setState(() {
+      layers..clear()..addAll(restored);
+      projectTitle = data['title'] as String? ?? 'Imported design';
+      selectedId = layers.isEmpty ? -1 : layers.first.id;
+      nextId = layers.fold<int>(0, (value, item) => item.id > value ? item.id : value) + 1;
+      undoStack.clear(); redoStack.clear();
+    });
+    toast('Project opened successfully.');
+  }
+
+  Future<void> _importProjectFile() async {
     try {
       final picked = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['json'], withData: true);
       if (picked == null || picked.files.single.bytes == null) return;
       final data = jsonDecode(utf8.decode(picked.files.single.bytes!)) as Map<String, dynamic>;
-      if (data['format'] != 'offline-design-studio' || data['layers'] is! List) {
-        toast('This is not a supported Design Studio project.'); return;
-      }
-      final restored = (data['layers'] as List)
-        .map((item) => DesignLayer.fromJson(Map<String, dynamic>.from(item as Map))).toList();
-      setState(() {
-        layers..clear()..addAll(restored);
-        projectTitle = data['title'] as String? ?? 'Imported design';
-        selectedId = layers.isEmpty ? -1 : layers.first.id;
-        nextId = layers.fold<int>(0, (value, item) => item.id > value ? item.id : value) + 1;
-        undoStack.clear(); redoStack.clear();
-      });
-      toast('Project opened successfully.');
+      _restoreProject(data);
     } catch (error) { toast('Could not open project: $error'); }
+  }
+
+  Future<void> openProject() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final entries = prefs.getStringList('studio_projects_v1') ?? <String>[];
+      if (!mounted) return;
+      showModalBottomSheet<void>(
+        context: context, isScrollControlled: true,
+        backgroundColor: const Color(0xFF191A20),
+        builder: (sheetContext) => SafeArea(child: SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .65,
+          child: Column(children: [
+            _SheetTitle('My projects'),
+            ListTile(
+              leading: const Icon(Icons.file_open),
+              title: const Text('Import project file'),
+              subtitle: const Text('Open a Design Studio .json file'),
+              onTap: () { Navigator.pop(sheetContext); _importProjectFile(); },
+            ),
+            const Divider(),
+            Expanded(child: entries.isEmpty
+              ? const Center(child: Text('No saved projects yet. Tap Save to keep your first design.'))
+              : ListView.builder(
+                  itemCount: entries.length,
+                  itemBuilder: (context, index) {
+                    try {
+                      final entry = jsonDecode(entries[index]) as Map<String, dynamic>;
+                      final title = entry['title'] as String? ?? 'Untitled design';
+                      final savedAt = entry['savedAt'] as String? ?? '';
+                      return ListTile(
+                        leading: const Icon(Icons.design_services_outlined),
+                        title: Text(title),
+                        subtitle: Text(savedAt.replaceFirst('T', ' ').split('.').first),
+                        trailing: IconButton(
+                          tooltip: 'Delete project',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () async {
+                            entries.removeAt(index);
+                            await prefs.setStringList('studio_projects_v1', entries);
+                            Navigator.pop(sheetContext);
+                            openProject();
+                          },
+                        ),
+                        onTap: () {
+                          final doc = Map<String, dynamic>.from(entry['document'] as Map);
+                          Navigator.pop(sheetContext);
+                          _restoreProject(doc);
+                        },
+                      );
+                    } catch (_) { return const ListTile(title: Text('Unreadable saved project')); }
+                  },
+                )),
+          ]),
+        )),
+      );
+    } catch (error) { toast('Could not load projects: $error'); }
   }
 
   Future<void> importImage() async {
