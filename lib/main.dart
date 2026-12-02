@@ -1147,7 +1147,7 @@ class _CanvasLayer extends StatelessWidget {
                     onPanUpdate: (details) => onRotate(details.delta.dx),
                     child: _TransformHandle(icon: Icons.rotate_right_rounded))),
                 ],
-              ]))))));
+              ])))))));
   }
 }
 
