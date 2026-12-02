@@ -929,10 +929,6 @@ class _TopToolbar extends StatelessWidget {
     required this.onText, required this.onMore, required this.onUndo, required this.onZoom,
     required this.onGrid, required this.onLayers});
   final VoidCallback onAdd, onSave, onShare, onText, onMore, onUndo, onZoom, onGrid, onLayers;
-  Widget _button(IconData icon, String tip, VoidCallback action) =>
-    Expanded(child: IconButton(tooltip: tip, onPressed: action,
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      icon: Icon(icon, color: Colors.white, size: 24)));
   @override
   Widget build(BuildContext context) => Container(
     height: 54,
