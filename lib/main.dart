@@ -60,6 +60,14 @@ class DesignLayer {
   Color outlineColor = const Color(0xFF171920);
   bool shadowEnabled = false;
   double shadowBlur = 6;
+  bool gradientEnabled = false;
+  Color gradientStart = const Color(0xFFFFB347);
+  Color gradientEnd = const Color(0xFFFF4D8D);
+  bool backgroundEnabled = false;
+  Color textBackgroundColor = const Color(0xFF252A35);
+  double backgroundPadding = 8;
+  double backgroundRadius = 8;
+  bool uppercase = false;
   bool visible = true;
   bool locked = false;
   String? imageData;
@@ -82,6 +90,9 @@ class DesignLayer {
     'letterSpacing': letterSpacing, 'textAlign': textAlign.name,
     'opacity': opacity, 'outlineWidth': outlineWidth, 'outlineColor': outlineColor.value,
     'shadowEnabled': shadowEnabled, 'shadowBlur': shadowBlur,
+    'gradientEnabled': gradientEnabled, 'gradientStart': gradientStart.value, 'gradientEnd': gradientEnd.value,
+    'backgroundEnabled': backgroundEnabled, 'textBackgroundColor': textBackgroundColor.value,
+    'backgroundPadding': backgroundPadding, 'backgroundRadius': backgroundRadius, 'uppercase': uppercase,
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType,
     'shapeStrokeWidth': shapeStrokeWidth, 'shapeStrokeColor': shapeStrokeColor.value,
     'imageFilter': imageFilter, 'brightness': brightness, 'contrast': contrast,
@@ -123,7 +134,15 @@ class DesignLayer {
      ..outlineWidth = (json['outlineWidth'] as num?)?.toDouble() ?? 0
      ..outlineColor = Color((json['outlineColor'] as num?)?.toInt() ?? 0xFF171920)
      ..shadowEnabled = json['shadowEnabled'] as bool? ?? false
-     ..shadowBlur = (json['shadowBlur'] as num?)?.toDouble() ?? 6;
+     ..shadowBlur = (json['shadowBlur'] as num?)?.toDouble() ?? 6
+     ..gradientEnabled = json['gradientEnabled'] as bool? ?? false
+     ..gradientStart = Color((json['gradientStart'] as num?)?.toInt() ?? 0xFFFFB347)
+     ..gradientEnd = Color((json['gradientEnd'] as num?)?.toInt() ?? 0xFFFF4D8D)
+     ..backgroundEnabled = json['backgroundEnabled'] as bool? ?? false
+     ..textBackgroundColor = Color((json['textBackgroundColor'] as num?)?.toInt() ?? 0xFF252A35)
+     ..backgroundPadding = (json['backgroundPadding'] as num?)?.toDouble() ?? 8
+     ..backgroundRadius = (json['backgroundRadius'] as num?)?.toDouble() ?? 8
+     ..uppercase = json['uppercase'] as bool? ?? false;
   }
 }
 
@@ -801,8 +820,35 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 SizedBox(width: 32, child: Text(layer.letterSpacing.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Wrap(spacing: 7, runSpacing: 6, children: [
+                actionChip(layer.gradientEnabled ? 'Gradient on' : 'Gradient fill', Icons.gradient, () { _recordHistory(); setState(() => layer.gradientEnabled = !layer.gradientEnabled); }),
+                actionChip(layer.backgroundEnabled ? 'Background on' : 'Text background', Icons.format_color_fill, () { _recordHistory(); setState(() => layer.backgroundEnabled = !layer.backgroundEnabled); }),
                 actionChip(layer.shadowEnabled ? 'Shadow on' : 'Shadow', Icons.blur_on, () { _recordHistory(); setState(() => layer.shadowEnabled = !layer.shadowEnabled); }),
                 actionChip(layer.outlineWidth > 0 ? 'Outline on' : 'Outline', Icons.border_color, () { _recordHistory(); setState(() => layer.outlineWidth = layer.outlineWidth > 0 ? 0 : 2); }),
+                actionChip(layer.uppercase ? 'lowercase' : 'UPPERCASE', Icons.text_fields, () { _recordHistory(); setState(() => layer.uppercase = !layer.uppercase); }),
+              ])),
+              if (layer.gradientEnabled) ...[
+                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Text('GRADIENT START', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
+                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.gradientStart, onPick: (color) { _recordHistory(); setState(() => layer.gradientStart = color); })),
+                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Text('GRADIENT END', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
+                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.gradientEnd, onPick: (color) { _recordHistory(); setState(() => layer.gradientEnd = color); })),
+              ],
+              if (layer.backgroundEnabled) ...[
+                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.textBackgroundColor, onPick: (color) { _recordHistory(); setState(() => layer.textBackgroundColor = color); })),
+                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+                  const Text('PADDING', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
+                  Expanded(child: Slider(min: 0, max: 24, divisions: 12, value: layer.backgroundPadding.clamp(0, 24).toDouble(), onChangeStart: (_) => _recordHistory(), onChanged: (v) => setState(() => layer.backgroundPadding = v))),
+                  SizedBox(width: 28, child: Text(layer.backgroundPadding.round().toString(), style: const TextStyle(fontSize: 10, color: Colors.white))),
+                ])),
+              ],
+              if (layer.shadowEnabled) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+                const Text('SHADOW', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
+                Expanded(child: Slider(min: 0, max: 24, divisions: 24, value: layer.shadowBlur.clamp(0, 24).toDouble(), onChangeStart: (_) => _recordHistory(), onChanged: (v) => setState(() => layer.shadowBlur = v))),
+                SizedBox(width: 28, child: Text(layer.shadowBlur.round().toString(), style: const TextStyle(fontSize: 10, color: Colors.white))),
+              ])),
+              if (layer.outlineWidth > 0) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+                const Text('STROKE', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
+                Expanded(child: Slider(min: 1, max: 8, divisions: 14, value: layer.outlineWidth.clamp(1, 8).toDouble(), onChangeStart: (_) => _recordHistory(), onChanged: (v) => setState(() => layer.outlineWidth = v))),
+                SizedBox(width: 28, child: Text(layer.outlineWidth.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
               if (layer.outlineWidth > 0)
                 Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(
@@ -1206,6 +1252,7 @@ class _CanvasLayer extends StatelessWidget {
               child: ColorFiltered(colorFilter: _adjustmentFilter(layer.brightness, layer.contrast, layer.saturation),
                 child: Image.memory(base64Decode(layer.imageData!), width: 160, height: 160, fit: BoxFit.contain))));
     } else {
+      final displayText = layer.uppercase ? layer.text.toUpperCase() : layer.text;
       final textStyle = TextStyle(color: layer.color, fontSize: layer.fontSize,
         height: 1, fontWeight: layer.bold ? FontWeight.w800 : FontWeight.w400,
         fontStyle: layer.italic ? FontStyle.italic : FontStyle.normal,
@@ -1214,13 +1261,21 @@ class _CanvasLayer extends StatelessWidget {
           blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null);
       content = Container(padding: const EdgeInsets.all(5),
         decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 2), borderRadius: BorderRadius.circular(2)) : null,
-        child: Stack(children: [
-          if (layer.outlineWidth > 0)
-            Text(layer.text, textAlign: layer.textAlign, style: textStyle.copyWith(
-              color: null, foreground: Paint()..style = PaintingStyle.stroke
-                ..strokeWidth = layer.outlineWidth..color = layer.outlineColor)),
-          Text(layer.text, textAlign: layer.textAlign, style: textStyle),
-        ]));
+        child: Container(
+          padding: layer.backgroundEnabled ? EdgeInsets.all(layer.backgroundPadding) : EdgeInsets.zero,
+          decoration: layer.backgroundEnabled ? BoxDecoration(color: layer.textBackgroundColor, borderRadius: BorderRadius.circular(layer.backgroundRadius)) : null,
+          child: Stack(children: [
+            if (layer.outlineWidth > 0)
+              Text(displayText, textAlign: layer.textAlign, style: textStyle.copyWith(
+                color: null, foreground: Paint()..style = PaintingStyle.stroke
+                  ..strokeWidth = layer.outlineWidth..color = layer.outlineColor)),
+            if (layer.gradientEnabled)
+              ShaderMask(shaderCallback: (bounds) => LinearGradient(colors: [layer.gradientStart, layer.gradientEnd]).createShader(bounds),
+                blendMode: BlendMode.srcIn,
+                child: Text(displayText, textAlign: layer.textAlign, style: textStyle.copyWith(color: Colors.white))),
+            if (!layer.gradientEnabled) Text(displayText, textAlign: layer.textAlign, style: textStyle),
+          ]),
+        ));
     }
     return Positioned(left: layer.x * canvasSide, top: layer.y * canvasSide,
       child: GestureDetector(onTap: onTap, onPanStart: (_) { onTap(); onMoveStart(); },
