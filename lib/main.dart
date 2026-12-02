@@ -1056,27 +1056,6 @@ class _CanvasLayer extends StatelessWidget {
   }
 }
 
-class _PresetTray extends StatelessWidget {
-  const _PresetTray({required this.preset, required this.onPreset, required this.onProjects});
-  final String preset;
-  final ValueChanged<String> onPreset;
-  final VoidCallback onProjects;
-  @override
-  Widget build(BuildContext context) => Container(height: 88, color: const Color(0xFFF4F4F4), child: Row(children: [
-    SizedBox(width: 92, child: InkWell(onTap: onProjects, child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(Icons.folder_open, size: 30, color: const Color(0xFF777777)), SizedBox(height: 5),
-      Text('MY PROJECTS', style: TextStyle(color: Colors.black54, fontSize: 9, letterSpacing: .4, fontWeight: FontWeight.w700)),
-    ]))),
-    Container(width: 1, height: 58, color: Colors.white12),
-    Expanded(child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      children: ['Default', 'THIN', 'THIN 2', 'Bold', 'Neon'].map((name) => GestureDetector(onTap: () => onPreset(name),
-        child: Container(width: 94, margin: const EdgeInsets.symmetric(horizontal: 5),
-          decoration: BoxDecoration(gradient: LinearGradient(colors: _colors(name)),
-            borderRadius: BorderRadius.circular(8), border: Border.all(color: preset == name ? studioBlue : Colors.white12, width: preset == name ? 2 : 1)),
-          alignment: Alignment.center, child: Text(name, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w500))))).toList())),
-  ]));
-}
-
 List<Color> _colors(String name) {
   if (name == 'Default') return const [Color(0xFF416B60), Color(0xFFB2B77C)];
   if (name.toLowerCase().contains('thin') || name == 'Minimal') return const [Color(0xFF59616F), Color(0xFF242A35)];
