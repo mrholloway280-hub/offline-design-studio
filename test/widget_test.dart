@@ -28,15 +28,15 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    expect(find.text('YOUR DESIGN\\nSTARTS HERE'), findsOneWidget);
+    expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Delete selected object'));
     await tester.pumpAndSettle();
-    expect(find.text('YOUR DESIGN\\nSTARTS HERE'), findsNothing);
+    expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsNothing);
 
     await tester.tap(find.byTooltip('Undo'));
     await tester.pumpAndSettle();
-    expect(find.text('YOUR DESIGN\\nSTARTS HERE'), findsOneWidget);
+    expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsOneWidget);
   });
 
   testWidgets('opens contextual text controls and edits selected text', (tester) async {
