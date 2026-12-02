@@ -1,69 +1,81 @@
 # Offline Design Studio
 
-An offline-first graphic design editor built with Flutter. The first public preview is designed to run in a mobile browser, desktop browser, and native Android, iOS and Windows builds.
+A responsive, offline-first graphic design editor built with Flutter for web, Android, iOS and Windows.
 
-## Start using the web preview
+## Use the live web app
 
-After the GitHub Actions deployment completes, open:
+**Web preview:** https://mrholloway280-hub.github.io/offline-design-studio/
 
-https://mrholloway280-hub.github.io/offline-design-studio/
+Open the link on a phone, tablet or computer. On supported mobile browsers, use **Add to Home Screen** / **Install app** to install the web app.
 
-On Android or iPhone, open the link in your browser and use **Add to Home Screen** / **Install app** when offered. The app is designed to keep projects in local device/browser storage; no account or server database is required for the local editor.
+## Editor capabilities
 
-## Current editor features
+- Spacious, responsive editing workspace with mobile tool panels and a wider desktop layout.
+- Text layers with editable content, font size, colour, font family presets, bold, italic, alignment, letter spacing, opacity and uppercase transformation.
+- Advanced typography: two-colour gradient fill, text background with padding and rounded corners, shadow blur and outline stroke.
+- Shape tools for rectangles, circles, triangles, stars and polygons, with fill and outline controls.
+- Image import with flip, rotation, scale, opacity, brightness, contrast, saturation, blur and colour looks.
+- Canvas colour and gradient presets.
+- Object selection, direct drag positioning, resize and rotation handles, snapping guides, alignment controls, layer visibility, locking, duplication, grouping and deletion.
+- Undo and redo for supported edits.
+- Local project library, JSON project import, PNG export and editable SVG export.
+- Local-first operation: project data is stored on the current device/browser; no account or cloud database is required for the offline editor.
 
-- Compact mobile workspace based on the supplied editor reference, with blue two-row toolbar, central white canvas, project/preset tray and bottom tool navigation.
-- Responsive wider workspace for desktop.
-- Editable text layers with font family selection, bold/italic, alignment, letter spacing, outline, shadow, opacity, font size and colour controls.
-- Canvas object selection and drag positioning.
-- Rectangle, circle, triangle, star and polygon shape objects with editable fill and outline colours/width.
-- Image import from the device or computer, horizontal flip, rotation, scaling, opacity, brightness, contrast, saturation, blur and live colour looks (monochrome, warm, cool, vintage and invert).
-- Canvas background colour controls and editable two-colour gradient presets (ivory, midnight, sunset, ocean and violet), saved with the project.
-- Layer visibility, locking, duplication and deletion.
-- Undo/redo history for supported editing operations.
-- Rotate and scale selected objects.
-- Local project library saved on the current device/browser.
-- Import existing Design Studio JSON project files.
-- High-resolution PNG export.
+## Important storage notes
+
+Projects are stored locally and are **not automatically synced** between devices. Browser or device storage can be cleared by the operating system or user. Export important artwork and keep copies of project files.
+
+The editor does not currently provide cloud accounts, cross-device sync, collaboration, team workspaces or server-side backups.
 
 ## Build locally
 
-Install Flutter stable and the platform toolchains.
+Install Flutter stable and the relevant platform toolchains.
 
 ```bash
 flutter pub get
+flutter analyze
+flutter test
 flutter run -d chrome
 ```
 
 Android:
 
 ```bash
-flutter run -d android
+flutter build apk --release
 ```
 
 Windows:
 
 ```bash
 flutter config --enable-windows-desktop
-flutter run -d windows
+flutter build windows --release
 ```
 
-## Free hosting
+iOS (macOS with Xcode required):
 
-The repository is public and uses GitHub Actions to build the Flutter web release and publish the static site to GitHub Pages. GitHub Pages is free for public repositories. The workflow also runs Flutter analysis and widget tests and builds native platform releases.
+```bash
+flutter build ios --release --no-codesign
+```
 
-## Project storage
+## Continuous integration
 
-Projects are saved locally on the device/browser using shared preferences. They are not automatically synced between devices. Export important PNGs and keep backup copies of project files when moving between devices. Browser storage can be cleared by the browser or device, so do not treat it as the only backup.
+GitHub Actions runs Flutter analysis and widget tests, prepares platform projects, and builds Android, iOS, Windows and web targets. The web build is deployed to GitHub Pages after a successful build.
 
-## Development status
+See [GitHub Actions](https://github.com/mrholloway280-hub/offline-design-studio/actions) for current results and downloadable build artifacts.
 
-This is an early usable preview, not yet a finished professional-grade design suite. Advanced typography, masks, more image retouching tools, custom gradient direction/stops, production-quality effects, PDF/SVG export, cloud sync, collaboration, templates, and a complete asset library remain planned upgrade work. Current image looks are non-destructive colour filters; they are not a replacement for a full retouching/filter engine. The web build and each native platform build must pass CI before being described as release-ready.
+## Publishing requirements
+
+The live web app can be shared as a browser-based product. Publishing native apps to stores requires additional platform-specific release work:
+
+- **Google Play:** a unique final application ID and a private release signing key / Play App Signing setup. A debug-signed APK is for testing and is not a Play Store release.
+- **Apple App Store:** an Apple Developer account, signing certificate, provisioning profile, App Store Connect app record and a signed archive.
+- **Windows distribution:** package the Windows release output; code signing is recommended for public distribution.
+
+Never commit signing keys, passwords, provisioning profiles or API secrets to this repository.
 
 ## Product principles
 
-- Offline-first operation for the core editor.
-- Editable, non-destructive design objects.
-- Responsive Android, iOS, web and Windows experiences.
-- Original implementation and visual assets.
-- No proprietary PixelLab code, logo or assets.
+- Offline-first core editing.
+- Editable design objects and local project files.
+- Responsive phone, tablet and desktop experiences.
+- Original implementation and visual identity; no proprietary PixelLab code, logo or assets.
