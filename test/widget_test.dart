@@ -108,4 +108,25 @@ void main() {
     expect(restored.imageData, 'aGVsbG8=');
   });
 
+  testWidgets('text studio exposes font import and downloadable font library', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('Text').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Import font'), findsOneWidget);
+    expect(find.text('Get fonts'), findsOneWidget);
+    await tester.tap(find.text('Get fonts'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('FONT LIBRARY'), findsOneWidget);
+    expect(find.text('Poppins'), findsOneWidget);
+    expect(find.text('Montserrat'), findsOneWidget);
+    expect(find.text('Download'), findsWidgets);
+  });
+
 }
