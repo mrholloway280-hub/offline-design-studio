@@ -67,6 +67,10 @@ class DesignLayer {
   double shapeStrokeWidth = 0;
   Color shapeStrokeColor = const Color(0xFF171920);
   String imageFilter = 'Original';
+  double brightness = 0;
+  double contrast = 0;
+  double saturation = 0;
+  double blur = 0;
   bool flipHorizontal = false;
   double rotation = 0;
   double scale = 1;
@@ -80,7 +84,8 @@ class DesignLayer {
     'shadowEnabled': shadowEnabled, 'shadowBlur': shadowBlur,
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType,
     'shapeStrokeWidth': shapeStrokeWidth, 'shapeStrokeColor': shapeStrokeColor.value,
-    'imageFilter': imageFilter, 'flipHorizontal': flipHorizontal,
+    'imageFilter': imageFilter, 'brightness': brightness, 'contrast': contrast,
+    'saturation': saturation, 'blur': blur, 'flipHorizontal': flipHorizontal,
     'rotation': rotation, 'scale': scale,
   };
 
@@ -102,6 +107,10 @@ class DesignLayer {
      ..shapeStrokeWidth = (json['shapeStrokeWidth'] as num?)?.toDouble() ?? 0
      ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF171920)
      ..imageFilter = json['imageFilter'] as String? ?? 'Original'
+     ..brightness = (json['brightness'] as num?)?.toDouble() ?? 0
+     ..contrast = (json['contrast'] as num?)?.toDouble() ?? 0
+     ..saturation = (json['saturation'] as num?)?.toDouble() ?? 0
+     ..blur = (json['blur'] as num?)?.toDouble() ?? 0
      ..flipHorizontal = json['flipHorizontal'] as bool? ?? false
      ..rotation = (json['rotation'] as num?)?.toDouble() ?? 0
      ..scale = (json['scale'] as num?)?.toDouble() ?? 1
@@ -152,7 +161,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
     fontSize: item.fontSize, color: item.color,
   )..visible = item.visible..locked = item.locked..imageData = item.imageData..shapeType = item.shapeType
     ..shapeStrokeWidth = item.shapeStrokeWidth..shapeStrokeColor = item.shapeStrokeColor
-    ..imageFilter = item.imageFilter..flipHorizontal = item.flipHorizontal
+    ..imageFilter = item.imageFilter..brightness = item.brightness
+    ..contrast = item.contrast..saturation = item.saturation..blur = item.blur
+    ..flipHorizontal = item.flipHorizontal
     ..rotation = item.rotation..scale = item.scale
     ..bold = item.bold..italic = item.italic..fontFamily = item.fontFamily
     ..letterSpacing = item.letterSpacing..textAlign = item.textAlign
@@ -695,6 +706,22 @@ class _StudioHomePageState extends State<StudioHomePage> {
               for (final filter in ['Original', 'Mono', 'Warm', 'Cool', 'Vintage', 'Invert'])
                 actionChip(filter, Icons.filter_vintage, () { _recordHistory(); setState(() => layer.imageFilter = filter); }),
             ])),
+            ...[
+              ('BRIGHTNESS', layer.brightness, -1.0, 1.0, (double v) => layer.brightness = v),
+              ('CONTRAST', layer.contrast, -1.0, 1.0, (double v) => layer.contrast = v),
+              ('SATURATION', layer.saturation, -1.0, 1.0, (double v) => layer.saturation = v),
+              ('BLUR', layer.blur, 0.0, 12.0, (double v) => layer.blur = v),
+            ].map((setting) => Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
+              child: Row(children: [
+                SizedBox(width: 78, child: Text(setting.$1, style: const TextStyle(fontSize: 9, letterSpacing: .6, color: studioMuted))),
+                Expanded(child: Slider(min: setting.$3, max: setting.$4, divisions: 40,
+                  value: setting.$2.clamp(setting.$3, setting.$4).toDouble(),
+                  onChanged: (value) => setState(() => setting.$5(value)),
+                  onChangeEnd: (_) => _recordHistory())),
+                SizedBox(width: 34, child: Text(setting.$2.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
+              ]),
+            )),
             Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Row(children: [
               const Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
               Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.opacity.clamp(0, 1).toDouble(),
@@ -868,8 +895,11 @@ class _CanvasLayer extends StatelessWidget {
       content = layer.imageData == null
         ? Container(width: 120, height: 90, color: const Color(0xFFE7E7E7),
             child: const Icon(Icons.add_photo_alternate_outlined, color: Colors.black45, size: 38))
-        : ColorFiltered(colorFilter: _imageFilter(layer.imageFilter),
-            child: Image.memory(base64Decode(layer.imageData!), width: 160, height: 160, fit: BoxFit.contain));
+        : ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(sigmaX: layer.blur, sigmaY: layer.blur),
+            child: ColorFiltered(colorFilter: _imageFilter(layer.imageFilter),
+              child: ColorFiltered(colorFilter: _adjustmentFilter(layer.brightness, layer.contrast, layer.saturation),
+                child: Image.memory(base64Decode(layer.imageData!), width: 160, height: 160, fit: BoxFit.contain))));
     } else {
       final textStyle = TextStyle(color: layer.color, fontSize: layer.fontSize,
         height: 1, fontWeight: layer.bold ? FontWeight.w800 : FontWeight.w400,
@@ -983,6 +1013,21 @@ class _MenuItem extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => ListTile(leading: Icon(icon), title: Text(label), onTap: onTap);
+}
+
+ColorFilter _adjustmentFilter(double brightness, double contrast, double saturation) {
+  final sat = 1 + saturation;
+  final sr = .2126 * (1 - sat);
+  final sg = .7152 * (1 - sat);
+  final sb = .0722 * (1 - sat);
+  final c = 1 + contrast;
+  final offset = 255 * brightness + 128 * (1 - c);
+  return ColorFilter.matrix(<double>[
+    (sr + sat) * c, sg * c, sb * c, 0, offset,
+    sr * c, (sg + sat) * c, sb * c, 0, offset,
+    sr * c, sg * c, (sb + sat) * c, 0, offset,
+    0, 0, 0, 1, 0,
+  ]);
 }
 
 ColorFilter _imageFilter(String name) {
