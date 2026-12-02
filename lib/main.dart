@@ -731,6 +731,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   Future<void> exportSvg() async {
     try {
       final elements = <String>[];
+      final definitions = <String>[];
       for (final layer in layers.where((item) => item.visible)) {
         final x = (layer.x * 1080).round();
         final y = (layer.y * 1080).round();
@@ -742,29 +743,81 @@ class _StudioHomePageState extends State<StudioHomePage> {
               layer.textAlign == TextAlign.right ? 'end' : 'middle';
           final weight = layer.bold ? '700' : '400';
           final italic = layer.italic ? 'italic' : 'normal';
-          elements.add('<g transform="$transform" opacity="$opacity"><text x="0" y="0" text-anchor="$anchor" font-family="${_xml(layer.fontFamily)}" font-size="${layer.fontSize}" font-weight="$weight" font-style="$italic" letter-spacing="${layer.letterSpacing}" fill="#${layer.color.value.toRadixString(16).substring(2)}">${_xml(layer.text)}</text></g>');
+          final displayText = layer.uppercase ? layer.text.toUpperCase() : layer.text;
+          final lines = displayText.split('\n');
+          final longestLine = lines.fold<int>(0, (value, line) => math.max(value, line.length));
+          final estimatedWidth = longestLine * layer.fontSize * .62;
+          final backgroundX = anchor == 'start' ? -layer.backgroundPadding :
+              anchor == 'middle' ? -estimatedWidth / 2 - layer.backgroundPadding :
+              -estimatedWidth - layer.backgroundPadding;
+          final textBackground = layer.backgroundEnabled
+              ? '<rect x="$backgroundX" y="${-layer.fontSize * .88 - layer.backgroundPadding}" width="${estimatedWidth + layer.backgroundPadding * 2}" height="${lines.length * layer.fontSize * 1.2 + layer.backgroundPadding * 2}" rx="${layer.backgroundRadius}" fill="#${layer.textBackgroundColor.value.toRadixString(16).substring(2)}"/>'
+              : '';
+          String fill = '#${layer.color.value.toRadixString(16).substring(2)}';
+          if (layer.gradientEnabled) {
+            final gradientId = 'text-gradient-${layer.id}';
+            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#${layer.gradientStart.value.toRadixString(16).substring(2)}"/><stop offset="1" stop-color="#${layer.gradientEnd.value.toRadixString(16).substring(2)}"/></linearGradient>');
+            fill = 'url(#$gradientId)';
+          }
+          final stroke = layer.outlineWidth > 0
+              ? '#${layer.outlineColor.value.toRadixString(16).substring(2)}' : 'none';
+          final shadowId = 'text-shadow-${layer.id}';
+          final filter = layer.shadowEnabled
+              ? ' filter="url(#$shadowId)"' : '';
+          if (layer.shadowEnabled) {
+            definitions.add('<filter id="$shadowId" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="3" dy="3" stdDeviation="${layer.shadowBlur / 2}" flood-color="#000000" flood-opacity=".6"/></filter>');
+          }
+          final tspans = lines.asMap().entries.map((entry) =>
+            '<tspan x="0" dy="${entry.key == 0 ? 0 : layer.fontSize * 1.2}">${_xml(entry.value)}</tspan>'
+          ).join();
+          elements.add('<g transform="$transform" opacity="$opacity">$textBackground<text x="0" y="0" text-anchor="$anchor" font-family="${_xml(layer.fontFamily)}" font-size="${layer.fontSize}" font-weight="$weight" font-style="$italic" letter-spacing="${layer.letterSpacing}" fill="$fill" stroke="$stroke" stroke-width="${layer.outlineWidth}" paint-order="stroke fill"$filter>$tspans</text></g>');
         } else if (layer.kind == LayerKind.image && layer.imageData != null) {
-          elements.add('<g transform="$transform" opacity="$opacity"><image x="0" y="0" width="160" height="160" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,${layer.imageData}"/></g>');
+          final imageBytes = base64Decode(layer.imageData!);
+          final isJpeg = imageBytes.length >= 3 && imageBytes[0] == 0xFF &&
+              imageBytes[1] == 0xD8 && imageBytes[2] == 0xFF;
+          final isWebp = imageBytes.length >= 12 &&
+              String.fromCharCodes(imageBytes.sublist(0, 4)) == 'RIFF' &&
+              String.fromCharCodes(imageBytes.sublist(8, 12)) == 'WEBP';
+          final mime = isJpeg ? 'image/jpeg' : isWebp ? 'image/webp' : 'image/png';
+          elements.add('<g transform="$transform" opacity="$opacity"><image x="0" y="0" width="160" height="160" preserveAspectRatio="xMidYMid meet" href="data:$mime;base64,${layer.imageData}"/></g>');
         } else if (layer.kind == LayerKind.shape) {
           final fill = '#${layer.color.value.toRadixString(16).substring(2)}';
-          final stroke = layer.shapeStrokeWidth > 0 ? '#${layer.shapeStrokeColor.value.toRadixString(16).substring(2)}' : 'none';
+          final stroke = layer.shapeStrokeWidth > 0
+              ? '#${layer.shapeStrokeColor.value.toRadixString(16).substring(2)}' : 'none';
           String shape;
           switch (layer.shapeType) {
-            case 'Circle': shape = '<circle cx="56" cy="56" r="51" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>'; break;
-            case 'Triangle': shape = '<polygon points="56,4 108,108 4,108" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>'; break;
-            case 'Star': shape = '<polygon points="56,2 69,39 108,40 77,64 88,105 56,81 24,105 35,64 4,40 43,39" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>'; break;
-            default: shape = '<rect x="4" y="4" width="104" height="104" rx="4" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>';
+            case 'Circle':
+              shape = '<circle cx="56" cy="56" r="51" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>';
+              break;
+            case 'Triangle':
+              shape = '<polygon points="56,4 108,108 4,108" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>';
+              break;
+            case 'Star':
+              shape = '<polygon points="56,2 69,39 108,40 77,64 88,105 56,81 24,105 35,64 4,40 43,39" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>';
+              break;
+            case 'Polygon':
+              shape = '<polygon points="56,4 105,30 105,82 56,108 7,82 7,30" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>';
+              break;
+            default:
+              shape = '<rect x="4" y="4" width="104" height="104" rx="4" fill="$fill" stroke="$stroke" stroke-width="${layer.shapeStrokeWidth}"/>';
           }
           elements.add('<g transform="$transform" opacity="$opacity">$shape</g>');
         }
       }
-      final background = '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${canvasBackgroundColors.first.value.toRadixString(16).substring(2)}"/><stop offset="1" stop-color="#${canvasBackgroundColors.last.value.toRadixString(16).substring(2)}"/></linearGradient></defs><rect width="1080" height="1080" fill="url(#bg)"/>';
-      final svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1080" viewBox="0 0 1080 1080">$background${elements.join()}</svg>';
+      final background = '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${canvasBackgroundColors.first.value.toRadixString(16).substring(2)}"/><stop offset="1" stop-color="#${canvasBackgroundColors.last.value.toRadixString(16).substring(2)}"/></linearGradient>';
+      final defs = '<defs>$background${definitions.join()}</defs>';
+      final svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1080" viewBox="0 0 1080 1080">$defs<rect width="1080" height="1080" fill="url(#bg)"/> ${elements.join()}</svg>';
       final path = await FilePicker.platform.saveFile(
-        dialogTitle: 'Export editable SVG', fileName: 'design_studio.svg',
-        type: FileType.custom, allowedExtensions: ['svg'], bytes: utf8.encode(svg));
+        dialogTitle: 'Export editable SVG',
+        fileName: 'design_studio.svg',
+        type: FileType.custom,
+        allowedExtensions: ['svg'],
+        bytes: utf8.encode(svg),
+      );
       if (path != null) toast('SVG exported successfully.');
-    } catch (error) { toast('SVG export failed: $error'); }
+    } catch (error) {
+      toast('SVG export failed: $error');
+    }
   }
 
   void editText() {
