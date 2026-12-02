@@ -232,11 +232,18 @@ class _StudioHomePageState extends State<StudioHomePage> {
   }
 
   void deleteLayer(int id) {
+    final index = layers.indexWhere((item) => item.id == id);
+    if (index < 0) return;
+    if (layers[index].locked) {
+      toast('Unlock this layer before deleting it.');
+      return;
+    }
     _recordHistory();
     setState(() {
-      layers.removeWhere((item) => item.id == id);
-      selectedId = layers.isEmpty ? -1 : layers.first.id;
+      layers.removeAt(index);
+      selectedId = layers.isEmpty ? -1 : layers[math.min(index, layers.length - 1)].id;
     });
+    toast('Object deleted. Use Undo to restore it.');
   }
 
   void duplicateLayer(int id) {
@@ -935,6 +942,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         onText: openTextTool,
         onMore: () => showOptions('More tools', ['Open projects', 'Rotate left', 'Rotate right', 'Scale up', 'Scale down', 'Canvas size', 'Export settings', 'Preferences']),
         onUndo: undo,
+        onDelete: selected == null ? null : () => deleteLayer(selectedId),
         onZoom: () => setState(() => zoom = zoom >= 1.5 ? .75 : zoom + .25),
         onGrid: () => setState(() => grid = !grid),
         onLayers: showLayers,
@@ -953,9 +961,10 @@ class _StudioHomePageState extends State<StudioHomePage> {
 
 class _TopToolbar extends StatelessWidget {
   const _TopToolbar({required this.onAdd, required this.onSave, required this.onShare,
-    required this.onText, required this.onMore, required this.onUndo, required this.onZoom,
+    required this.onText, required this.onMore, required this.onUndo, required this.onDelete, required this.onZoom,
     required this.onGrid, required this.onLayers});
   final VoidCallback onAdd, onSave, onShare, onText, onMore, onUndo, onZoom, onGrid, onLayers;
+  final VoidCallback? onDelete;
 
   double get compactWidth => 36;
 
@@ -999,6 +1008,13 @@ class _TopToolbar extends StatelessWidget {
         ],
       )),
       _toolButton(tooltip: 'Undo', icon: Icons.undo_rounded, onPressed: onUndo),
+      IconButton(
+        tooltip: 'Delete selected object',
+        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints.tightFor(width: 36, height: 42),
+        onPressed: onDelete,
+        icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF8066), size: 19),
+      ),
       _toolButton(tooltip: 'Add object', icon: Icons.add_rounded, onPressed: onAdd),
       _toolButton(tooltip: 'Save project', icon: Icons.save_outlined, onPressed: onSave),
       const SizedBox(width: 3),
