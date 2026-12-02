@@ -892,8 +892,8 @@ class _CanvasLayer extends StatelessWidget {
         onPanUpdate: (details) => onMove(details.delta),
         child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
           child: Transform.rotate(angle: layer.rotation,
-            child: Transform.scale(scale: layer.scale, child: Transform(
-              alignment: Alignment.center, transform: Matrix4.diagonal3Values(layer.flipHorizontal ? -1 : 1, 1, 1), child: content))))));
+            child: Transform.scale(scale: layer.scale, child: Transform.scale(
+              scaleX: layer.flipHorizontal ? -1 : 1, child: content))))));
   }
 }
 
