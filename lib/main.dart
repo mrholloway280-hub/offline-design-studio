@@ -1,581 +1,376 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Color(0xFF3478DF),
+    statusBarIconBrightness: Brightness.light,
+    systemNavigationBarColor: Colors.black,
+    systemNavigationBarIconBrightness: Brightness.light,
+  ));
   runApp(const DesignStudioApp());
 }
 
+const studioBlue = Color(0xFF3478DF);
+const studioDark = Color(0xFF202020);
+
 class DesignStudioApp extends StatelessWidget {
   const DesignStudioApp({super.key});
-
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Design Studio',
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF101114),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF9B8CFF),
-          brightness: Brightness.dark,
-          surface: const Color(0xFF191A20),
-        ),
-      ),
-      home: const StudioHomePage(),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Design Studio',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(useMaterial3: true, brightness: Brightness.dark,
+      scaffoldBackgroundColor: studioDark,
+      colorScheme: ColorScheme.fromSeed(seedColor: studioBlue, brightness: Brightness.dark)),
+    home: const StudioHomePage(),
+  );
+}
+
+enum LayerKind { text, shape, image }
+class DesignLayer {
+  DesignLayer(this.id, this.name, this.kind, {this.text = ''});
+  final int id;
+  String name;
+  final LayerKind kind;
+  String text;
+  bool visible = true;
+  bool locked = false;
 }
 
 class StudioHomePage extends StatefulWidget {
   const StudioHomePage({super.key});
-
   @override
   State<StudioHomePage> createState() => _StudioHomePageState();
 }
 
 class _StudioHomePageState extends State<StudioHomePage> {
-  final List<DesignLayer> _layers = [
-    DesignLayer(id: 1, name: 'Headline', kind: LayerKind.text),
-    DesignLayer(id: 2, name: 'Background shape', kind: LayerKind.shape),
+  final List<DesignLayer> layers = [
+    DesignLayer(1, 'Headline', LayerKind.text, text: 'YOUR DESIGN\nSTARTS HERE'),
   ];
-  int _selectedId = 1;
-  int _nextId = 3;
-  int _historyCount = 0;
+  int selectedId = 1;
+  int nextId = 2;
+  int activeTab = 0;
+  bool grid = false;
+  double zoom = 1;
+  String preset = 'Default';
 
-  DesignLayer? get _selectedLayer {
-    for (final layer in _layers) {
-      if (layer.id == _selectedId) return layer;
+  DesignLayer? get selected {
+    for (final item in layers) {
+      if (item.id == selectedId) return item;
     }
     return null;
   }
 
-  void _addLayer(LayerKind kind) {
+  void toast(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(message), behavior: SnackBarBehavior.floating));
+  }
+
+  void add(LayerKind kind) {
     setState(() {
-      final layer = DesignLayer(
-        id: _nextId++,
-        name: kind == LayerKind.text ? 'New text' : 'New shape',
-        kind: kind,
-      );
-      _layers.insert(0, layer);
-      _selectedId = layer.id;
-      _historyCount++;
+      final label = kind == LayerKind.text ? 'New text' :
+          kind == LayerKind.shape ? 'New shape' : 'Image placeholder';
+      final item = DesignLayer(nextId++, label, kind,
+        text: kind == LayerKind.text ? 'DOUBLE TAP TO EDIT' : '');
+      layers.insert(0, item);
+      selectedId = item.id;
     });
   }
 
-  void _deleteSelected() {
-    if (_selectedLayer == null) return;
-    setState(() {
-      _layers.removeWhere((layer) => layer.id == _selectedId);
-      _selectedId = _layers.isEmpty ? -1 : _layers.first.id;
-      _historyCount++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 850;
-        return Scaffold(
-          body: SafeArea(
-            child: Column(
-              children: [
-                _TopBar(
-                  onAddText: () => _addLayer(LayerKind.text),
-                  onAddShape: () => _addLayer(LayerKind.shape),
-                ),
-                Expanded(
-                  child: isWide
-                      ? Row(
-                          children: [
-                            _ToolRail(
-                              onAddText: () => _addLayer(LayerKind.text),
-                              onAddShape: () => _addLayer(LayerKind.shape),
-                            ),
-                            Expanded(
-                              child: _Workspace(
-                                selectedLayer: _selectedLayer,
-                                historyCount: _historyCount,
-                                onDelete: _deleteSelected,
-                              ),
-                            ),
-                            SizedBox(
-                              width: 250,
-                              child: _LayersPanel(
-                                layers: _layers,
-                                selectedId: _selectedId,
-                                onSelect: (id) =>
-                                    setState(() => _selectedId = id),
-                              ),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          children: [
-                            Expanded(
-                              child: _Workspace(
-                                selectedLayer: _selectedLayer,
-                                historyCount: _historyCount,
-                                onDelete: _deleteSelected,
-                              ),
-                            ),
-                            SizedBox(
-                              height: 190,
-                              child: _LayersPanel(
-                                layers: _layers,
-                                selectedId: _selectedId,
-                                onSelect: (id) =>
-                                    setState(() => _selectedId = id),
-                              ),
-                            ),
-                            _MobileTools(
-                              onAddText: () => _addLayer(LayerKind.text),
-                              onAddShape: () => _addLayer(LayerKind.shape),
-                              onDelete: _deleteSelected,
-                            ),
-                          ],
-                        ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.onAddText, required this.onAddShape});
-  final VoidCallback onAddText;
-  final VoidCallback onAddShape;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 62,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
-        color: Color(0xFF191A20),
-        border: Border(bottom: BorderSide(color: Color(0xFF292A32))),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: const Color(0xFF9B8CFF).withValues(alpha: .16),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(Icons.auto_awesome, color: Color(0xFFB8AEFF)),
-          ),
-          const SizedBox(width: 10),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('DESIGN STUDIO',
-                  style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                      fontSize: 12)),
-              Text('Untitled project',
-                  style: TextStyle(color: Colors.white54, fontSize: 11)),
-            ],
-          ),
-          const Spacer(),
-          IconButton(
-              tooltip: 'Add text', onPressed: onAddText, icon: const Icon(Icons.title)),
-          IconButton(
-              tooltip: 'Add shape',
-              onPressed: onAddShape,
-              icon: const Icon(Icons.crop_square)),
-          const SizedBox(width: 4),
-          FilledButton.tonalIcon(
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                  content: Text('Export workflow is planned for a later build.')),
-            ),
-            icon: const Icon(Icons.ios_share, size: 17),
-            label: const Text('Export'),
-          ),
-        ],
+  void editText() {
+    final controller = TextEditingController(
+      text: selected != null && selected!.kind == LayerKind.text ? selected!.text : '');
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true,
+      backgroundColor: const Color(0xFF191A20),
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(sheetContext).viewInsets.bottom + 20),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _SheetTitle('Text editor'),
+          TextField(controller: controller, maxLines: 3,
+            decoration: const InputDecoration(hintText: 'Type your design text', border: OutlineInputBorder())),
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, children: [
+            ActionChip(avatar: const Icon(Icons.format_bold), label: const Text('Bold'), onPressed: () => toast('Typography controls are being expanded.')),
+            ActionChip(avatar: const Icon(Icons.palette_outlined), label: const Text('Colour'), onPressed: () => toast('Text colour controls are coming next.')),
+            ActionChip(avatar: const Icon(Icons.font_download_outlined), label: const Text('Font'), onPressed: () => toast('Font library is planned for the typography phase.')),
+          ]),
+          const SizedBox(height: 12),
+          SizedBox(width: double.infinity, child: FilledButton(
+            onPressed: () {
+              if (selected == null || selected!.kind != LayerKind.text) add(LayerKind.text);
+              setState(() { selected!.text = controller.text; });
+              Navigator.pop(sheetContext);
+            }, child: const Text('Apply text'))),
+        ]),
       ),
     );
   }
-}
 
-class _ToolRail extends StatelessWidget {
-  const _ToolRail({required this.onAddText, required this.onAddShape});
-  final VoidCallback onAddText;
-  final VoidCallback onAddShape;
+  void showLayers() {
+    showModalBottomSheet<void>(context: context, isScrollControlled: true,
+      backgroundColor: const Color(0xFF191A20),
+      builder: (sheetContext) => SafeArea(child: SizedBox(height: 390, child: Column(children: [
+        _SheetTitle('Layers'),
+        Expanded(child: ListView.builder(itemCount: layers.length, itemBuilder: (context, index) {
+          final layer = layers[index];
+          return ListTile(
+            selected: layer.id == selectedId,
+            leading: Icon(layer.kind == LayerKind.text ? Icons.title :
+              layer.kind == LayerKind.shape ? Icons.crop_square : Icons.image_outlined),
+            title: Text(layer.name),
+            subtitle: Text(layer.kind.name.toUpperCase()),
+            trailing: Wrap(spacing: 0, children: [
+              IconButton(onPressed: () => setState(() => layer.visible = !layer.visible),
+                icon: Icon(layer.visible ? Icons.visibility : Icons.visibility_off)),
+              IconButton(onPressed: () => setState(() => layer.locked = !layer.locked),
+                icon: Icon(layer.locked ? Icons.lock : Icons.lock_open)),
+            ]),
+            onTap: () { setState(() => selectedId = layer.id); Navigator.pop(sheetContext); },
+          );
+        })),
+      ]))),
+    );
+  }
+
+  void showAddMenu() {
+    showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF191A20),
+      builder: (sheetContext) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        _SheetTitle('Add to canvas'),
+        _MenuItem(Icons.title, 'Text', () { Navigator.pop(sheetContext); add(LayerKind.text); editText(); }),
+        _MenuItem(Icons.crop_square, 'Shape', () { Navigator.pop(sheetContext); add(LayerKind.shape); }),
+        _MenuItem(Icons.image_outlined, 'Image', () { Navigator.pop(sheetContext); add(LayerKind.image); toast('Image import will be connected in the asset manager phase.'); }),
+      ])));
+  }
+
+  void showOptions(String title, List<String> options) {
+    showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF191A20),
+      builder: (sheetContext) => SafeArea(child: SizedBox(height: 250, child: Column(children: [
+        _SheetTitle(title),
+        Expanded(child: ListView(scrollDirection: Axis.horizontal, children: options.map((option) =>
+          GestureDetector(onTap: () {
+            if (title == 'Design presets') setState(() => preset = option);
+            Navigator.pop(sheetContext);
+          }, child: Container(width: 118, margin: const EdgeInsets.all(8),
+            decoration: BoxDecoration(gradient: LinearGradient(colors: _colors(option)), borderRadius: BorderRadius.circular(7)),
+            alignment: Alignment.center, child: Text(option, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w300)),
+          ))).toList())),
+      ]))));
+  }
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: 68,
-        decoration: const BoxDecoration(
-          color: Color(0xFF191A20),
-          border: Border(right: BorderSide(color: Color(0xFF292A32))),
-        ),
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-            _RailButton(
-                icon: Icons.near_me_outlined,
-                label: 'Select',
-                selected: true,
-                onTap: () {}),
-            _RailButton(icon: Icons.title, label: 'Text', onTap: onAddText),
-            _RailButton(
-                icon: Icons.shapes_outlined,
-                label: 'Shapes',
-                onTap: onAddShape),
-            _RailButton(
-                icon: Icons.image_outlined, label: 'Images', onTap: () {}),
-            _RailButton(
-                icon: Icons.palette_outlined, label: 'Colors', onTap: () {}),
-          ],
-        ),
-      );
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, size) {
+    final desktop = size.maxWidth >= 850;
+    return Scaffold(backgroundColor: studioDark, body: SafeArea(child: Column(children: [
+      _TopToolbar(
+        onAdd: showAddMenu,
+        onSave: () => toast('Local project saving is in the next development phase.'),
+        onShare: () => toast('Export and sharing are being developed.'),
+        onText: editText,
+        onMore: () => showOptions('More tools', ['Canvas size', 'Resize', 'Export settings', 'Preferences']),
+        onUndo: () => toast('Undo and redo history is planned for the editing engine.'),
+        onZoom: () => setState(() => zoom = zoom >= 1.5 ? .75 : zoom + .25),
+        onGrid: () => setState(() => grid = !grid),
+        onLayers: showLayers,
+      ),
+      Expanded(child: desktop
+        ? Row(children: [
+            SizedBox(width: 68, child: _DesktopTools(onText: editText, onShape: () => add(LayerKind.shape))),
+            Expanded(child: _CanvasArea(layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id))),
+            SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
+          ])
+        : _CanvasArea(layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id))),
+      if (!desktop) _PresetTray(preset: preset,
+        onPreset: (value) => setState(() => preset = value),
+        onProjects: () => toast('Saved projects will appear here when local project storage is connected.')),
+      if (!desktop) _BottomBar(active: activeTab, onTap: (index) {
+        setState(() => activeTab = index);
+        if (index == 0) showOptions('Design presets', ['Default', 'Thin', 'Bold', 'Neon', 'Editorial']);
+        if (index == 1) editText();
+        if (index == 2) showOptions('Shapes', ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon']);
+        if (index == 3) showLayers();
+        if (index == 4) showOptions('Effects', ['Shadow', 'Glow', 'Blur', 'Stroke', 'Gradient']);
+      }),
+    ])));
+  });
 }
 
-class _RailButton extends StatelessWidget {
-  const _RailButton(
-      {required this.icon,
-      required this.label,
-      required this.onTap,
-      this.selected = false});
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+class _TopToolbar extends StatelessWidget {
+  const _TopToolbar({required this.onAdd, required this.onSave, required this.onShare,
+    required this.onText, required this.onMore, required this.onUndo, required this.onZoom,
+    required this.onGrid, required this.onLayers});
+  final VoidCallback onAdd, onSave, onShare, onText, onMore, onUndo, onZoom, onGrid, onLayers;
+  Widget _button(IconData icon, String tip, VoidCallback action) =>
+    Expanded(child: IconButton(tooltip: tip, onPressed: action,
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      icon: Icon(icon, color: Colors.white, size: 27)));
+  @override
+  Widget build(BuildContext context) => Container(color: studioBlue, child: Column(children: [
+    Row(children: [
+      _button(Icons.add, 'Add', onAdd),
+      _button(Icons.save, 'Save', onSave),
+      _button(Icons.share, 'Share', onShare),
+      _button(Icons.format_quote, 'Text', onText),
+      _button(Icons.more_vert, 'More', onMore),
+    ]),
+    Row(children: [
+      const Expanded(child: Padding(padding: EdgeInsets.only(left: 14),
+        child: Text('DESIGN STUDIO', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, fontStyle: FontStyle.italic)))),
+      _button(Icons.undo, 'Undo', onUndo),
+      _button(Icons.zoom_in, 'Zoom', onZoom),
+      _button(Icons.grid_on, 'Grid', onGrid),
+      _button(Icons.layers, 'Layers', onLayers),
+    ]),
+  ]));
+}
+
+class _CanvasArea extends StatelessWidget {
+  const _CanvasArea({required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.onSelect});
+  final List<DesignLayer> layers;
+  final int selectedId;
+  final double zoom;
+  final bool grid;
+  final ValueChanged<int> onSelect;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
+    final side = (constraints.maxWidth - 16).clamp(120.0, constraints.maxHeight - 28);
+    final visible = layers.where((item) => item.visible).toList();
+    return Container(color: studioDark, child: Stack(children: [
+      Center(child: Transform.scale(scale: zoom, child: Container(
+        width: side, height: side, clipBehavior: Clip.hardEdge,
+        decoration: const BoxDecoration(color: Colors.white),
+        child: Stack(children: [
+          if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
+          ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, onTap: () => onSelect(layer.id))),
+        ]),
+      ))),
+      Positioned(left: 12, bottom: 8, child: Text('1080 × 1080 px  •  ' + (zoom * 100).round().toString() + '%',
+        style: const TextStyle(color: Colors.white54, fontSize: 11))),
+    ]));
+  });
+}
+
+class _CanvasLayer extends StatelessWidget {
+  const _CanvasLayer({required this.layer, required this.selected, required this.onTap});
+  final DesignLayer layer;
   final bool selected;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Container(
-            width: 54,
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              color: selected
-                  ? const Color(0xFF9B8CFF).withValues(alpha: .15)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              children: [
-                Icon(icon,
-                    color: selected
-                        ? const Color(0xFFB8AEFF)
-                        : Colors.white70,
-                    size: 21),
-                const SizedBox(height: 5),
-                Text(label,
-                    style: TextStyle(
-                        fontSize: 9,
-                        color: selected
-                            ? const Color(0xFFB8AEFF)
-                            : Colors.white54)),
-              ],
-            ),
-          ),
-        ),
-      );
-}
-
-class _Workspace extends StatelessWidget {
-  const _Workspace(
-      {required this.selectedLayer,
-      required this.onDelete,
-      required this.historyCount});
-  final DesignLayer? selectedLayer;
-  final VoidCallback onDelete;
-  final int historyCount;
-
+  final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: const Color(0xFF101114),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            child: Row(
-              children: [
-                const Text('CANVAS',
-                    style: TextStyle(
-                        fontSize: 10,
-                        letterSpacing: 1.4,
-                        color: Colors.white54,
-                        fontWeight: FontWeight.bold)),
-                const Spacer(),
-                const Text('1080 × 1080 px',
-                    style: TextStyle(fontSize: 11, color: Colors.white38)),
-                const SizedBox(width: 12),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: 'Delete selected layer',
-                  onPressed: selectedLayer == null ? null : onDelete,
-                  icon: const Icon(Icons.delete_outline, size: 18),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Container(
-                  margin: const EdgeInsets.all(16),
-                  clipBehavior: Clip.hardEdge,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF4F0E8),
-                    borderRadius: BorderRadius.circular(3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black54,
-                          blurRadius: 35,
-                          offset: Offset(0, 18))
-                    ],
-                  ),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        right: -45,
-                        top: -50,
-                        child: Container(
-                          width: 210,
-                          height: 210,
-                          decoration: const BoxDecoration(
-                              color: Color(0xFFFFC857), shape: BoxShape.circle),
-                        ),
-                      ),
-                      const Positioned(
-                        left: 28,
-                        top: 30,
-                        child: SizedBox(
-                          width: 44,
-                          height: 5,
-                          child: ColoredBox(color: Color(0xFF262626)),
-                        ),
-                      ),
-                      Positioned(
-                        left: 28,
-                        right: 28,
-                        bottom: 42,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              selectedLayer?.kind == LayerKind.text
-                                  ? 'MAKE\nIT MATTER.'
-                                  : 'YOUR NEXT\nBIG IDEA.',
-                              style: const TextStyle(
-                                color: Color(0xFF202020),
-                                fontSize: 42,
-                                height: .98,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -2.4,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            Container(
-                                width: 42,
-                                height: 4,
-                                color: const Color(0xFFEA5B42)),
-                            const SizedBox(height: 10),
-                            const Text('A canvas for ideas without limits.',
-                                style: TextStyle(
-                                    color: Color(0xFF55514B), fontSize: 11)),
-                          ],
-                        ),
-                      ),
-                      Positioned(
-                        right: 24,
-                        bottom: 24,
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                                color: const Color(0xFF242424), width: 1.5),
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                          child: const Icon(Icons.north_east,
-                              color: Color(0xFF242424), size: 18),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-            child: Row(
-              children: [
-                Text('Selected: \${selectedLayer?.name ?? 'None'}',
-                    style: const TextStyle(
-                        color: Colors.white54, fontSize: 11)),
-                const Spacer(),
-                Text('History $historyCount',
-                    style:
-                        const TextStyle(color: Colors.white38, fontSize: 11)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+    if (layer.kind == LayerKind.shape) return Positioned(top: 42, right: 32, child: GestureDetector(onTap: onTap,
+      child: Container(width: 100, height: 100, decoration: BoxDecoration(color: const Color(0xFF3478DF),
+        border: selected ? Border.all(color: Colors.deepOrange, width: 2) : null))));
+    if (layer.kind == LayerKind.image) return Positioned(left: 25, top: 25, child: GestureDetector(onTap: onTap,
+      child: Container(width: 120, height: 90, color: const Color(0xFFE7E7E7),
+        child: const Icon(Icons.add_photo_alternate_outlined, color: Colors.black45, size: 38))));
+    return Positioned(left: 22, right: 22, bottom: 40, child: GestureDetector(onTap: onTap,
+      child: Container(padding: const EdgeInsets.all(5),
+        decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 1.5)) : null,
+        child: Text(layer.text, style: const TextStyle(color: Color(0xFF222222), fontSize: 30, height: 1, fontWeight: FontWeight.w800)))));
   }
 }
 
-class _LayersPanel extends StatelessWidget {
-  const _LayersPanel(
-      {required this.layers,
-      required this.selectedId,
-      required this.onSelect});
+class _PresetTray extends StatelessWidget {
+  const _PresetTray({required this.preset, required this.onPreset, required this.onProjects});
+  final String preset;
+  final ValueChanged<String> onPreset;
+  final VoidCallback onProjects;
+  @override
+  Widget build(BuildContext context) => Container(height: 112, color: const Color(0xFFF5F5F5), child: Row(children: [
+    SizedBox(width: 92, child: InkWell(onTap: onProjects, child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      Icon(Icons.folder_open, size: 38, color: Colors.black54), SizedBox(height: 5),
+      Text('my projects', style: TextStyle(color: Colors.black54, fontSize: 12)),
+    ]))),
+    Container(width: 1, height: 76, color: Colors.black12),
+    Expanded(child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      children: ['Default', 'THIN', 'THIN 2', 'Bold', 'Neon'].map((name) => GestureDetector(onTap: () => onPreset(name),
+        child: Container(width: 104, margin: const EdgeInsets.symmetric(horizontal: 5),
+          decoration: BoxDecoration(gradient: LinearGradient(colors: _colors(name)),
+            border: Border.all(color: preset == name ? studioBlue : Colors.black12, width: preset == name ? 2 : 1)),
+          alignment: Alignment.center, child: Text(name, style: const TextStyle(color: Colors.white70, fontSize: 24, fontWeight: FontWeight.w200))))).toList())),
+  ]));
+}
+
+List<Color> _colors(String name) {
+  if (name == 'Default') return const [Color(0xFF416B60), Color(0xFFB2B77C)];
+  if (name.toLowerCase().contains('thin')) return const [Color(0xFF9BA5AA), Color(0xFF202A35)];
+  if (name == 'Bold') return const [Color(0xFFCE5A3D), Color(0xFF5C202B)];
+  if (name == 'Neon') return const [Color(0xFF1C235B), Color(0xFF742FA0)];
+  return const [Color(0xFF344A5C), Color(0xFF121C2B)];
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.active, required this.onTap});
+  final int active;
+  final ValueChanged<int> onTap;
+  static const icons = [Icons.palette_outlined, Icons.text_fields, Icons.hexagon_outlined, Icons.layers_outlined, Icons.auto_awesome];
+  static const labels = ['Design', 'Text', 'Shapes', 'Objects', 'Effects'];
+  @override
+  Widget build(BuildContext context) => Container(height: 62, color: const Color(0xFFFAFAFA),
+    child: Row(children: List.generate(5, (i) => Expanded(child: InkWell(onTap: () => onTap(i),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(icons[i], size: 28, color: active == i ? studioBlue : Colors.black26),
+        const SizedBox(height: 2),
+        Text(labels[i], style: TextStyle(fontSize: 9, color: active == i ? studioBlue : Colors.black38)),
+      ]))))));
+}
+
+class _DesktopTools extends StatelessWidget {
+  const _DesktopTools({required this.onText, required this.onShape});
+  final VoidCallback onText, onShape;
+  @override
+  Widget build(BuildContext context) => Container(color: const Color(0xFF191A20), child: Column(children: [
+    IconButton(onPressed: onText, icon: const Icon(Icons.title)),
+    IconButton(onPressed: onShape, icon: const Icon(Icons.crop_square)),
+    const IconButton(onPressed: null, icon: Icon(Icons.image_outlined)),
+  ]));
+}
+
+class _DesktopLayers extends StatelessWidget {
+  const _DesktopLayers({required this.layers, required this.selectedId, required this.onSelect});
   final List<DesignLayer> layers;
   final int selectedId;
   final ValueChanged<int> onSelect;
-
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF191A20),
-        border: Border(left: BorderSide(color: Color(0xFF292A32))),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 14, 16, 10),
-            child: Row(
-              children: [
-                Icon(Icons.layers_outlined, size: 16, color: Colors.white70),
-                SizedBox(width: 8),
-                Text('LAYERS',
-                    style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.3)),
-              ],
-            ),
-          ),
-          const Divider(height: 1, color: Color(0xFF292A32)),
-          Expanded(
-            child: layers.isEmpty
-                ? const Center(
-                    child: Text('No layers yet',
-                        style: TextStyle(color: Colors.white38, fontSize: 12)))
-                : ListView.builder(
-                    itemCount: layers.length,
-                    itemBuilder: (context, index) {
-                      final layer = layers[index];
-                      final selected = layer.id == selectedId;
-                      return ListTile(
-                        dense: true,
-                        selected: selected,
-                        selectedTileColor:
-                            const Color(0xFF9B8CFF).withValues(alpha: .12),
-                        leading: Icon(
-                            layer.kind == LayerKind.text
-                                ? Icons.title
-                                : Icons.crop_square,
-                            size: 18,
-                            color: selected
-                                ? const Color(0xFFB8AEFF)
-                                : Colors.white54),
-                        title: Text(layer.name,
-                            style: TextStyle(
-                                fontSize: 12,
-                                color: selected ? Colors.white : Colors.white70)),
-                        trailing: const Icon(Icons.visibility_outlined,
-                            size: 16, color: Colors.white38),
-                        onTap: () => onSelect(layer.id),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(color: const Color(0xFF191A20), child: Column(children: [
+    const ListTile(title: Text('LAYERS')),
+    Expanded(child: ListView(children: layers.map((item) => ListTile(selected: item.id == selectedId,
+      title: Text(item.name), onTap: () => onSelect(item.id))).toList())),
+  ]));
 }
 
-class _MobileTools extends StatelessWidget {
-  const _MobileTools(
-      {required this.onAddText,
-      required this.onAddShape,
-      required this.onDelete});
-  final VoidCallback onAddText;
-  final VoidCallback onAddShape;
-  final VoidCallback onDelete;
-
+class _SheetTitle extends StatelessWidget {
+  const _SheetTitle(this.title);
+  final String title;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: const BoxDecoration(
-          color: Color(0xFF191A20),
-          border: Border(top: BorderSide(color: Color(0xFF292A32))),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            _MobileTool(icon: Icons.title, label: 'Text', onTap: onAddText),
-            _MobileTool(
-                icon: Icons.crop_square, label: 'Shape', onTap: onAddShape),
-            _MobileTool(
-                icon: Icons.delete_outline, label: 'Delete', onTap: onDelete),
-            const _MobileTool(icon: Icons.tune, label: 'Edit', onTap: null),
-            const _MobileTool(
-                icon: Icons.image_outlined, label: 'Image', onTap: null),
-          ],
-        ),
-      );
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.all(16), child: Row(children: [
+    Expanded(child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+    IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
+  ]));
 }
 
-class _MobileTool extends StatelessWidget {
-  const _MobileTool(
-      {required this.icon, required this.label, required this.onTap});
+class _MenuItem extends StatelessWidget {
+  const _MenuItem(this.icon, this.label, this.onTap);
   final IconData icon;
   final String label;
-  final VoidCallback? onTap;
-
+  final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon,
-                  size: 20,
-                  color: onTap == null ? Colors.white30 : Colors.white70),
-              const SizedBox(height: 3),
-              Text(label,
-                  style:
-                      const TextStyle(fontSize: 9, color: Colors.white54)),
-            ],
-          ),
-        ),
-      );
+  Widget build(BuildContext context) => ListTile(leading: Icon(icon), title: Text(label), onTap: onTap);
 }
 
-enum LayerKind { text, shape }
-
-class DesignLayer {
-  const DesignLayer(
-      {required this.id, required this.name, required this.kind});
-  final int id;
-  final String name;
-  final LayerKind kind;
+class _GridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Colors.black12..strokeWidth = .5;
+    for (double x = 0; x < size.width; x += 24) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    for (double y = 0; y < size.height; y += 24) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
