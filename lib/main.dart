@@ -1013,7 +1013,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
             actionChip('Select multiple', Icons.library_add_check, () => toast('Long-press layer cards to add or remove them from the selection.')),
             if (selectedIds.length > 1 && groupedIds.isEmpty) actionChip('Group selected', Icons.group_work, groupSelected),
             if (groupedIds.isNotEmpty) actionChip('Ungroup', Icons.workspaces_outline, ungroupSelected),
-            if (selectedIds.length > 1) actionChip('Delete selected', Icons.delete_outline, () { for (final id in selectedIds.toList()) { deleteLayer(id); } }),
+            if (selectedIds.length > 1) actionChip('Delete selected', Icons.delete_outline, () => deleteLayer(selectedId)),
           ])),
           if (layer != null) ...[
             heading('ALIGN & TRANSFORM', 'Position and resize the selected object'),
