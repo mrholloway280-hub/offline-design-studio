@@ -587,6 +587,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
             if (title == 'Design presets') setState(() => preset = option);
             if (title == 'Shapes') addShape(option);
             if (title == 'More tools') {
+              if (option == 'Open projects') { Navigator.pop(sheetContext); openProject(); return; }
               if (option == 'Rotate left') transformSelected(rotationDelta: -math.pi / 12);
               if (option == 'Rotate right') transformSelected(rotationDelta: math.pi / 12);
               if (option == 'Scale up') transformSelected(scaleFactor: 1.15);
@@ -932,7 +933,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         onSave: saveProject,
         onShare: exportPng,
         onText: openTextTool,
-        onMore: () => showOptions('More tools', ['Rotate left', 'Rotate right', 'Scale up', 'Scale down', 'Canvas size', 'Export settings', 'Preferences']),
+        onMore: () => showOptions('More tools', ['Open projects', 'Rotate left', 'Rotate right', 'Scale up', 'Scale down', 'Canvas size', 'Export settings', 'Preferences']),
         onUndo: undo,
         onZoom: () => setState(() => zoom = zoom >= 1.5 ? .75 : zoom + .25),
         onGrid: () => setState(() => grid = !grid),
