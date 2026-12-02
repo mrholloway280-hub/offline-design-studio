@@ -745,7 +745,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
           final italic = layer.italic ? 'italic' : 'normal';
           final displayText = layer.uppercase ? layer.text.toUpperCase() : layer.text;
           final lines = displayText.split('\n');
-          final longestLine = lines.fold<int>(0, (value, line) => math.max(value, line.length));
+          final longestLine = lines.fold<int>(0, (value, line) => value > line.length ? value : line.length);
           final estimatedWidth = longestLine * layer.fontSize * .62;
           final backgroundX = anchor == 'start' ? -layer.backgroundPadding :
               anchor == 'middle' ? -estimatedWidth / 2 - layer.backgroundPadding :
