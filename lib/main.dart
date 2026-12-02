@@ -957,19 +957,23 @@ class _TopToolbar extends StatelessWidget {
     required this.onGrid, required this.onLayers});
   final VoidCallback onAdd, onSave, onShare, onText, onMore, onUndo, onZoom, onGrid, onLayers;
 
+  double get compactWidth => 36;
+
   Widget _toolButton({required String tooltip, required IconData icon, required VoidCallback onPressed}) =>
     IconButton(
       tooltip: tooltip,
       visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints.tightFor(width: 40, height: 42),
+      constraints: BoxConstraints.tightFor(width: compactWidth, height: 42),
       onPressed: onPressed,
       icon: Icon(icon, color: Colors.white70, size: 19),
     );
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 390;
+    return Container(
     height: 56,
-    padding: const EdgeInsets.symmetric(horizontal: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 6),
     decoration: const BoxDecoration(
       color: Color(0xFF111318),
       border: Border(bottom: BorderSide(color: Color(0xFF282D37), width: 1)),
@@ -1001,16 +1005,17 @@ class _TopToolbar extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: studioBlue,
           foregroundColor: const Color(0xFF111318),
-          padding: const EdgeInsets.symmetric(horizontal: 11),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 11),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           visualDensity: VisualDensity.compact,
         ),
         icon: const Icon(Icons.file_download_outlined, size: 16),
-        label: const Text('Export', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
+        label: compact ? const SizedBox.shrink() : const Text('Export', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
       )),
       _toolButton(tooltip: 'More tools', icon: Icons.more_horiz_rounded, onPressed: onMore),
     ]),
   );
+  }
 }
 
 class _CanvasArea extends StatelessWidget {
