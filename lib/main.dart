@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Color(0xFF171920),
+    statusBarColor: Color(0xFF222222),
     statusBarIconBrightness: Brightness.light,
     systemNavigationBarColor: Colors.black,
     systemNavigationBarIconBrightness: Brightness.light,
@@ -19,10 +19,10 @@ void main() {
   runApp(const DesignStudioApp());
 }
 
-const studioBlue = Color(0xFFD5F36A); // signature electric-lime accent
-const studioDark = Color(0xFF171920);
-const studioPanel = Color(0xFF222630);
-const studioMuted = Color(0xFF9BA3B4);
+const studioBlue = Color(0xFF3478D8); // signature studio blue
+const studioDark = Color(0xFF222222);
+const studioPanel = Color(0xFF252525);
+const studioMuted = Color(0xFF9A9A9A);
 
 class DesignStudioApp extends StatelessWidget {
   const DesignStudioApp({super.key});
@@ -870,7 +870,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
               onTap: () => setState(() => preset = name),
               child: Container(width: 94, margin: const EdgeInsets.only(right: 9), alignment: Alignment.center,
                 decoration: BoxDecoration(gradient: LinearGradient(colors: _colors(name)), borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: preset == name ? studioBlue : Colors.white12, width: preset == name ? 2 : 1)),
+                  border: Border.all(color: preset == name ? studioBlue : Colors.black12, width: preset == name ? 2 : 1)),
                 child: Text(name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white))),
             )).toList(),
           )),
@@ -939,7 +939,7 @@ class _TopToolbar extends StatelessWidget {
     ]),
     Row(children: [
       const Expanded(child: Padding(padding: EdgeInsets.only(left: 14),
-        child: Text('STUDIO  /  CREATIVE', style: TextStyle(fontSize: 11, letterSpacing: 1.4, color: studioBlue, fontWeight: FontWeight.w900)))),
+        child: Text('DESIGN STUDIO', style: TextStyle(fontSize: 11, letterSpacing: 1.4, color: Colors.white, fontWeight: FontWeight.w900)))),
       _button(Icons.undo, 'Undo', onUndo),
       _button(Icons.zoom_in, 'Zoom', onZoom),
       _button(Icons.grid_on, 'Grid', onGrid),
@@ -1036,10 +1036,10 @@ class _PresetTray extends StatelessWidget {
   final ValueChanged<String> onPreset;
   final VoidCallback onProjects;
   @override
-  Widget build(BuildContext context) => Container(height: 88, color: const Color(0xFF20242E), child: Row(children: [
+  Widget build(BuildContext context) => Container(height: 88, color: const Color(0xFFF4F4F4), child: Row(children: [
     SizedBox(width: 92, child: InkWell(onTap: onProjects, child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(Icons.folder_open, size: 30, color: studioBlue), SizedBox(height: 5),
-      Text('PROJECTS', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: .8, fontWeight: FontWeight.w700)),
+      Icon(Icons.folder_open, size: 30, color: const Color(0xFF777777)), SizedBox(height: 5),
+      Text('MY PROJECTS', style: TextStyle(color: Colors.black54, fontSize: 9, letterSpacing: .4, fontWeight: FontWeight.w700)),
     ]))),
     Container(width: 1, height: 58, color: Colors.white12),
     Expanded(child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -1047,7 +1047,7 @@ class _PresetTray extends StatelessWidget {
         child: Container(width: 94, margin: const EdgeInsets.symmetric(horizontal: 5),
           decoration: BoxDecoration(gradient: LinearGradient(colors: _colors(name)),
             borderRadius: BorderRadius.circular(8), border: Border.all(color: preset == name ? studioBlue : Colors.white12, width: preset == name ? 2 : 1)),
-          alignment: Alignment.center, child: Text(name, style: const TextStyle(color: Colors.white70, fontSize: 17, fontWeight: FontWeight.w500))))).toList())),
+          alignment: Alignment.center, child: Text(name, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w500))))).toList())),
   ]));
 }
 
@@ -1069,9 +1069,9 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) => Container(height: 62, color: const Color(0xFFFAFAFA),
     child: Row(children: List.generate(5, (i) => Expanded(child: InkWell(onTap: () => onTap(i),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icons[i], size: 23, color: active == i ? studioBlue : Colors.white38),
+        Icon(icons[i], size: 23, color: active == i ? studioBlue : const Color(0xFFB8B8B8)),
         const SizedBox(height: 2),
-        Text(labels[i], style: TextStyle(fontSize: 9, fontWeight: active == i ? FontWeight.w800 : FontWeight.w500, color: active == i ? studioBlue : Colors.white54)),
+        Text(labels[i], style: TextStyle(fontSize: 9, fontWeight: active == i ? FontWeight.w800 : FontWeight.w500, color: active == i ? studioBlue : const Color(0xFF999999))),
       ]))))));
 }
 
