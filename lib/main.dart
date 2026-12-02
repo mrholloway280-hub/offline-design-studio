@@ -271,6 +271,21 @@ class _StudioHomePageState extends State<StudioHomePage> {
     });
   }
 
+  void alignSelected(String alignment) {
+    if (selected == null || selected!.locked) return;
+    _recordHistory();
+    setState(() {
+      switch (alignment) {
+        case 'Left': selected!.x = .04; break;
+        case 'Center': selected!.x = .42; break;
+        case 'Right': selected!.x = .80; break;
+        case 'Top': selected!.y = .04; break;
+        case 'Middle': selected!.y = .42; break;
+        case 'Bottom': selected!.y = .80; break;
+      }
+    });
+  }
+
   void changeTextStyle({double? fontSize, Color? color}) {
     if (selected == null || selected!.kind != LayerKind.text) return;
     _recordHistory();
@@ -764,6 +779,26 @@ class _StudioHomePageState extends State<StudioHomePage> {
                   );
                 },
               )),
+          if (layer != null) ...[
+            heading('ALIGN & TRANSFORM', 'Position and resize the selected object'),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 7, children: [
+              for (final item in [
+                ('Left', Icons.align_horizontal_left), ('Center', Icons.align_horizontal_center), ('Right', Icons.align_horizontal_right),
+                ('Top', Icons.vertical_align_top), ('Middle', Icons.vertical_align_center), ('Bottom', Icons.vertical_align_bottom),
+              ]) actionChip(item.$1, item.$2, () => alignSelected(item.$1)),
+            ])),
+            Padding(padding: const EdgeInsets.fromLTRB(16, 5, 16, 2), child: Row(children: [
+              const Text('SIZE', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
+              Expanded(child: Slider(min: .2, max: 4, divisions: 38, value: layer.scale.clamp(.2, 4).toDouble(),
+                onChangeStart: (_) => _recordHistory(),
+                onChanged: (value) => setState(() => layer.scale = value))),
+              SizedBox(width: 38, child: Text('${(layer.scale * 100).round()}%', style: const TextStyle(fontSize: 10, color: Colors.white))),
+            ])),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, children: [
+              actionChip('Rotate −15°', Icons.rotate_left, () => transformSelected(rotationDelta: -math.pi / 12)),
+              actionChip('Rotate +15°', Icons.rotate_right, () => transformSelected(rotationDelta: math.pi / 12)),
+            ])),
+          ],
         ]);
         break;
       default:
