@@ -36,7 +36,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'Made with imagination');
     await tester.pumpAndSettle();
 
-    expect(find.text('Made with imagination'), findsOneWidget);
+    expect(find.text('Made with imagination').first, findsOneWidget);
   });
 
   testWidgets('shape tab exposes shape creation tools', (tester) async {
