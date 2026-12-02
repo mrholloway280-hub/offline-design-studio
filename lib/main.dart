@@ -824,7 +824,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
             Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() { selectedId = id; final item = layers.firstWhere((entry) => entry.id == id); activeTab = item.kind == LayerKind.text ? 1 : item.kind == LayerKind.shape ? 2 : 3; }), onMove: moveLayer, onMoveStart: _recordHistory)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
           ])
-        : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory)),
+        : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory)),
       if (!desktop) _PresetTray(preset: preset,
         onPreset: (value) => setState(() => preset = value),
         onProjects: openProject),
