@@ -278,6 +278,19 @@ class _StudioHomePageState extends State<StudioHomePage> {
     });
   }
 
+  void resizeLayer(int id, double delta) {
+    final matches = layers.where((layer) => layer.id == id);
+    if (matches.isEmpty || matches.first.locked) return;
+    setState(() => matches.first.scale =
+      (matches.first.scale + delta * .008).clamp(.25, 4.0));
+  }
+
+  void rotateLayer(int id, double delta) {
+    final matches = layers.where((layer) => layer.id == id);
+    if (matches.isEmpty || matches.first.locked) return;
+    setState(() => matches.first.rotation += delta * .012);
+  }
+
   void alignSelected(String alignment) {
     if (selected == null || selected!.locked) return;
     _recordHistory();
@@ -1038,7 +1051,7 @@ class _TopToolbar extends StatelessWidget {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.backgroundColors, required this.onSelect, required this.onMove, required this.onMoveStart});
+  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.backgroundColors, required this.onSelect, required this.onMove, required this.onMoveStart, required this.onResize, required this.onRotate});
   final GlobalKey repaintKey;
   final List<DesignLayer> layers;
   final int selectedId;
@@ -1048,6 +1061,8 @@ class _CanvasArea extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final void Function(int, Offset, double) onMove;
   final VoidCallback onMoveStart;
+  final void Function(int, double) onResize;
+  final void Function(int, double) onRotate;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
     final side = (constraints.maxWidth - 36).clamp(120.0, constraints.maxHeight - 56);
@@ -1058,7 +1073,7 @@ class _CanvasArea extends StatelessWidget {
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
         child: Stack(children: [
           if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
-          ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, onTap: () => onSelect(layer.id), onMove: (delta) => onMove(layer.id, delta, side), onMoveStart: onMoveStart)),
+          ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, onTap: () => onSelect(layer.id), onMove: (delta) => onMove(layer.id, delta, side), onMoveStart: onMoveStart, onResize: (delta) => onResize(layer.id, delta), onRotate: (delta) => onRotate(layer.id, delta))),
         ]),
       )))),
       Positioned(left: 12, bottom: 8, child: Text('1080 × 1080 px  •  ' + (zoom * 100).round().toString() + '%',
@@ -1068,13 +1083,15 @@ class _CanvasArea extends StatelessWidget {
 }
 
 class _CanvasLayer extends StatelessWidget {
-  const _CanvasLayer({required this.layer, required this.selected, required this.canvasSide, required this.onTap, required this.onMove, required this.onMoveStart});
+  const _CanvasLayer({required this.layer, required this.selected, required this.canvasSide, required this.onTap, required this.onMove, required this.onMoveStart, required this.onResize, required this.onRotate});
   final DesignLayer layer;
   final bool selected;
   final double canvasSide;
   final VoidCallback onTap;
   final ValueChanged<Offset> onMove;
   final VoidCallback onMoveStart;
+  final ValueChanged<double> onResize;
+  final ValueChanged<double> onRotate;
 
   @override
   Widget build(BuildContext context) {
@@ -1115,8 +1132,41 @@ class _CanvasLayer extends StatelessWidget {
         child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
           child: Transform.rotate(angle: layer.rotation,
             child: Transform.scale(scale: layer.scale, child: Transform.scale(
-              scaleX: layer.flipHorizontal ? -1 : 1, child: content))))));
+              scaleX: layer.flipHorizontal ? -1 : 1,
+              child: Stack(clipBehavior: Clip.none, children: [
+                content,
+                if (selected) ...[
+                  Positioned(right: -7, bottom: -7, child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onPanStart: (_) => onMoveStart(),
+                    onPanUpdate: (details) => onResize(details.delta.dy),
+                    child: _TransformHandle(icon: Icons.open_in_full_rounded))),
+                  Positioned(left: -7, top: -27, child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onPanStart: (_) => onMoveStart(),
+                    onPanUpdate: (details) => onRotate(details.delta.dx),
+                    child: _TransformHandle(icon: Icons.rotate_right_rounded))),
+                ],
+              ]))))));
   }
+}
+
+
+class _TransformHandle extends StatelessWidget {
+  const _TransformHandle({required this.icon});
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 25, height: 25,
+    decoration: BoxDecoration(
+      color: studioBlue,
+      shape: BoxShape.circle,
+      border: Border.all(color: const Color(0xFF111318), width: 2),
+      boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 5)],
+    ),
+    child: Icon(icon, size: 13, color: const Color(0xFF111318)),
+  );
 }
 
 List<Color> _colors(String name) {
