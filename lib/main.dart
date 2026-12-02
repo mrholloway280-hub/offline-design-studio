@@ -55,6 +55,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
   ];
   int selectedId = 1;
   int nextId = 2;
+  final List<List<DesignLayer>> undoStack = [];
+  final List<List<DesignLayer>> redoStack = [];
   int activeTab = 0;
   bool grid = false;
   double zoom = 1;
@@ -67,12 +69,42 @@ class _StudioHomePageState extends State<StudioHomePage> {
     return null;
   }
 
+  List<DesignLayer> _copyLayers() => layers.map((item) => DesignLayer(
+    item.id, item.name, item.kind, text: item.text, x: item.x, y: item.y,
+    fontSize: item.fontSize, color: item.color,
+  )..visible = item.visible..locked = item.locked).toList();
+
+  void _recordHistory() {
+    undoStack.add(_copyLayers());
+    if (undoStack.length > 60) undoStack.removeAt(0);
+    redoStack.clear();
+  }
+
+  void undo() {
+    if (undoStack.isEmpty) { toast('Nothing to undo yet.'); return; }
+    setState(() {
+      redoStack.add(_copyLayers());
+      layers..clear()..addAll(undoStack.removeLast());
+      selectedId = layers.isEmpty ? -1 : layers.first.id;
+    });
+  }
+
+  void redo() {
+    if (redoStack.isEmpty) { toast('Nothing to redo yet.'); return; }
+    setState(() {
+      undoStack.add(_copyLayers());
+      layers..clear()..addAll(redoStack.removeLast());
+      selectedId = layers.isEmpty ? -1 : layers.first.id;
+    });
+  }
+
   void toast(String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(message), behavior: SnackBarBehavior.floating));
   }
 
   void add(LayerKind kind) {
+    _recordHistory();
     setState(() {
       final label = kind == LayerKind.text ? 'New text' :
           kind == LayerKind.shape ? 'New shape' : 'Image placeholder';
@@ -86,6 +118,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   void moveLayer(int id, Offset delta, double side) {
     final matches = layers.where((layer) => layer.id == id);
     if (matches.isEmpty || matches.first.locked || side <= 0) return;
+    _recordHistory();
     setState(() {
       matches.first.x = (matches.first.x + delta.dx / side).clamp(0.0, .88);
       matches.first.y = (matches.first.y + delta.dy / side).clamp(0.0, .88);
@@ -210,7 +243,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         onShare: () => toast('Export and sharing are being developed.'),
         onText: editText,
         onMore: () => showOptions('More tools', ['Canvas size', 'Resize', 'Export settings', 'Preferences']),
-        onUndo: () => toast('Undo and redo history is planned for the editing engine.'),
+        onUndo: undo,
         onZoom: () => setState(() => zoom = zoom >= 1.5 ? .75 : zoom + .25),
         onGrid: () => setState(() => grid = !grid),
         onLayers: showLayers,
