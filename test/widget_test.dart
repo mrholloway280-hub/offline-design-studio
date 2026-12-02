@@ -162,6 +162,12 @@ void main() {
     expect(restored.shadowBlur, 18);
     expect(restored.outlineWidth, 4);
     expect(restored.uppercase, isTrue);
+
+    final historyCopy = DesignLayer.fromJson(restored.toJson());
+    expect(historyCopy.gradientEnabled, isTrue);
+    expect(historyCopy.gradientEnd, const Color(0xFF445566));
+    expect(historyCopy.backgroundEnabled, isTrue);
+    expect(historyCopy.shadowEnabled, isTrue);
   });
 
 }
