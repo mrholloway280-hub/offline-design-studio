@@ -11,8 +11,8 @@ void main() {
 
     await tester.pumpWidget(const DesignStudioApp());
 
-    expect(find.text('STUDIO  /  CREATIVE'), findsOneWidget);
-    expect(find.text('PROJECTS'), findsOneWidget);
+    expect(find.text('STUDIO'), findsOneWidget);
+    expect(find.text('TEXT STUDIO'), findsNothing);
     expect(find.text('Design'), findsOneWidget);
     expect(find.text('Text'), findsOneWidget);
     expect(find.text('Shapes'), findsOneWidget);
