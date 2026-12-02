@@ -30,11 +30,15 @@ class DesignStudioApp extends StatelessWidget {
 
 enum LayerKind { text, shape, image }
 class DesignLayer {
-  DesignLayer(this.id, this.name, this.kind, {this.text = ''});
+  DesignLayer(this.id, this.name, this.kind, {this.text = '', this.x = .06, this.y = .58, this.fontSize = 30, this.color = const Color(0xFF222222)});
   final int id;
   String name;
   final LayerKind kind;
   String text;
+  double x;
+  double y;
+  double fontSize;
+  Color color;
   bool visible = true;
   bool locked = false;
 }
@@ -76,6 +80,15 @@ class _StudioHomePageState extends State<StudioHomePage> {
         text: kind == LayerKind.text ? 'DOUBLE TAP TO EDIT' : '');
       layers.insert(0, item);
       selectedId = item.id;
+    });
+  }
+
+  void moveLayer(int id, Offset delta, double side) {
+    final matches = layers.where((layer) => layer.id == id);
+    if (matches.isEmpty || matches.first.locked || side <= 0) return;
+    setState(() {
+      matches.first.x = (matches.first.x + delta.dx / side).clamp(0.0, .88);
+      matches.first.y = (matches.first.y + delta.dy / side).clamp(0.0, .88);
     });
   }
 
@@ -178,10 +191,10 @@ class _StudioHomePageState extends State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: editText, onShape: () => add(LayerKind.shape))),
-            Expanded(child: _CanvasArea(layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id))),
+            Expanded(child: _CanvasArea(layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
           ])
-        : _CanvasArea(layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id))),
+        : _CanvasArea(layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer)),
       if (!desktop) _PresetTray(preset: preset,
         onPreset: (value) => setState(() => preset = value),
         onProjects: () => toast('Saved projects will appear here when local project storage is connected.')),
@@ -227,12 +240,13 @@ class _TopToolbar extends StatelessWidget {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.onSelect});
+  const _CanvasArea({required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.onSelect, required this.onMove});
   final List<DesignLayer> layers;
   final int selectedId;
   final double zoom;
   final bool grid;
   final ValueChanged<int> onSelect;
+  final void Function(int, Offset, double) onMove;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
     final side = (constraints.maxWidth - 16).clamp(120.0, constraints.maxHeight - 28);
@@ -243,7 +257,7 @@ class _CanvasArea extends StatelessWidget {
         decoration: const BoxDecoration(color: Colors.white),
         child: Stack(children: [
           if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
-          ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, onTap: () => onSelect(layer.id))),
+          ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, onTap: () => onSelect(layer.id), onMove: (delta) => onMove(layer.id, delta, side))),
         ]),
       ))),
       Positioned(left: 12, bottom: 8, child: Text('1080 × 1080 px  •  ' + (zoom * 100).round().toString() + '%',
@@ -253,22 +267,33 @@ class _CanvasArea extends StatelessWidget {
 }
 
 class _CanvasLayer extends StatelessWidget {
-  const _CanvasLayer({required this.layer, required this.selected, required this.onTap});
+  const _CanvasLayer({required this.layer, required this.selected, required this.canvasSide, required this.onTap, required this.onMove});
   final DesignLayer layer;
   final bool selected;
+  final double canvasSide;
   final VoidCallback onTap;
+  final ValueChanged<Offset> onMove;
+
   @override
   Widget build(BuildContext context) {
-    if (layer.kind == LayerKind.shape) return Positioned(top: 42, right: 32, child: GestureDetector(onTap: onTap,
-      child: Container(width: 100, height: 100, decoration: BoxDecoration(color: const Color(0xFF3478DF),
-        border: selected ? Border.all(color: Colors.deepOrange, width: 2) : null))));
-    if (layer.kind == LayerKind.image) return Positioned(left: 25, top: 25, child: GestureDetector(onTap: onTap,
-      child: Container(width: 120, height: 90, color: const Color(0xFFE7E7E7),
-        child: const Icon(Icons.add_photo_alternate_outlined, color: Colors.black45, size: 38))));
-    return Positioned(left: 22, right: 22, bottom: 40, child: GestureDetector(onTap: onTap,
-      child: Container(padding: const EdgeInsets.all(5),
+    final Widget content;
+    if (layer.kind == LayerKind.shape) {
+      content = Container(width: 100, height: 100,
+        decoration: BoxDecoration(color: const Color(0xFF3478DF),
+          border: selected ? Border.all(color: Colors.deepOrange, width: 2) : null));
+    } else if (layer.kind == LayerKind.image) {
+      content = Container(width: 120, height: 90, color: const Color(0xFFE7E7E7),
+        child: const Icon(Icons.add_photo_alternate_outlined, color: Colors.black45, size: 38));
+    } else {
+      content = Container(padding: const EdgeInsets.all(5),
         decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 1.5)) : null,
-        child: Text(layer.text, style: const TextStyle(color: Color(0xFF222222), fontSize: 30, height: 1, fontWeight: FontWeight.w800)))));
+        child: Text(layer.text, style: TextStyle(color: layer.color, fontSize: layer.fontSize,
+          height: 1, fontWeight: FontWeight.w800)));
+    }
+    return Positioned(left: layer.x * canvasSide, top: layer.y * canvasSide,
+      child: GestureDetector(onTap: onTap, onPanStart: (_) => onTap(),
+        onPanUpdate: (details) => onMove(details.delta),
+        child: Opacity(opacity: layer.visible ? 1 : 0, child: content)));
   }
 }
 
