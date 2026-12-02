@@ -11,18 +11,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Color(0xFF222222),
+    statusBarColor: Color(0xFF111318),
     statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Colors.black,
+    systemNavigationBarColor: Color(0xFF111318),
     systemNavigationBarIconBrightness: Brightness.light,
   ));
   runApp(const DesignStudioApp());
 }
 
-const studioBlue = Color(0xFF3478D8); // signature studio blue
-const studioDark = Color(0xFF222222);
-const studioPanel = Color(0xFF252525);
-const studioMuted = Color(0xFF9A9A9A);
+const studioBlue = Color(0xFFD5F36A); // electric-lime signature accent
+const studioDark = Color(0xFF111318);
+const studioPanel = Color(0xFF1B1E25);
+const studioMuted = Color(0xFF9299A8);
 
 class DesignStudioApp extends StatelessWidget {
   const DesignStudioApp({super.key});
@@ -33,8 +33,8 @@ class DesignStudioApp extends StatelessWidget {
     theme: ThemeData(useMaterial3: true, brightness: Brightness.dark,
       scaffoldBackgroundColor: studioDark,
       cardColor: studioPanel,
-      dividerColor: const Color(0xFF363B48),
-      colorScheme: ColorScheme.fromSeed(seedColor: studioBlue, brightness: Brightness.dark).copyWith(primary: studioBlue, onPrimary: const Color(0xFF171920), surface: studioPanel)),
+      dividerColor: const Color(0xFF303540),
+      colorScheme: ColorScheme.fromSeed(seedColor: studioBlue, brightness: Brightness.dark).copyWith(primary: studioBlue, onPrimary: const Color(0xFF111318), surface: studioPanel)),
     home: const StudioHomePage(),
   );
 }
@@ -956,20 +956,59 @@ class _TopToolbar extends StatelessWidget {
     required this.onText, required this.onMore, required this.onUndo, required this.onZoom,
     required this.onGrid, required this.onLayers});
   final VoidCallback onAdd, onSave, onShare, onText, onMore, onUndo, onZoom, onGrid, onLayers;
+
+  Widget _toolButton({required String tooltip, required IconData icon, required VoidCallback onPressed}) =>
+    IconButton(
+      tooltip: tooltip,
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints.tightFor(width: 40, height: 42),
+      onPressed: onPressed,
+      icon: Icon(icon, color: Colors.white70, size: 19),
+    );
+
   @override
   Widget build(BuildContext context) => Container(
-    height: 54,
-    color: const Color(0xFF17191F),
+    height: 56,
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    decoration: const BoxDecoration(
+      color: Color(0xFF111318),
+      border: Border(bottom: BorderSide(color: Color(0xFF282D37), width: 1)),
+    ),
     child: Row(children: [
-      const SizedBox(width: 16),
-      const Expanded(child: Text('STUDIO', style: TextStyle(
-        fontSize: 13, letterSpacing: 2, color: Colors.white, fontWeight: FontWeight.w900))),
-      IconButton(tooltip: 'Undo', onPressed: onUndo, icon: const Icon(Icons.undo, color: Colors.white70, size: 21)),
-      IconButton(tooltip: 'Add', onPressed: onAdd, icon: const Icon(Icons.add, color: Colors.white, size: 23)),
-      IconButton(tooltip: 'Save', onPressed: onSave, icon: const Icon(Icons.save_outlined, color: Colors.white70, size: 20)),
-      IconButton(tooltip: 'Export PNG', onPressed: onShare, icon: const Icon(Icons.file_download_outlined, color: Colors.white70, size: 20)),
-      IconButton(tooltip: 'More tools', onPressed: onMore, icon: const Icon(Icons.more_horiz, color: Colors.white70, size: 22)),
-      const SizedBox(width: 4),
+      Container(
+        width: 30, height: 30,
+        decoration: BoxDecoration(color: studioBlue, borderRadius: BorderRadius.circular(9)),
+        child: const Icon(Icons.auto_awesome, color: Color(0xFF111318), size: 17),
+      ),
+      const SizedBox(width: 9),
+      const Expanded(child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('STUDIO', style: TextStyle(fontSize: 12, letterSpacing: 1.8,
+            color: Colors.white, fontWeight: FontWeight.w900, height: 1.1)),
+          SizedBox(height: 2),
+          Text('CREATIVE WORKSPACE', style: TextStyle(fontSize: 8,
+            letterSpacing: 1.1, color: studioMuted, fontWeight: FontWeight.w600)),
+        ],
+      )),
+      _toolButton(tooltip: 'Undo', icon: Icons.undo_rounded, onPressed: onUndo),
+      _toolButton(tooltip: 'Add object', icon: Icons.add_rounded, onPressed: onAdd),
+      _toolButton(tooltip: 'Save project', icon: Icons.save_outlined, onPressed: onSave),
+      const SizedBox(width: 3),
+      SizedBox(height: 36, child: FilledButton.icon(
+        onPressed: onShare,
+        style: FilledButton.styleFrom(
+          backgroundColor: studioBlue,
+          foregroundColor: const Color(0xFF111318),
+          padding: const EdgeInsets.symmetric(horizontal: 11),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          visualDensity: VisualDensity.compact,
+        ),
+        icon: const Icon(Icons.file_download_outlined, size: 16),
+        label: const Text('Export', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
+      )),
+      _toolButton(tooltip: 'More tools', icon: Icons.more_horiz_rounded, onPressed: onMore),
     ]),
   );
 }
@@ -987,9 +1026,9 @@ class _CanvasArea extends StatelessWidget {
   final VoidCallback onMoveStart;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
-    final side = (constraints.maxWidth - 16).clamp(120.0, constraints.maxHeight - 28);
+    final side = (constraints.maxWidth - 36).clamp(120.0, constraints.maxHeight - 56);
     final visible = layers.where((item) => item.visible).toList();
-    return Container(color: const Color(0xFF171920), child: Stack(children: [
+    return Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF171A21), Color(0xFF111318)])), child: Stack(children: [
       Center(child: Transform.scale(scale: zoom, child: RepaintBoundary(key: repaintKey, child: Container(
         width: side, height: side, clipBehavior: Clip.hardEdge,
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
@@ -1037,7 +1076,7 @@ class _CanvasLayer extends StatelessWidget {
         shadows: layer.shadowEnabled ? [Shadow(color: const Color(0x99000000),
           blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null);
       content = Container(padding: const EdgeInsets.all(5),
-        decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 2)) : null,
+        decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 2), borderRadius: BorderRadius.circular(2)) : null,
         child: Stack(children: [
           if (layer.outlineWidth > 0)
             Text(layer.text, textAlign: layer.textAlign, style: textStyle.copyWith(
@@ -1068,16 +1107,46 @@ class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.active, required this.onTap});
   final int active;
   final ValueChanged<int> onTap;
-  static const icons = [Icons.palette_outlined, Icons.text_fields, Icons.hexagon_outlined, Icons.layers_outlined, Icons.auto_awesome];
+  static const icons = [
+    Icons.palette_outlined, Icons.text_fields_rounded, Icons.category_outlined,
+    Icons.image_outlined, Icons.layers_outlined,
+  ];
   static const labels = ['Design', 'Text', 'Shapes', 'Image', 'Layers'];
+
   @override
-  Widget build(BuildContext context) => Container(height: 62, color: const Color(0xFFFAFAFA),
-    child: Row(children: List.generate(5, (i) => Expanded(child: InkWell(onTap: () => onTap(i),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icons[i], size: 23, color: active == i ? studioBlue : const Color(0xFFB8B8B8)),
-        const SizedBox(height: 2),
-        Text(labels[i], style: TextStyle(fontSize: 9, fontWeight: active == i ? FontWeight.w800 : FontWeight.w500, color: active == i ? studioBlue : const Color(0xFF999999))),
-      ]))))));
+  Widget build(BuildContext context) => Container(
+    height: 68,
+    decoration: const BoxDecoration(
+      color: Color(0xFF171A21),
+      border: Border(top: BorderSide(color: Color(0xFF2B303A), width: 1)),
+    ),
+    child: SafeArea(top: false, child: Row(children: List.generate(5, (i) =>
+      Expanded(child: InkWell(
+        onTap: () => onTap(i),
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 7, bottom: 5),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              width: 42, height: 28,
+              decoration: BoxDecoration(
+                color: active == i ? studioBlue.withValues(alpha: .14) : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icons[i], size: 20,
+                color: active == i ? studioBlue : const Color(0xFF858C9A)),
+            ),
+            const SizedBox(height: 3),
+            Text(labels[i], style: TextStyle(fontSize: 9,
+              letterSpacing: .2,
+              fontWeight: active == i ? FontWeight.w800 : FontWeight.w500,
+              color: active == i ? studioBlue : const Color(0xFF858C9A))),
+          ]),
+        ),
+      )),
+    ))),
+  );
 }
 
 class _DesktopTools extends StatelessWidget {
@@ -1213,7 +1282,7 @@ class _ShapePainter extends CustomPainter {
       if (strokeWidth > 0) canvas.drawRRect(shapeRect, Paint()..color = strokeColor..style = PaintingStyle.stroke..strokeWidth = strokeWidth);
     }
     if (selected) {
-      final outline = Paint()..color = Colors.deepOrange..style = PaintingStyle.stroke..strokeWidth = 2;
+      final outline = Paint()..color = studioBlue..style = PaintingStyle.stroke..strokeWidth = 2;
       canvas.drawRect(rect.deflate(1), outline);
     }
   }
