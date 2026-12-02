@@ -109,4 +109,59 @@ void main() {
   });
 
 
+
+  testWidgets('text studio exposes five advanced typography controls', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('Text').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gradient fill'), findsOneWidget);
+    expect(find.text('Text background'), findsOneWidget);
+    expect(find.text('Shadow'), findsOneWidget);
+    expect(find.text('Outline'), findsOneWidget);
+    expect(find.text('UPPERCASE'), findsOneWidget);
+
+    await tester.tap(find.text('Gradient fill'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gradient on'), findsOneWidget);
+    expect(find.text('GRADIENT START'), findsOneWidget);
+
+    await tester.tap(find.text('Text background'));
+    await tester.pumpAndSettle();
+    expect(find.text('Background on'), findsOneWidget);
+    expect(find.text('PADDING'), findsOneWidget);
+  });
+
+  test('advanced text effects survive project serialization', () {
+    final layer = DesignLayer(9, 'Title', LayerKind.text, text: 'Design')
+      ..gradientEnabled = true
+      ..gradientStart = const Color(0xFF112233)
+      ..gradientEnd = const Color(0xFF445566)
+      ..backgroundEnabled = true
+      ..textBackgroundColor = const Color(0xFF778899)
+      ..backgroundPadding = 14
+      ..backgroundRadius = 12
+      ..shadowEnabled = true
+      ..shadowBlur = 18
+      ..outlineWidth = 4
+      ..uppercase = true;
+    final restored = DesignLayer.fromJson(layer.toJson());
+
+    expect(restored.gradientEnabled, isTrue);
+    expect(restored.gradientStart, const Color(0xFF112233));
+    expect(restored.gradientEnd, const Color(0xFF445566));
+    expect(restored.backgroundEnabled, isTrue);
+    expect(restored.textBackgroundColor, const Color(0xFF778899));
+    expect(restored.backgroundPadding, 14);
+    expect(restored.backgroundRadius, 12);
+    expect(restored.shadowBlur, 18);
+    expect(restored.outlineWidth, 4);
+    expect(restored.uppercase, isTrue);
+  });
+
 }
