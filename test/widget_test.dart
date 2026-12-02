@@ -20,6 +20,25 @@ void main() {
     expect(find.text('Layers'), findsOneWidget);
   });
 
+
+  testWidgets('dedicated delete tool removes the selected object and undo restores it', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    expect(find.text('YOUR DESIGN\\nSTARTS HERE'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete selected object'));
+    await tester.pumpAndSettle();
+    expect(find.text('YOUR DESIGN\\nSTARTS HERE'), findsNothing);
+
+    await tester.tap(find.byTooltip('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('YOUR DESIGN\\nSTARTS HERE'), findsOneWidget);
+  });
+
   testWidgets('opens contextual text controls and edits selected text', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
