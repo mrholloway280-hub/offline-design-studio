@@ -11,14 +11,14 @@ Open the link on a phone, tablet or computer. On supported mobile browsers, use 
 ## Editor capabilities
 
 - Spacious, responsive editing workspace with mobile tool panels and a wider desktop layout.
-- Text layers with editable content, font size, colour, font family presets, bold, italic, alignment, letter spacing, opacity and uppercase transformation.
+- Text layers with editable content, font size, colour, built-in fonts, imported TTF/OTF fonts, downloadable font library, bold, italic, alignment, letter spacing, opacity and uppercase transformation.
 - Advanced typography: two-colour gradient fill, text background with padding and rounded corners, shadow blur and outline stroke.
 - Shape tools for rectangles, circles, triangles, stars and polygons, with fill and outline controls.
 - Image import with flip, rotation, scale, opacity, brightness, contrast, saturation, blur and colour looks.
 - Canvas colour and gradient presets.
 - Object selection, direct drag positioning, resize and rotation handles, snapping guides, alignment controls, layer visibility, locking, duplication, grouping and deletion.
 - Undo and redo for supported edits.
-- Local project library, JSON project import, PNG export and editable SVG export.
+- Local project library, editable JSON project import/export, clean 1080 × 1080 PNG export and editable SVG export.
 - Local-first operation: project data is stored on the current device/browser; no account or cloud database is required for the offline editor.
 
 ## Important storage notes
