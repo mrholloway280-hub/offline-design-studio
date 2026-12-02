@@ -985,7 +985,7 @@ class _TopToolbar extends StatelessWidget {
         child: const Icon(Icons.auto_awesome, color: Color(0xFF111318), size: 17),
       ),
       const SizedBox(width: 9),
-      const Expanded(child: Column(
+      Expanded(child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
