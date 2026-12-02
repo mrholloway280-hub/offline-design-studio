@@ -54,6 +54,35 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <div id="studio-boot-status" role="status" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#202020;color:#fff;font:14px system-ui;text-align:center;padding:24px">
+    <div style="font-size:22px;font-weight:700;color:#75a7ff">OFFLINE DESIGN STUDIO</div>
+    <div id="studio-boot-message">Starting your design workspace…</div>
+    <div id="studio-boot-detail" style="max-width:320px;color:#b9c0cc;font-size:12px"></div>
+    <button id="studio-reload" style="display:none;padding:12px 20px;border:0;border-radius:8px;background:#3478DF;color:white;font-weight:600" onclick="location.reload()">Reload app</button>
+  </div>
+  <script>
+    (() => {
+      const status = document.getElementById('studio-boot-status');
+      const message = document.getElementById('studio-boot-message');
+      const detail = document.getElementById('studio-boot-detail');
+      const reload = document.getElementById('studio-reload');
+      const fail = (reason) => {
+        message.textContent = 'The editor could not start.';
+        detail.textContent = String(reason || 'Unknown startup error').slice(0, 240);
+        reload.style.display = 'inline-block';
+      };
+      window.addEventListener('flutter-first-frame', () => status && status.remove(), { once: true });
+      window.addEventListener('error', event => fail(event.message || 'A browser script failed.'));
+      window.addEventListener('unhandledrejection', event => fail(event.reason || 'A startup task failed.'));
+      setTimeout(() => {
+        if (document.getElementById('studio-boot-status')) {
+          message.textContent = 'The editor is taking longer than expected to start.';
+          detail.textContent = 'Check your internet connection, then reload. If this continues, send us a screenshot of this message.';
+          reload.style.display = 'inline-block';
+        }
+      }, 18000);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
