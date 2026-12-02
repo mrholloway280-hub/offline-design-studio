@@ -50,6 +50,11 @@ class DesignLayer {
   double y;
   double fontSize;
   Color color;
+  bool bold = true;
+  bool italic = false;
+  String fontFamily = 'Roboto';
+  double letterSpacing = 0;
+  TextAlign textAlign = TextAlign.center;
   bool visible = true;
   bool locked = false;
   String? imageData;
@@ -60,6 +65,8 @@ class DesignLayer {
   Map<String, dynamic> toJson() => {
     'id': id, 'name': name, 'kind': kind.name, 'text': text,
     'x': x, 'y': y, 'fontSize': fontSize, 'color': color.value,
+    'bold': bold, 'italic': italic, 'fontFamily': fontFamily,
+    'letterSpacing': letterSpacing, 'textAlign': textAlign.name,
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType,
     'rotation': rotation, 'scale': scale,
   };
@@ -80,7 +87,12 @@ class DesignLayer {
      ..imageData = json['imageData'] as String?
      ..shapeType = json['shapeType'] as String? ?? 'Rectangle'
      ..rotation = (json['rotation'] as num?)?.toDouble() ?? 0
-     ..scale = (json['scale'] as num?)?.toDouble() ?? 1;
+     ..scale = (json['scale'] as num?)?.toDouble() ?? 1
+     ..bold = json['bold'] as bool? ?? true
+     ..italic = json['italic'] as bool? ?? false
+     ..fontFamily = json['fontFamily'] as String? ?? 'Roboto'
+     ..letterSpacing = (json['letterSpacing'] as num?)?.toDouble() ?? 0
+     ..textAlign = TextAlign.values.firstWhere((value) => value.name == (json['textAlign'] as String? ?? 'center'), orElse: () => TextAlign.center);
   }
 }
 
@@ -117,7 +129,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
     item.id, item.name, item.kind, text: item.text, x: item.x, y: item.y,
     fontSize: item.fontSize, color: item.color,
   )..visible = item.visible..locked = item.locked..imageData = item.imageData..shapeType = item.shapeType
-    ..rotation = item.rotation..scale = item.scale).toList();
+    ..rotation = item.rotation..scale = item.scale
+    ..bold = item.bold..italic = item.italic..fontFamily = item.fontFamily
+    ..letterSpacing = item.letterSpacing..textAlign = item.textAlign).toList();
 
   void _recordHistory() {
     undoStack.add(_copyLayers());
@@ -198,7 +212,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
         y: (source.y + .04).clamp(0.0, .88), fontSize: source.fontSize, color: source.color)
         ..visible = source.visible..locked = false
         ..imageData = source.imageData..shapeType = source.shapeType
-        ..rotation = source.rotation..scale = source.scale;
+        ..rotation = source.rotation..scale = source.scale
+        ..bold = source.bold..italic = source.italic..fontFamily = source.fontFamily
+        ..letterSpacing = source.letterSpacing..textAlign = source.textAlign;
       layers.insert(0, copy);
       selectedId = copy.id;
     });
@@ -561,6 +577,37 @@ class _StudioHomePageState extends State<StudioHomePage> {
               ])),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
                 active: layer.color, onPick: (color) { _recordHistory(); setState(() => layer.color = color); })),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 6), child: Wrap(spacing: 7, runSpacing: 6, children: [
+                actionChip(layer.bold ? 'Bold on' : 'Bold', Icons.format_bold, () { _recordHistory(); setState(() => layer.bold = !layer.bold); }),
+                actionChip(layer.italic ? 'Italic on' : 'Italic', Icons.format_italic, () { _recordHistory(); setState(() => layer.italic = !layer.italic); }),
+                actionChip('Align left', Icons.format_align_left, () { _recordHistory(); setState(() => layer.textAlign = TextAlign.left); }),
+                actionChip('Center', Icons.format_align_center, () { _recordHistory(); setState(() => layer.textAlign = TextAlign.center); }),
+                actionChip('Align right', Icons.format_align_right, () { _recordHistory(); setState(() => layer.textAlign = TextAlign.right); }),
+              ])),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Row(children: [
+                const Text('TRACKING', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
+                Expanded(child: Slider(min: -2, max: 8, divisions: 20, value: layer.letterSpacing.clamp(-2, 8).toDouble(),
+                  onChanged: (value) => setState(() => layer.letterSpacing = value))),
+                SizedBox(width: 32, child: Text(layer.letterSpacing.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
+              ])),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Row(children: [
+                const Text('FONT', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
+                const SizedBox(width: 12),
+                Expanded(child: DropdownButtonFormField<String>(
+                  value: ['Roboto', 'Serif', 'Monospace', 'Cursive'].contains(layer.fontFamily) ? layer.fontFamily : 'Roboto',
+                  dropdownColor: studioPanel, style: const TextStyle(fontSize: 12, color: Colors.white),
+                  decoration: InputDecoration(isDense: true, filled: true, fillColor: const Color(0xFF303644),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide.none)),
+                  items: const [
+                    DropdownMenuItem(value: 'Roboto', child: Text('Roboto')),
+                    DropdownMenuItem(value: 'Serif', child: Text('Serif')),
+                    DropdownMenuItem(value: 'Monospace', child: Text('Monospace')),
+                    DropdownMenuItem(value: 'Cursive', child: Text('Cursive')),
+                  ],
+                  onChanged: (value) { if (value != null) { _recordHistory(); setState(() => layer.fontFamily = value); } },
+                )),
+              ])),
             ]);
         break;
       case 2:
