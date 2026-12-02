@@ -55,6 +55,11 @@ class DesignLayer {
   String fontFamily = 'Roboto';
   double letterSpacing = 0;
   TextAlign textAlign = TextAlign.center;
+  double opacity = 1;
+  double outlineWidth = 0;
+  Color outlineColor = const Color(0xFF171920);
+  bool shadowEnabled = false;
+  double shadowBlur = 6;
   bool visible = true;
   bool locked = false;
   String? imageData;
@@ -67,6 +72,8 @@ class DesignLayer {
     'x': x, 'y': y, 'fontSize': fontSize, 'color': color.value,
     'bold': bold, 'italic': italic, 'fontFamily': fontFamily,
     'letterSpacing': letterSpacing, 'textAlign': textAlign.name,
+    'opacity': opacity, 'outlineWidth': outlineWidth, 'outlineColor': outlineColor.value,
+    'shadowEnabled': shadowEnabled, 'shadowBlur': shadowBlur,
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType,
     'rotation': rotation, 'scale': scale,
   };
@@ -92,7 +99,12 @@ class DesignLayer {
      ..italic = json['italic'] as bool? ?? false
      ..fontFamily = json['fontFamily'] as String? ?? 'Roboto'
      ..letterSpacing = (json['letterSpacing'] as num?)?.toDouble() ?? 0
-     ..textAlign = TextAlign.values.firstWhere((value) => value.name == (json['textAlign'] as String? ?? 'center'), orElse: () => TextAlign.center);
+     ..textAlign = TextAlign.values.firstWhere((value) => value.name == (json['textAlign'] as String? ?? 'center'), orElse: () => TextAlign.center)
+     ..opacity = (json['opacity'] as num?)?.toDouble() ?? 1
+     ..outlineWidth = (json['outlineWidth'] as num?)?.toDouble() ?? 0
+     ..outlineColor = Color((json['outlineColor'] as num?)?.toInt() ?? 0xFF171920)
+     ..shadowEnabled = json['shadowEnabled'] as bool? ?? false
+     ..shadowBlur = (json['shadowBlur'] as num?)?.toDouble() ?? 6;
   }
 }
 
@@ -131,7 +143,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
   )..visible = item.visible..locked = item.locked..imageData = item.imageData..shapeType = item.shapeType
     ..rotation = item.rotation..scale = item.scale
     ..bold = item.bold..italic = item.italic..fontFamily = item.fontFamily
-    ..letterSpacing = item.letterSpacing..textAlign = item.textAlign).toList();
+    ..letterSpacing = item.letterSpacing..textAlign = item.textAlign
+    ..opacity = item.opacity..outlineWidth = item.outlineWidth..outlineColor = item.outlineColor
+    ..shadowEnabled = item.shadowEnabled..shadowBlur = item.shadowBlur).toList();
 
   void _recordHistory() {
     undoStack.add(_copyLayers());
@@ -214,7 +228,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
         ..imageData = source.imageData..shapeType = source.shapeType
         ..rotation = source.rotation..scale = source.scale
         ..bold = source.bold..italic = source.italic..fontFamily = source.fontFamily
-        ..letterSpacing = source.letterSpacing..textAlign = source.textAlign;
+        ..letterSpacing = source.letterSpacing..textAlign = source.textAlign
+        ..opacity = source.opacity..outlineWidth = source.outlineWidth..outlineColor = source.outlineColor
+        ..shadowEnabled = source.shadowEnabled..shadowBlur = source.shadowBlur;
       layers.insert(0, copy);
       selectedId = copy.id;
     });
@@ -590,6 +606,19 @@ class _StudioHomePageState extends State<StudioHomePage> {
                   onChanged: (value) => setState(() => layer.letterSpacing = value))),
                 SizedBox(width: 32, child: Text(layer.letterSpacing.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Wrap(spacing: 7, runSpacing: 6, children: [
+                actionChip(layer.shadowEnabled ? 'Shadow on' : 'Shadow', Icons.blur_on, () { _recordHistory(); setState(() => layer.shadowEnabled = !layer.shadowEnabled); }),
+                actionChip(layer.outlineWidth > 0 ? 'Outline on' : 'Outline', Icons.border_color, () { _recordHistory(); setState(() => layer.outlineWidth = layer.outlineWidth > 0 ? 0 : 2); }),
+              ])),
+              if (layer.outlineWidth > 0)
+                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(
+                  active: layer.outlineColor, onPick: (color) { _recordHistory(); setState(() => layer.outlineColor = color); })),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+                const Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
+                Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.opacity.clamp(0, 1).toDouble(),
+                  onChanged: (value) => setState(() => layer.opacity = value))),
+                SizedBox(width: 34, child: Text('${(layer.opacity * 100).round()}%', style: const TextStyle(fontSize: 10, color: Colors.white))),
+              ])),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Row(children: [
                 const Text('FONT', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 const SizedBox(width: 12),
@@ -804,15 +833,26 @@ class _CanvasLayer extends StatelessWidget {
             child: const Icon(Icons.add_photo_alternate_outlined, color: Colors.black45, size: 38))
         : Image.memory(base64Decode(layer.imageData!), width: 160, height: 160, fit: BoxFit.contain);
     } else {
+      final textStyle = TextStyle(color: layer.color, fontSize: layer.fontSize,
+        height: 1, fontWeight: layer.bold ? FontWeight.w800 : FontWeight.w400,
+        fontStyle: layer.italic ? FontStyle.italic : FontStyle.normal,
+        fontFamily: layer.fontFamily, letterSpacing: layer.letterSpacing,
+        shadows: layer.shadowEnabled ? [Shadow(color: const Color(0x99000000),
+          blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null);
       content = Container(padding: const EdgeInsets.all(5),
         decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 2)) : null,
-        child: Text(layer.text, style: TextStyle(color: layer.color, fontSize: layer.fontSize,
-          height: 1, fontWeight: FontWeight.w800)));
+        child: Stack(children: [
+          if (layer.outlineWidth > 0)
+            Text(layer.text, textAlign: layer.textAlign, style: textStyle.copyWith(
+              color: null, foreground: Paint()..style = PaintingStyle.stroke
+                ..strokeWidth = layer.outlineWidth..color = layer.outlineColor)),
+          Text(layer.text, textAlign: layer.textAlign, style: textStyle),
+        ]));
     }
     return Positioned(left: layer.x * canvasSide, top: layer.y * canvasSide,
       child: GestureDetector(onTap: onTap, onPanStart: (_) { onTap(); onMoveStart(); },
         onPanUpdate: (details) => onMove(details.delta),
-        child: Opacity(opacity: layer.visible ? 1 : 0,
+        child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
           child: Transform.rotate(angle: layer.rotation,
             child: Transform.scale(scale: layer.scale, child: content)))));
   }
