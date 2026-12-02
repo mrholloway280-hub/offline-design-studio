@@ -991,9 +991,11 @@ class _TopToolbar extends StatelessWidget {
         children: [
           Text('STUDIO', style: TextStyle(fontSize: 12, letterSpacing: 1.8,
             color: Colors.white, fontWeight: FontWeight.w900, height: 1.1)),
-          SizedBox(height: 2),
-          Text('CREATIVE WORKSPACE', style: TextStyle(fontSize: 8,
-            letterSpacing: 1.1, color: studioMuted, fontWeight: FontWeight.w600)),
+          if (!compact) ...[
+            const SizedBox(height: 2),
+            const Text('CREATIVE WORKSPACE', style: TextStyle(fontSize: 8,
+              letterSpacing: 1.1, color: studioMuted, fontWeight: FontWeight.w600)),
+          ],
         ],
       )),
       _toolButton(tooltip: 'Undo', icon: Icons.undo_rounded, onPressed: onUndo),
