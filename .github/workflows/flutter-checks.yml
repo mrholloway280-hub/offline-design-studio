@@ -38,12 +38,12 @@ jobs:
         with:
           channel: stable
           cache: true
-      - run: flutter create --platforms=android,ios,windows .
+      - run: flutter create --platforms=android,ios,windows,web .
       - name: Commit generated platform projects
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .metadata android ios windows
+          git add .metadata android ios windows web
           if ! git diff --cached --quiet; then
             git commit -m "build: add Android iOS and Windows platform projects"
             git push origin main
@@ -108,3 +108,40 @@ jobs:
           name: offline-design-studio-windows
           path: offline-design-studio-windows.zip
           if-no-files-found: error
+
+  build-web:
+    needs: prepare-platforms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build web --release --base-href /offline-design-studio/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-design-studio-web
+          path: build/web
+          if-no-files-found: error
+
+  deploy-web:
+    needs: build-web
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-design-studio-web
+          path: build/web
+      - name: Publish web app to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build/web
+          publish_branch: gh-pages
+          commit_message: "deploy: publish Offline Design Studio web app"
