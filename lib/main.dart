@@ -228,7 +228,6 @@ class _StudioHomePageState extends State<StudioHomePage> {
       final prefs = await SharedPreferences.getInstance();
       final saved = prefs.getStringList('studio_projects_v1') ?? <String>[];
       final document = _projectDocument();
-      final encoded = jsonEncode(document);
       final id = DateTime.now().millisecondsSinceEpoch.toString();
       saved.removeWhere((entry) {
         try { return (jsonDecode(entry) as Map<String, dynamic>)['id'] == id; }
