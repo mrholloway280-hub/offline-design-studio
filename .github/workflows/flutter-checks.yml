@@ -8,6 +8,9 @@ on:
       - 'test/**'
       - 'pubspec.yaml'
       - 'web/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'windows/**'
       - 'analysis_options.yaml'
       - '.github/workflows/**'
   workflow_dispatch:
