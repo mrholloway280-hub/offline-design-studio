@@ -1,54 +1,68 @@
 # Offline Design Studio
 
-An offline-first graphic design application built with Flutter for Android, iOS and Windows.
+An offline-first graphic design editor built with Flutter. The first public preview is designed to run in a mobile browser, desktop browser, and native Android, iOS and Windows builds.
 
-## Current implementation
+## Start using the web preview
 
-The repository is an active development build. The current editor includes:
+After the GitHub Actions deployment completes, open:
 
-- Compact mobile editor workspace with canvas, toolbar, preset strip and bottom tool navigation.
-- Responsive wider layout for desktop.
-- Editable text layers with text entry, size and colour controls.
-- Canvas selection and drag positioning.
-- Rectangle, circle, triangle, star and polygon shape layers.
-- Image import through the platform file picker.
+https://mrholloway280-hub.github.io/offline-design-studio/
+
+On Android or iPhone, open the link in your browser and use **Add to Home Screen** / **Install app** when offered. The app is designed to keep projects in local device/browser storage; no account or server database is required for the local editor.
+
+## Current editor features
+
+- Compact mobile workspace based on the supplied editor reference, with blue two-row toolbar, central white canvas, project/preset tray and bottom tool navigation.
+- Responsive wider workspace for desktop.
+- Editable text layers, text content, font size and colour controls.
+- Canvas object selection and drag positioning.
+- Rectangle, circle, triangle, star and polygon shape objects.
+- Image import from the device or computer.
 - Layer visibility, locking, duplication and deletion.
-- Undo/redo history for recorded edits.
-- Local JSON project save and open.
-- High-resolution PNG canvas export.
+- Undo/redo history for supported editing operations.
+- Rotate and scale selected objects.
+- Local project library saved on the current device/browser.
+- Import existing Design Studio JSON project files.
+- High-resolution PNG export.
 
-## Run the application
+## Build locally
 
 Install Flutter stable and the platform toolchains.
 
 ```bash
 flutter pub get
-flutter run
+flutter run -d chrome
 ```
 
-For Windows:
+Android:
+
+```bash
+flutter run -d android
+```
+
+Windows:
 
 ```bash
 flutter config --enable-windows-desktop
 flutter run -d windows
 ```
 
-## Project files
+## Free hosting
 
-Projects are saved as JSON documents in the app's documents directory under `DesignStudio/projects`. Use **my projects** to open an existing project file. The Save button writes a new project file.
+The repository is public and uses GitHub Actions to build the Flutter web release and publish the static site to GitHub Pages. GitHub Pages is free for public repositories. The workflow also runs Flutter analysis and widget tests and builds native platform releases.
 
-## Export
+## Project storage
 
-Use the Share button to export the current canvas as a PNG image. The platform save dialog lets you choose the destination.
+Projects are saved locally on the device/browser using shared preferences. They are not automatically synced between devices. Export important PNGs and keep backup copies of project files when moving between devices. Browser storage can be cleared by the browser or device, so do not treat it as the only backup.
 
 ## Development status
 
-This is an early working editor foundation, not yet a finished professional design suite. More work remains on advanced typography, object transforms, image editing, effects, asset management, autosave/recovery, and release packaging. CI runs Flutter analysis and widget tests on pushes.
+This is an early usable preview, not yet a finished professional-grade design suite. Advanced typography, full image editing, masks, gradients, production-quality effects, PDF/SVG export, cloud sync, collaboration, templates, and a complete asset library remain planned upgrade work. The web build and each native platform build must pass CI before being described as release-ready.
 
 ## Product principles
 
-- Offline-first operation.
+- Offline-first operation for the core editor.
 - Editable, non-destructive design objects.
-- Responsive Android, iOS and Windows experiences.
+- Responsive Android, iOS, web and Windows experiences.
 - Original implementation and visual assets.
 - No proprietary PixelLab code, logo or assets.
