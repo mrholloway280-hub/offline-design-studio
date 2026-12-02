@@ -981,7 +981,7 @@ class _TopToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 390;
     return Container(
-    height: 56,
+    height: 64,
     padding: const EdgeInsets.symmetric(horizontal: 6),
     decoration: const BoxDecoration(
       color: Color(0xFF111318),
@@ -995,6 +995,7 @@ class _TopToolbar extends StatelessWidget {
       ),
       const SizedBox(width: 9),
       Expanded(child: Column(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
