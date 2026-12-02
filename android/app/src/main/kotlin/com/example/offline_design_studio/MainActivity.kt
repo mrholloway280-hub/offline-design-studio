@@ -1,4 +1,4 @@
-package com.example.offline_design_studio
+package com.mrholloway280.offlinedesignstudio
 
 import io.flutter.embedding.android.FlutterActivity
 
