@@ -1,38 +1,54 @@
 # Offline Design Studio
 
-An offline-first graphic design application targeting Android and Windows.
+An offline-first graphic design application built with Flutter for Android, iOS and Windows.
 
-## Current status
-This repository contains the first Flutter workspace scaffold: responsive application shell, canvas preview, basic layer selection, and add/delete layer interactions. This is an early foundation, not a completed editor.
+## Current implementation
 
-## Requirements
-- Flutter stable (Dart 3.3 or newer)
-- Android SDK for Android builds
-- Windows desktop development toolchain for Windows builds
+The repository is an active development build. The current editor includes:
 
-## Run locally
+- Compact mobile editor workspace with canvas, toolbar, preset strip and bottom tool navigation.
+- Responsive wider layout for desktop.
+- Editable text layers with text entry, size and colour controls.
+- Canvas selection and drag positioning.
+- Rectangle, circle, triangle, star and polygon shape layers.
+- Image import through the platform file picker.
+- Layer visibility, locking, duplication and deletion.
+- Undo/redo history for recorded edits.
+- Local JSON project save and open.
+- High-resolution PNG canvas export.
+
+## Run the application
+
+Install Flutter stable and the platform toolchains.
+
 ```bash
 flutter pub get
 flutter run
 ```
 
-For Windows desktop:
+For Windows:
+
 ```bash
 flutter config --enable-windows-desktop
 flutter run -d windows
 ```
 
-## Planned development
-1. Document model, canvas coordinate system, selection and transforms
-2. Text editing, typography controls, shapes and image import
-3. Layers, grouping, locking, visibility, undo/redo and autosave
-4. Offline project storage and asset management
-5. High-resolution PNG/JPEG and vector/PDF export
-6. Performance, accessibility, automated tests and platform packaging
+## Project files
+
+Projects are saved as JSON documents in the app's documents directory under `DesignStudio/projects`. Use **my projects** to open an existing project file. The Save button writes a new project file.
+
+## Export
+
+Use the Share button to export the current canvas as a PNG image. The platform save dialog lets you choose the destination.
+
+## Development status
+
+This is an early working editor foundation, not yet a finished professional design suite. More work remains on advanced typography, object transforms, image editing, effects, asset management, autosave/recovery, and release packaging. CI runs Flutter analysis and widget tests on pushes.
 
 ## Product principles
-- Offline-first operation
-- Editable, non-destructive design objects
-- Responsive Android and Windows experiences
-- Original implementation and visual assets
-- No dependency on proprietary PixelLab code or branding
+
+- Offline-first operation.
+- Editable, non-destructive design objects.
+- Responsive Android, iOS and Windows experiences.
+- Original implementation and visual assets.
+- No proprietary PixelLab code, logo or assets.
