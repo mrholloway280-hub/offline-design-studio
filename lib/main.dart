@@ -64,6 +64,10 @@ class DesignLayer {
   bool locked = false;
   String? imageData;
   String shapeType = 'Rectangle';
+  double shapeStrokeWidth = 0;
+  Color shapeStrokeColor = const Color(0xFF171920);
+  String imageFilter = 'Original';
+  bool flipHorizontal = false;
   double rotation = 0;
   double scale = 1;
 
@@ -75,6 +79,8 @@ class DesignLayer {
     'opacity': opacity, 'outlineWidth': outlineWidth, 'outlineColor': outlineColor.value,
     'shadowEnabled': shadowEnabled, 'shadowBlur': shadowBlur,
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType,
+    'shapeStrokeWidth': shapeStrokeWidth, 'shapeStrokeColor': shapeStrokeColor.value,
+    'imageFilter': imageFilter, 'flipHorizontal': flipHorizontal,
     'rotation': rotation, 'scale': scale,
   };
 
@@ -93,6 +99,10 @@ class DesignLayer {
      ..locked = json['locked'] as bool? ?? false
      ..imageData = json['imageData'] as String?
      ..shapeType = json['shapeType'] as String? ?? 'Rectangle'
+     ..shapeStrokeWidth = (json['shapeStrokeWidth'] as num?)?.toDouble() ?? 0
+     ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF171920)
+     ..imageFilter = json['imageFilter'] as String? ?? 'Original'
+     ..flipHorizontal = json['flipHorizontal'] as bool? ?? false
      ..rotation = (json['rotation'] as num?)?.toDouble() ?? 0
      ..scale = (json['scale'] as num?)?.toDouble() ?? 1
      ..bold = json['bold'] as bool? ?? true
@@ -141,6 +151,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
     item.id, item.name, item.kind, text: item.text, x: item.x, y: item.y,
     fontSize: item.fontSize, color: item.color,
   )..visible = item.visible..locked = item.locked..imageData = item.imageData..shapeType = item.shapeType
+    ..shapeStrokeWidth = item.shapeStrokeWidth..shapeStrokeColor = item.shapeStrokeColor
+    ..imageFilter = item.imageFilter..flipHorizontal = item.flipHorizontal
     ..rotation = item.rotation..scale = item.scale
     ..bold = item.bold..italic = item.italic..fontFamily = item.fontFamily
     ..letterSpacing = item.letterSpacing..textAlign = item.textAlign
@@ -226,6 +238,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
         y: (source.y + .04).clamp(0.0, .88), fontSize: source.fontSize, color: source.color)
         ..visible = source.visible..locked = false
         ..imageData = source.imageData..shapeType = source.shapeType
+        ..shapeStrokeWidth = source.shapeStrokeWidth..shapeStrokeColor = source.shapeStrokeColor
+        ..imageFilter = source.imageFilter..flipHorizontal = source.flipHorizontal
         ..rotation = source.rotation..scale = source.scale
         ..bold = source.bold..italic = source.italic..fontFamily = source.fontFamily
         ..letterSpacing = source.letterSpacing..textAlign = source.textAlign
@@ -649,9 +663,17 @@ class _StudioHomePageState extends State<StudioHomePage> {
               child: actionChip(name, name == 'Circle' ? Icons.circle_outlined : name == 'Triangle' ? Icons.change_history : name == 'Star' ? Icons.star_outline : name == 'Polygon' ? Icons.hexagon_outlined : Icons.crop_square, () => addShape(name)),
             )).toList(),
           )),
-          if (layer != null && layer.kind == LayerKind.shape)
+          if (layer != null && layer.kind == LayerKind.shape) ...[
             Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
               active: layer.color, onPick: (color) { _recordHistory(); setState(() => layer.color = color); })),
+            Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Wrap(spacing: 7, children: [
+              actionChip(layer.shapeStrokeWidth > 0 ? 'Remove outline' : 'Add outline', Icons.border_outer,
+                () { _recordHistory(); setState(() => layer.shapeStrokeWidth = layer.shapeStrokeWidth > 0 ? 0 : 3); }),
+            ])),
+            if (layer.shapeStrokeWidth > 0)
+              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
+                active: layer.shapeStrokeColor, onPick: (color) { _recordHistory(); setState(() => layer.shapeStrokeColor = color); })),
+          ],
         ]);
         break;
       case 3:
@@ -664,8 +686,22 @@ class _StudioHomePageState extends State<StudioHomePage> {
               actionChip('Rotate +15°', Icons.rotate_right, () => transformSelected(rotationDelta: math.pi / 12)),
               actionChip('Scale +', Icons.zoom_in, () => transformSelected(scaleFactor: 1.12)),
               actionChip('Scale −', Icons.zoom_out, () => transformSelected(scaleFactor: .89)),
+              actionChip('Flip horizontal', Icons.flip, () { _recordHistory(); setState(() => layer.flipHorizontal = !layer.flipHorizontal); }),
             ],
           ])),
+          if (layer != null && layer.kind == LayerKind.image) ...[
+            Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 2), child: const Text('IMAGE LOOKS', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 6, children: [
+              for (final filter in ['Original', 'Mono', 'Warm', 'Cool', 'Vintage', 'Invert'])
+                actionChip(filter, Icons.filter_vintage, () { _recordHistory(); setState(() => layer.imageFilter = filter); }),
+            ])),
+            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Row(children: [
+              const Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
+              Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.opacity.clamp(0, 1).toDouble(),
+                onChanged: (value) => setState(() => layer.opacity = value))),
+              SizedBox(width: 34, child: Text('${(layer.opacity * 100).round()}%', style: const TextStyle(fontSize: 10, color: Colors.white))),
+            ])),
+          ],
         ]);
         break;
       case 4:
@@ -826,12 +862,14 @@ class _CanvasLayer extends StatelessWidget {
     final Widget content;
     if (layer.kind == LayerKind.shape) {
       content = SizedBox(width: 112, height: 112, child: CustomPaint(
-        painter: _ShapePainter(type: layer.shapeType, color: layer.color, selected: selected)));
+        painter: _ShapePainter(type: layer.shapeType, color: layer.color, selected: selected,
+          strokeWidth: layer.shapeStrokeWidth, strokeColor: layer.shapeStrokeColor)));
     } else if (layer.kind == LayerKind.image) {
       content = layer.imageData == null
         ? Container(width: 120, height: 90, color: const Color(0xFFE7E7E7),
             child: const Icon(Icons.add_photo_alternate_outlined, color: Colors.black45, size: 38))
-        : Image.memory(base64Decode(layer.imageData!), width: 160, height: 160, fit: BoxFit.contain);
+        : ColorFiltered(colorFilter: _imageFilter(layer.imageFilter),
+            child: Image.memory(base64Decode(layer.imageData!), width: 160, height: 160, fit: BoxFit.contain));
     } else {
       final textStyle = TextStyle(color: layer.color, fontSize: layer.fontSize,
         height: 1, fontWeight: layer.bold ? FontWeight.w800 : FontWeight.w400,
@@ -854,7 +892,8 @@ class _CanvasLayer extends StatelessWidget {
         onPanUpdate: (details) => onMove(details.delta),
         child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
           child: Transform.rotate(angle: layer.rotation,
-            child: Transform.scale(scale: layer.scale, child: content)))));
+            child: Transform.scale(scale: layer.scale, child: Transform(
+              alignment: Alignment.center, transform: Matrix4.diagonal3Values(layer.flipHorizontal ? -1 : 1, 1, 1), child: content))))));
   }
 }
 
@@ -946,11 +985,55 @@ class _MenuItem extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(leading: Icon(icon), title: Text(label), onTap: onTap);
 }
 
+ColorFilter _imageFilter(String name) {
+  switch (name) {
+    case 'Mono':
+      return const ColorFilter.matrix(<double>[
+        .2126, .7152, .0722, 0, 0,
+        .2126, .7152, .0722, 0, 0,
+        .2126, .7152, .0722, 0, 0,
+        0, 0, 0, 1, 0,
+      ]);
+    case 'Warm':
+      return const ColorFilter.matrix(<double>[
+        1.12, .04, 0, 0, 8,
+        .02, 1.02, 0, 0, 2,
+        0, 0, .86, 0, 0,
+        0, 0, 0, 1, 0,
+      ]);
+    case 'Cool':
+      return const ColorFilter.matrix(<double>[
+        .92, 0, 0, 0, 0,
+        0, 1.02, 0, 0, 0,
+        0, 0, 1.14, 0, 8,
+        0, 0, 0, 1, 0,
+      ]);
+    case 'Vintage':
+      return const ColorFilter.matrix(<double>[
+        .9, .1, .02, 0, 8,
+        .08, .88, .04, 0, 4,
+        .04, .12, .72, 0, 0,
+        0, 0, 0, 1, 0,
+      ]);
+    case 'Invert':
+      return const ColorFilter.matrix(<double>[
+        -1, 0, 0, 0, 255,
+        0, -1, 0, 0, 255,
+        0, 0, -1, 0, 255,
+        0, 0, 0, 1, 0,
+      ]);
+    default:
+      return const ColorFilter.mode(Colors.transparent, BlendMode.dst);
+  }
+}
+
 class _ShapePainter extends CustomPainter {
-  const _ShapePainter({required this.type, required this.color, required this.selected});
+  const _ShapePainter({required this.type, required this.color, required this.selected, this.strokeWidth = 0, this.strokeColor = Colors.black});
   final String type;
   final Color color;
   final bool selected;
+  final double strokeWidth;
+  final Color strokeColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -958,6 +1041,7 @@ class _ShapePainter extends CustomPainter {
     final rect = Offset.zero & size;
     if (type == 'Circle') {
       canvas.drawCircle(rect.center, size.shortestSide * .46, paint);
+      if (strokeWidth > 0) canvas.drawCircle(rect.center, size.shortestSide * .46, Paint()..color = strokeColor..style = PaintingStyle.stroke..strokeWidth = strokeWidth);
     } else if (type == 'Triangle' || type == 'Star' || type == 'Polygon') {
       final path = Path();
       final count = type == 'Triangle' ? 3 : type == 'Star' ? 10 : 6;
@@ -969,8 +1053,11 @@ class _ShapePainter extends CustomPainter {
       }
       path.close();
       canvas.drawPath(path, paint);
+      if (strokeWidth > 0) canvas.drawPath(path, Paint()..color = strokeColor..style = PaintingStyle.stroke..strokeWidth = strokeWidth);
     } else {
-      canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(5), const Radius.circular(4)), paint);
+      final shapeRect = RRect.fromRectAndRadius(rect.deflate(5), const Radius.circular(4));
+      canvas.drawRRect(shapeRect, paint);
+      if (strokeWidth > 0) canvas.drawRRect(shapeRect, Paint()..color = strokeColor..style = PaintingStyle.stroke..strokeWidth = strokeWidth);
     }
     if (selected) {
       final outline = Paint()..color = Colors.deepOrange..style = PaintingStyle.stroke..strokeWidth = 2;
@@ -980,7 +1067,7 @@ class _ShapePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ShapePainter oldDelegate) =>
-      oldDelegate.type != type || oldDelegate.color != color || oldDelegate.selected != selected;
+      oldDelegate.type != type || oldDelegate.color != color || oldDelegate.selected != selected || oldDelegate.strokeWidth != strokeWidth || oldDelegate.strokeColor != strokeColor;
 }
 
 class _GridPainter extends CustomPainter {
