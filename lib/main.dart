@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
@@ -49,11 +50,12 @@ class DesignLayer {
   bool visible = true;
   bool locked = false;
   String? imageData;
+  String shapeType = 'Rectangle';
 
   Map<String, dynamic> toJson() => {
     'id': id, 'name': name, 'kind': kind.name, 'text': text,
     'x': x, 'y': y, 'fontSize': fontSize, 'color': color.value,
-    'visible': visible, 'locked': locked, 'imageData': imageData,
+    'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType,
   };
 
   factory DesignLayer.fromJson(Map<String, dynamic> json) {
@@ -69,7 +71,8 @@ class DesignLayer {
       color: Color((json['color'] as num?)?.toInt() ?? 0xFF222222),
     )..visible = json['visible'] as bool? ?? true
      ..locked = json['locked'] as bool? ?? false
-     ..imageData = json['imageData'] as String?;
+     ..imageData = json['imageData'] as String?
+     ..shapeType = json['shapeType'] as String? ?? 'Rectangle';
   }
 }
 
@@ -104,7 +107,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   List<DesignLayer> _copyLayers() => layers.map((item) => DesignLayer(
     item.id, item.name, item.kind, text: item.text, x: item.x, y: item.y,
     fontSize: item.fontSize, color: item.color,
-  )..visible = item.visible..locked = item.locked..imageData = item.imageData).toList();
+  )..visible = item.visible..locked = item.locked..imageData = item.imageData..shapeType = item.shapeType).toList();
 
   void _recordHistory() {
     undoStack.add(_copyLayers());
@@ -144,6 +147,40 @@ class _StudioHomePageState extends State<StudioHomePage> {
         text: kind == LayerKind.text ? 'DOUBLE TAP TO EDIT' : '');
       layers.insert(0, item);
       selectedId = item.id;
+    });
+  }
+
+  void addShape(String type) {
+    _recordHistory();
+    setState(() {
+      final layer = DesignLayer(nextId++, type, LayerKind.shape, x: .35, y: .35, color: studioBlue);
+      layer.shapeType = type;
+      layers.insert(0, layer);
+      selectedId = layer.id;
+    });
+  }
+
+  void deleteLayer(int id) {
+    _recordHistory();
+    setState(() {
+      layers.removeWhere((item) => item.id == id);
+      selectedId = layers.isEmpty ? -1 : layers.first.id;
+    });
+  }
+
+  void duplicateLayer(int id) {
+    final matches = layers.where((item) => item.id == id);
+    if (matches.isEmpty) return;
+    final source = matches.first;
+    _recordHistory();
+    setState(() {
+      final copy = DesignLayer(nextId++, '${source.name} copy', source.kind,
+        text: source.text, x: (source.x + .04).clamp(0.0, .88),
+        y: (source.y + .04).clamp(0.0, .88), fontSize: source.fontSize, color: source.color)
+        ..visible = source.visible..locked = false
+        ..imageData = source.imageData..shapeType = source.shapeType;
+      layers.insert(0, copy);
+      selectedId = copy.id;
     });
   }
 
@@ -306,10 +343,14 @@ class _StudioHomePageState extends State<StudioHomePage> {
             title: Text(layer.name),
             subtitle: Text(layer.kind.name.toUpperCase()),
             trailing: Wrap(spacing: 0, children: [
-              IconButton(onPressed: () => setState(() => layer.visible = !layer.visible),
-                icon: Icon(layer.visible ? Icons.visibility : Icons.visibility_off)),
-              IconButton(onPressed: () => setState(() => layer.locked = !layer.locked),
-                icon: Icon(layer.locked ? Icons.lock : Icons.lock_open)),
+              IconButton(tooltip: 'Duplicate layer', onPressed: () { duplicateLayer(layer.id); Navigator.pop(sheetContext); },
+                icon: const Icon(Icons.copy, size: 19)),
+              IconButton(tooltip: 'Toggle visibility', onPressed: () => setState(() => layer.visible = !layer.visible),
+                icon: Icon(layer.visible ? Icons.visibility : Icons.visibility_off, size: 19)),
+              IconButton(tooltip: 'Lock layer', onPressed: () => setState(() => layer.locked = !layer.locked),
+                icon: Icon(layer.locked ? Icons.lock : Icons.lock_open, size: 19)),
+              IconButton(tooltip: 'Delete layer', onPressed: () { deleteLayer(layer.id); Navigator.pop(sheetContext); },
+                icon: const Icon(Icons.delete_outline, size: 19, color: Colors.redAccent)),
             ]),
             onTap: () { setState(() => selectedId = layer.id); Navigator.pop(sheetContext); },
           );
@@ -335,6 +376,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         Expanded(child: ListView(scrollDirection: Axis.horizontal, children: options.map((option) =>
           GestureDetector(onTap: () {
             if (title == 'Design presets') setState(() => preset = option);
+            if (title == 'Shapes') addShape(option);
             Navigator.pop(sheetContext);
           }, child: Container(width: 118, margin: const EdgeInsets.all(8),
             decoration: BoxDecoration(gradient: LinearGradient(colors: _colors(option)), borderRadius: BorderRadius.circular(7)),
@@ -448,9 +490,8 @@ class _CanvasLayer extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget content;
     if (layer.kind == LayerKind.shape) {
-      content = Container(width: 100, height: 100,
-        decoration: BoxDecoration(color: const Color(0xFF3478DF),
-          border: selected ? Border.all(color: Colors.deepOrange, width: 2) : null));
+      content = SizedBox(width: 112, height: 112, child: CustomPaint(
+        painter: _ShapePainter(type: layer.shapeType, color: layer.color, selected: selected)));
     } else if (layer.kind == LayerKind.image) {
       content = layer.imageData == null
         ? Container(width: 120, height: 90, color: const Color(0xFFE7E7E7),
@@ -555,6 +596,43 @@ class _MenuItem extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => ListTile(leading: Icon(icon), title: Text(label), onTap: onTap);
+}
+
+class _ShapePainter extends CustomPainter {
+  const _ShapePainter({required this.type, required this.color, required this.selected});
+  final String type;
+  final Color color;
+  final bool selected;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color..style = PaintingStyle.fill;
+    final rect = Offset.zero & size;
+    if (type == 'Circle') {
+      canvas.drawCircle(rect.center, size.shortestSide * .46, paint);
+    } else if (type == 'Triangle' || type == 'Star' || type == 'Polygon') {
+      final path = Path();
+      final count = type == 'Triangle' ? 3 : type == 'Star' ? 10 : 6;
+      for (var i = 0; i < count; i++) {
+        final angle = -math.pi / 2 + i * math.pi * 2 / count;
+        final radius = type == 'Star' && i.isOdd ? size.shortestSide * .21 : size.shortestSide * .46;
+        final point = Offset(size.width / 2 + radius * math.cos(angle), size.height / 2 + radius * math.sin(angle));
+        if (i == 0) { path.moveTo(point.dx, point.dy); } else { path.lineTo(point.dx, point.dy); }
+      }
+      path.close();
+      canvas.drawPath(path, paint);
+    } else {
+      canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(5), const Radius.circular(4)), paint);
+    }
+    if (selected) {
+      final outline = Paint()..color = Colors.deepOrange..style = PaintingStyle.stroke..strokeWidth = 2;
+      canvas.drawRect(rect.deflate(1), outline);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ShapePainter oldDelegate) =>
+      oldDelegate.type != type || oldDelegate.color != color || oldDelegate.selected != selected;
 }
 
 class _GridPainter extends CustomPainter {
