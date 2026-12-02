@@ -174,7 +174,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   }
 
   Future<void> _registerFont(String family, List<int> bytes) async {
-    final loader = ui.FontLoader(family)..addFont(Future.value(typed.ByteData.sublistView(Uint8List.fromList(bytes))));
+    final loader = ui.FontLoader(family)..addFont(Future.value(typed.ByteData.sublistView(typed.Uint8List.fromList(bytes))));
     await loader.load();
   }
 
@@ -204,10 +204,31 @@ class _StudioHomePageState extends State<StudioHomePage> {
 
   Future<void> importFont() async {
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['ttf', 'otf'], withData: true);
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom, allowedExtensions: ['ttf', 'otf'], withData: true);
       if (result == null || result.files.single.bytes == null) return;
       final file = result.files.single;
-      final family = file.name.replaceFirst(RegExp(r'\\.(ttf|otf)
+      final family = file.name
+        .replaceAll(RegExp(r'\.(ttf|otf)$', caseSensitive: false), '')
+        .replaceAll(RegExp(r'[^a-zA-Z0-9 ]'), '').trim();
+      if (family.isEmpty) { toast('This font file has no usable name.'); return; }
+      await _saveFont(family, file.bytes!);
+    } catch (error) { toast('Could not import font: $error'); }
+  }
+
+  Future<void> downloadFont(String family) async {
+    if (installedFonts.containsKey(family)) { toast('$family is already installed.'); return; }
+    setState(() => fontsBusy = true);
+    try {
+      final response = await http.get(Uri.parse(downloadableFonts[family]!));
+      if (response.statusCode != 200) throw Exception('Download failed (\${response.statusCode})');
+      if (response.bodyBytes.length > 15 * 1024 * 1024) throw Exception('Font file is too large.');
+      await _saveFont(family, response.bodyBytes);
+    } catch (error) { toast('Could not download $family. Check your connection and try again.'); }
+    finally { if (mounted) setState(() => fontsBusy = false); }
+  }
+
+  List<String> get availableFonts => ['Roboto', 'Serif', 'Monospace', 'Cursive', ...installedFonts.keys];
 
   DesignLayer? get selected {
     for (final item in layers) {
