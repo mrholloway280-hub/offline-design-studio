@@ -1,5 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,6 +48,29 @@ class DesignLayer {
   Color color;
   bool visible = true;
   bool locked = false;
+  String? imageData;
+
+  Map<String, dynamic> toJson() => {
+    'id': id, 'name': name, 'kind': kind.name, 'text': text,
+    'x': x, 'y': y, 'fontSize': fontSize, 'color': color.value,
+    'visible': visible, 'locked': locked, 'imageData': imageData,
+  };
+
+  factory DesignLayer.fromJson(Map<String, dynamic> json) {
+    final kindName = json['kind'] as String? ?? 'text';
+    return DesignLayer(
+      json['id'] as int,
+      json['name'] as String? ?? 'Layer',
+      LayerKind.values.firstWhere((value) => value.name == kindName, orElse: () => LayerKind.text),
+      text: json['text'] as String? ?? '',
+      x: (json['x'] as num?)?.toDouble() ?? .06,
+      y: (json['y'] as num?)?.toDouble() ?? .58,
+      fontSize: (json['fontSize'] as num?)?.toDouble() ?? 30,
+      color: Color((json['color'] as num?)?.toInt() ?? 0xFF222222),
+    )..visible = json['visible'] as bool? ?? true
+     ..locked = json['locked'] as bool? ?? false
+     ..imageData = json['imageData'] as String?;
+  }
 }
 
 class StudioHomePage extends StatefulWidget {
@@ -57,6 +87,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
   int nextId = 2;
   final List<List<DesignLayer>> undoStack = [];
   final List<List<DesignLayer>> redoStack = [];
+  final GlobalKey canvasKey = GlobalKey();
+  String projectTitle = 'Untitled design';
   int activeTab = 0;
   bool grid = false;
   double zoom = 1;
@@ -72,7 +104,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   List<DesignLayer> _copyLayers() => layers.map((item) => DesignLayer(
     item.id, item.name, item.kind, text: item.text, x: item.x, y: item.y,
     fontSize: item.fontSize, color: item.color,
-  )..visible = item.visible..locked = item.locked).toList();
+  )..visible = item.visible..locked = item.locked..imageData = item.imageData).toList();
 
   void _recordHistory() {
     undoStack.add(_copyLayers());
@@ -132,6 +164,75 @@ class _StudioHomePageState extends State<StudioHomePage> {
       if (fontSize != null) selected!.fontSize = fontSize;
       if (color != null) selected!.color = color;
     });
+  }
+
+  Future<void> saveProject() async {
+    try {
+      final root = await getApplicationDocumentsDirectory();
+      final folder = Directory('${root.path}/DesignStudio/projects');
+      await folder.create(recursive: true);
+      final safeName = projectTitle.replaceAll(RegExp(r'[^a-zA-Z0-9_-]+'), '_');
+      final file = File('${folder.path}/${safeName}_${DateTime.now().millisecondsSinceEpoch}.json');
+      final document = {
+        'format': 'offline-design-studio', 'version': 1, 'title': projectTitle,
+        'canvas': {'width': 1080, 'height': 1080},
+        'layers': layers.map((item) => item.toJson()).toList(),
+      };
+      await file.writeAsString(const JsonEncoder.withIndent('  ').convert(document));
+      toast('Project saved: ${file.path}');
+    } catch (error) { toast('Could not save project: $error'); }
+  }
+
+  Future<void> openProject() async {
+    try {
+      final picked = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['json'], withData: true);
+      if (picked == null || picked.files.single.bytes == null) return;
+      final data = jsonDecode(utf8.decode(picked.files.single.bytes!)) as Map<String, dynamic>;
+      if (data['format'] != 'offline-design-studio' || data['layers'] is! List) {
+        toast('This is not a supported Design Studio project.'); return;
+      }
+      final restored = (data['layers'] as List)
+        .map((item) => DesignLayer.fromJson(Map<String, dynamic>.from(item as Map))).toList();
+      setState(() {
+        layers..clear()..addAll(restored);
+        projectTitle = data['title'] as String? ?? 'Imported design';
+        selectedId = layers.isEmpty ? -1 : layers.first.id;
+        nextId = layers.fold<int>(0, (value, item) => item.id > value ? item.id : value) + 1;
+        undoStack.clear(); redoStack.clear();
+      });
+      toast('Project opened successfully.');
+    } catch (error) { toast('Could not open project: $error'); }
+  }
+
+  Future<void> importImage() async {
+    try {
+      final picked = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
+      if (picked == null || picked.files.single.bytes == null) return;
+      final file = picked.files.single;
+      _recordHistory();
+      setState(() {
+        final item = DesignLayer(nextId++, file.name, LayerKind.image, x: .12, y: .18);
+        item.imageData = base64Encode(file.bytes!);
+        layers.insert(0, item);
+        selectedId = item.id;
+      });
+    } catch (error) { toast('Could not import image: $error'); }
+  }
+
+  Future<void> exportPng() async {
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      final renderObject = canvasKey.currentContext?.findRenderObject();
+      if (renderObject is! RenderRepaintBoundary) { toast('Canvas is not ready to export yet.'); return; }
+      final ui.Image image = await renderObject.toImage(pixelRatio: 3);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (byteData == null) throw Exception('PNG encoding failed');
+      final savedPath = await FilePicker.platform.saveFile(
+        dialogTitle: 'Export design as PNG', fileName: 'design_studio.png',
+        type: FileType.custom, allowedExtensions: ['png'], bytes: byteData.buffer.asUint8List());
+      if (savedPath != null) toast('PNG exported successfully.');
+    } catch (error) { toast('Export failed: $error'); }
   }
 
   void editText() {
@@ -223,7 +324,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         _SheetTitle('Add to canvas'),
         _MenuItem(Icons.title, 'Text', () { Navigator.pop(sheetContext); add(LayerKind.text); editText(); }),
         _MenuItem(Icons.crop_square, 'Shape', () { Navigator.pop(sheetContext); add(LayerKind.shape); }),
-        _MenuItem(Icons.image_outlined, 'Image', () { Navigator.pop(sheetContext); add(LayerKind.image); toast('Image import will be connected in the asset manager phase.'); }),
+        _MenuItem(Icons.image_outlined, 'Image', () { Navigator.pop(sheetContext); importImage(); }),
       ])));
   }
 
@@ -248,8 +349,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
     return Scaffold(backgroundColor: studioDark, body: SafeArea(child: Column(children: [
       _TopToolbar(
         onAdd: showAddMenu,
-        onSave: () => toast('Local project saving is in the next development phase.'),
-        onShare: () => toast('Export and sharing are being developed.'),
+        onSave: saveProject,
+        onShare: exportPng,
         onText: editText,
         onMore: () => showOptions('More tools', ['Canvas size', 'Resize', 'Export settings', 'Preferences']),
         onUndo: undo,
@@ -260,13 +361,13 @@ class _StudioHomePageState extends State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: editText, onShape: () => add(LayerKind.shape))),
-            Expanded(child: _CanvasArea(layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer)),
+            Expanded(child: _CanvasArea(key: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
           ])
         : _CanvasArea(layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer)),
       if (!desktop) _PresetTray(preset: preset,
         onPreset: (value) => setState(() => preset = value),
-        onProjects: () => toast('Saved projects will appear here when local project storage is connected.')),
+        onProjects: openProject),
       if (!desktop) _BottomBar(active: activeTab, onTap: (index) {
         setState(() => activeTab = index);
         if (index == 0) showOptions('Design presets', ['Default', 'Thin', 'Bold', 'Neon', 'Editorial']);
@@ -309,7 +410,7 @@ class _TopToolbar extends StatelessWidget {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.onSelect, required this.onMove});
+  const _CanvasArea({super.key, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.onSelect, required this.onMove});
   final List<DesignLayer> layers;
   final int selectedId;
   final double zoom;
@@ -321,14 +422,14 @@ class _CanvasArea extends StatelessWidget {
     final side = (constraints.maxWidth - 16).clamp(120.0, constraints.maxHeight - 28);
     final visible = layers.where((item) => item.visible).toList();
     return Container(color: studioDark, child: Stack(children: [
-      Center(child: Transform.scale(scale: zoom, child: Container(
+      Center(child: Transform.scale(scale: zoom, child: RepaintBoundary(key: key, child: Container(
         width: side, height: side, clipBehavior: Clip.hardEdge,
         decoration: const BoxDecoration(color: Colors.white),
         child: Stack(children: [
           if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
           ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, onTap: () => onSelect(layer.id), onMove: (delta) => onMove(layer.id, delta, side))),
         ]),
-      ))),
+      )))),
       Positioned(left: 12, bottom: 8, child: Text('1080 × 1080 px  •  ' + (zoom * 100).round().toString() + '%',
         style: const TextStyle(color: Colors.white54, fontSize: 11))),
     ]));
@@ -351,8 +452,10 @@ class _CanvasLayer extends StatelessWidget {
         decoration: BoxDecoration(color: const Color(0xFF3478DF),
           border: selected ? Border.all(color: Colors.deepOrange, width: 2) : null));
     } else if (layer.kind == LayerKind.image) {
-      content = Container(width: 120, height: 90, color: const Color(0xFFE7E7E7),
-        child: const Icon(Icons.add_photo_alternate_outlined, color: Colors.black45, size: 38));
+      content = layer.imageData == null
+        ? Container(width: 120, height: 90, color: const Color(0xFFE7E7E7),
+            child: const Icon(Icons.add_photo_alternate_outlined, color: Colors.black45, size: 38))
+        : Image.memory(base64Decode(layer.imageData!), width: 160, height: 160, fit: BoxFit.contain);
     } else {
       content = Container(padding: const EdgeInsets.all(5),
         decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 1.5)) : null,
