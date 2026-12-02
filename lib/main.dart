@@ -402,7 +402,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: editText, onShape: () => add(LayerKind.shape))),
-            Expanded(child: _CanvasArea(key: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory)),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
           ])
         : _CanvasArea(layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory)),
@@ -451,7 +451,8 @@ class _TopToolbar extends StatelessWidget {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({super.key, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.onSelect, required this.onMove, required this.onMoveStart});
+  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.onSelect, required this.onMove, required this.onMoveStart});
+  final GlobalKey repaintKey;
   final List<DesignLayer> layers;
   final int selectedId;
   final double zoom;
@@ -464,7 +465,7 @@ class _CanvasArea extends StatelessWidget {
     final side = (constraints.maxWidth - 16).clamp(120.0, constraints.maxHeight - 28);
     final visible = layers.where((item) => item.visible).toList();
     return Container(color: studioDark, child: Stack(children: [
-      Center(child: Transform.scale(scale: zoom, child: RepaintBoundary(key: key, child: Container(
+      Center(child: Transform.scale(scale: zoom, child: RepaintBoundary(key: repaintKey, child: Container(
         width: side, height: side, clipBehavior: Clip.hardEdge,
         decoration: const BoxDecoration(color: Colors.white),
         child: Stack(children: [
