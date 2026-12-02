@@ -148,6 +148,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   bool grid = false;
   double zoom = 1;
   String preset = 'Default';
+  List<Color> canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)];
 
   DesignLayer? get selected {
     for (final item in layers) {
@@ -281,7 +282,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
 
   Map<String, dynamic> _projectDocument() => {
     'format': 'offline-design-studio', 'version': 1, 'title': projectTitle,
-    'canvas': {'width': 1080, 'height': 1080},
+    'canvas': {'width': 1080, 'height': 1080,
+      'backgroundColors': canvasBackgroundColors.map((color) => color.value).toList()},
     'layers': layers.map((item) => item.toJson()).toList(),
   };
 
@@ -311,6 +313,11 @@ class _StudioHomePageState extends State<StudioHomePage> {
     setState(() {
       layers..clear()..addAll(restored);
       projectTitle = data['title'] as String? ?? 'Imported design';
+      final canvas = data['canvas'] is Map ? Map<String, dynamic>.from(data['canvas'] as Map) : <String, dynamic>{};
+      final colors = canvas['backgroundColors'];
+      canvasBackgroundColors = colors is List && colors.length >= 2
+        ? colors.take(2).map((value) => Color((value as num).toInt())).toList()
+        : [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)];
       selectedId = layers.isEmpty ? -1 : layers.first.id;
       nextId = layers.fold<int>(0, (value, item) => item.id > value ? item.id : value) + 1;
       undoStack.clear(); redoStack.clear();
@@ -761,6 +768,21 @@ class _StudioHomePageState extends State<StudioHomePage> {
         break;
       default:
         content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          heading('CANVAS & BACKGROUND', 'Choose a colour or gradient for your artboard'),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 6, children: [
+            actionChip('Ivory', Icons.circle, () => setState(() => canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)])),
+            actionChip('Midnight', Icons.dark_mode, () => setState(() => canvasBackgroundColors = [const Color(0xFF111827), const Color(0xFF273449)])),
+            actionChip('Sunset', Icons.wb_twilight, () => setState(() => canvasBackgroundColors = [const Color(0xFFFF8066), const Color(0xFFFFC857)])),
+            actionChip('Ocean', Icons.water, () => setState(() => canvasBackgroundColors = [const Color(0xFF123C69), const Color(0xFF2A9D8F)])),
+            actionChip('Violet', Icons.gradient, () => setState(() => canvasBackgroundColors = [const Color(0xFF42275A), const Color(0xFF734B6D)])),
+          ])),
+          Padding(padding: const EdgeInsets.fromLTRB(16, 5, 16, 0), child: Text('BACKGROUND COLOURS', style: const TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
+            active: canvasBackgroundColors.first,
+            onPick: (color) => setState(() => canvasBackgroundColors = [color, canvasBackgroundColors.last]))),
+          Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
+            active: canvasBackgroundColors.last,
+            onPick: (color) => setState(() => canvasBackgroundColors = [canvasBackgroundColors.first, color]))),
           heading('DESIGN PRESETS', 'Choose a starting look for your artwork'),
           SizedBox(height: 78, child: ListView(
             scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -799,7 +821,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: editText, onShape: () => add(LayerKind.shape))),
-            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() { selectedId = id; final item = layers.firstWhere((entry) => entry.id == id); activeTab = item.kind == LayerKind.text ? 1 : item.kind == LayerKind.shape ? 2 : 3; }), onMove: moveLayer, onMoveStart: _recordHistory)),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() { selectedId = id; final item = layers.firstWhere((entry) => entry.id == id); activeTab = item.kind == LayerKind.text ? 1 : item.kind == LayerKind.shape ? 2 : 3; }), onMove: moveLayer, onMoveStart: _recordHistory)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
           ])
         : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory)),
@@ -847,12 +869,13 @@ class _TopToolbar extends StatelessWidget {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.onSelect, required this.onMove, required this.onMoveStart});
+  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.backgroundColors, required this.onSelect, required this.onMove, required this.onMoveStart});
   final GlobalKey repaintKey;
   final List<DesignLayer> layers;
   final int selectedId;
   final double zoom;
   final bool grid;
+  final List<Color> backgroundColors;
   final ValueChanged<int> onSelect;
   final void Function(int, Offset, double) onMove;
   final VoidCallback onMoveStart;
@@ -863,7 +886,7 @@ class _CanvasArea extends StatelessWidget {
     return Container(color: const Color(0xFF171920), child: Stack(children: [
       Center(child: Transform.scale(scale: zoom, child: RepaintBoundary(key: repaintKey, child: Container(
         width: side, height: side, clipBehavior: Clip.hardEdge,
-        decoration: const BoxDecoration(color: Color(0xFFF8F7F3), boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
+        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
         child: Stack(children: [
           if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
           ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, onTap: () => onSelect(layer.id), onMove: (delta) => onMove(layer.id, delta, side), onMoveStart: onMoveStart)),
