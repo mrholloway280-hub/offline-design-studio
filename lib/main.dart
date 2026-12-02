@@ -187,6 +187,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
       redoStack.add(_copyLayers());
       layers..clear()..addAll(undoStack.removeLast());
       selectedId = layers.isEmpty ? -1 : layers.first.id;
+      selectedIds..clear();
+      if (selectedId >= 0) selectedIds.add(selectedId);
     });
   }
 
@@ -196,6 +198,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
       undoStack.add(_copyLayers());
       layers..clear()..addAll(redoStack.removeLast());
       selectedId = layers.isEmpty ? -1 : layers.first.id;
+      selectedIds..clear();
+      if (selectedId >= 0) selectedIds.add(selectedId);
     });
   }
 
@@ -1049,10 +1053,10 @@ class _StudioHomePageState extends State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: editText, onShape: () => add(LayerKind.shape))),
-            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() { selectedId = id; final item = layers.firstWhere((entry) => entry.id == id); activeTab = item.kind == LayerKind.text ? 1 : item.kind == LayerKind.shape ? 2 : 3; }), onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: verticalGuideX, horizontalGuideY: horizontalGuideY)),
-            SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) { selectLayer(id); final item = layers.firstWhere((entry) => entry.id == id); setState(() => activeTab = item.kind == LayerKind.text ? 1 : item.kind == LayerKind.shape ? 2 : 3); }, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: verticalGuideX, horizontalGuideY: horizontalGuideY)),
+            SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: selectLayer)),
           ])
-        : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer)),
+        : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer)),
       if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
   });
