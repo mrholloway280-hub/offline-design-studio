@@ -27,7 +27,7 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.byTooltip('Add'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Text').first);
+    await tester.tap(find.byIcon(Icons.title));
     await tester.pumpAndSettle();
 
     expect(find.text('Text editor'), findsOneWidget);
