@@ -9,6 +9,7 @@
 - [x] Publish a privacy notice explaining local-only storage and browser storage limits (`PRIVACY.md`).
 
 ## Android release
+- [x] CI release APK built and uploaded for sideload testing (debug-signed; not Play Store signed).
 - [ ] Confirm final public app name and unique application ID.
 - [ ] Generate and securely back up a private upload/release keystore.
 - [ ] Configure signing through local untracked key.properties or GitHub Actions secrets.
@@ -24,6 +25,7 @@
 - [ ] Complete App Store Connect listing, privacy details and review requirements.
 
 ## Windows release
+- [x] CI Windows release executable built and packaged as a ZIP.
 - [ ] Confirm final executable/product metadata.
 - [ ] Test the packaged release on a clean Windows 10/11 machine.
 - [ ] Decide on installer/MSIX packaging and code signing.
