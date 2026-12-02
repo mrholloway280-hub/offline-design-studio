@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Color(0xFF3478DF),
+    statusBarColor: Color(0xFF171920),
     statusBarIconBrightness: Brightness.light,
     systemNavigationBarColor: Colors.black,
     systemNavigationBarIconBrightness: Brightness.light,
@@ -19,8 +19,10 @@ void main() {
   runApp(const DesignStudioApp());
 }
 
-const studioBlue = Color(0xFF3478DF);
-const studioDark = Color(0xFF202020);
+const studioBlue = Color(0xFFD5F36A); // signature electric-lime accent
+const studioDark = Color(0xFF171920);
+const studioPanel = Color(0xFF222630);
+const studioMuted = Color(0xFF9BA3B4);
 
 class DesignStudioApp extends StatelessWidget {
   const DesignStudioApp({super.key});
@@ -30,7 +32,9 @@ class DesignStudioApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: ThemeData(useMaterial3: true, brightness: Brightness.dark,
       scaffoldBackgroundColor: studioDark,
-      colorScheme: ColorScheme.fromSeed(seedColor: studioBlue, brightness: Brightness.dark)),
+      cardColor: studioPanel,
+      dividerColor: const Color(0xFF363B48),
+      colorScheme: ColorScheme.fromSeed(seedColor: studioBlue, brightness: Brightness.dark).copyWith(primary: studioBlue, onPrimary: const Color(0xFF171920), surface: studioPanel)),
     home: const StudioHomePage(),
   );
 }
@@ -97,6 +101,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   final GlobalKey canvasKey = GlobalKey();
   String projectTitle = 'Untitled design';
   int activeTab = 0;
+  final List<Color> studioSwatches = const [Color(0xFFF4F1E8), Color(0xFF171920), Color(0xFFD5F36A), Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5), Color(0xFF6AA8FF), Color(0xFFFFC857)];
   bool grid = false;
   double zoom = 1;
   String preset = 'Default';
@@ -443,10 +448,10 @@ class _StudioHomePageState extends State<StudioHomePage> {
   void showAddMenu() {
     showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF191A20),
       builder: (sheetContext) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        _SheetTitle('Add to canvas'),
-        _MenuItem(Icons.title, 'Text', () { Navigator.pop(sheetContext); add(LayerKind.text); editText(); }),
-        _MenuItem(Icons.crop_square, 'Shape', () { Navigator.pop(sheetContext); add(LayerKind.shape); }),
-        _MenuItem(Icons.image_outlined, 'Image', () { Navigator.pop(sheetContext); importImage(); }),
+        _SheetTitle('Create on canvas'),
+        _MenuItem(Icons.title, 'Text layer', () { Navigator.pop(sheetContext); add(LayerKind.text); setState(() => activeTab = 1); }),
+        _MenuItem(Icons.crop_square, 'Shape layer', () { Navigator.pop(sheetContext); setState(() => activeTab = 2); addShape('Rectangle'); }),
+        _MenuItem(Icons.image_outlined, 'Import image', () { Navigator.pop(sheetContext); importImage(); setState(() => activeTab = 3); }),
       ])));
   }
 
@@ -472,6 +477,166 @@ class _StudioHomePageState extends State<StudioHomePage> {
       ]))));
   }
 
+  Widget _buildToolPanel() {
+    final layer = selected;
+    Widget swatches({required ValueChanged<Color> onPick, Color? active}) => SizedBox(
+      height: 42,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: studioSwatches.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final color = studioSwatches[index];
+          return GestureDetector(
+            onTap: () => onPick(color),
+            child: Container(
+              width: 30, height: 30,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle,
+                border: Border.all(color: active == color ? studioBlue : Colors.white24, width: active == color ? 3 : 1)),
+            ),
+          );
+        },
+      ),
+    );
+    Widget heading(String title, String subtitle) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+      child: Row(children: [
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: .4, color: Colors.white)),
+          Text(subtitle, style: const TextStyle(fontSize: 10, color: studioMuted)),
+        ])),
+        if (layer != null) IconButton(
+          visualDensity: VisualDensity.compact, tooltip: 'Duplicate selected object',
+          onPressed: () => duplicateLayer(layer.id), icon: const Icon(Icons.content_copy, size: 17, color: studioMuted)),
+        if (layer != null) IconButton(
+          visualDensity: VisualDensity.compact, tooltip: 'Delete selected object',
+          onPressed: () => deleteLayer(layer.id), icon: const Icon(Icons.delete_outline, size: 18, color: Color(0xFFFF8066))),
+      ]),
+    );
+    Widget actionChip(String label, IconData icon, VoidCallback onTap) => InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(color: const Color(0xFF303644), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white10)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 16, color: studioBlue), const SizedBox(width: 7),
+          Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white)),
+        ]),
+      ),
+    );
+    Widget content;
+    switch (activeTab) {
+      case 1:
+        content = layer == null || layer.kind != LayerKind.text
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              heading('TEXT STUDIO', 'Create and style editable typography'),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: actionChip('Add text', Icons.add, () { add(LayerKind.text); })),
+            ])
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              heading('TEXT STUDIO', 'Edit content, size and colour'),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextFormField(
+                key: ValueKey('text-content-${layer.id}'), initialValue: layer.text,
+                minLines: 1, maxLines: 2,
+                onChanged: (value) => setState(() => layer.text = value),
+                style: const TextStyle(fontSize: 13, color: Colors.white),
+                decoration: InputDecoration(
+                  hintText: 'Type your text', isDense: true, filled: true, fillColor: const Color(0xFF303644),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                ),
+              )),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 7, 16, 0), child: Row(children: [
+                const Text('SIZE', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
+                Expanded(child: Slider(
+                  min: 12, max: 100, divisions: 44, value: layer.fontSize.clamp(12, 100),
+                  onChanged: (value) => setState(() => layer.fontSize = value),
+                )),
+                SizedBox(width: 34, child: Text(layer.fontSize.round().toString(), style: const TextStyle(fontSize: 11, color: Colors.white))),
+              ])),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
+                active: layer.color, onPick: (color) { _recordHistory(); setState(() => layer.color = color); })),
+            ]);
+        break;
+      case 2:
+        content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          heading('SHAPE BUILDER', 'Add geometric elements to your composition'),
+          SizedBox(height: 62, child: ListView(
+            scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 14),
+            children: ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon'].map((name) => Padding(
+              padding: const EdgeInsets.only(right: 9),
+              child: actionChip(name, name == 'Circle' ? Icons.circle_outlined : name == 'Triangle' ? Icons.change_history : name == 'Star' ? Icons.star_outline : name == 'Polygon' ? Icons.hexagon_outlined : Icons.crop_square, () => addShape(name)),
+            )).toList(),
+          )),
+          if (layer != null && layer.kind == LayerKind.shape)
+            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
+              active: layer.color, onPick: (color) { _recordHistory(); setState(() => layer.color = color); })),
+        ]);
+        break;
+      case 3:
+        content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          heading('IMAGE WORKSPACE', 'Import and position images on your canvas'),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 8, runSpacing: 7, children: [
+            actionChip('Import image', Icons.add_photo_alternate_outlined, importImage),
+            if (layer != null && layer.kind == LayerKind.image) ...[
+              actionChip('Rotate −15°', Icons.rotate_left, () => transformSelected(rotationDelta: -math.pi / 12)),
+              actionChip('Rotate +15°', Icons.rotate_right, () => transformSelected(rotationDelta: math.pi / 12)),
+              actionChip('Scale +', Icons.zoom_in, () => transformSelected(scaleFactor: 1.12)),
+              actionChip('Scale −', Icons.zoom_out, () => transformSelected(scaleFactor: .89)),
+            ],
+          ])),
+        ]);
+        break;
+      case 4:
+        content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          heading('OBJECT & LAYER MANAGER', 'Select, duplicate, lock or remove objects'),
+          SizedBox(height: 75, child: layers.isEmpty
+            ? const Center(child: Text('No objects yet. Add text, shapes or images.', style: TextStyle(color: studioMuted, fontSize: 11)))
+            : ListView.builder(
+                scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: layers.length, itemBuilder: (context, index) {
+                  final item = layers[index];
+                  return GestureDetector(
+                    onTap: () => setState(() => selectedId = item.id),
+                    child: Container(
+                      width: 112, margin: const EdgeInsets.only(right: 8), padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(color: item.id == selectedId ? const Color(0xFF39402D) : const Color(0xFF303644),
+                        borderRadius: BorderRadius.circular(10), border: Border.all(color: item.id == selectedId ? studioBlue : Colors.white10)),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Icon(item.kind == LayerKind.text ? Icons.title : item.kind == LayerKind.shape ? Icons.category_outlined : Icons.image_outlined,
+                          color: item.id == selectedId ? studioBlue : studioMuted, size: 18),
+                        const Spacer(),
+                        Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600)),
+                        Text(item.kind.name.toUpperCase(), style: const TextStyle(fontSize: 8, color: studioMuted)),
+                      ]),
+                    ),
+                  );
+                },
+              )),
+        ]);
+        break;
+      default:
+        content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          heading('DESIGN PRESETS', 'Choose a starting look for your artwork'),
+          SizedBox(height: 78, child: ListView(
+            scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
+            children: ['Default', 'Editorial', 'Minimal', 'Bold', 'Neon'].map((name) => GestureDetector(
+              onTap: () => setState(() => preset = name),
+              child: Container(width: 94, margin: const EdgeInsets.only(right: 9), alignment: Alignment.center,
+                decoration: BoxDecoration(gradient: LinearGradient(colors: _colors(name)), borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: preset == name ? studioBlue : Colors.white12, width: preset == name ? 2 : 1)),
+                child: Text(name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white))),
+            )).toList(),
+          )),
+        ]);
+    }
+    return Container(
+      height: 170, width: double.infinity,
+      decoration: const BoxDecoration(color: studioPanel, border: Border(top: BorderSide(color: Color(0xFF353B48)))),
+      child: SafeArea(top: false, child: SingleChildScrollView(child: content)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, size) {
     final desktop = size.maxWidth >= 850;
@@ -490,20 +655,19 @@ class _StudioHomePageState extends State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: editText, onShape: () => add(LayerKind.shape))),
-            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory)),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() { selectedId = id; final item = layers.firstWhere((entry) => entry.id == id); activeTab = item.kind == LayerKind.text ? 1 : item.kind == LayerKind.shape ? 2 : 3; }), onMove: moveLayer, onMoveStart: _recordHistory)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
           ])
         : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory)),
       if (!desktop) _PresetTray(preset: preset,
         onPreset: (value) => setState(() => preset = value),
         onProjects: openProject),
+      if (!desktop) _buildToolPanel(),
       if (!desktop) _BottomBar(active: activeTab, onTap: (index) {
         setState(() => activeTab = index);
-        if (index == 0) showOptions('Design presets', ['Default', 'Thin', 'Bold', 'Neon', 'Editorial']);
-        if (index == 1) editText();
-        if (index == 2) showOptions('Shapes', ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon']);
-        if (index == 3) showLayers();
-        if (index == 4) showOptions('Effects', ['Shadow', 'Glow', 'Blur', 'Stroke', 'Gradient']);
+        if (index == 2 && (selected == null || selected!.kind != LayerKind.shape)) {
+          // Keep the shape tools visible; users can add a shape from the panel.
+        }
       }),
     ])));
   });
@@ -517,7 +681,7 @@ class _TopToolbar extends StatelessWidget {
   Widget _button(IconData icon, String tip, VoidCallback action) =>
     Expanded(child: IconButton(tooltip: tip, onPressed: action,
       padding: const EdgeInsets.symmetric(vertical: 8),
-      icon: Icon(icon, color: Colors.white, size: 27)));
+      icon: Icon(icon, color: Colors.white, size: 24)));
   @override
   Widget build(BuildContext context) => Container(color: studioBlue, child: Column(children: [
     Row(children: [
@@ -529,7 +693,7 @@ class _TopToolbar extends StatelessWidget {
     ]),
     Row(children: [
       const Expanded(child: Padding(padding: EdgeInsets.only(left: 14),
-        child: Text('DESIGN STUDIO', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, fontStyle: FontStyle.italic)))),
+        child: Text('STUDIO  /  CREATIVE', style: TextStyle(fontSize: 11, letterSpacing: 1.4, color: studioBlue, fontWeight: FontWeight.w900)))),
       _button(Icons.undo, 'Undo', onUndo),
       _button(Icons.zoom_in, 'Zoom', onZoom),
       _button(Icons.grid_on, 'Grid', onGrid),
@@ -552,10 +716,10 @@ class _CanvasArea extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
     final side = (constraints.maxWidth - 16).clamp(120.0, constraints.maxHeight - 28);
     final visible = layers.where((item) => item.visible).toList();
-    return Container(color: studioDark, child: Stack(children: [
+    return Container(color: const Color(0xFF171920), child: Stack(children: [
       Center(child: Transform.scale(scale: zoom, child: RepaintBoundary(key: repaintKey, child: Container(
         width: side, height: side, clipBehavior: Clip.hardEdge,
-        decoration: const BoxDecoration(color: Colors.white),
+        decoration: const BoxDecoration(color: Color(0xFFF8F7F3), boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
         child: Stack(children: [
           if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
           ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, onTap: () => onSelect(layer.id), onMove: (delta) => onMove(layer.id, delta, side), onMoveStart: onMoveStart)),
@@ -589,7 +753,7 @@ class _CanvasLayer extends StatelessWidget {
         : Image.memory(base64Decode(layer.imageData!), width: 160, height: 160, fit: BoxFit.contain);
     } else {
       content = Container(padding: const EdgeInsets.all(5),
-        decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 1.5)) : null,
+        decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 2)) : null,
         child: Text(layer.text, style: TextStyle(color: layer.color, fontSize: layer.fontSize,
           height: 1, fontWeight: FontWeight.w800)));
     }
@@ -608,26 +772,26 @@ class _PresetTray extends StatelessWidget {
   final ValueChanged<String> onPreset;
   final VoidCallback onProjects;
   @override
-  Widget build(BuildContext context) => Container(height: 112, color: const Color(0xFFF5F5F5), child: Row(children: [
+  Widget build(BuildContext context) => Container(height: 88, color: const Color(0xFF20242E), child: Row(children: [
     SizedBox(width: 92, child: InkWell(onTap: onProjects, child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(Icons.folder_open, size: 38, color: Colors.black54), SizedBox(height: 5),
-      Text('my projects', style: TextStyle(color: Colors.black54, fontSize: 12)),
+      Icon(Icons.folder_open, size: 30, color: studioBlue), SizedBox(height: 5),
+      Text('PROJECTS', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: .8, fontWeight: FontWeight.w700)),
     ]))),
-    Container(width: 1, height: 76, color: Colors.black12),
-    Expanded(child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+    Container(width: 1, height: 58, color: Colors.white12),
+    Expanded(child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       children: ['Default', 'THIN', 'THIN 2', 'Bold', 'Neon'].map((name) => GestureDetector(onTap: () => onPreset(name),
-        child: Container(width: 104, margin: const EdgeInsets.symmetric(horizontal: 5),
+        child: Container(width: 94, margin: const EdgeInsets.symmetric(horizontal: 5),
           decoration: BoxDecoration(gradient: LinearGradient(colors: _colors(name)),
-            border: Border.all(color: preset == name ? studioBlue : Colors.black12, width: preset == name ? 2 : 1)),
-          alignment: Alignment.center, child: Text(name, style: const TextStyle(color: Colors.white70, fontSize: 24, fontWeight: FontWeight.w200))))).toList())),
+            borderRadius: BorderRadius.circular(8), border: Border.all(color: preset == name ? studioBlue : Colors.white12, width: preset == name ? 2 : 1)),
+          alignment: Alignment.center, child: Text(name, style: const TextStyle(color: Colors.white70, fontSize: 17, fontWeight: FontWeight.w500))))).toList())),
   ]));
 }
 
 List<Color> _colors(String name) {
   if (name == 'Default') return const [Color(0xFF416B60), Color(0xFFB2B77C)];
-  if (name.toLowerCase().contains('thin')) return const [Color(0xFF9BA5AA), Color(0xFF202A35)];
-  if (name == 'Bold') return const [Color(0xFFCE5A3D), Color(0xFF5C202B)];
-  if (name == 'Neon') return const [Color(0xFF1C235B), Color(0xFF742FA0)];
+  if (name.toLowerCase().contains('thin') || name == 'Minimal') return const [Color(0xFF59616F), Color(0xFF242A35)];
+  if (name == 'Bold') return const [Color(0xFFB45C48), Color(0xFF542D3A)];
+  if (name == 'Neon') return const [Color(0xFF3B356B), Color(0xFF1A2035)];
   return const [Color(0xFF344A5C), Color(0xFF121C2B)];
 }
 
@@ -636,14 +800,14 @@ class _BottomBar extends StatelessWidget {
   final int active;
   final ValueChanged<int> onTap;
   static const icons = [Icons.palette_outlined, Icons.text_fields, Icons.hexagon_outlined, Icons.layers_outlined, Icons.auto_awesome];
-  static const labels = ['Design', 'Text', 'Shapes', 'Objects', 'Effects'];
+  static const labels = ['Design', 'Text', 'Shapes', 'Image', 'Layers'];
   @override
   Widget build(BuildContext context) => Container(height: 62, color: const Color(0xFFFAFAFA),
     child: Row(children: List.generate(5, (i) => Expanded(child: InkWell(onTap: () => onTap(i),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icons[i], size: 28, color: active == i ? studioBlue : Colors.black26),
+        Icon(icons[i], size: 23, color: active == i ? studioBlue : Colors.white38),
         const SizedBox(height: 2),
-        Text(labels[i], style: TextStyle(fontSize: 9, color: active == i ? studioBlue : Colors.black38)),
+        Text(labels[i], style: TextStyle(fontSize: 9, fontWeight: active == i ? FontWeight.w800 : FontWeight.w500, color: active == i ? studioBlue : Colors.white54)),
       ]))))));
 }
 
