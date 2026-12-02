@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="offline_design_studio"
+        android:label="Offline Design Studio"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
