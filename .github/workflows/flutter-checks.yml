@@ -8,9 +8,6 @@ on:
       - 'test/**'
       - 'pubspec.yaml'
       - 'web/**'
-      - 'android/**'
-      - 'ios/**'
-      - 'windows/**'
       - 'analysis_options.yaml'
       - '.github/workflows/**'
   workflow_dispatch:
@@ -46,16 +43,8 @@ jobs:
         with:
           channel: stable
           cache: true
-      - run: flutter create --platforms=android,ios,windows,web .
-      - name: Commit generated platform projects
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .metadata android ios windows web
-          if ! git diff --cached --quiet; then
-            git commit -m "build: add Android iOS and Windows platform projects"
-            git push origin main
-          fi
+      - name: Validate platform project generation
+        run: flutter create --platforms=android,ios,windows,web .
 
   build-android:
     needs: prepare-platforms
