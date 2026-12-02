@@ -63,6 +63,10 @@ GitHub Actions runs Flutter analysis and widget tests, prepares platform project
 
 See [GitHub Actions](https://github.com/mrholloway280-hub/offline-design-studio/actions) for current results and downloadable build artifacts.
 
+## Privacy
+
+See [PRIVACY.md](PRIVACY.md) for the local-storage and font-download privacy notice.
+
 ## Publishing requirements
 
 The live web app can be shared as a browser-based product. Publishing native apps to stores requires additional platform-specific release work:
