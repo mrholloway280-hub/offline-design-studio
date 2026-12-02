@@ -53,4 +53,24 @@ void main() {
     expect(find.text('Rectangle'), findsOneWidget);
     expect(find.text('Circle'), findsOneWidget);
   });
+  test('image adjustment properties survive project serialization', () {
+    final layer = DesignLayer(7, 'Portrait', LayerKind.image)
+      ..imageData = 'aGVsbG8='
+      ..brightness = 0.25
+      ..contrast = -0.15
+      ..saturation = 0.7
+      ..blur = 3.5
+      ..imageFilter = 'Vintage'
+      ..flipHorizontal = true;
+    final restored = DesignLayer.fromJson(layer.toJson());
+
+    expect(restored.brightness, 0.25);
+    expect(restored.contrast, -0.15);
+    expect(restored.saturation, 0.7);
+    expect(restored.blur, 3.5);
+    expect(restored.imageFilter, 'Vintage');
+    expect(restored.flipHorizontal, isTrue);
+    expect(restored.imageData, 'aGVsbG8=');
+  });
+
 }
