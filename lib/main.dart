@@ -477,6 +477,11 @@ class _StudioHomePageState extends State<StudioHomePage> {
       ]))));
   }
 
+  void openTextTool() {
+    if (selected == null || selected!.kind != LayerKind.text) add(LayerKind.text);
+    setState(() => activeTab = 1);
+  }
+
   Widget _buildToolPanel() {
     final layer = selected;
     Widget swatches({required ValueChanged<Color> onPick, Color? active}) => SizedBox(
@@ -549,7 +554,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
               Padding(padding: const EdgeInsets.fromLTRB(16, 7, 16, 0), child: Row(children: [
                 const Text('SIZE', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 Expanded(child: Slider(
-                  min: 12, max: 100, divisions: 44, value: layer.fontSize.clamp(12, 100),
+                  min: 12, max: 100, divisions: 44, value: layer.fontSize.clamp(12, 100).toDouble(),
                   onChanged: (value) => setState(() => layer.fontSize = value),
                 )),
                 SizedBox(width: 34, child: Text(layer.fontSize.round().toString(), style: const TextStyle(fontSize: 11, color: Colors.white))),
@@ -645,7 +650,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         onAdd: showAddMenu,
         onSave: saveProject,
         onShare: exportPng,
-        onText: editText,
+        onText: openTextTool,
         onMore: () => showOptions('More tools', ['Rotate left', 'Rotate right', 'Scale up', 'Scale down', 'Canvas size', 'Export settings', 'Preferences']),
         onUndo: undo,
         onZoom: () => setState(() => zoom = zoom >= 1.5 ? .75 : zoom + .25),
