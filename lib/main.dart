@@ -125,6 +125,15 @@ class _StudioHomePageState extends State<StudioHomePage> {
     });
   }
 
+  void changeTextStyle({double? fontSize, Color? color}) {
+    if (selected == null || selected!.kind != LayerKind.text) return;
+    _recordHistory();
+    setState(() {
+      if (fontSize != null) selected!.fontSize = fontSize;
+      if (color != null) selected!.color = color;
+    });
+  }
+
   void editText() {
     final controller = TextEditingController(
       text: selected != null && selected!.kind == LayerKind.text ? selected!.text : '');
