@@ -14,10 +14,10 @@ On Android or iPhone, open the link in your browser and use **Add to Home Screen
 
 - Compact mobile workspace based on the supplied editor reference, with blue two-row toolbar, central white canvas, project/preset tray and bottom tool navigation.
 - Responsive wider workspace for desktop.
-- Editable text layers, text content, font size and colour controls.
+- Editable text layers with font family selection, bold/italic, alignment, letter spacing, outline, shadow, opacity, font size and colour controls.
 - Canvas object selection and drag positioning.
-- Rectangle, circle, triangle, star and polygon shape objects.
-- Image import from the device or computer.
+- Rectangle, circle, triangle, star and polygon shape objects with editable fill and outline colours/width.
+- Image import from the device or computer, horizontal flip, rotation, scaling, opacity and live colour looks (monochrome, warm, cool, vintage and invert).
 - Layer visibility, locking, duplication and deletion.
 - Undo/redo history for supported editing operations.
 - Rotate and scale selected objects.
@@ -57,7 +57,7 @@ Projects are saved locally on the device/browser using shared preferences. They 
 
 ## Development status
 
-This is an early usable preview, not yet a finished professional-grade design suite. Advanced typography, full image editing, masks, gradients, production-quality effects, PDF/SVG export, cloud sync, collaboration, templates, and a complete asset library remain planned upgrade work. The web build and each native platform build must pass CI before being described as release-ready.
+This is an early usable preview, not yet a finished professional-grade design suite. Advanced typography controls, full image editing, masks, gradients, production-quality effects, PDF/SVG export, cloud sync, collaboration, templates, and a complete asset library remain planned upgrade work. Current image looks are non-destructive colour filters; they are not a replacement for a full retouching/filter engine. The web build and each native platform build must pass CI before being described as release-ready.
 
 ## Product principles
 
