@@ -6,7 +6,7 @@
 - [x] GitHub Pages deployment succeeds.
 - [ ] Run manual browser checks on current Chrome, Safari and Firefox.
 - [ ] Verify install prompt, offline reload and storage persistence on real devices.
-- [ ] Publish a privacy notice explaining local-only storage and browser storage limits.
+- [x] Publish a privacy notice explaining local-only storage and browser storage limits (`PRIVACY.md`).
 
 ## Android release
 - [ ] Confirm final public app name and unique application ID.
