@@ -146,6 +146,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   int activeTab = 0;
   final List<Color> studioSwatches = const [Color(0xFFF4F1E8), Color(0xFF171920), Color(0xFFD5F36A), Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5), Color(0xFF6AA8FF), Color(0xFFFFC857)];
   bool grid = false;
+  bool showToolPanel = false;
   double zoom = 1;
   String preset = 'Default';
   List<Color> canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)];
@@ -905,15 +906,19 @@ class _StudioHomePageState extends State<StudioHomePage> {
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: (id) => setState(() => selectedId = id))),
           ])
         : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: selectedId, zoom: zoom, grid: grid, backgroundColors: canvasBackgroundColors, onSelect: (id) => setState(() => selectedId = id), onMove: moveLayer, onMoveStart: _recordHistory)),
-      if (!desktop) _PresetTray(preset: preset,
+      if (!desktop && showToolPanel && activeTab == 0) _PresetTray(preset: preset,
         onPreset: (value) => setState(() => preset = value),
         onProjects: openProject),
-      if (!desktop) _buildToolPanel(),
+      if (!desktop && showToolPanel) _buildToolPanel(),
       if (!desktop) _BottomBar(active: activeTab, onTap: (index) {
-        setState(() => activeTab = index);
-        if (index == 2 && (selected == null || selected!.kind != LayerKind.shape)) {
-          // Keep the shape tools visible; users can add a shape from the panel.
-        }
+        setState(() {
+          if (activeTab == index) {
+            showToolPanel = !showToolPanel;
+          } else {
+            activeTab = index;
+            showToolPanel = true;
+          }
+        });
       }),
     ])));
   });
@@ -929,23 +934,21 @@ class _TopToolbar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       icon: Icon(icon, color: Colors.white, size: 24)));
   @override
-  Widget build(BuildContext context) => Container(color: studioBlue, child: Column(children: [
-    Row(children: [
-      _button(Icons.add, 'Add', onAdd),
-      _button(Icons.save, 'Save', onSave),
-      _button(Icons.share, 'Share', onShare),
-      _button(Icons.format_quote, 'Text', onText),
-      _button(Icons.more_vert, 'More', onMore),
+  Widget build(BuildContext context) => Container(
+    height: 54,
+    color: const Color(0xFF17191F),
+    child: Row(children: [
+      const SizedBox(width: 16),
+      const Expanded(child: Text('STUDIO', style: TextStyle(
+        fontSize: 13, letterSpacing: 2, color: Colors.white, fontWeight: FontWeight.w900))),
+      IconButton(tooltip: 'Undo', onPressed: onUndo, icon: const Icon(Icons.undo, color: Colors.white70, size: 21)),
+      IconButton(tooltip: 'Add', onPressed: onAdd, icon: const Icon(Icons.add, color: Colors.white, size: 23)),
+      IconButton(tooltip: 'Save', onPressed: onSave, icon: const Icon(Icons.save_outlined, color: Colors.white70, size: 20)),
+      IconButton(tooltip: 'Export PNG', onPressed: onShare, icon: const Icon(Icons.file_download_outlined, color: Colors.white70, size: 20)),
+      IconButton(tooltip: 'More tools', onPressed: onMore, icon: const Icon(Icons.more_horiz, color: Colors.white70, size: 22)),
+      const SizedBox(width: 4),
     ]),
-    Row(children: [
-      const Expanded(child: Padding(padding: EdgeInsets.only(left: 14),
-        child: Text('DESIGN STUDIO', style: TextStyle(fontSize: 11, letterSpacing: 1.4, color: Colors.white, fontWeight: FontWeight.w900)))),
-      _button(Icons.undo, 'Undo', onUndo),
-      _button(Icons.zoom_in, 'Zoom', onZoom),
-      _button(Icons.grid_on, 'Grid', onGrid),
-      _button(Icons.layers, 'Layers', onLayers),
-    ]),
-  ]));
+  );
 }
 
 class _CanvasArea extends StatelessWidget {
