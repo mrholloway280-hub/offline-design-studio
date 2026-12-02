@@ -1,10 +1,18 @@
-name: Flutter checks
+name: Flutter checks and platform builds
 
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'pubspec.yaml'
+      - 'analysis_options.yaml'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   analyze-and-test:
@@ -18,3 +26,85 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+
+  prepare-platforms:
+    needs: analyze-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter create --platforms=android,ios,windows .
+      - name: Commit generated platform projects
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .metadata android ios windows
+          if ! git diff --cached --quiet; then
+            git commit -m "build: add Android iOS and Windows platform projects"
+            git push origin main
+          fi
+
+  build-android:
+    needs: prepare-platforms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-design-studio-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  build-ios:
+    needs: prepare-platforms
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-design-studio-ios-app
+          path: build/ios/iphoneos/Runner.app
+          if-no-files-found: error
+
+  build-windows:
+    needs: prepare-platforms
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - name: Package Windows release
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath offline-design-studio-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-design-studio-windows
+          path: offline-design-studio-windows.zip
+          if-no-files-found: error
