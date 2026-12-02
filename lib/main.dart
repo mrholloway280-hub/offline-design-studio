@@ -221,7 +221,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
     setState(() => fontsBusy = true);
     try {
       final response = await http.get(Uri.parse(downloadableFonts[family]!));
-      if (response.statusCode != 200) throw Exception('Download failed (\${response.statusCode})');
+      if (response.statusCode != 200) throw Exception('Download failed (' + response.statusCode.toString() + ')');
       if (response.bodyBytes.length > 15 * 1024 * 1024) throw Exception('Font file is too large.');
       await _saveFont(family, response.bodyBytes);
     } catch (error) { toast('Could not download $family. Check your connection and try again.'); }
