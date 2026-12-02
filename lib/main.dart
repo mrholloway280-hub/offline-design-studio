@@ -105,10 +105,37 @@ class _StudioHomePageState extends State<StudioHomePage> {
           TextField(controller: controller, maxLines: 3,
             decoration: const InputDecoration(hintText: 'Type your design text', border: OutlineInputBorder())),
           const SizedBox(height: 12),
-          Wrap(spacing: 8, children: [
-            ActionChip(avatar: const Icon(Icons.format_bold), label: const Text('Bold'), onPressed: () => toast('Typography controls are being expanded.')),
-            ActionChip(avatar: const Icon(Icons.palette_outlined), label: const Text('Colour'), onPressed: () => toast('Text colour controls are coming next.')),
-            ActionChip(avatar: const Icon(Icons.font_download_outlined), label: const Text('Font'), onPressed: () => toast('Font library is planned for the typography phase.')),
+          const SizedBox(height: 14),
+          const Text('FONT SIZE', style: TextStyle(fontSize: 11, letterSpacing: 1.1, color: Colors.white60)),
+          Slider(
+            min: 12,
+            max: 100,
+            divisions: 44,
+            value: (selected?.fontSize ?? 30).clamp(12, 100),
+            onChanged: (value) => changeTextStyle(fontSize: value),
+          ),
+          const SizedBox(height: 4),
+          const Text('TEXT COLOUR', style: TextStyle(fontSize: 11, letterSpacing: 1.1, color: Colors.white60)),
+          const SizedBox(height: 9),
+          Wrap(spacing: 12, children: [
+            for (final colour in <Color>[
+              Color(0xFF222222), Color(0xFFFFFFFF), Color(0xFF3478DF),
+              Color(0xFFE65353), Color(0xFF20A477), Color(0xFFFFB52E),
+              Color(0xFF8B5CF6), Color(0xFFEC4899),
+            ])
+              InkWell(
+                onTap: () => changeTextStyle(color: colour),
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: colour,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white54, width: 1),
+                  ),
+                ),
+              ),
           ]),
           const SizedBox(height: 12),
           SizedBox(width: double.infinity, child: FilledButton(
