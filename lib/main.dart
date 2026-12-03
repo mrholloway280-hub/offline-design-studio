@@ -962,7 +962,10 @@ class _StudioHomePageState extends State<StudioHomePage> {
           ]),
         ),
       ),
-    ).whenComplete(controller.dispose);
+    ).whenComplete(() {
+      // Wait for the bottom-sheet reverse transition to detach its TextField.
+      Future<void>.delayed(const Duration(milliseconds: 350), controller.dispose);
+    });
   }
 
 
