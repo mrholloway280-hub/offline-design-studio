@@ -300,8 +300,6 @@ void main() {
   });
 
 
-}
-
 
   testWidgets('canvas size toolbar supports presets and custom dimensions', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
@@ -329,3 +327,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Canvas resized to 1280 × 720 px.'), findsOneWidget);
   });
+}
