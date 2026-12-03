@@ -6,7 +6,7 @@ void main() {
 Future<void> scrollToToolbarAction(WidgetTester tester, String label) async {
   final horizontalList = find.byWidgetPredicate(
     (widget) => widget is ListView && widget.scrollDirection == Axis.horizontal,
-  ).first;
+  ).last;
   for (var attempt = 0; attempt < 12; attempt++) {
     if (find.text(label).evaluate().isNotEmpty) {
       await tester.ensureVisible(find.text(label).last);
@@ -199,8 +199,7 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Text').last);
     await tester.pumpAndSettle();
-    expect(find.text('Effects'), findsOneWidget);
-    await tester.tap(find.text('Effects').last);
+    await tapToolbarAction(tester, 'Effects');
     await tester.pumpAndSettle();
     expect(find.text('TEXT STUDIO'), findsOneWidget);
     expect(find.text('Gradient fill'), findsOneWidget);
