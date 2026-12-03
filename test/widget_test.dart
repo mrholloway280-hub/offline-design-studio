@@ -106,24 +106,29 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.text('Made with imagination').first, findsOneWidget);
   });
 
-  testWidgets('shape tab exposes shape creation tools', (tester) async {
+  testWidgets('Shapes tab exposes shape actions in the contextual toolbar', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('Shapes'));
+    await tester.tap(find.text('Shapes').last);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('More tools'));
+    for (final shape in ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon']) {
+      expect(find.text(shape), findsOneWidget);
+    }
+    expect(find.text('Fill colour'), findsOneWidget);
+    expect(find.text('SHAPE BUILDER'), findsNothing);
+
+    await tester.tap(find.text('Circle').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Shape builder & controls'));
-    await tester.pumpAndSettle();
-    expect(find.text('SHAPE BUILDER'), findsOneWidget);
-    expect(find.text('Rectangle'), findsWidgets);
-    expect(find.text('Circle'), findsWidgets);
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
+    expect(find.text('Fill colour'), findsOneWidget);
   });
+
   testWidgets('layer workspace exposes alignment and transform controls', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
@@ -156,28 +161,6 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
       await scrollToToolbarAction(tester, action);
       expect(find.text(action), findsWidgets);
     }
-  });
-
-  testWidgets('shape builder refreshes into selected-shape editing controls', (tester) async {
-    tester.view.physicalSize = const Size(430, 932);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('Shapes').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('More tools'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Shape builder & controls'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Circle').last);
-    await tester.pumpAndSettle();
-
-    expect(find.text('SHAPE BUILDER'), findsOneWidget);
-    expect(find.text('STROKE WIDTH'), findsNothing);
-    expect(find.text('OPACITY'), findsOneWidget);
-    expect(find.text('Delete'), findsWidgets);
   });
 
   testWidgets('layers panel opens from the top-right toolbar control', (tester) async {
