@@ -997,8 +997,12 @@ class _StudioHomePageState extends State<StudioHomePage> {
 
   void openTextTool() {
     if (selected == null || selected!.kind != LayerKind.text) add(LayerKind.text);
-    setState(() => activeTab = 1);
+    _openToolPanel(1);
   }
+
+  void openShapeTool() => _openToolPanel(2);
+
+  void openImageTool() => _openToolPanel(3);
 
   Widget _buildToolPanel() {
     final layer = selected;
@@ -1420,7 +1424,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       ),
       Expanded(child: desktop
         ? Row(children: [
-            SizedBox(width: 68, child: _DesktopTools(onText: editText, onShape: () => add(LayerKind.shape))),
+            SizedBox(width: 68, child: _DesktopTools(onText: openTextTool, onShape: openShapeTool, onImage: openImageTool)),
             Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
@@ -1726,13 +1730,13 @@ class _BottomBar extends StatelessWidget {
 }
 
 class _DesktopTools extends StatelessWidget {
-  const _DesktopTools({required this.onText, required this.onShape});
-  final VoidCallback onText, onShape;
+  const _DesktopTools({required this.onText, required this.onShape, required this.onImage});
+  final VoidCallback onText, onShape, onImage;
   @override
   Widget build(BuildContext context) => Container(color: const Color(0xFF191A20), child: Column(children: [
-    IconButton(onPressed: onText, icon: const Icon(Icons.title)),
-    IconButton(onPressed: onShape, icon: const Icon(Icons.crop_square)),
-    const IconButton(onPressed: null, icon: Icon(Icons.image_outlined)),
+    IconButton(tooltip: 'Text tools', onPressed: onText, icon: const Icon(Icons.title)),
+    IconButton(tooltip: 'Shape tools', onPressed: onShape, icon: const Icon(Icons.crop_square)),
+    IconButton(tooltip: 'Image tools', onPressed: onImage, icon: const Icon(Icons.image_outlined)),
   ]));
 }
 
