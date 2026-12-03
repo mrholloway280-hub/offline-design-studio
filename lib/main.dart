@@ -359,6 +359,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   }
 
   void selectLayer(int id) {
+    if (selectedId == id && selectedIds.length == 1 && selectedIds.contains(id)) return;
     setState(() { selectedId = id; selectedIds..clear()..add(id); });
   }
 
@@ -1267,7 +1268,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
     }
     var opacity = layer.opacity.clamp(0.0, 1.0).toDouble();
     var scale = layer.scale.clamp(.2, 4.0).toDouble();
-    var rotation = layer.rotation;
+    var rotation = layer.rotation.clamp(-math.pi, math.pi).toDouble();
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: const Color(0xFF191A20),
@@ -2131,7 +2132,15 @@ class _CanvasLayer extends StatelessWidget {
         ));
     }
     return Positioned(left: layer.x * canvasSide, top: layer.y * canvasHeight,
-      child: GestureDetector(onTap: onTap, onPanStart: (_) { onDragSelect(); onMoveStart(); },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        onPanStart: (_) {
+          // Select without opening the tool panel so the canvas stays stable
+          // while the pointer is dragging the object.
+          onDragSelect();
+          onMoveStart();
+        },
         onPanUpdate: (details) => onMove(details.delta),
         onPanEnd: (_) => onMoveEnd(), onPanCancel: onMoveEnd,
         child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
