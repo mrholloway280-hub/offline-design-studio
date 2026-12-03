@@ -2021,15 +2021,16 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         }
         break;
       case 5:
+        addTool('Font Studio', Icons.font_download_outlined, () {
+          if (selected == null || selected!.kind != LayerKind.text) add(LayerKind.text);
+          setState(() { activeTab = 1; inlineEditor = 'font'; showContextToolbar = true; });
+        })
         addTool('Text', Icons.title, () { add(LayerKind.text); _openToolPanel(1); });
         addTool('Shapes', Icons.category_outlined, () { addShape('Rectangle'); _openToolPanel(2); });
         addTool('Import', Icons.add_photo_alternate_outlined, () { _openToolPanel(3); importImage(); });
         addTool('Stickers', Icons.stars_outlined, () { add(LayerKind.text); _openToolPanel(1); });
         addTool('Bezier', Icons.gesture_rounded, () => setState(() { inlineEditor = 'bezier'; }));
-        addTool('Font Studio', Icons.font_download_outlined, () {
-          if (selected == null || selected!.kind != LayerKind.text) add(LayerKind.text);
-          setState(() { activeTab = 1; inlineEditor = 'font'; showContextToolbar = true; });
-        });
+;
         addTool('Delete selected object', Icons.delete_outline, () {
           if (selected != null) deleteLayer(selectedId);
         });
