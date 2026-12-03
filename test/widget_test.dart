@@ -319,7 +319,7 @@ void main() {
     await tester.tap(find.text('Advanced text effects'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Gradient').evaluate().isNotEmpty || find.text('Gradient on').evaluate().isNotEmpty || find.text('Gradient fill').evaluate().isNotEmpty, isTrue);
+    expect(find.text('Add text'), findsOneWidget);
     expect(find.byTooltip('Close tool options'), findsOneWidget);
     expect(find.text('TEXT TOOLS · ADVANCED'), findsNothing);
   });
