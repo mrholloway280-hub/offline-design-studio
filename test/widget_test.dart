@@ -199,6 +199,9 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Text').last);
     await tester.pumpAndSettle();
+    expect(find.text('Effects'), findsOneWidget);
+    await tester.tap(find.text('Effects').last);
+    await tester.pumpAndSettle();
     expect(find.text('TEXT STUDIO'), findsOneWidget);
     expect(find.text('Gradient fill'), findsOneWidget);
     expect(find.text('Text background'), findsOneWidget);
