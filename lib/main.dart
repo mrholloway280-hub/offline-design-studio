@@ -1411,16 +1411,19 @@ class _StudioHomePageState extends State<StudioHomePage> {
         );
 
         Widget item(String label, IconData icon, VoidCallback action,
-            {String? subtitle, Color? color}) => ListTile(
-          dense: true,
-          minLeadingWidth: 28,
-          leading: Icon(icon, color: color ?? Colors.white70, size: 19),
-          title: Text(label, style: const TextStyle(
-            color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
-          subtitle: subtitle == null ? null : Text(subtitle,
-            style: const TextStyle(color: studioMuted, fontSize: 10)),
-          trailing: const Icon(Icons.chevron_right, size: 17, color: studioMuted),
-          onTap: () => runTool(action),
+            {String? subtitle, Color? color}) => Material(
+          color: Colors.transparent,
+          child: ListTile(
+            dense: true,
+            minLeadingWidth: 28,
+            leading: Icon(icon, color: color ?? Colors.white70, size: 19),
+            title: Text(label, style: const TextStyle(
+              color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+            subtitle: subtitle == null ? null : Text(subtitle,
+              style: const TextStyle(color: studioMuted, fontSize: 10)),
+            trailing: const Icon(Icons.chevron_right, size: 17, color: studioMuted),
+            onTap: () => runTool(action),
+          ),
         );
 
         return DraggableScrollableSheet(
@@ -1954,6 +1957,87 @@ class _StudioHomePageState extends State<StudioHomePage> {
     return content;
   }
 
+  void _activateShelfTool(String tool) {
+    switch (tool) {
+      case 'Stickers':
+        showAddMenu();
+        break;
+      case 'Import':
+        importImage();
+        setState(() => activeTab = 3);
+        break;
+      case 'Draw':
+        setState(() { activeTab = 2; quickTool = 'draw'; });
+        _showAdvancedTools();
+        break;
+      case 'Shapes':
+        addShape('Rectangle');
+        setState(() => activeTab = 2);
+        break;
+      case 'Bezier':
+        setState(() { activeTab = 2; quickTool = 'bezier'; });
+        _showAdvancedTools();
+        break;
+      case 'Arrow':
+        addShape('Arrow');
+        setState(() => activeTab = 2);
+        break;
+      case 'Text':
+        add(LayerKind.text);
+        setState(() => activeTab = 1);
+        break;
+      case 'Font':
+        editFont();
+        break;
+      case 'Colour':
+        editColour();
+        break;
+      case 'Shadow':
+        if (selected != null && selected!.kind == LayerKind.text) {
+          _recordHistory();
+          setState(() => selected!.shadowEnabled = !selected!.shadowEnabled);
+        } else {
+          setState(() => activeTab = 1);
+        }
+        break;
+      case 'Stroke':
+        if (selected != null && selected!.kind == LayerKind.text) {
+          _recordHistory();
+          setState(() => selected!.outlineWidth = selected!.outlineWidth > 0 ? 0 : 2);
+        } else {
+          setState(() => activeTab = 1);
+        }
+        break;
+      case 'Gradient':
+        if (selected != null && selected!.kind == LayerKind.text) {
+          _recordHistory();
+          setState(() => selected!.gradientEnabled = !selected!.gradientEnabled);
+        } else {
+          setState(() => activeTab = 1);
+        }
+        break;
+      case 'Adjust':
+      case 'Filters':
+        editImage();
+        break;
+      case 'Canvas':
+        setState(() { activeTab = 0; quickTool = 'canvas'; });
+        break;
+      case 'Layers':
+        showLayers();
+        break;
+      case 'Duplicate':
+        if (selected != null) duplicateLayer(selectedId);
+        break;
+      case 'Delete':
+        if (selected != null) deleteLayer(selectedId);
+        break;
+      case 'Align':
+        _showAdvancedTools();
+        break;
+    }
+  }
+
   void _openToolPanel(int index) => setState(() => activeTab = index);
 
   void _showAdvancedTools() {
@@ -2152,6 +2236,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
       if (!desktop) ...[
+        _ToolShelf(active: activeTab, onTool: _activateShelfTool),
         _buildContextToolbar(),
         _BottomBar(active: activeTab, onTap: _openToolPanel),
       ],
@@ -2166,74 +2251,55 @@ class _TopToolbar extends StatelessWidget {
   final VoidCallback onAdd, onSave, onShare, onText, onMore, onUndo, onZoom, onGrid, onLayers;
   final VoidCallback? onDelete;
 
-  double get compactWidth => 36;
-
-  Widget _toolButton({required String tooltip, required IconData icon, required VoidCallback onPressed}) =>
-    IconButton(
-      tooltip: tooltip,
-      visualDensity: VisualDensity.compact,
-      constraints: BoxConstraints.tightFor(width: compactWidth, height: 42),
-      onPressed: onPressed,
-      icon: Icon(icon, color: Colors.white70, size: 19),
-    );
+  Widget _button(String tooltip, IconData icon, VoidCallback action) => IconButton(
+    tooltip: tooltip,
+    visualDensity: VisualDensity.compact,
+    constraints: const BoxConstraints.tightFor(width: 42, height: 42),
+    onPressed: action,
+    icon: Icon(icon, color: Colors.white, size: 21),
+  );
 
   @override
-  Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 600;
-    return Container(
-    height: 64,
-    padding: const EdgeInsets.symmetric(horizontal: 6),
+  Widget build(BuildContext context) => Container(
+    height: 104,
     decoration: const BoxDecoration(
-      color: Color(0xFF111318),
-      border: Border(bottom: BorderSide(color: Color(0xFF282D37), width: 1)),
+      color: Color(0xFF20242D),
+      border: Border(bottom: BorderSide(color: Color(0xFF343B49), width: 1)),
     ),
-    child: Row(children: [
-      Container(
-        width: 30, height: 30,
-        decoration: BoxDecoration(color: studioBlue, borderRadius: BorderRadius.circular(9)),
-        child: const Icon(Icons.auto_awesome, color: Color(0xFF111318), size: 17),
-      ),
-      const SizedBox(width: 9),
-      if (!compact) Expanded(child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
+    child: Column(children: [
+      Expanded(child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          const Text('STUDIO', style: TextStyle(fontSize: 12, letterSpacing: 1.8,
-            color: Colors.white, fontWeight: FontWeight.w900, height: 1.1)),
-          const SizedBox(height: 2),
-          const Text('CREATIVE WORKSPACE', style: TextStyle(fontSize: 8,
-            letterSpacing: 1.1, color: studioMuted, fontWeight: FontWeight.w600)),
+          _button('Add', Icons.add_rounded, onAdd),
+          _button('Save project', Icons.save_outlined, onSave),
+          _button('Share / export', Icons.share_rounded, onShare),
+          _button('Add text', Icons.format_quote_rounded, onText),
+          _button('More tools', Icons.more_vert_rounded, onMore),
         ],
       )),
-      _toolButton(tooltip: 'Undo', icon: Icons.undo_rounded, onPressed: onUndo),
-      IconButton(
-        tooltip: 'Delete selected object',
-        visualDensity: VisualDensity.compact,
-        constraints: const BoxConstraints.tightFor(width: 36, height: 42),
-        onPressed: onDelete,
-        icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF8066), size: 19),
-      ),
-      _toolButton(tooltip: 'Add object', icon: Icons.add_rounded, onPressed: onAdd),
-      _toolButton(tooltip: 'Save project', icon: Icons.save_outlined, onPressed: onSave),
-      const SizedBox(width: 3),
-      SizedBox(height: 36, child: FilledButton.icon(
-        onPressed: onShare,
-        style: FilledButton.styleFrom(
-          backgroundColor: studioBlue,
-          foregroundColor: const Color(0xFF111318),
-          padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 11),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          visualDensity: VisualDensity.compact,
-        ),
-        icon: const Icon(Icons.file_download_outlined, size: 16),
-        label: compact ? const SizedBox.shrink() : const Text('Export', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
+      Container(height: 1, color: Colors.white12),
+      Expanded(child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(width: 26, height: 26,
+                decoration: BoxDecoration(color: studioBlue, borderRadius: BorderRadius.circular(7)),
+                child: const Icon(Icons.auto_awesome, color: Color(0xFF111318), size: 16)),
+              const SizedBox(width: 6),
+              const Text('DESIGN', style: TextStyle(color: Colors.white, fontSize: 10,
+                fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+            ],
+          )),
+          _button('Undo', Icons.undo_rounded, onUndo),
+          _button('Zoom canvas', Icons.zoom_in_rounded, onZoom),
+          _button('Grid', Icons.grid_on_rounded, onGrid),
+          _button('Layers', Icons.layers_rounded, onLayers),
+        ],
       )),
-      _toolButton(tooltip: 'Layers panel', icon: Icons.layers_outlined, onPressed: onLayers),
-      _toolButton(tooltip: 'More tools', icon: Icons.more_horiz_rounded, onPressed: onMore),
     ]),
   );
-  }
 }
 
 class _CanvasArea extends StatelessWidget {
@@ -2420,6 +2486,60 @@ List<Color> _colors(String name) {
   if (name == 'Bold') return const [Color(0xFFB45C48), Color(0xFF542D3A)];
   if (name == 'Neon') return const [Color(0xFF3B356B), Color(0xFF1A2035)];
   return const [Color(0xFF344A5C), Color(0xFF121C2B)];
+}
+
+class _ToolShelf extends StatelessWidget {
+  const _ToolShelf({required this.active, required this.onTool});
+  final int active;
+  final ValueChanged<String> onTool;
+
+  static const List<List<(String, IconData)>> tools = [
+    [('Stickers', Icons.stars_rounded), ('Import', Icons.image_outlined),
+      ('Draw', Icons.brush_rounded), ('Shapes', Icons.category_outlined),
+      ('Bezier', Icons.gesture_rounded), ('Arrow', Icons.arrow_upward_rounded),
+      ('Canvas', Icons.aspect_ratio_rounded)],
+    [('Text', Icons.title_rounded), ('Font', Icons.font_download_outlined),
+      ('Colour', Icons.palette_outlined), ('Shadow', Icons.blur_on_rounded),
+      ('Stroke', Icons.border_color_rounded), ('Gradient', Icons.gradient_rounded)],
+    [('Shapes', Icons.category_outlined), ('Bezier', Icons.gesture_rounded),
+      ('Arrow', Icons.arrow_upward_rounded), ('Colour', Icons.palette_outlined),
+      ('Stroke', Icons.border_style_rounded)],
+    [('Import', Icons.add_photo_alternate_outlined), ('Adjust', Icons.tune_rounded),
+      ('Filters', Icons.photo_filter_outlined), ('Canvas', Icons.crop_rounded)],
+    [('Layers', Icons.layers_outlined), ('Align', Icons.align_horizontal_center),
+      ('Duplicate', Icons.copy_rounded), ('Delete', Icons.delete_outline_rounded)],
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = tools[active.clamp(0, tools.length - 1)];
+    return Container(
+      height: 76,
+      color: const Color(0xFFF0F0F0),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+        itemCount: entries.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final entry = entries[index];
+          return InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => onTool(entry.$1),
+            child: SizedBox(
+              width: 76,
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(entry.$2, size: 25, color: const Color(0xFF5B5B5B)),
+                const SizedBox(height: 4),
+                Text(entry.$1.toLowerCase(), maxLines: 1,
+                  style: const TextStyle(fontSize: 10, color: Color(0xFF666666))),
+              ]),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _BottomBar extends StatelessWidget {
