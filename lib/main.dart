@@ -1932,32 +1932,32 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               ),
               Text('${draftCanvasWidth}:${draftCanvasHeight}',
                 style: const TextStyle(color: Colors.white70, fontSize: 10)),
-              TextButton(
-                onPressed: () {
-                  if (draftCanvasWidth < 1 || draftCanvasHeight < 1 ||
-                      draftCanvasWidth > 8192 || draftCanvasHeight > 8192) {
-                    toast('Canvas dimensions must be between 1 and 8192 pixels.');
-                    return;
-                  }
-                  setState(() {
-                    canvasWidth = draftCanvasWidth;
-                    canvasHeight = draftCanvasHeight;
-                    preset = 'Custom';
-                  });
-                  toast('Canvas resized to $canvasWidth × $canvasHeight px.');
-                },
-                child: const Text('Apply', style: TextStyle(color: studioBlue, fontWeight: FontWeight.w800)),
-              ),
-              TextButton(
-                onPressed: () => setState(() {
-                  draftCanvasWidth = canvasWidth;
-                  draftCanvasHeight = canvasHeight;
-                  canvasWidthController.text = '$canvasWidth';
-                  canvasHeightController.text = '$canvasHeight';
-                }),
-                child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
-              ),
             ]),
+          )),
+          SizedBox(width: 52, child: TextButton(
+            onPressed: () {
+              if (draftCanvasWidth < 1 || draftCanvasHeight < 1 ||
+                  draftCanvasWidth > 8192 || draftCanvasHeight > 8192) {
+                toast('Canvas dimensions must be between 1 and 8192 pixels.');
+                return;
+              }
+              setState(() {
+                canvasWidth = draftCanvasWidth;
+                canvasHeight = draftCanvasHeight;
+                preset = 'Custom';
+              });
+              toast('Canvas resized to $canvasWidth × $canvasHeight px.');
+            },
+            child: const Text('Apply', style: TextStyle(color: studioBlue, fontWeight: FontWeight.w800, fontSize: 11)),
+          )),
+          SizedBox(width: 52, child: TextButton(
+            onPressed: () => setState(() {
+              draftCanvasWidth = canvasWidth;
+              draftCanvasHeight = canvasHeight;
+              canvasWidthController.text = '$canvasWidth';
+              canvasHeightController.text = '$canvasHeight';
+            }),
+            child: const Text('Cancel', style: TextStyle(color: Colors.white70, fontSize: 11)),
           )),
           IconButton(
             tooltip: 'Close tool options',
