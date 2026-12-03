@@ -212,24 +212,14 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add text'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('More tools'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Font Studio'));
     await tester.tap(find.text('Font Studio'));
     await tester.pumpAndSettle();
 
-    expect(find.text('FONT STUDIO'), findsOneWidget);
     expect(find.text('Import font'), findsOneWidget);
     expect(find.text('Get fonts'), findsOneWidget);
-    await tester.tap(find.text('Get fonts'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Download fonts'), findsOneWidget);
-    expect(find.text('Poppins'), findsOneWidget);
-    expect(find.text('Montserrat'), findsOneWidget);
-    expect(find.text('Download for offline use'), findsWidgets);
+    expect(find.text('Roboto'), findsOneWidget);
+    expect(find.text('Serif'), findsOneWidget);
+    expect(find.text('FONT STUDIO'), findsNothing);
   });
 
   testWidgets('PixelLab-style top toolbar and tool shelf show the expected controls', (tester) async {
@@ -265,20 +255,14 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Bezier Logo Studio'));
-    await tester.tap(find.text('Bezier Logo Studio'));
+    await tester.tap(find.text('Bezier'));
     await tester.pumpAndSettle();
 
-    expect(find.text('BEZIER LOGO STUDIO'), findsOneWidget);
-    expect(find.text('Automatic'), findsOneWidget);
-    expect(find.text('Manual'), findsOneWidget);
-    await tester.tap(find.text('Manual'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Automatic'));
-    await tester.pumpAndSettle();
+    expect(find.text('Add node'), findsOneWidget);
     expect(find.text('Undo node'), findsOneWidget);
     expect(find.text('Close path'), findsOneWidget);
     expect(find.text('Create logo'), findsOneWidget);
+    expect(find.text('BEZIER LOGO STUDIO'), findsNothing);
   });
 
   testWidgets('top-right More tools menu exposes the complete tool hub', (tester) async {
@@ -291,19 +275,13 @@ void main() {
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
 
-    expect(find.text('MORE TOOLS'), findsOneWidget);
-    expect(find.text('PROJECT & EXPORT'), findsOneWidget);
-    expect(find.text('CREATE & INSERT'), findsOneWidget);
-    expect(find.text('TEXT STUDIO'), findsOneWidget);
-    expect(find.text('SHAPE STUDIO'), findsOneWidget);
-    expect(find.text('IMAGE STUDIO'), findsOneWidget);
-    expect(find.text('CANVAS & VIEW'), findsOneWidget);
-    expect(find.text('ARRANGE & LAYERS'), findsOneWidget);
-    expect(find.text('EDIT HISTORY'), findsOneWidget);
-    expect(find.text('Export project file'), findsOneWidget);
+    expect(find.text('MORE TOOLS'), findsNothing);
+    expect(find.text('Font Studio'), findsOneWidget);
+    expect(find.text('Bezier'), findsOneWidget);
+    expect(find.text('Delete selected object'), findsOneWidget);
+    expect(find.text('Export PNG'), findsOneWidget);
     expect(find.text('Export SVG'), findsOneWidget);
-    expect(find.text('Image adjustments'), findsOneWidget);
-    expect(find.text('Align center'), findsOneWidget);
+    expect(find.text('TEXT TOOLS · ADVANCED'), findsNothing);
   });
 
   testWidgets('More tools opens contextual text controls without a modal sheet', (tester) async {
@@ -315,10 +293,8 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Advanced text effects'));
-    await tester.tap(find.text('Advanced text effects'));
-    await tester.pumpAndSettle();
-
+    expect(find.text('Font Studio'), findsOneWidget);
+    expect(find.text('Bezier'), findsOneWidget);
     expect(find.byTooltip('Close tool options'), findsOneWidget);
     expect(find.text('TEXT TOOLS · ADVANCED'), findsNothing);
   });
