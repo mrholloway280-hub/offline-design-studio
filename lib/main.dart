@@ -2041,7 +2041,7 @@ class _TopToolbar extends StatelessWidget {
         icon: const Icon(Icons.file_download_outlined, size: 16),
         label: compact ? const SizedBox.shrink() : const Text('Export', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
       )),
-      _toolButton(tooltip: 'Layers', icon: Icons.layers_outlined, onPressed: onLayers),
+      _toolButton(tooltip: 'Layers panel', icon: Icons.layers_outlined, onPressed: onLayers),
       _toolButton(tooltip: 'More tools', icon: Icons.more_horiz_rounded, onPressed: onMore),
     ]),
   );
