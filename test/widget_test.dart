@@ -62,38 +62,39 @@ void main() {
     expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsOneWidget);
   });
 
-  testWidgets('tool controls open only after selecting each mobile tool', (tester) async {
+  testWidgets('mobile tools show a contextual horizontal toolbar above bottom navigation', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    expect(find.byKey(const ValueKey('text-effects-toolbar')), findsNothing);
-    expect(find.text('colour'), findsNothing);
-    expect(find.text('shadow'), findsNothing);
-    expect(find.text('stroke'), findsNothing);
-    expect(find.text('gradient'), findsNothing);
+    expect(find.byTooltip('Close tool options'), findsNothing);
 
-    final panels = <String, String>{
-      'Text': 'TEXT TOOLS · ADVANCED',
-      'Shapes': 'SHAPE TOOLS · ADVANCED',
-      'Image': 'IMAGE TOOLS · ADVANCED',
-      'Layers': 'LAYERS & POSITION · ADVANCED',
-      'Design': 'DESIGN & CANVAS · ADVANCED',
-    };
-    for (final entry in panels.entries) {
-      await tester.tap(find.text(entry.key).last);
-      await tester.pumpAndSettle();
-      expect(find.text(entry.value), findsOneWidget);
-      await tester.tap(find.byTooltip('Close advanced tools'));
-      await tester.pumpAndSettle();
-    }
-    expect(find.text('Design'), findsOneWidget);
-    expect(find.text('Text'), findsOneWidget);
-    expect(find.text('Shapes'), findsOneWidget);
-    expect(find.text('Image'), findsOneWidget);
-    expect(find.text('Layers'), findsOneWidget);
+    await tester.tap(find.text('Text').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit text'), findsOneWidget);
+    expect(find.text('Bold'), findsOneWidget);
+    expect(find.text('Colour'), findsOneWidget);
+    expect(find.byTooltip('Close tool options'), findsOneWidget);
+    expect(find.text('TEXT TOOLS · ADVANCED'), findsNothing);
+
+    await tester.tap(find.text('Shapes').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Rectangle'), findsOneWidget);
+    expect(find.text('Circle'), findsOneWidget);
+
+    await tester.tap(find.text('Image').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Import image'), findsOneWidget);
+
+    await tester.tap(find.text('Layers').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Select all'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close tool options'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Close tool options'), findsNothing);
   });
 
   testWidgets('layers panel opens from the top-right toolbar control', (tester) async {
@@ -305,7 +306,7 @@ void main() {
     expect(find.text('Align center'), findsOneWidget);
   });
 
-  testWidgets('More tools opens the selected category advanced controls', (tester) async {
+  testWidgets('More tools opens contextual text controls without a modal sheet', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -318,9 +319,9 @@ void main() {
     await tester.tap(find.text('Advanced text effects'));
     await tester.pumpAndSettle();
 
-    expect(find.text('TEXT TOOLS · ADVANCED'), findsOneWidget);
-    expect(find.text('TEXT STUDIO'), findsOneWidget);
-    expect(find.text('Gradient fill'), findsOneWidget);
+    expect(find.text('Gradient'), findsOneWidget);
+    expect(find.byTooltip('Close tool options'), findsOneWidget);
+    expect(find.text('TEXT TOOLS · ADVANCED'), findsNothing);
   });
 
 
