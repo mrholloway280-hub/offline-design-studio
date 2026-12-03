@@ -1,5 +1,5 @@
-name: offline_design_studio
-description: An offline-first graphic design studio for Android and Windows.
+name: veltrix_studio
+description: A premium graphic design studio for Android, iOS, Windows and web.
 publish_to: "none"
 version: 0.1.0+1
 environment:
