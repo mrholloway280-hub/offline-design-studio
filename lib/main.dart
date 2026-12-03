@@ -2199,20 +2199,23 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         if (layer == null || layer.kind != LayerKind.text) {
           addTool('Add text', Icons.add, () => add(LayerKind.text));
         } else {
-          addTool('Edit text', Icons.edit, () => setState(() => inlineEditor = 'text'));
-          addTool('Size +', Icons.add, () {
-            _recordHistory(); _updateToolPanel(() => layer.fontSize = (layer.fontSize + 2).clamp(12.0, 180.0).toDouble());
-          });
-          addTool('Size −', Icons.remove, () {
-            _recordHistory(); _updateToolPanel(() => layer.fontSize = (layer.fontSize - 2).clamp(12.0, 180.0).toDouble());
-          });
+          addTool('Edit text', Icons.edit, () => setState(() {
+            _inlineHistoryLayerId = null;
+            inlineEditor = 'text';
+          }));
+          addTool('Colour', Icons.palette_outlined, () => setState(() => inlineEditor = 'colour'));
           addTool(layer.bold ? 'Bold on' : 'Bold', Icons.format_bold, () {
             _recordHistory(); _updateToolPanel(() => layer.bold = !layer.bold);
           });
           addTool(layer.italic ? 'Italic on' : 'Italic', Icons.format_italic, () {
             _recordHistory(); _updateToolPanel(() => layer.italic = !layer.italic);
           });
-          addTool('Colour', Icons.palette_outlined, () => setState(() => inlineEditor = 'colour'));
+          addTool('Size +', Icons.add, () {
+            _recordHistory(); _updateToolPanel(() => layer.fontSize = (layer.fontSize + 2).clamp(12.0, 180.0).toDouble());
+          });
+          addTool('Size −', Icons.remove, () {
+            _recordHistory(); _updateToolPanel(() => layer.fontSize = (layer.fontSize - 2).clamp(12.0, 180.0).toDouble());
+          });
           addTool('Font', Icons.font_download_outlined, () {
             final fonts = availableFonts;
             final index = fonts.indexOf(layer.fontFamily);
