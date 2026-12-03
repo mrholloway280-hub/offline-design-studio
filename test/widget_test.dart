@@ -3,27 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:offline_design_studio/main.dart';
 
 void main() {
-Future<void> scrollToToolbarAction(WidgetTester tester, String label) async {
-  final horizontalList = find.byWidgetPredicate(
-    (widget) => widget is ListView && widget.scrollDirection == Axis.horizontal,
-  ).last;
-  for (var attempt = 0; attempt < 12; attempt++) {
-    if (find.text(label).evaluate().isNotEmpty) {
-      await tester.ensureVisible(find.text(label).last);
-      return;
-    }
-    await tester.drag(horizontalList, const Offset(-240, 0));
-    await tester.pumpAndSettle();
-  }
-  fail('Could not find toolbar action "$label" after scrolling.');
-}
-
-Future<void> tapToolbarAction(WidgetTester tester, String label) async {
-  await scrollToToolbarAction(tester, label);
-  await tester.tap(find.text(label).last);
-  await tester.pumpAndSettle();
-}
-
   testWidgets('opens the premium compact mobile editor workspace', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
