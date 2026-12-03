@@ -1462,7 +1462,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                     subtitle: 'Save this design for later editing'),
                   item('Open projects', Icons.folder_open_outlined, openProject),
                   item('Export PNG image', Icons.image_outlined, exportPng),
-                  item('Export editable project', Icons.file_present_outlined, exportProjectFile),
+                  item('Export project file', Icons.file_present_outlined, exportProjectFile),
                   item('Export SVG', Icons.code_rounded, exportSvg),
                 ]),
                 section('CREATE & INSERT', [
