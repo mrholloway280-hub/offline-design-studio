@@ -62,7 +62,7 @@ void main() {
     expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsOneWidget);
   });
 
-  testWidgets('mobile editor keeps only the upper tool shelf and bottom navigation', (tester) async {
+  testWidgets('mobile editor keeps only the top and bottom toolbars', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -70,7 +70,8 @@ void main() {
 
     await tester.pumpWidget(const DesignStudioApp());
     expect(find.byKey(const ValueKey('contextual-toolbar-scroll')), findsNothing);
-    expect(find.text('stickers'), findsOneWidget);
+    expect(find.text('stickers'), findsNothing);
+    expect(find.text('import'), findsNothing);
     expect(find.text('Design'), findsOneWidget);
     expect(find.text('Text'), findsOneWidget);
     expect(find.text('Shapes'), findsOneWidget);
