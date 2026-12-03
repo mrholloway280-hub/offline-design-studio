@@ -1548,7 +1548,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: openTextTool, onShape: openShapeTool, onImage: openImageTool)),
-            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
         : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer)),
@@ -1639,13 +1639,15 @@ class _TopToolbar extends StatelessWidget {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.backgroundColors, required this.onSelect, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
+  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.backgroundColors, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
   final GlobalKey repaintKey;
   final List<DesignLayer> layers;
   final int selectedId;
   final double zoom;
   final bool grid;
   final List<Color> backgroundColors;
+  final int canvasWidth;
+  final int canvasHeight;
   final ValueChanged<int> onSelect;
   final ValueChanged<int> onDragSelect;
   final void Function(int, Offset, double) onMove;
@@ -1657,30 +1659,35 @@ class _CanvasArea extends StatelessWidget {
   final void Function(int, double) onRotate;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
-    final side = (constraints.maxWidth - 36).clamp(120.0, constraints.maxHeight - 56);
+    final aspect = canvasWidth / canvasHeight;
+    final availableWidth = (constraints.maxWidth - 36).clamp(120.0, 100000.0);
+    final availableHeight = (constraints.maxHeight - 56).clamp(120.0, 100000.0);
+    final side = math.min(availableWidth, availableHeight * aspect);
+    final canvasHeightOnScreen = side / aspect;
     final visible = layers.where((item) => item.visible).toList();
     return Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF171A21), Color(0xFF111318)])), child: Stack(children: [
       Center(child: Transform.scale(scale: zoom, child: RepaintBoundary(key: repaintKey, child: Container(
-        width: side, height: side, clipBehavior: Clip.hardEdge,
+        width: side, height: canvasHeightOnScreen, clipBehavior: Clip.hardEdge,
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
         child: Stack(children: [
           if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
-          ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id), onMove: (delta) => onMove(layer.id, delta, side * zoom), onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta), onRotate: (delta) => onRotate(layer.id, delta))),
+          ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen, onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id), onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side * zoom), onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta), onRotate: (delta) => onRotate(layer.id, delta))),
           if (verticalGuideX != null || horizontalGuideY != null)
             Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
         ]),
       )))),
-      Positioned(left: 12, bottom: 8, child: Text('1080 × 1080 px  •  ' + (zoom * 100).round().toString() + '%',
+      Positioned(left: 12, bottom: 8, child: Text('${canvasWidth} × ${canvasHeight} px  •  ${(zoom * 100).round()}%',
         style: const TextStyle(color: Colors.white54, fontSize: 11))),
     ]));
   });
 }
 
 class _CanvasLayer extends StatelessWidget {
-  const _CanvasLayer({required this.layer, required this.selected, required this.canvasSide, required this.onTap, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate});
+  const _CanvasLayer({required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, required this.onTap, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate});
   final DesignLayer layer;
   final bool selected;
   final double canvasSide;
+  final double canvasHeight;
   final VoidCallback onTap;
   final VoidCallback onDragSelect;
   final ValueChanged<Offset> onMove;
@@ -1731,7 +1738,7 @@ class _CanvasLayer extends StatelessWidget {
           ]),
         ));
     }
-    return Positioned(left: layer.x * canvasSide, top: layer.y * canvasSide,
+    return Positioned(left: layer.x * canvasSide, top: layer.y * canvasHeight,
       child: GestureDetector(onTap: onTap, onPanStart: (_) { onDragSelect(); onMoveStart(); },
         onPanUpdate: (details) => onMove(details.delta),
         onPanEnd: (_) => onMoveEnd(), onPanCancel: onMoveEnd,
