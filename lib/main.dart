@@ -2203,6 +2203,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
     final points = <Offset>[];
     var closed = false;
     var strokeWidth = 5.0;
+    var manualMode = false;
+    int? movingNode;
+    final bezierPadKey = GlobalKey();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -2218,20 +2221,53 @@ class _StudioHomePageState extends State<StudioHomePage> {
             const Text('BEZIER LOGO STUDIO', style: TextStyle(
               color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900,
               letterSpacing: 1.1)),
-            const Padding(padding: EdgeInsets.fromLTRB(20, 5, 20, 12),
-              child: Text('Tap to place anchor points. Curves are smoothed automatically. Close the path to create a filled logo mark.',
+            const Padding(padding: EdgeInsets.fromLTRB(20, 5, 20, 8),
+              child: Text('Choose Automatic to smooth your logo path, or Manual to position and edit every anchor point yourself.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: studioMuted, fontSize: 11))),
+            Padding(padding: const EdgeInsets.only(bottom: 10), child: SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment<bool>(value: false, label: Text('Automatic'), icon: Icon(Icons.auto_fix_high)),
+                ButtonSegment<bool>(value: true, label: Text('Manual'), icon: Icon(Icons.edit)),
+              ], selected: {manualMode}, onSelectionChanged: (value) =>
+                setSheetState(() { manualMode = value.first; movingNode = null; }),
+            )),
             Center(child: GestureDetector(
-              onTapDown: (details) {
-                final box = context.findRenderObject() as RenderBox?;
+              onTapDown: manualMode ? null : (details) {
+                final box = bezierPadKey.currentContext?.findRenderObject() as RenderBox?;
                 if (box == null) return;
-                final local = details.localPosition;
+                final local = box.globalToLocal(details.globalPosition);
                 setSheetState(() => points.add(Offset(
-                  (local.dx / 240).clamp(0.02, .98),
-                  (local.dy / 240).clamp(0.02, .98))));
+                  (local.dx / box.size.width).clamp(0.02, .98),
+                  (local.dy / box.size.height).clamp(0.02, .98))));
               },
+              onPanStart: manualMode ? (details) {
+                if (points.isEmpty) return;
+                final box = bezierPadKey.currentContext?.findRenderObject() as RenderBox?;
+                if (box == null) return;
+                final p = box.globalToLocal(details.globalPosition);
+                var bestDistance = 28.0;
+                int? nearest;
+                for (var i = 0; i < points.length; i++) {
+                  final dx = points[i].dx * box.size.width - p.dx;
+                  final dy = points[i].dy * box.size.height - p.dy;
+                  final distance = math.sqrt(dx * dx + dy * dy);
+                  if (distance < bestDistance) { bestDistance = distance; nearest = i; }
+                }
+                setSheetState(() => movingNode = nearest);
+              } : null,
+              onPanUpdate: manualMode ? (details) {
+                final index = movingNode;
+                final box = bezierPadKey.currentContext?.findRenderObject() as RenderBox?;
+                if (index == null || box == null) return;
+                final p = box.globalToLocal(details.globalPosition);
+                setSheetState(() => points[index] = Offset(
+                  (p.dx / box.size.width).clamp(0.02, .98),
+                  (p.dy / box.size.height).clamp(0.02, .98)));
+              } : null,
+              onPanEnd: manualMode ? (_) => setSheetState(() => movingNode = null) : null,
               child: Container(
+                key: bezierPadKey,
                 width: 240, height: 240,
                 decoration: BoxDecoration(color: const Color(0xFF101319),
                   border: Border.all(color: Colors.white24),
@@ -2241,7 +2277,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                   strokeWidth: strokeWidth)),
               ),
             )),
-            Padding(padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+            Padding(padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
               child: Row(children: [
                 const Text('STROKE', style: TextStyle(color: studioMuted, fontSize: 10)),
                 Expanded(child: Slider(min: 1, max: 16, divisions: 15,
