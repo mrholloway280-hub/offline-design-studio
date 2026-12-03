@@ -1101,6 +1101,139 @@ class _StudioHomePageState extends State<StudioHomePage> {
     );
   }
 
+
+  void editFont() {
+    final layer = selected;
+    if (layer == null || layer.kind != LayerKind.text) {
+      toast('Select a text layer first.');
+      return;
+    }
+    var family = layer.fontFamily;
+    var bold = layer.bold;
+    var italic = layer.italic;
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, useSafeArea: true,
+      backgroundColor: const Color(0xFF191A20),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setDraftState) => Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Center(child: Container(width: 38, height: 4,
+              decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(8)))),
+            const SizedBox(height: 14),
+            const Text('FONT STUDIO', style: TextStyle(fontSize: 13, letterSpacing: 1.1,
+              fontWeight: FontWeight.w800, color: Colors.white)),
+            const SizedBox(height: 12),
+            Container(width: double.infinity, padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: studioPanel, borderRadius: BorderRadius.circular(12)),
+              child: Text(layer.text.isEmpty ? 'Your text preview' : layer.text,
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontFamily: family, fontSize: 24, color: layer.color,
+                  fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+                  fontStyle: italic ? FontStyle.italic : FontStyle.normal))),
+            const SizedBox(height: 12),
+            const Text('TYPEFACE', style: TextStyle(fontSize: 10, letterSpacing: 1, color: Colors.white60)),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<String>(
+              value: availableFonts.contains(family) ? family : 'Roboto',
+              dropdownColor: studioPanel,
+              decoration: InputDecoration(filled: true, fillColor: studioPanel,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+              items: availableFonts.map((name) => DropdownMenuItem(value: name,
+                child: Text(name, style: TextStyle(fontFamily: name)))).toList(),
+              onChanged: (value) { if (value != null) setDraftState(() => family = value); }),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, children: [
+              FilterChip(label: const Text('Bold'), selected: bold,
+                onSelected: (value) => setDraftState(() => bold = value)),
+              FilterChip(label: const Text('Italic'), selected: italic,
+                onSelected: (value) => setDraftState(() => italic = value)),
+              ActionChip(avatar: const Icon(Icons.upload_file, size: 16),
+                label: const Text('Import font'), onPressed: () { Navigator.pop(sheetContext); importFont(); }),
+              ActionChip(avatar: const Icon(Icons.download, size: 16),
+                label: const Text('Get fonts'), onPressed: () { Navigator.pop(sheetContext); showFontLibrary(); }),
+            ]),
+            const SizedBox(height: 16),
+            Row(children: [
+              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext),
+                child: const Text('Cancel'))),
+              const SizedBox(width: 12),
+              Expanded(child: FilledButton(onPressed: () {
+                _recordHistory();
+                setState(() { layer.fontFamily = family; layer.bold = bold; layer.italic = italic; });
+                _toolPanelSetState?.call(() {});
+                Navigator.pop(sheetContext);
+              }, child: const Text('OK'))),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  void editImage() {
+    final layer = selected;
+    if (layer == null || layer.kind != LayerKind.image) {
+      toast('Select an image layer first.');
+      return;
+    }
+    var opacity = layer.opacity.clamp(0.0, 1.0).toDouble();
+    var scale = layer.scale.clamp(.2, 4.0).toDouble();
+    var rotation = layer.rotation;
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, useSafeArea: true,
+      backgroundColor: const Color(0xFF191A20),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setDraftState) => Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Center(child: Container(width: 38, height: 4,
+              decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(8)))),
+            const SizedBox(height: 14),
+            const Text('IMAGE ADJUSTMENTS', style: TextStyle(fontSize: 13, letterSpacing: 1.1,
+              fontWeight: FontWeight.w800, color: Colors.white)),
+            const SizedBox(height: 14),
+            for (final setting in [
+              ('OPACITY', opacity, 0.0, 1.0),
+              ('SCALE', scale, .2, 4.0),
+              ('ROTATION', rotation, -math.pi, math.pi),
+            ]) ...[
+              Row(children: [
+                Expanded(child: Text(setting.$1, style: const TextStyle(fontSize: 10,
+                  letterSpacing: 1, color: Colors.white60))),
+                Text(setting.$1 == 'OPACITY' ? '${(setting.$2 * 100).round()}%' :
+                  setting.$1 == 'SCALE' ? '${(setting.$2 * 100).round()}%' :
+                  '${(setting.$2 * 180 / math.pi).round()}°',
+                  style: const TextStyle(color: studioBlue, fontSize: 11)),
+              ]),
+              Slider(min: setting.$3, max: setting.$4, value: setting.$2,
+                onChanged: (value) => setDraftState(() {
+                  if (setting.$1 == 'OPACITY') opacity = value;
+                  if (setting.$1 == 'SCALE') scale = value;
+                  if (setting.$1 == 'ROTATION') rotation = value;
+                })),
+            ],
+            Row(children: [
+              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext),
+                child: const Text('Cancel'))),
+              const SizedBox(width: 12),
+              Expanded(child: FilledButton(onPressed: () {
+                _recordHistory();
+                setState(() { layer.opacity = opacity; layer.scale = scale; layer.rotation = rotation; });
+                _toolPanelSetState?.call(() {});
+                Navigator.pop(sheetContext);
+              }, child: const Text('OK'))),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+
   void showLayers() {
     showModalBottomSheet<void>(context: context, isScrollControlled: true,
       backgroundColor: const Color(0xFF191A20),
@@ -1655,7 +1788,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         _contextAction('Copy', Icons.copy, () => duplicateLayer(layer.id)),
         _contextAction(layer.bold ? 'Bold on' : 'Bold', Icons.format_bold, () { _recordHistory(); setState(() => layer.bold = !layer.bold); }),
         _contextAction(layer.italic ? 'Italic on' : 'Italic', Icons.format_italic, () { _recordHistory(); setState(() => layer.italic = !layer.italic); }),
-        _contextAction('Font', Icons.font_download_outlined, _showAdvancedTools),
+        _contextAction('Font', Icons.font_download_outlined, editFont),
         _contextAction('Colour', Icons.palette_outlined, () => setState(() => quickTool = 'colour')),
         _contextAction('Size', Icons.format_size, () => setState(() => quickTool = 'size')),
         _contextAction('Effects', Icons.auto_awesome, _showAdvancedTools),
@@ -1676,8 +1809,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
       if (layer != null && layer.kind == LayerKind.image) actions.addAll([
         _contextAction('Replace', Icons.swap_horiz, replaceSelectedImage),
         _contextAction('Delete', Icons.delete_outline, () => deleteLayer(layer.id), color: const Color(0xFFFF8066)),
-        _contextAction('Filters', Icons.filter_vintage, _showAdvancedTools),
-        _contextAction('Adjust', Icons.tune, _showAdvancedTools),
+        _contextAction('Filters', Icons.filter_vintage, editImage),
+        _contextAction('Adjust', Icons.tune, editImage),
       ]);
     } else if (activeTab == 4) {
       actions.addAll([
