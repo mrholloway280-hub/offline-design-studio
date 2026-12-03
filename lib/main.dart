@@ -41,7 +41,7 @@ class DesignStudioApp extends StatelessWidget {
   );
 }
 
-enum LayerKind { text, shape, image, bezier }
+enum LayerKind { text, shape, image, bezier, draw }
 class DesignLayer {
   DesignLayer(this.id, this.name, this.kind, {this.text = '', this.x = .06, this.y = .58, this.fontSize = 30, this.color = const Color(0xFF222222)});
   final int id;
@@ -75,6 +75,8 @@ class DesignLayer {
   String? imageData;
   String shapeType = 'Rectangle';
   List<Offset> bezierPoints = [];
+  List<List<Offset>> drawStrokes = [];
+  double drawStrokeWidth = 5;
   bool bezierClosed = false;
   double bezierStrokeWidth = 5;
   double shapeStrokeWidth = 0;
@@ -100,6 +102,8 @@ class DesignLayer {
     'backgroundPadding': backgroundPadding, 'backgroundRadius': backgroundRadius, 'uppercase': uppercase,
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType,
     'bezierPoints': bezierPoints.map((point) => {'x': point.dx, 'y': point.dy}).toList(),
+    'drawStrokes': drawStrokes.map((stroke) => stroke.map((point) => {'x': point.dx, 'y': point.dy}).toList()).toList(),
+    'drawStrokeWidth': drawStrokeWidth,
     'bezierClosed': bezierClosed, 'bezierStrokeWidth': bezierStrokeWidth,
     'shapeStrokeWidth': shapeStrokeWidth, 'shapeStrokeColor': shapeStrokeColor.value,
     'imageFilter': imageFilter, 'brightness': brightness, 'contrast': contrast,
@@ -126,6 +130,11 @@ class DesignLayer {
        final data = Map<String, dynamic>.from(point as Map);
        return Offset((data['x'] as num).toDouble(), (data['y'] as num).toDouble());
      }).toList()
+     ..drawStrokes = ((json['drawStrokes'] as List?) ?? []).map((stroke) => (stroke as List).map((point) {
+       final data = Map<String, dynamic>.from(point as Map);
+       return Offset((data['x'] as num).toDouble(), (data['y'] as num).toDouble());
+     }).toList()).toList()
+     ..drawStrokeWidth = (json['drawStrokeWidth'] as num?)?.toDouble() ?? 5
      ..bezierClosed = json['bezierClosed'] as bool? ?? false
      ..bezierStrokeWidth = (json['bezierStrokeWidth'] as num?)?.toDouble() ?? 5
      ..shapeStrokeWidth = (json['shapeStrokeWidth'] as num?)?.toDouble() ?? 0
@@ -1993,6 +2002,105 @@ class _StudioHomePageState extends State<StudioHomePage> {
     return content;
   }
 
+  void _showDrawStudio() {
+    final strokes = <List<Offset>>[];
+    var strokeWidth = 5.0;
+    var colour = studioBlue;
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, useSafeArea: true,
+      backgroundColor: studioPanel,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(height: 12),
+            const Text('DRAW STUDIO', style: TextStyle(color: Colors.white,
+              fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+            const Padding(padding: EdgeInsets.fromLTRB(20, 5, 20, 12),
+              child: Text('Draw freely with your finger. Undo strokes, change brush colour and thickness, then add your drawing to the canvas.',
+                textAlign: TextAlign.center, style: TextStyle(color: studioMuted, fontSize: 11))),
+            Center(child: Container(
+              width: 280, height: 280,
+              decoration: BoxDecoration(color: const Color(0xFF101319),
+                border: Border.all(color: Colors.white24),
+                borderRadius: BorderRadius.circular(12)),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onPanStart: (details) {
+                  final box = context.findRenderObject() as RenderBox?;
+                  if (box == null) return;
+                  final p = box.globalToLocal(details.globalPosition);
+                  setSheetState(() => strokes.add([Offset(
+                    (p.dx / 280).clamp(0.0, 1.0), (p.dy / 280).clamp(0.0, 1.0)]));
+                },
+                onPanUpdate: (details) {
+                  final box = context.findRenderObject() as RenderBox?;
+                  if (box == null || strokes.isEmpty) return;
+                  final p = box.globalToLocal(details.globalPosition);
+                  setSheetState(() => strokes.last.add(Offset(
+                    (p.dx / 280).clamp(0.0, 1.0), (p.dy / 280).clamp(0.0, 1.0))));
+                },
+                child: CustomPaint(painter: _DrawPainter(
+                  strokes: strokes, color: colour, strokeWidth: strokeWidth),
+                  child: const SizedBox.expand()),
+              ),
+            )),
+            Padding(padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+              child: Row(children: [
+                const Text('BRUSH', style: TextStyle(color: studioMuted, fontSize: 10)),
+                Expanded(child: Slider(min: 1, max: 24, divisions: 23,
+                  value: strokeWidth, onChanged: (value) =>
+                    setSheetState(() => strokeWidth = value))),
+                Text(strokeWidth.round().toString(),
+                  style: const TextStyle(color: Colors.white, fontSize: 11)),
+              ])),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                for (final swatch in studioSwatches)
+                  GestureDetector(onTap: () => setSheetState(() => colour = swatch),
+                    child: Container(width: 25, height: 25,
+                      margin: const EdgeInsets.symmetric(horizontal: 5),
+                      decoration: BoxDecoration(color: swatch, shape: BoxShape.circle,
+                        border: Border.all(color: colour == swatch ? Colors.white : Colors.white30,
+                          width: colour == swatch ? 3 : 1)))),
+              ])),
+            Padding(padding: const EdgeInsets.fromLTRB(12, 5, 12, 14),
+              child: Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: strokes.isEmpty ? null : () =>
+                      setSheetState(() => strokes.removeLast()),
+                    icon: const Icon(Icons.undo, size: 16), label: const Text('Undo stroke')),
+                  OutlinedButton.icon(
+                    onPressed: strokes.isEmpty ? null : () =>
+                      setSheetState(strokes.clear),
+                    icon: const Icon(Icons.delete_outline, size: 16), label: const Text('Clear')),
+                  FilledButton.icon(
+                    onPressed: strokes.isEmpty ? null : () {
+                      _recordHistory();
+                      final layer = DesignLayer(nextId++, 'Freehand drawing', LayerKind.draw,
+                        x: 0, y: 0, color: colour);
+                      layer.drawStrokes = strokes.map((stroke) => List<Offset>.from(stroke)).toList();
+                      layer.drawStrokeWidth = strokeWidth;
+                      setState(() {
+                        layers.insert(0, layer);
+                        selectedId = layer.id;
+                        selectedIds..clear()..add(layer.id);
+                      });
+                      Navigator.pop(sheetContext);
+                      toast('Drawing added to canvas.');
+                    },
+                    icon: const Icon(Icons.add, size: 16), label: const Text('Add to canvas')),
+                ],
+              )),
+          ]),
+        ),
+      ),
+    );
+  }
+
   void _showBezierStudio() {
     final points = <Offset>[];
     var closed = false;
@@ -2096,8 +2204,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
         setState(() => activeTab = 3);
         break;
       case 'Draw':
-        setState(() { activeTab = 2; quickTool = 'draw'; });
-        _showAdvancedTools();
+        setState(() => activeTab = 2);
+        _showDrawStudio();
         break;
       case 'Shapes':
         addShape('Rectangle');
@@ -2492,7 +2600,10 @@ class DesignCanvasLayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget content;
-    if (layer.kind == LayerKind.bezier) {
+    if (layer.kind == LayerKind.draw) {
+      content = SizedBox(width: canvasSide, height: canvasHeight, child: CustomPaint(
+        painter: _DrawPainter(strokes: layer.drawStrokes, color: layer.color, strokeWidth: layer.drawStrokeWidth)));
+    } else if (layer.kind == LayerKind.bezier) {
       content = SizedBox(width: 180, height: 180, child: CustomPaint(
         painter: _BezierPainter(points: layer.bezierPoints, color: layer.color,
           closed: layer.bezierClosed, strokeWidth: layer.bezierStrokeWidth)));
@@ -2821,6 +2932,37 @@ ColorFilter _imageFilter(String name) {
     default:
       return const ColorFilter.mode(Colors.transparent, BlendMode.dst);
   }
+}
+
+class _DrawPainter extends CustomPainter {
+  const _DrawPainter({required this.strokes, required this.color, required this.strokeWidth});
+  final List<List<Offset>> strokes;
+  final Color color;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round;
+    for (final stroke in strokes) {
+      if (stroke.isEmpty) continue;
+      final path = Path()..moveTo(stroke.first.dx * size.width, stroke.first.dy * size.height);
+      for (var i = 1; i < stroke.length; i++) {
+        path.lineTo(stroke[i].dx * size.width, stroke[i].dy * size.height);
+      }
+      if (stroke.length == 1) {
+        canvas.drawCircle(Offset(stroke.first.dx * size.width, stroke.first.dy * size.height),
+          strokeWidth / 2, Paint()..color = color);
+      } else {
+        canvas.drawPath(path, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DrawPainter oldDelegate) =>
+    oldDelegate.strokes != strokes || oldDelegate.color != color ||
+    oldDelegate.strokeWidth != strokeWidth;
 }
 
 class _BezierPainter extends CustomPainter {
