@@ -377,6 +377,18 @@ class _StudioHomePageState extends State<StudioHomePage> {
     });
   }
 
+  void reorderLayer(int id, int direction) {
+    final index = layers.indexWhere((entry) => entry.id == id);
+    final target = index + direction;
+    if (index < 0 || target < 0 || target >= layers.length) return;
+    _recordHistory();
+    setState(() {
+      final item = layers.removeAt(index);
+      layers.insert(target, item);
+    });
+    _toolPanelSetState?.call(() {});
+  }
+
   void toggleLayerLock(int id) {
     final index = layers.indexWhere((entry) => entry.id == id);
     if (index < 0) return;
@@ -1458,16 +1470,22 @@ class _StudioHomePageState extends State<StudioHomePage> {
           chip('Back', Icons.arrow_back, () => setState(() => quickTool = null)),
           Expanded(child: ListView(scrollDirection: Axis.horizontal, children: [
             for (final item in layers)
-              Container(width: 142, margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+              Container(width: 190, margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
                 decoration: BoxDecoration(color: selectedId == item.id ? const Color(0xFF39402D) : studioPanel,
                   borderRadius: BorderRadius.circular(8), border: Border.all(color: selectedId == item.id ? studioBlue : Colors.white12)),
                 child: Row(children: [
                   Expanded(child: InkWell(onTap: () => selectLayer(item.id), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 7),
                     child: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10))))),
-                  IconButton(tooltip: item.visible ? 'Hide layer' : 'Show layer', visualDensity: VisualDensity.compact,
-                    onPressed: () => setState(() => item.visible = !item.visible),
+                  IconButton(tooltip: 'Bring forward', visualDensity: VisualDensity.compact, padding: EdgeInsets.zero,
+                    onPressed: () => reorderLayer(item.id, -1),
+                    icon: const Icon(Icons.keyboard_arrow_up, size: 17)),
+                  IconButton(tooltip: 'Send backward', visualDensity: VisualDensity.compact, padding: EdgeInsets.zero,
+                    onPressed: () => reorderLayer(item.id, 1),
+                    icon: const Icon(Icons.keyboard_arrow_down, size: 17)),
+                  IconButton(tooltip: item.visible ? 'Hide layer' : 'Show layer', visualDensity: VisualDensity.compact, padding: EdgeInsets.zero,
+                    onPressed: () { _recordHistory(); setState(() => item.visible = !item.visible); },
                     icon: Icon(item.visible ? Icons.visibility : Icons.visibility_off, size: 16)),
-                  IconButton(tooltip: item.locked ? 'Unlock layer' : 'Lock layer', visualDensity: VisualDensity.compact,
+                  IconButton(tooltip: item.locked ? 'Unlock layer' : 'Lock layer', visualDensity: VisualDensity.compact, padding: EdgeInsets.zero,
                     onPressed: () => toggleLayerLock(item.id),
                     icon: Icon(item.locked ? Icons.lock : Icons.lock_open, size: 16, color: item.locked ? studioBlue : Colors.white70)),
                 ])),
