@@ -301,3 +301,31 @@ void main() {
 
 
 }
+
+
+  testWidgets('canvas size toolbar supports presets and custom dimensions', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('Design').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Canvas preset'), findsOneWidget);
+    expect(find.text('Apply'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    expect(find.text('1080:1080'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Unlock aspect ratio'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Width px'), '1280');
+    await tester.enterText(find.widgetWithText(TextField, 'Height px'), '720');
+    await tester.pumpAndSettle();
+    expect(find.text('1280:720'), findsOneWidget);
+
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    expect(find.text('Canvas resized to 1280 × 720 px.'), findsOneWidget);
+  });
