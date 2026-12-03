@@ -184,6 +184,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   String? quickTool;
   int canvasWidth = 1080;
   int canvasHeight = 1080;
+  int draftCanvasWidth = 1080;
+  int draftCanvasHeight = 1080;
+  bool lockCanvasRatio = true;
+  double draftCanvasRatio = 1;
+  final TextEditingController canvasWidthController = TextEditingController(text: '1080');
+  final TextEditingController canvasHeightController = TextEditingController(text: '1080');
   StateSetter? _toolPanelSetState;
   bool exportingCanvas = false;
   final Map<String, String> installedFonts = {};
@@ -1789,6 +1795,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       activeTab = index;
       inlineEditor = null;
       showContextToolbar = true;
+      if (index == 0) {
+        draftCanvasWidth = canvasWidth;
+        draftCanvasHeight = canvasHeight;
+        draftCanvasRatio = canvasHeight == 0 ? 1 : canvasWidth / canvasHeight;
+        canvasWidthController.text = '$canvasWidth';
+        canvasHeightController.text = '$canvasHeight';
+      }
     });
   }
 
@@ -1809,6 +1822,144 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   Widget _buildContextToolbar() {
     final layer = selected;
+    if (activeTab == 0) {
+      const presets = <String, Size>{
+        'Custom': Size(1080, 1080),
+        'Square 1:1': Size(1080, 1080),
+        'Instagram Post 1:1': Size(1080, 1080),
+        'Portrait 4:5': Size(1080, 1350),
+        'Instagram Portrait 4:5': Size(1080, 1350),
+        'Instagram Story 9:16': Size(1080, 1920),
+        'Facebook Post': Size(1200, 630),
+        'Facebook Cover': Size(1640, 624),
+        'YouTube Thumbnail 16:9': Size(1280, 720),
+        'YouTube Channel Art': Size(2560, 1440),
+        'A4 Portrait': Size(2480, 3508),
+        'A4 Landscape': Size(3508, 2480),
+        'HD 1280 × 720': Size(1280, 720),
+        'Full HD 1920 × 1080': Size(1920, 1080),
+        '2K': Size(2560, 1440),
+        '4K': Size(3840, 2160),
+      };
+      void choosePreset(String? name) {
+        if (name == null || !presets.containsKey(name)) return;
+        final size = presets[name]!;
+        setState(() {
+          draftCanvasWidth = size.width.toInt();
+          draftCanvasHeight = size.height.toInt();
+          draftCanvasRatio = draftCanvasWidth / draftCanvasHeight;
+          canvasWidthController.text = '$draftCanvasWidth';
+          canvasHeightController.text = '$draftCanvasHeight';
+        });
+      }
+      Widget dimensionField(String label, TextEditingController controller, bool isWidth) =>
+        SizedBox(width: 76, child: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          style: const TextStyle(color: Colors.white, fontSize: 12),
+          decoration: InputDecoration(labelText: label, isDense: true,
+            labelStyle: const TextStyle(color: Colors.white60, fontSize: 10),
+            enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.white30)),
+            focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: studioBlue))),
+          onChanged: (raw) {
+            final value = int.tryParse(raw);
+            if (value == null || value < 1) return;
+            setState(() {
+              if (isWidth) {
+                draftCanvasWidth = value;
+                if (lockCanvasRatio && draftCanvasRatio > 0) {
+                  draftCanvasHeight = (value / draftCanvasRatio).round().clamp(1, 8192).toInt();
+                  canvasHeightController.text = '$draftCanvasHeight';
+                }
+              } else {
+                draftCanvasHeight = value;
+                if (lockCanvasRatio && draftCanvasRatio > 0) {
+                  draftCanvasWidth = (value * draftCanvasRatio).round().clamp(1, 8192).toInt();
+                  canvasWidthController.text = '$draftCanvasWidth';
+                }
+              }
+              if (!lockCanvasRatio && draftCanvasWidth > 0 && draftCanvasHeight > 0) {
+                draftCanvasRatio = draftCanvasWidth / draftCanvasHeight;
+              }
+            });
+          },
+        ));
+      return Container(
+        height: 82,
+        color: const Color(0xFF400B0B),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        child: Row(children: [
+          Expanded(child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              SizedBox(width: 152, child: DropdownButtonFormField<String>(
+                value: presets.entries.firstWhere(
+                  (entry) => entry.value.width.toInt() == draftCanvasWidth &&
+                    entry.value.height.toInt() == draftCanvasHeight,
+                  orElse: () => const MapEntry('Custom', Size(1080, 1080)),
+                ).key,
+                isExpanded: true,
+                dropdownColor: const Color(0xFF400B0B),
+                style: const TextStyle(color: Colors.white, fontSize: 11),
+                decoration: const InputDecoration(labelText: 'Canvas preset',
+                  labelStyle: TextStyle(color: Colors.white60, fontSize: 10),
+                  isDense: true, border: UnderlineInputBorder()),
+                items: presets.keys.map((name) => DropdownMenuItem(
+                  value: name, child: Text(name, overflow: TextOverflow.ellipsis))).toList(),
+                onChanged: choosePreset,
+              )),
+              const SizedBox(width: 8),
+              dimensionField('Width px', canvasWidthController, true),
+              const SizedBox(width: 6),
+              dimensionField('Height px', canvasHeightController, false),
+              IconButton(
+                tooltip: lockCanvasRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio',
+                onPressed: () => setState(() {
+                  lockCanvasRatio = !lockCanvasRatio;
+                  if (lockCanvasRatio && draftCanvasHeight > 0) {
+                    draftCanvasRatio = draftCanvasWidth / draftCanvasHeight;
+                  }
+                }),
+                icon: Icon(lockCanvasRatio ? Icons.link : Icons.link_off,
+                  color: lockCanvasRatio ? studioBlue : Colors.white70, size: 18),
+              ),
+              Text('${draftCanvasWidth}:${draftCanvasHeight}',
+                style: const TextStyle(color: Colors.white70, fontSize: 10)),
+              TextButton(
+                onPressed: () {
+                  if (draftCanvasWidth < 1 || draftCanvasHeight < 1 ||
+                      draftCanvasWidth > 8192 || draftCanvasHeight > 8192) {
+                    toast('Canvas dimensions must be between 1 and 8192 pixels.');
+                    return;
+                  }
+                  setState(() {
+                    canvasWidth = draftCanvasWidth;
+                    canvasHeight = draftCanvasHeight;
+                    preset = 'Custom';
+                  });
+                  toast('Canvas resized to $canvasWidth × $canvasHeight px.');
+                },
+                child: const Text('Apply', style: TextStyle(color: studioBlue, fontWeight: FontWeight.w800)),
+              ),
+              TextButton(
+                onPressed: () => setState(() {
+                  draftCanvasWidth = canvasWidth;
+                  draftCanvasHeight = canvasHeight;
+                  canvasWidthController.text = '$canvasWidth';
+                  canvasHeightController.text = '$canvasHeight';
+                }),
+                child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+              ),
+            ]),
+          )),
+          IconButton(
+            tooltip: 'Close tool options',
+            onPressed: () => setState(() { inlineEditor = null; showContextToolbar = false; }),
+            icon: const Icon(Icons.close, color: Colors.white70, size: 18),
+          ),
+        ]),
+      );
+    }
     Widget closeEditor() => IconButton(
       tooltip: 'Close tool options',
       onPressed: () => setState(() { inlineEditor = null; showContextToolbar = false; }),
@@ -2038,7 +2189,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         addTool('Delete selected object', Icons.delete_outline, () {
           if (selected != null) deleteLayer(selectedId);
         });
-        addTool('Canvas', Icons.aspect_ratio, () { _openToolPanel(0); });
+        addTool('Canvas size', Icons.aspect_ratio, () { _openToolPanel(0); });
         addTool('Layers', Icons.layers_outlined, () { _openToolPanel(4); });
         addTool('Undo', Icons.undo_rounded, undo);
         addTool('Redo', Icons.redo_rounded, redo);
@@ -2103,6 +2254,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         onGrid: () => setState(() => grid = !grid),
         onLayers: showLayers,
       ),
+      if (!desktop && showContextToolbar) _buildContextToolbar(),
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: openTextTool, onShape: openShapeTool, onImage: openImageTool)),
@@ -2113,7 +2265,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
-            if (!desktop && showContextToolbar) _buildContextToolbar(),
             if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
   });
