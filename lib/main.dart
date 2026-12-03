@@ -1102,6 +1102,92 @@ class _StudioHomePageState extends State<StudioHomePage> {
   }
 
 
+
+  void editColour() {
+    final layer = selected;
+    if (layer == null || (layer.kind != LayerKind.text && layer.kind != LayerKind.shape)) {
+      toast('Select a text or shape layer to change its colour.');
+      return;
+    }
+    var draft = layer.color;
+    var hue = HSVColor.fromColor(draft).hue;
+    var saturation = HSVColor.fromColor(draft).saturation;
+    var value = HSVColor.fromColor(draft).value;
+    const palette = <Color>[
+      Color(0xFF171920), Color(0xFFFFFFFF), Color(0xFFD5F36A),
+      Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5),
+      Color(0xFF6AA8FF), Color(0xFFFFC857), Color(0xFFEC4899),
+      Color(0xFF3478DF), Color(0xFF20A477), Color(0xFFE65353),
+    ];
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, useSafeArea: true,
+      backgroundColor: const Color(0xFF191A20),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setDraftState) => Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Center(child: Container(width: 38, height: 4,
+              decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(8)))),
+            const SizedBox(height: 14),
+            const Text('COLOUR STUDIO', style: TextStyle(fontSize: 13, letterSpacing: 1.1,
+              fontWeight: FontWeight.w800, color: Colors.white)),
+            const SizedBox(height: 14),
+            Container(height: 42, decoration: BoxDecoration(color: draft,
+              borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white24))),
+            const SizedBox(height: 14),
+            const Text('SWATCHES', style: TextStyle(fontSize: 10, letterSpacing: 1, color: Colors.white60)),
+            const SizedBox(height: 9),
+            Wrap(spacing: 11, runSpacing: 10, children: [
+              for (final colour in palette)
+                GestureDetector(onTap: () => setDraftState(() {
+                  draft = colour;
+                  final hsv = HSVColor.fromColor(colour);
+                  hue = hsv.hue; saturation = hsv.saturation; value = hsv.value;
+                }), child: Container(width: 30, height: 30,
+                  decoration: BoxDecoration(color: colour, shape: BoxShape.circle,
+                    border: Border.all(color: draft.value == colour.value ? studioBlue : Colors.white38,
+                      width: draft.value == colour.value ? 3 : 1)))),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              const Expanded(child: Text('HUE', style: TextStyle(fontSize: 10, color: Colors.white60))),
+              Text('${hue.round()}°', style: const TextStyle(color: studioBlue, fontSize: 11)),
+            ]),
+            Slider(min: 0, max: 360, value: hue.clamp(0.0, 360.0),
+              onChanged: (v) => setDraftState(() { hue = v; draft = HSVColor.fromAHSV(1, hue, saturation, value).toColor(); })),
+            Row(children: [
+              const Expanded(child: Text('SATURATION', style: TextStyle(fontSize: 10, color: Colors.white60))),
+              Text('${(saturation * 100).round()}%', style: const TextStyle(color: studioBlue, fontSize: 11)),
+            ]),
+            Slider(value: saturation, onChanged: (v) => setDraftState(() {
+              saturation = v; draft = HSVColor.fromAHSV(1, hue, saturation, value).toColor();
+            })),
+            Row(children: [
+              const Expanded(child: Text('BRIGHTNESS', style: TextStyle(fontSize: 10, color: Colors.white60))),
+              Text('${(value * 100).round()}%', style: const TextStyle(color: studioBlue, fontSize: 11)),
+            ]),
+            Slider(value: value, onChanged: (v) => setDraftState(() {
+              value = v; draft = HSVColor.fromAHSV(1, hue, saturation, value).toColor();
+            })),
+            Row(children: [
+              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext),
+                child: const Text('Cancel'))),
+              const SizedBox(width: 12),
+              Expanded(child: FilledButton(onPressed: () {
+                _recordHistory();
+                setState(() => layer.color = draft);
+                _toolPanelSetState?.call(() {});
+                Navigator.pop(sheetContext);
+              }, child: const Text('OK'))),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+
   void editFont() {
     final layer = selected;
     if (layer == null || layer.kind != LayerKind.text) {
@@ -1789,7 +1875,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         _contextAction(layer.bold ? 'Bold on' : 'Bold', Icons.format_bold, () { _recordHistory(); setState(() => layer.bold = !layer.bold); }),
         _contextAction(layer.italic ? 'Italic on' : 'Italic', Icons.format_italic, () { _recordHistory(); setState(() => layer.italic = !layer.italic); }),
         _contextAction('Font', Icons.font_download_outlined, editFont),
-        _contextAction('Colour', Icons.palette_outlined, () => setState(() => quickTool = 'colour')),
+        _contextAction('Colour', Icons.palette_outlined, editColour),
         _contextAction('Size', Icons.format_size, () => setState(() => quickTool = 'size')),
         _contextAction('Effects', Icons.auto_awesome, _showAdvancedTools),
       ]);
@@ -1802,7 +1888,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         _contextAction('Polygon', Icons.hexagon_outlined, () => addShape('Polygon')),
         if (layer != null && layer.kind == LayerKind.shape) _contextAction('Edit', Icons.edit, editShape),
         if (layer != null && layer.kind == LayerKind.shape) _contextAction('Delete', Icons.delete_outline, () => deleteLayer(layer.id), color: const Color(0xFFFF8066)),
-        _contextAction('Fill colour', Icons.palette_outlined, () => setState(() => quickTool = 'colour')),
+        _contextAction('Fill colour', Icons.palette_outlined, editColour),
       ]);
     } else if (activeTab == 3) {
       actions.add(_contextAction('Import', Icons.add_photo_alternate_outlined, importImage));
