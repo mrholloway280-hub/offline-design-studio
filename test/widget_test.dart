@@ -74,6 +74,9 @@ void main() {
     await tester.tap(find.text('Text').last);
     await tester.pumpAndSettle();
     expect(find.text('Edit text'), findsOneWidget);
+    expect(find.text('Center'), findsOneWidget);
+    expect(find.text('Uppercase'), findsOneWidget);
+    expect(find.text('Text BG'), findsOneWidget);
     expect(find.text('Bold').evaluate().isNotEmpty || find.text('Bold on').evaluate().isNotEmpty, isTrue);
     expect(find.text('Colour'), findsOneWidget);
     expect(find.byTooltip('Close tool options'), findsOneWidget);
