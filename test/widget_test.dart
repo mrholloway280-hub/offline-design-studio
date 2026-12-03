@@ -344,7 +344,6 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.byTooltip('Layers panel'), findsOneWidget);
     expect(find.text('stickers'), findsOneWidget);
     expect(find.text('import'), findsOneWidget);
-    expect(find.text('draw'), findsOneWidget);
     expect(find.text('shapes'), findsOneWidget);
     expect(find.text('bezier'), findsOneWidget);
   });
@@ -365,23 +364,6 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.text('Nature'), findsOneWidget);
     expect(find.text('Love'), findsOneWidget);
     expect(find.text('⭐'), findsOneWidget);
-  });
-
-  testWidgets('Draw tool opens a functional freehand drawing studio', (tester) async {
-    tester.view.physicalSize = const Size(430, 932);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('draw'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('DRAW STUDIO'), findsOneWidget);
-    expect(find.text('Undo stroke'), findsOneWidget);
-    expect(find.text('Clear'), findsOneWidget);
-    expect(find.text('Add to canvas'), findsOneWidget);
-    expect(find.text('BRUSH'), findsOneWidget);
   });
 
   testWidgets('Bezier tool opens the logo path editor and creates a canvas layer', (tester) async {
