@@ -49,6 +49,10 @@ void main() {
     await tester.tap(find.text('Text').last);
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Add text').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
     expect(find.text('TEXT STUDIO'), findsOneWidget);
     expect(find.byType(TextFormField), findsOneWidget);
 
@@ -68,6 +72,8 @@ void main() {
     await tester.tap(find.text('Shapes'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
     expect(find.text('SHAPE BUILDER'), findsOneWidget);
     expect(find.text('Rectangle'), findsOneWidget);
     expect(find.text('Circle'), findsOneWidget);
@@ -80,6 +86,8 @@ void main() {
 
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Layers').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More').last);
     await tester.pumpAndSettle();
 
     expect(find.text('ALIGN & TRANSFORM'), findsOneWidget);
@@ -99,11 +107,11 @@ void main() {
     await tester.tap(find.text('YOUR DESIGN\nSTARTS HERE'));
     await tester.pumpAndSettle();
 
-    expect(find.text('TEXT STUDIO'), findsOneWidget);
-    expect(find.text('Edit text'), findsOneWidget);
-    expect(find.text('Duplicate'), findsOneWidget);
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('Copy'), findsOneWidget);
     expect(find.text('Delete'), findsOneWidget);
-    expect(find.byTooltip('Lock selected object'), findsOneWidget);
+    expect(find.text('Font'), findsOneWidget);
+    expect(find.text('Colour'), findsOneWidget);
   });
 
   testWidgets('shape builder refreshes into selected-shape editing controls', (tester) async {
@@ -114,6 +122,8 @@ void main() {
 
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Shapes').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Circle').last);
     await tester.pumpAndSettle();
@@ -154,6 +164,10 @@ void main() {
 
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Text').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add text').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Gradient fill'), findsOneWidget);
@@ -217,6 +231,10 @@ void main() {
 
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Text').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add text').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Import font'), findsOneWidget);
