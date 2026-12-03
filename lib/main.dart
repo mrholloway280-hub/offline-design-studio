@@ -1490,7 +1490,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 ]),
                 section('SHAPE STUDIO', [
                   item('Edit selected shape', Icons.tune, editShape),
-                  item('Shape builder & controls', Icons.shapes_outlined, () {
+                  item('Shape builder & controls', Icons.category_outlined, () {
                     setState(() => activeTab = 2);
                     _showAdvancedTools();
                   }),
