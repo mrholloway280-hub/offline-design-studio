@@ -3,6 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:offline_design_studio/main.dart';
 
 void main() {
+Future<void> tapToolbarAction(WidgetTester tester, String label) async {
+  final finder = find.text(label).last;
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
   testWidgets('opens the premium compact mobile editor workspace', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
@@ -49,10 +56,8 @@ void main() {
     await tester.tap(find.text('Text').last);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Add text').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Font').last);
-    await tester.pumpAndSettle();
+    await tapToolbarAction(tester, 'Add text');
+    await tapToolbarAction(tester, 'Font');
     expect(find.text('TEXT STUDIO'), findsOneWidget);
     expect(find.byType(TextFormField), findsOneWidget);
 
@@ -72,8 +77,7 @@ void main() {
     await tester.tap(find.text('Shapes'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('More').last);
-    await tester.pumpAndSettle();
+    await tapToolbarAction(tester, 'More');
     expect(find.text('SHAPE BUILDER'), findsOneWidget);
     expect(find.text('Rectangle'), findsOneWidget);
     expect(find.text('Circle'), findsOneWidget);
@@ -87,8 +91,7 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Layers').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('More').last);
-    await tester.pumpAndSettle();
+    await tapToolbarAction(tester, 'More');
 
     expect(find.text('ALIGN & TRANSFORM'), findsOneWidget);
     expect(find.text('Left'), findsOneWidget);
@@ -123,10 +126,8 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Shapes').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('More').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Circle').last);
-    await tester.pumpAndSettle();
+    await tapToolbarAction(tester, 'More');
+    await tapToolbarAction(tester, 'Circle');
 
     expect(find.text('SHAPE BUILDER'), findsOneWidget);
     expect(find.text('STROKE WIDTH'), findsNothing);
@@ -165,10 +166,8 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Text').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add text').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Font').last);
-    await tester.pumpAndSettle();
+    await tapToolbarAction(tester, 'Add text');
+    await tapToolbarAction(tester, 'Font');
 
     expect(find.text('Gradient fill'), findsOneWidget);
     expect(find.text('Text background'), findsOneWidget);
@@ -232,10 +231,8 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Text').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add text').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Font').last);
-    await tester.pumpAndSettle();
+    await tapToolbarAction(tester, 'Add text');
+    await tapToolbarAction(tester, 'Font');
 
     expect(find.text('Import font'), findsOneWidget);
     expect(find.text('Download fonts'), findsOneWidget);
