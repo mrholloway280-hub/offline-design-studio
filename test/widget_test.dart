@@ -320,8 +320,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Unlock aspect ratio'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Width px'), '1280');
-    await tester.enterText(find.widgetWithText(TextField, 'Height px'), '720');
+    await tester.enterText(find.byType(TextField).at(0), '1280');
+    await tester.enterText(find.byType(TextField).at(1), '720');
     await tester.pumpAndSettle();
     expect(find.text('1280:720'), findsOneWidget);
 
