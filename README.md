@@ -1,6 +1,6 @@
-# Offline Design Studio
+# VELTRIX STUDIO
 
-A responsive, offline-first graphic design editor built with Flutter for web, Android, iOS and Windows.
+Create Without Limits. A premium, offline-first graphic design editor built with Flutter for web, Android, iOS and Windows.
 
 ## Use the live web app
 
