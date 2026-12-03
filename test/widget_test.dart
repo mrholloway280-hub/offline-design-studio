@@ -4,10 +4,21 @@ import 'package:offline_design_studio/main.dart';
 
 void main() {
 Future<void> tapToolbarAction(WidgetTester tester, String label) async {
-  final finder = find.text(label).last;
-  await tester.ensureVisible(finder);
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
+  final horizontalList = find.byWidgetPredicate(
+    (widget) => widget is ListView && widget.scrollDirection == Axis.horizontal,
+  ).first;
+  for (var attempt = 0; attempt < 12; attempt++) {
+    if (find.text(label).evaluate().isNotEmpty) {
+      final finder = find.text(label).last;
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+      return;
+    }
+    await tester.drag(horizontalList, const Offset(-240, 0));
+    await tester.pumpAndSettle();
+  }
+  throw TestFailure('Could not find toolbar action "$label" after scrolling.');
 }
 
   testWidgets('opens the premium compact mobile editor workspace', (tester) async {
