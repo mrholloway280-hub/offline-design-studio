@@ -403,6 +403,12 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.pumpAndSettle();
 
     expect(find.text('BEZIER LOGO STUDIO'), findsOneWidget);
+    expect(find.text('Automatic'), findsOneWidget);
+    expect(find.text('Manual'), findsOneWidget);
+    await tester.tap(find.text('Manual'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Automatic'));
+    await tester.pumpAndSettle();
     expect(find.text('Undo node'), findsOneWidget);
     expect(find.text('Close path'), findsOneWidget);
     expect(find.text('Create logo'), findsOneWidget);
