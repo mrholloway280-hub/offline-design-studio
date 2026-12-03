@@ -117,16 +117,19 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.pumpAndSettle();
 
     for (final shape in ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon']) {
+      await scrollToToolbarAction(tester, shape);
       expect(find.text(shape), findsOneWidget);
     }
-    expect(find.text('Fill colour'), findsOneWidget);
+    await scrollToToolbarAction(tester, 'Fill colour');
     expect(find.text('SHAPE BUILDER'), findsNothing);
 
-    await tester.tap(find.text('Circle').last);
+    await tapToolbarAction(tester, 'Circle');
+    await tapToolbarAction(tester, 'Edit');
+    expect(find.text('SHAPE EDITOR'), findsOneWidget);
+    await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Edit'), findsOneWidget);
-    expect(find.text('Delete'), findsOneWidget);
-    expect(find.text('Fill colour'), findsOneWidget);
+    await tapToolbarAction(tester, 'Delete');
+    expect(find.text('Circle'), findsNothing);
   });
 
   testWidgets('layer workspace exposes alignment and transform controls', (tester) async {
