@@ -83,86 +83,20 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsOneWidget);
   });
 
-  testWidgets('opens contextual text controls and edits selected text', (tester) async {
+  testWidgets('mobile editor keeps only the upper tool shelf and bottom navigation', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('Text').last);
-    await tester.pumpAndSettle();
-
-    await tapToolbarAction(tester, 'Add text');
-    await tapToolbarAction(tester, 'Edit');
-    expect(find.text('EDIT TEXT'), findsOneWidget);
-    expect(find.text('TEXT COLOUR'), findsNothing);
-    expect(find.byType(TextField), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField), 'Made with imagination');
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Made with imagination').first, findsOneWidget);
-  });
-
-  testWidgets('Shapes tab exposes shape actions in the contextual toolbar', (tester) async {
-    tester.view.physicalSize = const Size(430, 932);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.byKey(const ValueKey('bottom-nav-shapes')));
-    await tester.pumpAndSettle();
-
-    for (final shape in ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon']) {
-      expect(find.text(shape), findsOneWidget);
-    }
-    expect(find.text('Fill colour'), findsOneWidget);
-    expect(find.text('SHAPE BUILDER'), findsNothing);
-
-    await tester.tap(find.text('Circle').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Edit'), findsOneWidget);
-    await tester.drag(find.byKey(const ValueKey('contextual-toolbar-scroll')), const Offset(-560, 0));
-    await tester.pumpAndSettle();
-    expect(find.text('Delete'), findsOneWidget);
-    expect(find.text('Delete'), findsOneWidget);
-  });
-
-  testWidgets('layer workspace exposes alignment and transform controls', (tester) async {
-    tester.view.physicalSize = const Size(430, 932);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('Layers').last);
-    await tester.pumpAndSettle();
-    await tapToolbarAction(tester, 'More');
-
-    expect(find.text('ALIGN & TRANSFORM'), findsOneWidget);
-    expect(find.text('Left'), findsOneWidget);
-    expect(find.text('Center'), findsOneWidget);
-    expect(find.text('Rotate +15°'), findsOneWidget);
-  });
-
-
-  testWidgets('tapping a canvas text object opens its contextual PixelLab-style toolbar', (tester) async {
-    tester.view.physicalSize = const Size(430, 932);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('YOUR DESIGN\nSTARTS HERE'));
-    await tester.pumpAndSettle();
-
-    for (final action in ['Edit', 'Copy', 'Delete', 'Font', 'Colour']) {
-      await scrollToToolbarAction(tester, action);
-      expect(find.text(action), findsWidgets);
-    }
+    expect(find.byKey(const ValueKey('contextual-toolbar-scroll')), findsNothing);
+    expect(find.text('stickers'), findsOneWidget);
+    expect(find.text('Design'), findsOneWidget);
+    expect(find.text('Text'), findsOneWidget);
+    expect(find.text('Shapes'), findsOneWidget);
+    expect(find.text('Image'), findsOneWidget);
+    expect(find.text('Layers'), findsOneWidget);
   });
 
   testWidgets('layers panel opens from the top-right toolbar control', (tester) async {
@@ -237,37 +171,6 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
 
 
 
-  testWidgets('text studio exposes five advanced typography controls', (tester) async {
-    tester.view.physicalSize = const Size(430, 932);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('Text').last);
-    await tester.pumpAndSettle();
-    await tapToolbarAction(tester, 'Effects');
-    await tester.pumpAndSettle();
-    expect(find.text('TEXT STUDIO'), findsOneWidget);
-    expect(find.text('Gradient fill'), findsOneWidget);
-    expect(find.text('Text background'), findsOneWidget);
-    expect(find.text('Shadow'), findsOneWidget);
-    expect(find.text('Outline'), findsOneWidget);
-    expect(find.text('UPPERCASE'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Gradient fill'));
-    await tester.tap(find.text('Gradient fill'));
-    await tester.pumpAndSettle();
-    expect(find.text('Gradient on'), findsOneWidget);
-    expect(find.text('GRADIENT START'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Text background'));
-    await tester.tap(find.text('Text background'));
-    await tester.pumpAndSettle();
-    expect(find.text('Background on'), findsOneWidget);
-    expect(find.text('PADDING'), findsOneWidget);
-  });
-
   test('advanced text effects survive project serialization', () {
     final layer = DesignLayer(9, 'Title', LayerKind.text, text: 'Design')
       ..gradientEnabled = true
@@ -311,8 +214,8 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Text').last);
     await tester.pumpAndSettle();
-    await tapToolbarAction(tester, 'Add text');
-    await tapToolbarAction(tester, 'Font');
+    await tester.tap(find.text('font'));
+    await tester.pumpAndSettle();
 
     expect(find.text('FONT STUDIO'), findsOneWidget);
     expect(find.text('Import font'), findsOneWidget);
