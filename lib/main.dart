@@ -1660,9 +1660,9 @@ class _CanvasArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
     final aspect = canvasWidth / canvasHeight;
-    final availableWidth = (constraints.maxWidth - 36).clamp(120.0, 100000.0);
-    final availableHeight = (constraints.maxHeight - 56).clamp(120.0, 100000.0);
-    final side = math.min(availableWidth, availableHeight * aspect);
+    final availableWidth = (constraints.maxWidth - 36).clamp(120.0, 100000.0).toDouble();
+    final availableHeight = (constraints.maxHeight - 56).clamp(120.0, 100000.0).toDouble();
+    final side = math.min(availableWidth, availableHeight * aspect).toDouble();
     final canvasHeightOnScreen = side / aspect;
     final visible = layers.where((item) => item.visible).toList();
     return Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF171A21), Color(0xFF111318)])), child: Stack(children: [
@@ -1676,7 +1676,7 @@ class _CanvasArea extends StatelessWidget {
             Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
         ]),
       )))),
-      Positioned(left: 12, bottom: 8, child: Text('${canvasWidth} × ${canvasHeight} px  •  ${(zoom * 100).round()}%',
+      Positioned(left: 12, bottom: 8, child: Text('${canvasWidth} × ${canvasHeight} px  •  ${(zoom * 100).round()}%',
         style: const TextStyle(color: Colors.white54, fontSize: 11))),
     ]));
   });
