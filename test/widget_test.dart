@@ -329,7 +329,7 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.text('Download for offline use'), findsWidgets);
   });
 
-  testWidgets('More tools exposes editable project export', (tester) async {
+  testWidgets('top-right More tools menu exposes the complete tool hub', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -339,8 +339,36 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
 
+    expect(find.text('MORE TOOLS'), findsOneWidget);
+    expect(find.text('PROJECT & EXPORT'), findsOneWidget);
+    expect(find.text('CREATE & INSERT'), findsOneWidget);
+    expect(find.text('TEXT STUDIO'), findsOneWidget);
+    expect(find.text('SHAPE STUDIO'), findsOneWidget);
+    expect(find.text('IMAGE STUDIO'), findsOneWidget);
+    expect(find.text('CANVAS & VIEW'), findsOneWidget);
+    expect(find.text('ARRANGE & LAYERS'), findsOneWidget);
+    expect(find.text('EDIT HISTORY'), findsOneWidget);
     expect(find.text('Export project file'), findsOneWidget);
     expect(find.text('Export SVG'), findsOneWidget);
+    expect(find.text('Image adjustments'), findsOneWidget);
+    expect(find.text('Align center'), findsOneWidget);
+  });
+
+  testWidgets('More tools opens the selected category advanced controls', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Advanced text effects'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('TEXT TOOLS · ADVANCED'), findsOneWidget);
+    expect(find.text('TEXT STUDIO'), findsOneWidget);
+    expect(find.text('Gradient fill'), findsOneWidget);
   });
 
 
