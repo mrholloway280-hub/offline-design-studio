@@ -2038,7 +2038,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
     if (inlineEditor == 'font' && layer != null && layer.kind == LayerKind.text) {
       return Container(
-        height: 66, color: const Color(0xFF20242D),
+        height: 66, color: studioPanel,
         child: Row(children: [
           Expanded(child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -2061,7 +2061,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
     if (inlineEditor == 'bezier') {
       return Container(
-        height: 66, color: const Color(0xFF20242D),
+        height: 66, color: studioPanel,
         child: Row(children: [
           Expanded(child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -2107,7 +2107,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
     if (inlineEditor == 'colour' && layer != null) {
       return Container(
-        height: 66, color: const Color(0xFF20242D),
+        height: 66, color: studioPanel,
         child: Row(children: [
           Expanded(child: ListView(
             scrollDirection: Axis.horizontal,
@@ -2294,9 +2294,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         onMore: showMoreTools,
         onUndo: undo,
         onDelete: selected == null ? null : () => deleteLayer(selectedId),
-        onZoom: () => setState(() {
-          zoom = zoom >= 2.0 ? 1.0 : zoom >= 1.5 ? 2.0 : zoom >= 1.25 ? 1.5 : 1.25;
-        }),
+        zoom: zoom,
+        onZoomChanged: (value) => setState(() => zoom = value.clamp(.1, 2.0).toDouble()),
         onGrid: () => setState(() => grid = !grid),
         onLayers: showLayers,
       ),
@@ -2318,10 +2317,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
 class _TopToolbar extends StatelessWidget {
   const _TopToolbar({required this.onAdd, required this.onSave, required this.onShare,
-    required this.onText, required this.onMore, required this.onUndo, required this.onDelete, required this.onZoom,
-    required this.onGrid, required this.onLayers});
-  final VoidCallback onAdd, onSave, onShare, onText, onMore, onUndo, onZoom, onGrid, onLayers;
+    required this.onText, required this.onMore, required this.onUndo, required this.onDelete,
+    required this.zoom, required this.onZoomChanged, required this.onGrid, required this.onLayers});
+  final VoidCallback onAdd, onSave, onShare, onText, onMore, onUndo, onGrid, onLayers;
   final VoidCallback? onDelete;
+  final double zoom;
+  final ValueChanged<double> onZoomChanged;
 
   Widget _button(String tooltip, IconData icon, VoidCallback action) => IconButton(
     tooltip: tooltip,
@@ -2365,7 +2366,23 @@ class _TopToolbar extends StatelessWidget {
             ],
           )),
           _button('Undo', Icons.undo_rounded, onUndo),
-          _button('Zoom canvas', Icons.zoom_in_rounded, onZoom),
+          Expanded(child: Tooltip(
+            message: 'Zoom canvas',
+            child: Slider(
+              min: .1,
+              max: 2.0,
+              divisions: 19,
+              value: zoom.clamp(.1, 2.0).toDouble(),
+              onChanged: onZoomChanged,
+              activeColor: studioBlue,
+              inactiveColor: const Color(0xFF5B0C09),
+            ),
+          )),
+          SizedBox(width: 38, child: Text(
+            '${(zoom * 100).round()}%',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+          )),
           _button('Grid', Icons.grid_on_rounded, onGrid),
           _button('Layers panel', Icons.layers_rounded, onLayers),
         ],
@@ -2415,8 +2432,6 @@ class _CanvasArea extends StatelessWidget {
             Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
         ]),
       )))),
-      Positioned(left: 12, bottom: 8, child: Text('${canvasWidth} × ${canvasHeight} px  •  ${(zoom * 100).round()}%',
-        style: const TextStyle(color: Colors.white54, fontSize: 11))),
     ]));
   });
 }
@@ -2552,10 +2567,10 @@ class _TransformHandle extends StatelessWidget {
     decoration: BoxDecoration(
       color: studioBlue,
       shape: BoxShape.circle,
-      border: Border.all(color: const Color(0xFF111318), width: 2),
+      border: Border.all(color: studioDark, width: 2),
       boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 5)],
     ),
-    child: Icon(icon, size: 13, color: const Color(0xFF111318)),
+    child: Icon(icon, size: 13, color: studioDark),
   );
 }
 
