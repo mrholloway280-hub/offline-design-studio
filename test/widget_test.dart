@@ -51,7 +51,7 @@ void main() {
 
     await tester.tap(find.text('Add text').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Advanced').last);
+    await tester.tap(find.text('Font').last);
     await tester.pumpAndSettle();
     expect(find.text('TEXT STUDIO'), findsOneWidget);
     expect(find.byType(TextFormField), findsOneWidget);
@@ -72,7 +72,7 @@ void main() {
     await tester.tap(find.text('Shapes'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Font').last);
+    await tester.tap(find.text('More').last);
     await tester.pumpAndSettle();
     expect(find.text('SHAPE BUILDER'), findsOneWidget);
     expect(find.text('Rectangle'), findsOneWidget);
@@ -87,7 +87,7 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Layers').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Font').last);
+    await tester.tap(find.text('More').last);
     await tester.pumpAndSettle();
 
     expect(find.text('ALIGN & TRANSFORM'), findsOneWidget);
@@ -167,7 +167,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add text').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('More').last);
+    await tester.tap(find.text('Font').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Gradient fill'), findsOneWidget);
@@ -234,7 +234,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add text').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('More').last);
+    await tester.tap(find.text('Font').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Import font'), findsOneWidget);
