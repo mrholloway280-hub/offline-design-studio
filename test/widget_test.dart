@@ -363,6 +363,7 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Advanced text effects'));
     await tester.tap(find.text('Advanced text effects'));
     await tester.pumpAndSettle();
 
