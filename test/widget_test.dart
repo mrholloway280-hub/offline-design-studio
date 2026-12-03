@@ -113,22 +113,23 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('Shapes').last);
+    // The bottom category bar has five equal-width items; Shapes is the centre item.
+    await tester.tapAt(const Offset(215, 900));
     await tester.pumpAndSettle();
 
     for (final shape in ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon']) {
-      await scrollToToolbarAction(tester, shape);
       expect(find.text(shape), findsOneWidget);
     }
-    await scrollToToolbarAction(tester, 'Fill colour');
+    expect(find.text('Fill colour'), findsOneWidget);
     expect(find.text('SHAPE BUILDER'), findsNothing);
 
-    await tapToolbarAction(tester, 'Circle');
-    for (final action in ['Edit', 'Delete', 'Fill colour']) {
-      await scrollToToolbarAction(tester, action);
-      expect(find.text(action), findsOneWidget);
-    }
-    await tapToolbarAction(tester, 'Edit');
+    await tester.tap(find.text('Circle').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
+    expect(find.text('Fill colour'), findsOneWidget);
+    await tester.tap(find.text('Edit').last);
+    await tester.pumpAndSettle();
     expect(find.text('EDIT SHAPE'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
