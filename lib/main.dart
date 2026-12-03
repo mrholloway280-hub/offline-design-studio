@@ -1845,9 +1845,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       return Container(
         height: 66, color: const Color(0xFF20242D),
         child: Row(children: [
-          Expanded(child: ListView(
+          Expanded(child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            children: [
+            child: Row(children: [
               for (final family in availableFonts)
                 _contextTool(family, Icons.font_download_outlined, () {
                   _recordHistory(); _updateToolPanel(() => layer.fontFamily = family);
@@ -1857,7 +1857,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 const families = ['Poppins', 'Montserrat', 'Oswald', 'Lato', 'Playfair Display', 'Bebas Neue'];
                 downloadFont(families.firstWhere((family) => !availableFonts.contains(family), orElse: () => 'Poppins'));
               }),
-            ],
+            ]),
           )),
           closeEditor(),
         ]),
@@ -1868,7 +1868,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       return Container(
         height: 66, color: const Color(0xFF20242D),
         child: Row(children: [
-          Expanded(child: ListView(scrollDirection: Axis.horizontal, children: [
+          Expanded(child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
             _contextTool('Add node', Icons.add, () {
               var path = selected;
               if (path == null || path.kind != LayerKind.bezier) {
@@ -1901,7 +1903,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 _updateToolPanel(() => path!.bezierPoints.addAll(const [Offset(.15,.5), Offset(.5,.15), Offset(.85,.5), Offset(.5,.85)]));
               }
             }),
-          ])),
+            ]),
+          )),
           closeEditor(),
         ]),
       );
@@ -2025,11 +2028,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           if (selected == null || selected!.kind != LayerKind.text) add(LayerKind.text);
           setState(() { activeTab = 1; inlineEditor = 'font'; showContextToolbar = true; });
         });
+        addTool('Bezier', Icons.gesture_rounded, () => setState(() {
+          activeTab = 1; inlineEditor = 'bezier'; showContextToolbar = true;
+        }));
         addTool('Text', Icons.title, () { add(LayerKind.text); _openToolPanel(1); });
         addTool('Shapes', Icons.category_outlined, () { addShape('Rectangle'); _openToolPanel(2); });
         addTool('Import', Icons.add_photo_alternate_outlined, () { _openToolPanel(3); importImage(); });
         addTool('Stickers', Icons.stars_outlined, () { add(LayerKind.text); _openToolPanel(1); });
-        addTool('Bezier', Icons.gesture_rounded, () => setState(() { inlineEditor = 'bezier'; }));
         addTool('Delete selected object', Icons.delete_outline, () {
           if (selected != null) deleteLayer(selectedId);
         });
