@@ -125,7 +125,7 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.tap(find.text('Circle').last);
     await tester.pumpAndSettle();
     expect(find.text('Edit'), findsOneWidget);
-    await tester.drag(find.byKey(const ValueKey('contextual-toolbar-scroll')), const Offset(-420, 0));
+    await tester.drag(find.byKey(const ValueKey('contextual-toolbar-scroll')), const Offset(-560, 0));
     await tester.pumpAndSettle();
     expect(find.text('Delete'), findsOneWidget);
     await tester.tap(find.text('Delete').last);
