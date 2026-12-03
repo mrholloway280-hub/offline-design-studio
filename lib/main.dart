@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart' as fw;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -174,7 +175,7 @@ class StudioHomePage extends StatefulWidget {
   State<StudioHomePage> createState() => _StudioHomePageState();
 }
 
-class _StudioHomePageState extends State<StudioHomePage> {
+class _StudioHomePageState extends fw.State<StudioHomePage> {
   final List<DesignLayer> layers = [
     DesignLayer(1, 'Headline', LayerKind.text, text: 'YOUR DESIGN\nSTARTS HERE'),
   ];
@@ -958,7 +959,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setDraftState) => Padding(
+        builder: (context, setDraftState) => fw.Padding(
           padding: EdgeInsets.fromLTRB(18, 12, 18,
             MediaQuery.of(sheetContext).viewInsets.bottom + 18),
           child: Column(mainAxisSize: MainAxisSize.min,
@@ -1049,7 +1050,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setDraftState) => Padding(
+        builder: (context, setDraftState) => fw.Padding(
           padding: EdgeInsets.fromLTRB(18, 12, 18,
             MediaQuery.of(sheetContext).viewInsets.bottom + 18),
           child: SingleChildScrollView(child: Column(
@@ -1165,7 +1166,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setDraftState) => Padding(
+        builder: (context, setDraftState) => fw.Padding(
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Center(child: Container(width: 38, height: 4,
@@ -1243,7 +1244,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setDraftState) => Padding(
+        builder: (context, setDraftState) => fw.Padding(
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Center(child: Container(width: 38, height: 4,
@@ -1314,7 +1315,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setDraftState) => Padding(
+        builder: (context, setDraftState) => fw.Padding(
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Center(child: Container(width: 38, height: 4,
@@ -1368,7 +1369,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       color: const Color(0xF21B1E25), elevation: 14,
       borderRadius: BorderRadius.circular(14), clipBehavior: Clip.antiAlias,
       child: SizedBox(width: 224, child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Padding(padding: const EdgeInsets.fromLTRB(12, 7, 6, 7), child: Row(children: [
+        fw.Padding(padding: const EdgeInsets.fromLTRB(12, 7, 6, 7), child: Row(children: [
           const Icon(Icons.layers_rounded, color: studioBlue, size: 17),
           const SizedBox(width: 7),
           Expanded(child: Text('LAYERS  ·  ${layers.length}', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white))),
@@ -1379,7 +1380,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         ])),
         const Divider(height: 1, color: Colors.white12),
         if (layers.isEmpty)
-          const Padding(padding: EdgeInsets.all(16), child: Text('No layers yet', style: TextStyle(color: studioMuted, fontSize: 11)))
+          const fw.Padding(padding: EdgeInsets.all(16), child: Text('No layers yet', style: TextStyle(color: studioMuted, fontSize: 11)))
         else
           ConstrainedBox(constraints: const BoxConstraints(maxHeight: 250), child: ListView.separated(
             shrinkWrap: true, padding: const EdgeInsets.symmetric(vertical: 4), itemCount: layers.length,
@@ -1394,7 +1395,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                   Icon(icon, size: 17, color: active ? studioBlue : studioMuted),
                   const SizedBox(width: 7),
                   Expanded(child: InkWell(onTap: () => selectLayer(item.id),
-                    child: Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    child: fw.Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 10, fontWeight: active ? FontWeight.w800 : FontWeight.w500, color: item.visible ? Colors.white : studioMuted)),
                       Text(item.kind.name.toUpperCase(), style: const TextStyle(fontSize: 7, color: studioMuted, letterSpacing: .7)),
@@ -1411,7 +1412,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 ]));
             })),
         const Divider(height: 1, color: Colors.white12),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5), child: Row(children: [
+        fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5), child: Row(children: [
           Expanded(child: TextButton.icon(onPressed: selected == null ? null : () => duplicateLayer(selectedId),
             icon: const Icon(Icons.copy, size: 14), label: const Text('Duplicate', style: TextStyle(fontSize: 9)))),
           Expanded(child: TextButton.icon(onPressed: selected == null ? null : () => deleteLayer(selectedId),
@@ -1447,10 +1448,10 @@ class _StudioHomePageState extends State<StudioHomePage> {
           });
         }
 
-        Widget section(String title, List<Widget> items) => Padding(
+        Widget section(String title, List<Widget> items) => fw.Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 2),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
+            fw.Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 5),
               child: Text(title, style: const TextStyle(
                 color: studioBlue, fontSize: 10, fontWeight: FontWeight.w900,
@@ -1490,7 +1491,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
             const SizedBox(height: 10),
             Container(width: 38, height: 4, decoration: BoxDecoration(
               color: Colors.white30, borderRadius: BorderRadius.circular(8))),
-            Padding(
+            fw.Padding(
               padding: const EdgeInsets.fromLTRB(18, 12, 10, 8),
               child: Row(children: [
                 const Icon(Icons.grid_view_rounded, color: studioBlue, size: 19),
@@ -1680,7 +1681,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         },
       ),
     );
-    Widget heading(String title, String subtitle) => Padding(
+    Widget heading(String title, String subtitle) => fw.Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
       child: Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1725,16 +1726,16 @@ class _StudioHomePageState extends State<StudioHomePage> {
         content = layer == null || layer.kind != LayerKind.text
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               heading('TEXT STUDIO', 'Create and style editable typography'),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: actionChip('Add text', Icons.add, () { add(LayerKind.text); })),
+              fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: actionChip('Add text', Icons.add, () { add(LayerKind.text); })),
             ])
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               heading('TEXT STUDIO', 'Edit content, size and colour'),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Wrap(spacing: 7, runSpacing: 7, children: [
+              fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Wrap(spacing: 7, runSpacing: 7, children: [
                 actionChip('Edit text', Icons.edit, editText),
                 actionChip('Duplicate', Icons.copy, () => duplicateLayer(layer.id)),
                 actionChip('Delete', Icons.delete_outline, () => deleteLayer(layer.id)),
               ])),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextFormField(
+              fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextFormField(
                 key: ValueKey('text-content-${layer.id}'), initialValue: layer.text,
                 minLines: 1, maxLines: 2,
                 onChanged: (value) => _updateToolPanel(() => layer.text = value),
@@ -1745,7 +1746,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                 ),
               )),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 7, 16, 0), child: Row(children: [
+              fw.Padding(padding: const EdgeInsets.fromLTRB(16, 7, 16, 0), child: Row(children: [
                 const Text('SIZE', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 Expanded(child: Slider(
                   min: 12, max: 100, divisions: 44, value: layer.fontSize.clamp(12, 100).toDouble(),
@@ -1753,22 +1754,22 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 )),
                 SizedBox(width: 34, child: Text(layer.fontSize.round().toString(), style: const TextStyle(fontSize: 11, color: Colors.white))),
               ])),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
+              fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
                 active: layer.color, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.color = color); })),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 6), child: Wrap(spacing: 7, runSpacing: 6, children: [
+              fw.Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 6), child: Wrap(spacing: 7, runSpacing: 6, children: [
                 actionChip(layer.bold ? 'Bold on' : 'Bold', Icons.format_bold, () { _recordHistory(); _updateToolPanel(() => layer.bold = !layer.bold); }),
                 actionChip(layer.italic ? 'Italic on' : 'Italic', Icons.format_italic, () { _recordHistory(); _updateToolPanel(() => layer.italic = !layer.italic); }),
                 actionChip('Align left', Icons.format_align_left, () { _recordHistory(); _updateToolPanel(() => layer.textAlign = TextAlign.left); }),
                 actionChip('Center', Icons.format_align_center, () { _recordHistory(); _updateToolPanel(() => layer.textAlign = TextAlign.center); }),
                 actionChip('Align right', Icons.format_align_right, () { _recordHistory(); _updateToolPanel(() => layer.textAlign = TextAlign.right); }),
               ])),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Row(children: [
+              fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Row(children: [
                 const Text('TRACKING', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 Expanded(child: Slider(min: -2, max: 8, divisions: 20, value: layer.letterSpacing.clamp(-2, 8).toDouble(),
                   onChanged: (value) => _updateToolPanel(() => layer.letterSpacing = value))),
                 SizedBox(width: 32, child: Text(layer.letterSpacing.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Wrap(spacing: 7, runSpacing: 6, children: [
+              fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Wrap(spacing: 7, runSpacing: 6, children: [
                 actionChip(layer.gradientEnabled ? 'Gradient on' : 'Gradient fill', Icons.gradient, () { _recordHistory(); _updateToolPanel(() => layer.gradientEnabled = !layer.gradientEnabled); }),
                 actionChip(layer.backgroundEnabled ? 'Background on' : 'Text background', Icons.format_color_fill, () { _recordHistory(); _updateToolPanel(() => layer.backgroundEnabled = !layer.backgroundEnabled); }),
                 actionChip(layer.shadowEnabled ? 'Shadow on' : 'Shadow', Icons.blur_on, () { _recordHistory(); _updateToolPanel(() => layer.shadowEnabled = !layer.shadowEnabled); }),
@@ -1776,43 +1777,43 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 actionChip(layer.uppercase ? 'lowercase' : 'UPPERCASE', Icons.text_fields, () { _recordHistory(); _updateToolPanel(() => layer.uppercase = !layer.uppercase); }),
               ])),
               if (layer.gradientEnabled) ...[
-                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Text('GRADIENT START', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
-                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.gradientStart, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.gradientStart = color); })),
-                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Text('GRADIENT END', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
-                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.gradientEnd, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.gradientEnd = color); })),
+                fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Text('GRADIENT START', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
+                fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.gradientStart, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.gradientStart = color); })),
+                fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Text('GRADIENT END', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
+                fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.gradientEnd, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.gradientEnd = color); })),
               ],
               if (layer.backgroundEnabled) ...[
-                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.textBackgroundColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.textBackgroundColor = color); })),
-                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+                fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(active: layer.textBackgroundColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.textBackgroundColor = color); })),
+                fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                   const Text('PADDING', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                   Expanded(child: Slider(min: 0, max: 24, divisions: 12, value: layer.backgroundPadding.clamp(0, 24).toDouble(), onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() => layer.backgroundPadding = v))),
                   SizedBox(width: 28, child: Text(layer.backgroundPadding.round().toString(), style: const TextStyle(fontSize: 10, color: Colors.white))),
                 ])),
               ],
-              if (layer.shadowEnabled) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+              if (layer.shadowEnabled) fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                 const Text('SHADOW', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 Expanded(child: Slider(min: 0, max: 24, divisions: 24, value: layer.shadowBlur.clamp(0, 24).toDouble(), onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() => layer.shadowBlur = v))),
                 SizedBox(width: 28, child: Text(layer.shadowBlur.round().toString(), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
-              if (layer.outlineWidth > 0) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+              if (layer.outlineWidth > 0) fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                 const Text('STROKE', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 Expanded(child: Slider(min: 1, max: 8, divisions: 14, value: layer.outlineWidth.clamp(1, 8).toDouble(), onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() => layer.outlineWidth = v))),
                 SizedBox(width: 28, child: Text(layer.outlineWidth.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
               if (layer.outlineWidth > 0)
-                Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(
+                fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(
                   active: layer.outlineColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.outlineColor = color); })),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+              fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                 const Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.opacity.clamp(0, 1).toDouble(),
                   onChanged: (value) => _updateToolPanel(() => layer.opacity = value))),
                 SizedBox(width: 34, child: Text('${(layer.opacity * 100).round()}%', style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 5), child: Wrap(spacing: 7, runSpacing: 6, children: [
+              fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 5), child: Wrap(spacing: 7, runSpacing: 6, children: [
                 actionChip('Import font', Icons.upload_file, importFont),
                 actionChip('Download fonts', Icons.download, showFontLibrary),
               ])),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Row(children: [
+              fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Row(children: [
                 const Text('FONT', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 const SizedBox(width: 12),
                 Expanded(child: DropdownButtonFormField<String>(
@@ -1834,13 +1835,13 @@ class _StudioHomePageState extends State<StudioHomePage> {
           heading('SHAPE BUILDER', 'Add geometric elements to your composition'),
           SizedBox(height: 62, child: ListView(
             scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 14),
-            children: ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon'].map((name) => Padding(
+            children: ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon'].map((name) => fw.Padding(
               padding: const EdgeInsets.only(right: 9),
               child: actionChip(name, name == 'Circle' ? Icons.circle_outlined : name == 'Triangle' ? Icons.change_history : name == 'Star' ? Icons.star_outline : name == 'Polygon' ? Icons.hexagon_outlined : Icons.crop_square, () => addShape(name)),
             )).toList(),
           )),
           if (layer != null && layer.kind == LayerKind.shape) ...[
-            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 7), child: Wrap(spacing: 7, runSpacing: 7, children: [
+            fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 7), child: Wrap(spacing: 7, runSpacing: 7, children: [
               actionChip('Duplicate', Icons.copy, () => duplicateLayer(layer.id)),
               actionChip('Delete', Icons.delete_outline, () => deleteLayer(layer.id)),
               for (final shape in ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon'])
@@ -1849,16 +1850,16 @@ class _StudioHomePageState extends State<StudioHomePage> {
                   _updateToolPanel(() { layer.shapeType = shape; layer.name = shape; });
                 }),
             ])),
-            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
+            fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
               active: layer.color, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.color = color); })),
-            Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Wrap(spacing: 7, children: [
+            fw.Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Wrap(spacing: 7, children: [
               actionChip(layer.shapeStrokeWidth > 0 ? 'Remove outline' : 'Add outline', Icons.border_outer,
                 () { _recordHistory(); _updateToolPanel(() => layer.shapeStrokeWidth = layer.shapeStrokeWidth > 0 ? 0 : 3); }),
             ])),
             if (layer.shapeStrokeWidth > 0) ...[
-              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
+              fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
                 active: layer.shapeStrokeColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.shapeStrokeColor = color); })),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+              fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                 const Text('STROKE WIDTH', style: TextStyle(fontSize: 9, letterSpacing: .6, color: studioMuted)),
                 Expanded(child: Slider(min: 1, max: 16, divisions: 15,
                   value: layer.shapeStrokeWidth.clamp(1, 16).toDouble(),
@@ -1867,7 +1868,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 SizedBox(width: 28, child: Text(layer.shapeStrokeWidth.round().toString(), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
             ],
-            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+            fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
               const Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
               Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.opacity.clamp(0, 1).toDouble(),
                 onChangeStart: (_) => _recordHistory(),
@@ -1880,7 +1881,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       case 3:
         content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           heading('IMAGE WORKSPACE', 'Import and position images on your canvas'),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 8, runSpacing: 7, children: [
+          fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 8, runSpacing: 7, children: [
             actionChip('Import image', Icons.add_photo_alternate_outlined, importImage),
             if (layer != null && layer.kind == LayerKind.image) ...[
               actionChip('Replace image', Icons.swap_horiz, replaceSelectedImage),
@@ -1894,8 +1895,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
             ],
           ])),
           if (layer != null && layer.kind == LayerKind.image) ...[
-            Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 2), child: const Text('IMAGE LOOKS', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 6, children: [
+            fw.Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 2), child: const Text('IMAGE LOOKS', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
+            fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 6, children: [
               for (final filter in ['Original', 'Mono', 'Warm', 'Cool', 'Vintage', 'Invert'])
                 actionChip(filter, Icons.filter_vintage, () { _recordHistory(); _updateToolPanel(() => layer.imageFilter = filter); }),
             ])),
@@ -1904,7 +1905,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
               ('CONTRAST', layer.contrast, -1.0, 1.0, (double v) => layer.contrast = v),
               ('SATURATION', layer.saturation, -1.0, 1.0, (double v) => layer.saturation = v),
               ('BLUR', layer.blur, 0.0, 12.0, (double v) => layer.blur = v),
-            ].map((setting) => Padding(
+            ].map((setting) => fw.Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
               child: Row(children: [
                 SizedBox(width: 78, child: Text(setting.$1, style: const TextStyle(fontSize: 9, letterSpacing: .6, color: studioMuted))),
@@ -1915,7 +1916,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 SizedBox(width: 34, child: Text(setting.$2.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ]),
             )),
-            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Row(children: [
+            fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 2), child: Row(children: [
               const Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
               Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.opacity.clamp(0, 1).toDouble(),
                 onChanged: (value) => _updateToolPanel(() => layer.opacity = value))),
@@ -1952,7 +1953,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                   );
                 },
               )),
-          Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 8), child: Wrap(spacing: 7, runSpacing: 7, children: [
+          fw.Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 8), child: Wrap(spacing: 7, runSpacing: 7, children: [
             actionChip('Select multiple', Icons.library_add_check, () => toast('Long-press layer cards to add or remove them from the selection.')),
             if (selectedIds.length > 1 && groupedIds.isEmpty) actionChip('Group selected', Icons.group_work, groupSelected),
             if (groupedIds.isNotEmpty) actionChip('Ungroup', Icons.workspaces_outline, ungroupSelected),
@@ -1960,20 +1961,20 @@ class _StudioHomePageState extends State<StudioHomePage> {
           ])),
           if (layer != null) ...[
             heading('ALIGN & TRANSFORM', 'Position and resize the selected object'),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 7, children: [
+            fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 7, children: [
               for (final item in [
                 ('Left', Icons.align_horizontal_left), ('Center', Icons.align_horizontal_center), ('Right', Icons.align_horizontal_right),
                 ('Top', Icons.vertical_align_top), ('Middle', Icons.vertical_align_center), ('Bottom', Icons.vertical_align_bottom),
               ]) actionChip(item.$1, item.$2, () => alignSelected(item.$1)),
             ])),
-            Padding(padding: const EdgeInsets.fromLTRB(16, 5, 16, 2), child: Row(children: [
+            fw.Padding(padding: const EdgeInsets.fromLTRB(16, 5, 16, 2), child: Row(children: [
               const Text('SIZE', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
               Expanded(child: Slider(min: .2, max: 4, divisions: 38, value: layer.scale.clamp(.2, 4).toDouble(),
                 onChangeStart: (_) => _recordHistory(),
                 onChanged: (value) => _updateToolPanel(() => layer.scale = value))),
               SizedBox(width: 38, child: Text('${(layer.scale * 100).round()}%', style: const TextStyle(fontSize: 10, color: Colors.white))),
             ])),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, children: [
+            fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, children: [
               actionChip('Rotate −15°', Icons.rotate_left, () => transformSelected(rotationDelta: -math.pi / 12)),
               actionChip('Rotate +15°', Icons.rotate_right, () => transformSelected(rotationDelta: math.pi / 12)),
             ])),
@@ -1983,21 +1984,21 @@ class _StudioHomePageState extends State<StudioHomePage> {
       default:
         content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           heading('CANVAS & BACKGROUND', 'Choose a colour or gradient for your artboard'),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 6, children: [
+          fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 6, children: [
             actionChip('Ivory', Icons.circle, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)])),
             actionChip('Midnight', Icons.dark_mode, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF111827), const Color(0xFF273449)])),
             actionChip('Sunset', Icons.wb_twilight, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFFFF8066), const Color(0xFFFFC857)])),
             actionChip('Ocean', Icons.water, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF123C69), const Color(0xFF2A9D8F)])),
             actionChip('Violet', Icons.gradient, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF42275A), const Color(0xFF734B6D)])),
           ])),
-          Padding(padding: const EdgeInsets.fromLTRB(16, 5, 16, 0), child: Text('BACKGROUND COLOURS', style: const TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
+          fw.Padding(padding: const EdgeInsets.fromLTRB(16, 5, 16, 0), child: Text('BACKGROUND COLOURS', style: const TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
+          fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
             active: canvasBackgroundColors.first,
             onPick: (color) => _updateToolPanel(() => canvasBackgroundColors = [color, canvasBackgroundColors.last]))),
-          Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
+          fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
             active: canvasBackgroundColors.last,
             onPick: (color) => _updateToolPanel(() => canvasBackgroundColors = [canvasBackgroundColors.first, color]))),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: actionChip('Export editable SVG', Icons.code, exportSvg)),
+          fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: actionChip('Export editable SVG', Icons.code, exportSvg)),
           heading('DESIGN PRESETS', 'Choose a starting look for your artwork'),
           SizedBox(height: 78, child: ListView(
             scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -2065,7 +2066,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
               const SizedBox(height: 12),
               const Text('STICKER LIBRARY', style: TextStyle(color: Colors.white,
                 fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
-              const Padding(padding: EdgeInsets.fromLTRB(18, 5, 18, 12),
+              const fw.Padding(padding: EdgeInsets.fromLTRB(18, 5, 18, 12),
                 child: Text('Choose a sticker to add it as an editable, movable object.',
                   style: TextStyle(color: studioMuted, fontSize: 11))),
               SingleChildScrollView(
@@ -2073,7 +2074,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(children: [
                   for (final name in categories.keys)
-                    Padding(
+                    fw.Padding(
                       padding: const EdgeInsets.only(right: 7),
                       child: ChoiceChip(
                         label: Text(name),
@@ -2109,13 +2110,13 @@ class _StudioHomePageState extends State<StudioHomePage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => Padding(
+        builder: (context, setSheetState) => fw.Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const SizedBox(height: 12),
             const Text('DRAW STUDIO', style: TextStyle(color: Colors.white,
               fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
-            const Padding(padding: EdgeInsets.fromLTRB(20, 5, 20, 12),
+            const fw.Padding(padding: EdgeInsets.fromLTRB(20, 5, 20, 12),
               child: Text('Draw freely with your finger. Undo strokes, change brush colour and thickness, then add your drawing to the canvas.',
                 textAlign: TextAlign.center, style: TextStyle(color: studioMuted, fontSize: 11))),
             Center(child: Container(
@@ -2145,7 +2146,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                   child: const SizedBox.expand()),
               ),
             )),
-            Padding(padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+            fw.Padding(padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
               child: Row(children: [
                 const Text('BRUSH', style: TextStyle(color: studioMuted, fontSize: 10)),
                 Expanded(child: Slider(min: 1, max: 24, divisions: 23,
@@ -2154,7 +2155,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 Text(strokeWidth.round().toString(),
                   style: const TextStyle(color: Colors.white, fontSize: 11)),
               ])),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+            fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 for (final swatch in studioSwatches)
                   GestureDetector(onTap: () => setSheetState(() => colour = swatch),
@@ -2164,7 +2165,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                         border: Border.all(color: colour == swatch ? Colors.white : Colors.white30,
                           width: colour == swatch ? 3 : 1)))),
               ])),
-            Padding(padding: const EdgeInsets.fromLTRB(12, 5, 12, 14),
+            fw.Padding(padding: const EdgeInsets.fromLTRB(12, 5, 12, 14),
               child: Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center,
                 children: [
                   OutlinedButton.icon(
@@ -2214,18 +2215,18 @@ class _StudioHomePageState extends State<StudioHomePage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => Padding(
+        builder: (context, setSheetState) => fw.Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const SizedBox(height: 12),
             const Text('BEZIER LOGO STUDIO', style: TextStyle(
               color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900,
               letterSpacing: 1.1)),
-            const Padding(padding: EdgeInsets.fromLTRB(20, 5, 20, 8),
+            const fw.Padding(padding: EdgeInsets.fromLTRB(20, 5, 20, 8),
               child: Text('Choose Automatic to smooth your logo path, or Manual to position and edit every anchor point yourself.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: studioMuted, fontSize: 11))),
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: SegmentedButton<bool>(
+            fw.Padding(padding: const EdgeInsets.only(bottom: 10), child: SegmentedButton<bool>(
               segments: const [
                 ButtonSegment<bool>(value: false, label: Text('Automatic'), icon: Icon(Icons.auto_fix_high)),
                 ButtonSegment<bool>(value: true, label: Text('Manual'), icon: Icon(Icons.edit)),
@@ -2277,7 +2278,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                   strokeWidth: strokeWidth)),
               ),
             )),
-            Padding(padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
+            fw.Padding(padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
               child: Row(children: [
                 const Text('STROKE', style: TextStyle(color: studioMuted, fontSize: 10)),
                 Expanded(child: Slider(min: 1, max: 16, divisions: 15,
@@ -2286,7 +2287,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 Text(strokeWidth.round().toString(),
                   style: const TextStyle(color: Colors.white, fontSize: 11)),
               ])),
-            Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
+            fw.Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
               child: Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center,
                 children: [
                   OutlinedButton.icon(
@@ -2424,7 +2425,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
           builder: (context, scrollController) => Column(children: [
             const SizedBox(height: 10),
             Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(8))),
-            Padding(padding: const EdgeInsets.fromLTRB(18, 12, 10, 8), child: Row(children: [
+            fw.Padding(padding: const EdgeInsets.fromLTRB(18, 12, 10, 8), child: Row(children: [
               Expanded(child: Text('${titles[index]} · ADVANCED', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.1))),
               IconButton(tooltip: 'Close advanced tools', onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close, color: Colors.white70)),
             ])),
@@ -2489,11 +2490,11 @@ class _StudioHomePageState extends State<StudioHomePage> {
           chip('Back', Icons.arrow_back, () => setState(() => quickTool = null)),
           Expanded(child: ListView(scrollDirection: Axis.horizontal, children: [
             for (final entry in presets.entries)
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+              fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
                 child: ActionChip(label: Text(entry.key, style: const TextStyle(fontSize: 10)),
                   onPressed: () => setState(() { canvasWidth = entry.value[0]; canvasHeight = entry.value[1]; }))),
           ])),
-          Padding(padding: const EdgeInsets.only(right: 8), child: Text('$canvasWidth × $canvasHeight', style: const TextStyle(fontSize: 9, color: studioBlue))),
+          fw.Padding(padding: const EdgeInsets.only(right: 8), child: Text('$canvasWidth × $canvasHeight', style: const TextStyle(fontSize: 9, color: studioBlue))),
         ]));
     }
     if (quickTool == 'layers') {
@@ -2506,7 +2507,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 decoration: BoxDecoration(color: selectedId == item.id ? const Color(0xFF39402D) : studioPanel,
                   borderRadius: BorderRadius.circular(8), border: Border.all(color: selectedId == item.id ? studioBlue : Colors.white12)),
                 child: Row(children: [
-                  Expanded(child: InkWell(onTap: () => selectLayer(item.id), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 7),
+                  Expanded(child: InkWell(onTap: () => selectLayer(item.id), child: fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 7),
                     child: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10))))),
                   IconButton(tooltip: 'Bring forward', visualDensity: VisualDensity.compact, padding: EdgeInsets.zero,
                     onPressed: () => reorderLayer(item.id, -1),
@@ -2652,7 +2653,7 @@ class _TopToolbar extends StatelessWidget {
       Expanded(child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Row(
+          fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(width: 26, height: 26,
@@ -2943,7 +2944,7 @@ class _BottomBar extends StatelessWidget {
       Expanded(child: InkWell(
         onTap: () => onTap(i),
         borderRadius: BorderRadius.circular(12),
-        child: Padding(
+        child: fw.Padding(
           padding: const EdgeInsets.only(top: 7, bottom: 5),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             AnimatedContainer(
@@ -2996,7 +2997,7 @@ class _SheetTitle extends StatelessWidget {
   const _SheetTitle(this.title);
   final String title;
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.all(16), child: Row(children: [
+  Widget build(BuildContext context) => fw.Padding(padding: const EdgeInsets.all(16), child: Row(children: [
     Expanded(child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
     IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
   ]));
