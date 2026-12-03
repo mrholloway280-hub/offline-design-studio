@@ -375,8 +375,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
   }
 
   void toggleLayerLock(int id) {
-    final item = layers.where((entry) => entry.id == id).firstOrNull;
-    if (item == null) return;
+    final index = layers.indexWhere((entry) => entry.id == id);
+    if (index < 0) return;
+    final item = layers[index];
     _recordHistory();
     setState(() => item.locked = !item.locked);
     _toolPanelSetState?.call(() {});
@@ -418,6 +419,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       selectedId = item.id;
       selectedIds..clear()..add(item.id);
     });
+    _toolPanelSetState?.call(() {});
   }
 
   void transformSelected({double rotationDelta = 0, double scaleFactor = 1}) {
@@ -438,6 +440,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       selectedId = layer.id;
       selectedIds..clear()..add(layer.id);
     });
+    _toolPanelSetState?.call(() {});
   }
 
   void deleteLayer(int id) {
@@ -919,6 +922,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
             onPressed: () {
               if (selected == null || selected!.kind != LayerKind.text) add(LayerKind.text);
               setState(() { selected!.text = controller.text; });
+              _toolPanelSetState?.call(() {});
               Navigator.pop(sheetContext);
             }, child: const Text('Apply text'))),
         ]),
