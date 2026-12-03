@@ -32,7 +32,7 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
 
     await tester.pumpWidget(const DesignStudioApp());
 
-    expect(find.text('STUDIO'), findsOneWidget);
+    expect(find.text('STUDIO'), findsNothing); // Compact phone toolbar hides the brand label to prevent overflow.
     expect(find.text('TEXT STUDIO'), findsNothing);
     expect(find.text('Design'), findsOneWidget);
     expect(find.text('Text'), findsOneWidget);
