@@ -2312,6 +2312,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
 
+  // Mobile editor intentionally uses only the top tool shelf and bottom navigation.
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, size) {
     final desktop = size.maxWidth >= 850;
