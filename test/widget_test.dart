@@ -116,7 +116,10 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.tap(find.text('Shapes'));
     await tester.pumpAndSettle();
 
-    await tapToolbarAction(tester, 'More');
+    await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Shape builder & controls'));
+    await tester.pumpAndSettle();
     expect(find.text('SHAPE BUILDER'), findsOneWidget);
     expect(find.text('Rectangle'), findsWidgets);
     expect(find.text('Circle'), findsWidgets);
@@ -164,8 +167,12 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Shapes').last);
     await tester.pumpAndSettle();
-    await tapToolbarAction(tester, 'More');
-    await tapToolbarAction(tester, 'Circle');
+    await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Shape builder & controls'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Circle').last);
+    await tester.pumpAndSettle();
 
     expect(find.text('SHAPE BUILDER'), findsOneWidget);
     expect(find.text('STROKE WIDTH'), findsNothing);
