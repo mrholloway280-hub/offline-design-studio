@@ -2135,6 +2135,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, size) {
     final desktop = size.maxWidth >= 850;
+    final selectedLayer = layers.where((item) => item.id == selectedId).isEmpty
+        ? null : layers.firstWhere((item) => item.id == selectedId);
     return Scaffold(backgroundColor: studioDark, body: SafeArea(child: Column(children: [
       _TopToolbar(
         onAdd: showAddMenu,
@@ -2158,6 +2160,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
+      if (!desktop && selectedLayer != null && selectedLayer.kind == LayerKind.text)
+        _TextEffectsToolbar(
+          onColour: editColour,
+          onShadow: () { _recordHistory(); setState(() => selectedLayer.shadowEnabled = !selectedLayer.shadowEnabled); },
+          onStroke: () { _recordHistory(); setState(() => selectedLayer.outlineWidth = selectedLayer.outlineWidth > 0 ? 0 : 2); },
+          onGradient: () { _recordHistory(); setState(() => selectedLayer.gradientEnabled = !selectedLayer.gradientEnabled); },
+        ),
       if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
   });
@@ -2409,6 +2418,39 @@ List<Color> _colors(String name) {
   if (name == 'Bold') return const [Color(0xFFB45C48), Color(0xFF542D3A)];
   if (name == 'Neon') return const [Color(0xFF3B356B), Color(0xFF1A2035)];
   return const [Color(0xFF344A5C), Color(0xFF121C2B)];
+}
+
+class _TextEffectsToolbar extends StatelessWidget {
+  const _TextEffectsToolbar({required this.onColour, required this.onShadow,
+    required this.onStroke, required this.onGradient});
+  final VoidCallback onColour, onShadow, onStroke, onGradient;
+
+  Widget _tool(String label, IconData icon, VoidCallback onTap) => Expanded(
+    child: InkWell(
+      onTap: onTap,
+      child: SizedBox(height: 76, child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 27, color: const Color(0xFF666666)),
+          const SizedBox(height: 7),
+          Text(label, style: const TextStyle(fontSize: 15, color: Color(0xFF666666))),
+        ],
+      )),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey('text-effects-toolbar'),
+    height: 88,
+    color: const Color(0xFFF1F1F1),
+    child: Row(children: [
+      _tool('colour', Icons.palette_outlined, onColour),
+      _tool('shadow', Icons.blur_on_outlined, onShadow),
+      _tool('stroke', Icons.border_color_outlined, onStroke),
+      _tool('gradient', Icons.gradient, onGradient),
+    ]),
+  );
 }
 
 class _BottomBar extends StatelessWidget {
