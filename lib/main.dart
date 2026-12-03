@@ -359,6 +359,13 @@ class _StudioHomePageState extends State<StudioHomePage> {
     setState(() { selectedId = id; selectedIds..clear()..add(id); });
   }
 
+  void openSelectedTools(int id) {
+    selectLayer(id);
+    final item = layers.firstWhere((entry) => entry.id == id);
+    _openToolPanel(item.kind == LayerKind.text ? 1 :
+        item.kind == LayerKind.shape ? 2 : 3);
+  }
+
   void toggleLayerSelection(int id) {
     setState(() {
       if (selectedIds.contains(id)) { if (selectedIds.length > 1) selectedIds.remove(id); }
@@ -670,8 +677,26 @@ class _StudioHomePageState extends State<StudioHomePage> {
         item.imageData = base64Encode(file.bytes!);
         layers.insert(0, item);
         selectedId = item.id;
+        selectedIds..clear()..add(item.id);
       });
+      _toolPanelSetState?.call(() {});
     } catch (error) { toast('Could not import image: $error'); }
+  }
+
+  Future<void> replaceSelectedImage() async {
+    if (selected == null || selected!.kind != LayerKind.image) return;
+    try {
+      final picked = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
+      if (picked == null || picked.files.single.bytes == null) return;
+      final file = picked.files.single;
+      _recordHistory();
+      setState(() {
+        selected!.imageData = base64Encode(file.bytes!);
+        selected!.name = file.name;
+      });
+      _toolPanelSetState?.call(() {});
+      toast('Image replaced.');
+    } catch (error) { toast('Could not replace image: $error'); }
   }
 
   Future<void> exportPng() async {
@@ -1005,6 +1030,11 @@ class _StudioHomePageState extends State<StudioHomePage> {
             ])
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               heading('TEXT STUDIO', 'Edit content, size and colour'),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Wrap(spacing: 7, runSpacing: 7, children: [
+                actionChip('Edit text', Icons.edit, editText),
+                actionChip('Duplicate', Icons.copy, () => duplicateLayer(layer.id)),
+                actionChip('Delete', Icons.delete_outline, () => deleteLayer(layer.id)),
+              ])),
               Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextFormField(
                 key: ValueKey('text-content-${layer.id}'), initialValue: layer.text,
                 minLines: 1, maxLines: 2,
@@ -1111,15 +1141,40 @@ class _StudioHomePageState extends State<StudioHomePage> {
             )).toList(),
           )),
           if (layer != null && layer.kind == LayerKind.shape) ...[
+            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 7), child: Wrap(spacing: 7, runSpacing: 7, children: [
+              actionChip('Duplicate', Icons.copy, () => duplicateLayer(layer.id)),
+              actionChip('Delete', Icons.delete_outline, () => deleteLayer(layer.id)),
+              for (final shape in ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon'])
+                actionChip(shape, Icons.category_outlined, () {
+                  _recordHistory();
+                  _updateToolPanel(() { layer.shapeType = shape; layer.name = shape; });
+                }),
+            ])),
             Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
               active: layer.color, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.color = color); })),
             Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Wrap(spacing: 7, children: [
               actionChip(layer.shapeStrokeWidth > 0 ? 'Remove outline' : 'Add outline', Icons.border_outer,
                 () { _recordHistory(); _updateToolPanel(() => layer.shapeStrokeWidth = layer.shapeStrokeWidth > 0 ? 0 : 3); }),
             ])),
-            if (layer.shapeStrokeWidth > 0)
+            if (layer.shapeStrokeWidth > 0) ...[
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
                 active: layer.shapeStrokeColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.shapeStrokeColor = color); })),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+                const Text('STROKE WIDTH', style: TextStyle(fontSize: 9, letterSpacing: .6, color: studioMuted)),
+                Expanded(child: Slider(min: 1, max: 16, divisions: 15,
+                  value: layer.shapeStrokeWidth.clamp(1, 16).toDouble(),
+                  onChangeStart: (_) => _recordHistory(),
+                  onChanged: (value) => _updateToolPanel(() => layer.shapeStrokeWidth = value))),
+                SizedBox(width: 28, child: Text(layer.shapeStrokeWidth.round().toString(), style: const TextStyle(fontSize: 10, color: Colors.white))),
+              ])),
+            ],
+            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+              const Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
+              Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.opacity.clamp(0, 1).toDouble(),
+                onChangeStart: (_) => _recordHistory(),
+                onChanged: (value) => _updateToolPanel(() => layer.opacity = value))),
+              SizedBox(width: 34, child: Text('${(layer.opacity * 100).round()}%', style: const TextStyle(fontSize: 10, color: Colors.white))),
+            ])),
           ],
         ]);
         break;
@@ -1129,6 +1184,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 8, runSpacing: 7, children: [
             actionChip('Import image', Icons.add_photo_alternate_outlined, importImage),
             if (layer != null && layer.kind == LayerKind.image) ...[
+              actionChip('Replace image', Icons.swap_horiz, replaceSelectedImage),
+              actionChip('Duplicate', Icons.copy, () => duplicateLayer(layer.id)),
+              actionChip('Delete', Icons.delete_outline, () => deleteLayer(layer.id)),
               actionChip('Rotate −15°', Icons.rotate_left, () => transformSelected(rotationDelta: -math.pi / 12)),
               actionChip('Rotate +15°', Icons.rotate_right, () => transformSelected(rotationDelta: math.pi / 12)),
               actionChip('Scale +', Icons.zoom_in, () => transformSelected(scaleFactor: 1.12)),
@@ -1323,10 +1381,10 @@ class _StudioHomePageState extends State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: editText, onShape: () => add(LayerKind.shape))),
-            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, onSelect: (id) { selectLayer(id); final item = layers.firstWhere((entry) => entry.id == id); setState(() => activeTab = item.kind == LayerKind.text ? 1 : item.kind == LayerKind.shape ? 2 : 3); }, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
-            SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: selectLayer)),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, onSelect: openSelectedTools, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
+            SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
-        : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, onSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer)),
+        : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, onSelect: openSelectedTools, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer)),
       if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
   });
