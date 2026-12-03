@@ -2110,6 +2110,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   void _openToolPanel(int index) {
     setState(() {
       activeTab = index;
+      inlineEditor = null;
       showContextToolbar = true;
     });
   }
