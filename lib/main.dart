@@ -1384,206 +1384,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   );
 
   void showAddMenu() {
-    showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF191A20),
-      builder: (sheetContext) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        _SheetTitle('Create on canvas'),
-        _MenuItem(Icons.title, 'Text layer', () { Navigator.pop(sheetContext); add(LayerKind.text); setState(() => activeTab = 1); }),
-        _MenuItem(Icons.crop_square, 'Shape layer', () { Navigator.pop(sheetContext); setState(() => activeTab = 2); addShape('Rectangle'); }),
-        _MenuItem(Icons.image_outlined, 'Import image', () { Navigator.pop(sheetContext); importImage(); setState(() => activeTab = 3); }),
-      ])));
+    _openToolPanel(5);
   }
 
   void showMoreTools() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: studioPanel,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (sheetContext) {
-        void runTool(VoidCallback action) {
-          Navigator.pop(sheetContext);
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) action();
-          });
-        }
-
-        Widget section(String title, List<Widget> items) => fw.Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 2),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            fw.Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 5),
-              child: Text(title, style: const TextStyle(
-                color: studioBlue, fontSize: 10, fontWeight: FontWeight.w900,
-                letterSpacing: 1.2))),
-            Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFF15181F),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white10)),
-              child: Column(children: items),
-            ),
-          ]),
-        );
-
-        Widget item(String label, IconData icon, VoidCallback action,
-            {String? subtitle, Color? color}) => Material(
-          color: Colors.transparent,
-          child: ListTile(
-            dense: true,
-            minLeadingWidth: 28,
-            leading: Icon(icon, color: color ?? Colors.white70, size: 19),
-            title: Text(label, style: const TextStyle(
-              color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
-            subtitle: subtitle == null ? null : Text(subtitle,
-              style: const TextStyle(color: studioMuted, fontSize: 10)),
-            trailing: const Icon(Icons.chevron_right, size: 17, color: studioMuted),
-            onTap: () => runTool(action),
-          ),
-        );
-
-        return DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: .88,
-          minChildSize: .48,
-          maxChildSize: .96,
-          builder: (context, scrollController) => Column(children: [
-            const SizedBox(height: 10),
-            Container(width: 38, height: 4, decoration: BoxDecoration(
-              color: Colors.white30, borderRadius: BorderRadius.circular(8))),
-            fw.Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 10, 8),
-              child: Row(children: [
-                const Icon(Icons.grid_view_rounded, color: studioBlue, size: 19),
-                const SizedBox(width: 9),
-                const Expanded(child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('MORE TOOLS', style: TextStyle(
-                      color: Colors.white, fontSize: 13,
-                      fontWeight: FontWeight.w900, letterSpacing: 1.1)),
-                    Text('Everything you need, organised in one place',
-                      style: TextStyle(color: studioMuted, fontSize: 10)),
-                  ],
-                )),
-                IconButton(tooltip: 'Close more tools',
-                  onPressed: () => Navigator.pop(sheetContext),
-                  icon: const Icon(Icons.close, color: Colors.white70)),
-              ]),
-            ),
-            const Divider(height: 1, color: Color(0xFF353B48)),
-            Expanded(child: SingleChildScrollView(
-              controller: scrollController,
-              padding: const EdgeInsets.only(bottom: 26),
-              child: Column(children: [
-                section('PROJECT & EXPORT', [
-                  item('Save project', Icons.save_outlined, saveProject,
-                    subtitle: 'Save this design for later editing'),
-                  item('Open projects', Icons.folder_open_outlined, openProject),
-                  item('Export PNG image', Icons.image_outlined, exportPng),
-                  item('Export project file', Icons.file_present_outlined, exportProjectFile),
-                  item('Export SVG', Icons.code_rounded, exportSvg),
-                ]),
-                section('CREATE & INSERT', [
-                  item('Add text', Icons.title, () {
-                    add(LayerKind.text);
-                    setState(() => activeTab = 1);
-                  }),
-                  item('Add shape', Icons.category_outlined, () {
-                    addShape('Rectangle');
-                    setState(() => activeTab = 2);
-                  }),
-                  item('Import image', Icons.add_photo_alternate_outlined, () {
-                    setState(() => activeTab = 3);
-                    importImage();
-                  }),
-                ]),
-                section('TEXT STUDIO', [
-                  item('Edit text', Icons.edit, editText),
-                  item('Font Studio', Icons.font_download_outlined, editFont),
-                  item('Colour Studio', Icons.palette_outlined, editColour),
-                  item('Advanced text effects', Icons.auto_awesome, () {
-                    setState(() => activeTab = 1);
-                    _openToolPanel(1);
-                  }),
-                ]),
-                section('SHAPE STUDIO', [
-                  item('Bezier Logo Studio', Icons.gesture_rounded, _showBezierStudio,
-                    subtitle: 'Create smooth vector-style logo paths'),
-                  item('Edit selected shape', Icons.tune, editShape),
-                  item('Shape builder & controls', Icons.category_outlined, () {
-                    setState(() => activeTab = 2);
-                    _openToolPanel(2);
-                  }),
-                ]),
-                section('IMAGE STUDIO', [
-                  item('Image adjustments', Icons.tune, editImage),
-                  item('Import another image', Icons.add_photo_alternate_outlined, () {
-                    setState(() => activeTab = 3);
-                    importImage();
-                  }),
-                  item('Image tools & effects', Icons.photo_filter_outlined, () {
-                    setState(() => activeTab = 3);
-                    _openToolPanel(3);
-                  }),
-                ]),
-                section('CANVAS & VIEW', [
-                  item('Canvas size & presets', Icons.aspect_ratio, () {
-                    setState(() { activeTab = 0; quickTool = 'canvas'; });
-                  }),
-                  item('Canvas background & settings', Icons.wallpaper_outlined, () {
-                    setState(() => activeTab = 0);
-                    _openToolPanel(0);
-                  }),
-                  item(grid ? 'Hide grid' : 'Show grid', Icons.grid_on,
-                    () => setState(() => grid = !grid)),
-                  item('Zoom canvas', Icons.zoom_in, () =>
-                    setState(() => zoom = zoom >= 1.5 ? .75 : zoom + .25)),
-                ]),
-                section('ARRANGE & LAYERS', [
-                  item('Open layers panel', Icons.layers_outlined, showLayers),
-                  item('Align left', Icons.align_horizontal_left, () => alignSelected('Left')),
-                  item('Align center', Icons.align_horizontal_center, () => alignSelected('Center')),
-                  item('Align right', Icons.align_horizontal_right, () => alignSelected('Right')),
-                  item('Align top', Icons.vertical_align_top, () => alignSelected('Top')),
-                  item('Align middle', Icons.vertical_align_center, () => alignSelected('Middle')),
-                  item('Align bottom', Icons.vertical_align_bottom, () => alignSelected('Bottom')),
-                  item('Rotate left', Icons.rotate_left, () =>
-                    transformSelected(rotationDelta: -math.pi / 12)),
-                  item('Rotate right', Icons.rotate_right, () =>
-                    transformSelected(rotationDelta: math.pi / 12)),
-                  item('Scale up', Icons.zoom_in, () => transformSelected(scaleFactor: 1.15)),
-                  item('Scale down', Icons.zoom_out, () => transformSelected(scaleFactor: .87)),
-                  item('Duplicate selected object', Icons.copy, () {
-                    if (selected != null) duplicateLayer(selectedId);
-                  }),
-                  item('Bring forward', Icons.flip_to_front, () {
-                    if (selected != null) changeLayerOrder(selectedId, -1);
-                  }),
-                  item('Send backward', Icons.flip_to_back, () {
-                    if (selected != null) changeLayerOrder(selectedId, 1);
-                  }),
-                  item(selected?.locked == true ? 'Unlock selected object' : 'Lock selected object',
-                    Icons.lock_outline, () {
-                      if (selected != null) toggleLayerLock(selectedId);
-                    }),
-                  item('Group selected layers', Icons.group_work, groupSelected),
-                  item('Ungroup layers', Icons.group, ungroupSelected),
-                ]),
-                section('EDIT HISTORY', [
-                  item('Undo', Icons.undo_rounded, undo),
-                  item('Redo', Icons.redo_rounded, redo),
-                  item('Delete selected object', Icons.delete_outline,
-                    () { if (selected != null) deleteLayer(selectedId); },
-                    color: const Color(0xFFFF8066)),
-                ]),
-              ]),
-            )),
-          ]),
-        );
-      },
-    );
+    _openToolPanel(5);
   }
 
   void showOptions(String title, List<String> options) {
@@ -2276,6 +2081,20 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
         }
+        break;
+      case 5:
+        addTool('Text', Icons.title, () { add(LayerKind.text); _openToolPanel(1); });
+        addTool('Shapes', Icons.category_outlined, () { addShape('Rectangle'); _openToolPanel(2); });
+        addTool('Import', Icons.add_photo_alternate_outlined, () { _openToolPanel(3); importImage(); });
+        addTool('Stickers', Icons.stars_outlined, () { add(LayerKind.text); _openToolPanel(1); });
+        addTool('Bezier', Icons.gesture_rounded, () { _openToolPanel(2); });
+        addTool('Canvas', Icons.aspect_ratio, () { _openToolPanel(0); });
+        addTool('Layers', Icons.layers_outlined, () { _openToolPanel(4); });
+        addTool('Undo', Icons.undo_rounded, undo);
+        addTool('Redo', Icons.redo_rounded, redo);
+        addTool('Save', Icons.save_outlined, saveProject);
+        addTool('Export PNG', Icons.image_outlined, exportPng);
+        addTool('Export SVG', Icons.code_rounded, exportSvg);
         break;
       default:
         for (final name in ['Ivory', 'Midnight', 'Sunset', 'Ocean', 'Violet']) {
