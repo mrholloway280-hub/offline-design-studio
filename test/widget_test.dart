@@ -69,7 +69,9 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.pumpWidget(const DesignStudioApp());
     expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Delete selected object'));
+    await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete selected object'));
     await tester.pumpAndSettle();
     expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsNothing);
 
@@ -344,7 +346,7 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.byTooltip('Undo'), findsOneWidget);
     expect(find.byTooltip('Zoom canvas'), findsOneWidget);
     expect(find.byTooltip('Grid'), findsOneWidget);
-    expect(find.byTooltip('Layers'), findsOneWidget);
+    expect(find.byTooltip('Layers panel'), findsOneWidget);
     expect(find.text('stickers'), findsOneWidget);
     expect(find.text('import'), findsOneWidget);
     expect(find.text('draw'), findsOneWidget);
