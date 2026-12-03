@@ -62,14 +62,17 @@ void main() {
     expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsOneWidget);
   });
 
-  testWidgets('mobile editor keeps only the top and bottom toolbars', (tester) async {
+  testWidgets('mobile editor restores the selected text effects toolbar between canvas and bottom navigation', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    expect(find.byKey(const ValueKey('contextual-toolbar-scroll')), findsNothing);
+    expect(find.byKey(const ValueKey('text-effects-toolbar')), findsOneWidget);
+    for (final label in ['colour', 'shadow', 'stroke', 'gradient']) {
+      expect(find.text(label), findsOneWidget);
+    }
     expect(find.text('stickers'), findsNothing);
     expect(find.text('import'), findsNothing);
     expect(find.text('Design'), findsOneWidget);
@@ -82,7 +85,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('stickers'), findsNothing);
       expect(find.text('import'), findsNothing);
-      expect(find.byKey(const ValueKey('contextual-toolbar-scroll')), findsNothing);
+      expect(find.byKey(const ValueKey('text-effects-toolbar')), findsOneWidget);
     }
   });
 
