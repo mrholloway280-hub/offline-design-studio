@@ -890,61 +890,98 @@ class _StudioHomePageState extends State<StudioHomePage> {
   }
 
   void editText() {
-    final controller = TextEditingController(
-      text: selected != null && selected!.kind == LayerKind.text ? selected!.text : '');
+    final existing = selected != null && selected!.kind == LayerKind.text ? selected : null;
+    final controller = TextEditingController(text: existing?.text ?? '');
+    var draftSize = (existing?.fontSize ?? 30).clamp(12.0, 100.0);
+    var draftColour = existing?.color ?? Colors.white;
+    const colours = <Color>[
+      Color(0xFF222222), Color(0xFFFFFFFF), Color(0xFF3478DF),
+      Color(0xFFE65353), Color(0xFF20A477), Color(0xFFFFB52E),
+      Color(0xFF8B5CF6), Color(0xFFEC4899),
+    ];
     showModalBottomSheet<void>(
-      context: context, isScrollControlled: true,
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: const Color(0xFF191A20),
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(sheetContext).viewInsets.bottom + 20),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _SheetTitle('Text editor'),
-          TextField(controller: controller, maxLines: 3,
-            decoration: const InputDecoration(hintText: 'Type your design text', border: OutlineInputBorder())),
-          const SizedBox(height: 12),
-          const SizedBox(height: 14),
-          const Text('FONT SIZE', style: TextStyle(fontSize: 11, letterSpacing: 1.1, color: Colors.white60)),
-          Slider(
-            min: 12,
-            max: 100,
-            divisions: 44,
-            value: (selected?.fontSize ?? 30).clamp(12, 100),
-            onChanged: (value) => changeTextStyle(fontSize: value),
-          ),
-          const SizedBox(height: 4),
-          const Text('TEXT COLOUR', style: TextStyle(fontSize: 11, letterSpacing: 1.1, color: Colors.white60)),
-          const SizedBox(height: 9),
-          Wrap(spacing: 12, children: [
-            for (final colour in <Color>[
-              Color(0xFF222222), Color(0xFFFFFFFF), Color(0xFF3478DF),
-              Color(0xFFE65353), Color(0xFF20A477), Color(0xFFFFB52E),
-              Color(0xFF8B5CF6), Color(0xFFEC4899),
-            ])
-              InkWell(
-                onTap: () => changeTextStyle(color: colour),
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: colour,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white54, width: 1),
-                  ),
-                ),
-              ),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setDraftState) => Padding(
+          padding: EdgeInsets.fromLTRB(18, 12, 18,
+            MediaQuery.of(sheetContext).viewInsets.bottom + 18),
+          child: Column(mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Center(child: Container(width: 38, height: 4,
+              decoration: BoxDecoration(color: Colors.white30,
+                borderRadius: BorderRadius.circular(8)))),
+            const SizedBox(height: 14),
+            const Text('EDIT TEXT', style: TextStyle(fontSize: 13,
+              letterSpacing: 1.1, fontWeight: FontWeight.w800, color: Colors.white)),
+            const SizedBox(height: 12),
+            TextField(controller: controller, autofocus: true, maxLines: 4,
+              minLines: 2, style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(hintText: 'Type your design text',
+                hintStyle: const TextStyle(color: Colors.white38),
+                filled: true, fillColor: studioPanel,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)))),
+            const SizedBox(height: 14),
+            Row(children: [
+              const Expanded(child: Text('FONT SIZE',
+                style: TextStyle(fontSize: 10, letterSpacing: 1,
+                  color: Colors.white60, fontWeight: FontWeight.w700))),
+              Text('${draftSize.round()} px',
+                style: const TextStyle(color: studioBlue, fontSize: 11)),
+            ]),
+            Slider(min: 12, max: 100, divisions: 44, value: draftSize,
+              onChanged: (value) => setDraftState(() => draftSize = value)),
+            const SizedBox(height: 4),
+            const Text('TEXT COLOUR', style: TextStyle(fontSize: 10,
+              letterSpacing: 1, color: Colors.white60, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Wrap(spacing: 12, children: [
+              for (final colour in colours)
+                GestureDetector(onTap: () => setDraftState(() => draftColour = colour),
+                  child: Container(width: 30, height: 30,
+                    decoration: BoxDecoration(color: colour, shape: BoxShape.circle,
+                      border: Border.all(color: draftColour == colour
+                        ? studioBlue : Colors.white38,
+                        width: draftColour == colour ? 3 : 1)))),
+            ]),
+            const SizedBox(height: 18),
+            Row(children: [
+              Expanded(child: OutlinedButton(
+                onPressed: () => Navigator.pop(sheetContext),
+                child: const Text('Cancel'))),
+              const SizedBox(width: 12),
+              Expanded(child: FilledButton(
+                onPressed: () {
+                  if (existing != null) {
+                    _recordHistory();
+                    setState(() {
+                      existing.text = controller.text;
+                      existing.fontSize = draftSize;
+                      existing.color = draftColour;
+                    });
+                  } else {
+                    add(LayerKind.text);
+                    if (selected != null) {
+                      setState(() {
+                        selected!.text = controller.text;
+                        selected!.fontSize = draftSize;
+                        selected!.color = draftColour;
+                      });
+                    }
+                  }
+                  _toolPanelSetState?.call(() {});
+                  Navigator.pop(sheetContext);
+                },
+                child: const Text('OK'))),
+            ]),
           ]),
-          const SizedBox(height: 12),
-          SizedBox(width: double.infinity, child: FilledButton(
-            onPressed: () {
-              if (selected == null || selected!.kind != LayerKind.text) add(LayerKind.text);
-              setState(() { selected!.text = controller.text; });
-              _toolPanelSetState?.call(() {});
-              Navigator.pop(sheetContext);
-            }, child: const Text('Apply text'))),
-        ]),
+        ),
       ),
-    );
+    ).whenComplete(controller.dispose);
   }
 
   void showLayers() {
