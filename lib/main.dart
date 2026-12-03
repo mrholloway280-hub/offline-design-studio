@@ -894,12 +894,6 @@ class _StudioHomePageState extends State<StudioHomePage> {
     final existing = selected != null && selected!.kind == LayerKind.text ? selected : null;
     final controller = TextEditingController(text: existing?.text ?? '');
     var draftSize = (existing?.fontSize ?? 30).clamp(12.0, 100.0).toDouble();
-    var draftColour = existing?.color ?? Colors.white;
-    const colours = <Color>[
-      Color(0xFF222222), Color(0xFFFFFFFF), Color(0xFF3478DF),
-      Color(0xFFE65353), Color(0xFF20A477), Color(0xFFFFB52E),
-      Color(0xFF8B5CF6), Color(0xFFEC4899),
-    ];
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -937,18 +931,6 @@ class _StudioHomePageState extends State<StudioHomePage> {
             Slider(min: 12, max: 100, divisions: 44, value: draftSize,
               onChanged: (value) => setDraftState(() => draftSize = value)),
             const SizedBox(height: 4),
-            const Text('TEXT COLOUR', style: TextStyle(fontSize: 10,
-              letterSpacing: 1, color: Colors.white60, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 10),
-            Wrap(spacing: 12, children: [
-              for (final colour in colours)
-                GestureDetector(onTap: () => setDraftState(() => draftColour = colour),
-                  child: Container(width: 30, height: 30,
-                    decoration: BoxDecoration(color: colour, shape: BoxShape.circle,
-                      border: Border.all(color: draftColour == colour
-                        ? studioBlue : Colors.white38,
-                        width: draftColour == colour ? 3 : 1)))),
-            ]),
             const SizedBox(height: 18),
             Row(children: [
               Expanded(child: OutlinedButton(
@@ -962,7 +944,6 @@ class _StudioHomePageState extends State<StudioHomePage> {
                     setState(() {
                       existing.text = controller.text;
                       existing.fontSize = draftSize;
-                      existing.color = draftColour;
                     });
                   } else {
                     add(LayerKind.text);
@@ -970,7 +951,6 @@ class _StudioHomePageState extends State<StudioHomePage> {
                       setState(() {
                         selected!.text = controller.text;
                         selected!.fontSize = draftSize;
-                        selected!.color = draftColour;
                       });
                     }
                   }
