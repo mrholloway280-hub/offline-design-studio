@@ -168,7 +168,7 @@ class StudioHomePage extends StatefulWidget {
 
 class _StudioHomePageState extends fw.State<StudioHomePage> {
   final List<DesignLayer> layers = [
-    DesignLayer(1, 'Headline', LayerKind.text, text: 'YOUR DESIGN\nSTARTS HERE'),
+    DesignLayer(1, 'Headline', LayerKind.text, text: 'YOUR DESIGN\nSTARTS HERE', x: .5, y: .5),
   ];
   int selectedId = 1;
   final Set<int> selectedIds = {1};
@@ -199,6 +199,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   double? verticalGuideX;
   double? horizontalGuideY;
   double zoom = 1.25;
+  bool zoomLocked = false;
   String preset = 'Default';
   String? canvasBackgroundImageData;
   List<Color> canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)];
@@ -2173,6 +2174,23 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool(layer.gradientEnabled ? 'Gradient on' : 'Gradient', Icons.gradient, () {
             _recordHistory(); _updateToolPanel(() => layer.gradientEnabled = !layer.gradientEnabled);
           });
+          addTool('Center', Icons.align_horizontal_center, () {
+            _recordHistory(); _updateToolPanel(() { layer.x = .5; layer.y = .5; });
+          });
+          addTool('Uppercase', Icons.text_fields, () {
+            _recordHistory(); _updateToolPanel(() => layer.uppercase = !layer.uppercase);
+          });
+          addTool(layer.backgroundEnabled ? 'Text BG on' : 'Text BG', Icons.format_color_fill, () {
+            _recordHistory(); _updateToolPanel(() => layer.backgroundEnabled = !layer.backgroundEnabled);
+          });
+          addTool('Spacing +', Icons.space_bar, () {
+            _recordHistory(); _updateToolPanel(() => layer.letterSpacing = (layer.letterSpacing + .5).clamp(-2.0, 20.0).toDouble());
+          });
+          addTool('Spacing −', Icons.compress, () {
+            _recordHistory(); _updateToolPanel(() => layer.letterSpacing = (layer.letterSpacing - .5).clamp(-2.0, 20.0).toDouble());
+          });
+          addTool(layer.locked ? 'Unlock' : 'Lock', layer.locked ? Icons.lock_open : Icons.lock,
+            () => toggleLayerLock(layer.id));
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
         }
@@ -2295,7 +2313,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         onUndo: undo,
         onDelete: selected == null ? null : () => deleteLayer(selectedId),
         zoom: zoom,
-        onZoomChanged: (value) => setState(() => zoom = value.clamp(.1, 2.0).toDouble()),
+        zoomLocked: zoomLocked,
+        onZoomLockToggle: () => setState(() => zoomLocked = !zoomLocked),
+        onZoomChanged: (value) => setState(() => zoom = value.clamp(.1, 1.25).toDouble()),
         onGrid: () => setState(() => grid = !grid),
         onLayers: showLayers,
       ),
@@ -2318,10 +2338,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 class _TopToolbar extends StatelessWidget {
   const _TopToolbar({required this.onAdd, required this.onSave, required this.onShare,
     required this.onText, required this.onMore, required this.onUndo, required this.onDelete,
-    required this.zoom, required this.onZoomChanged, required this.onGrid, required this.onLayers});
+    required this.zoom, required this.zoomLocked, required this.onZoomLockToggle, required this.onZoomChanged, required this.onGrid, required this.onLayers});
   final VoidCallback onAdd, onSave, onShare, onText, onMore, onUndo, onGrid, onLayers;
   final VoidCallback? onDelete;
   final double zoom;
+  final bool zoomLocked;
+  final VoidCallback onZoomLockToggle;
   final ValueChanged<double> onZoomChanged;
 
   Widget _button(String tooltip, IconData icon, VoidCallback action) => IconButton(
@@ -2336,7 +2358,7 @@ class _TopToolbar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 104,
     decoration: const BoxDecoration(
-      color: Color(0xFF20242D),
+      color: studioPanel,
       border: Border(bottom: BorderSide(color: Color(0xFF5B0C09), width: 1)),
     ),
     child: Column(children: [
@@ -2367,17 +2389,26 @@ class _TopToolbar extends StatelessWidget {
           )),
           _button('Undo', Icons.undo_rounded, onUndo),
           Expanded(child: Tooltip(
-            message: 'Zoom canvas',
+            message: zoomLocked ? 'Zoom locked — unlock to adjust' : 'Zoom canvas · 10% to 125%',
             child: Slider(
               min: .1,
-              max: 2.0,
-              divisions: 38,
-              value: zoom.clamp(.1, 2.0).toDouble(),
-              onChanged: onZoomChanged,
+              max: 1.25,
+              divisions: 23,
+              value: zoom.clamp(.1, 1.25).toDouble(),
+              onChanged: zoomLocked ? null : onZoomChanged,
               activeColor: studioBlue,
               inactiveColor: const Color(0xFF5B0C09),
             ),
           )),
+          IconButton(
+            tooltip: zoomLocked ? 'Unlock zoom' : 'Lock zoom',
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 34, height: 38),
+            padding: EdgeInsets.zero,
+            onPressed: onZoomLockToggle,
+            icon: Icon(zoomLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
+              size: 17, color: zoomLocked ? studioBlue : Colors.white70),
+          ),
           SizedBox(width: 38, child: Text(
             '${(zoom * 100).round()}%',
             textAlign: TextAlign.center,
@@ -2478,7 +2509,7 @@ class DesignCanvasLayer extends StatelessWidget {
         fontFamily: layer.fontFamily, letterSpacing: layer.letterSpacing,
         shadows: layer.shadowEnabled ? [Shadow(color: const Color(0x99000000),
           blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null);
-      content = Container(padding: const EdgeInsets.all(5),
+      content = FractionalTranslation(translation: Offset(-.5, 0), child: Container(padding: const EdgeInsets.all(5),
         decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 2), borderRadius: BorderRadius.circular(2)) : null,
         child: Container(
           padding: layer.backgroundEnabled ? EdgeInsets.all(layer.backgroundPadding) : EdgeInsets.zero,
@@ -2494,7 +2525,7 @@ class DesignCanvasLayer extends StatelessWidget {
                 child: Text(displayText, textAlign: layer.textAlign, style: textStyle.copyWith(color: Colors.white))),
             if (!layer.gradientEnabled) Text(displayText, textAlign: layer.textAlign, style: textStyle),
           ]),
-        ));
+        )));
     }
     return Positioned(left: layer.x * canvasSide, top: layer.y * canvasHeight,
       child: GestureDetector(
