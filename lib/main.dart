@@ -2144,10 +2144,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         child: Row(children: [
           const Icon(Icons.edit, color: studioBlue, size: 19),
           const SizedBox(width: 8),
-          Expanded(child: TextField(
+          Expanded(child: TextFormField(
             key: ValueKey('inline-text-${layer.id}'),
-            controller: TextEditingController(text: layer.text)
-              ..selection = TextSelection.collapsed(offset: layer.text.length),
+            initialValue: layer.text,
             onChanged: (value) {
               _recordHistoryOnceForInlineEdit(layer.id);
               _updateToolPanel(() => layer.text = value);
@@ -2202,10 +2201,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         } else {
           addTool('Edit text', Icons.edit, () => setState(() => inlineEditor = 'text'));
           addTool('Size +', Icons.add, () {
-            _recordHistory(); _updateToolPanel(() => layer.fontSize = (layer.fontSize + 2).clamp(12, 180));
+            _recordHistory(); _updateToolPanel(() => layer.fontSize = (layer.fontSize + 2).clamp(12.0, 180.0).toDouble());
           });
           addTool('Size −', Icons.remove, () {
-            _recordHistory(); _updateToolPanel(() => layer.fontSize = (layer.fontSize - 2).clamp(12, 180));
+            _recordHistory(); _updateToolPanel(() => layer.fontSize = (layer.fontSize - 2).clamp(12.0, 180.0).toDouble());
           });
           addTool(layer.bold ? 'Bold on' : 'Bold', Icons.format_bold, () {
             _recordHistory(); _updateToolPanel(() => layer.bold = !layer.bold);
@@ -2257,8 +2256,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
           addTool('Rotate', Icons.rotate_right, () => transformSelected(rotationDelta: math.pi / 12));
           addTool('Flip', Icons.flip, () => _updateToolPanel(() => layer.flipHorizontal = !layer.flipHorizontal));
-          addTool('Brighten', Icons.brightness_high, () => _updateToolPanel(() => layer.brightness = (layer.brightness + .1).clamp(-1, 1)));
-          addTool('Dim', Icons.brightness_low, () => _updateToolPanel(() => layer.brightness = (layer.brightness - .1).clamp(-1, 1)));
+          addTool('Brighten', Icons.brightness_high, () => _updateToolPanel(() => layer.brightness = (layer.brightness + .1).clamp(-1.0, 1.0).toDouble()));
+          addTool('Dim', Icons.brightness_low, () => _updateToolPanel(() => layer.brightness = (layer.brightness - .1).clamp(-1.0, 1.0).toDouble()));
         }
         break;
       case 4:
