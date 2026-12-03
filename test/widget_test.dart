@@ -77,6 +77,13 @@ void main() {
     expect(find.text('Shapes'), findsOneWidget);
     expect(find.text('Image'), findsOneWidget);
     expect(find.text('Layers'), findsOneWidget);
+    for (final label in ['Text', 'Shapes', 'Image', 'Layers', 'Design']) {
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+      expect(find.text('stickers'), findsNothing);
+      expect(find.text('import'), findsNothing);
+      expect(find.byKey(const ValueKey('contextual-toolbar-scroll')), findsNothing);
+    }
   });
 
   testWidgets('layers panel opens from the top-right toolbar control', (tester) async {
