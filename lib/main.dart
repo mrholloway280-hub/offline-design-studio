@@ -2243,8 +2243,8 @@ class _CanvasArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
     final aspect = canvasWidth / canvasHeight;
-    final availableWidth = (constraints.maxWidth - 12).clamp(120.0, 100000.0).toDouble();
-    final availableHeight = (constraints.maxHeight - 20).clamp(120.0, 100000.0).toDouble();
+    final availableWidth = (constraints.maxWidth - 2).clamp(120.0, 100000.0).toDouble();
+    final availableHeight = (constraints.maxHeight - 4).clamp(120.0, 100000.0).toDouble();
     final side = math.min(availableWidth, availableHeight * aspect).toDouble();
     final canvasHeightOnScreen = side / aspect;
     final visible = layers.where((item) => item.visible).toList();
