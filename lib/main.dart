@@ -1875,8 +1875,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 add(LayerKind.bezier);
                 path = selected;
               }
-              if (path != null) _updateToolPanel(() => path!.bezierPoints.add(
-                Offset(.15 + path!.bezierPoints.length * .14, .5)));
+              final currentPath = path;
+              if (currentPath != null) {
+                _updateToolPanel(() => currentPath.bezierPoints.add(
+                  Offset(.15 + currentPath.bezierPoints.length * .14, .5)));
+              }
             }),
             _contextTool('Undo node', Icons.undo, () {
               final path = selected;
