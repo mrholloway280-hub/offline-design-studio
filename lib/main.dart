@@ -517,7 +517,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
     // Direct finger movement: do not pull objects toward alignment guides while
     // the user is dragging. This keeps the object under the finger naturally.
-    final moving = layers[index];
+
     final movingIds = groupedIds.contains(id)
         ? groupedIds.toSet()
         : (selectedIds.contains(id) && selectedIds.length > 1
