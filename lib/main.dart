@@ -2006,18 +2006,16 @@ class _TopToolbar extends StatelessWidget {
         child: const Icon(Icons.auto_awesome, color: Color(0xFF111318), size: 17),
       ),
       const SizedBox(width: 9),
-      Expanded(child: Column(
+      if (!compact) Expanded(child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('STUDIO', style: TextStyle(fontSize: 12, letterSpacing: 1.8,
+          const Text('STUDIO', style: TextStyle(fontSize: 12, letterSpacing: 1.8,
             color: Colors.white, fontWeight: FontWeight.w900, height: 1.1)),
-          if (!compact) ...[
-            const SizedBox(height: 2),
-            const Text('CREATIVE WORKSPACE', style: TextStyle(fontSize: 8,
-              letterSpacing: 1.1, color: studioMuted, fontWeight: FontWeight.w600)),
-          ],
+          const SizedBox(height: 2),
+          const Text('CREATIVE WORKSPACE', style: TextStyle(fontSize: 8,
+            letterSpacing: 1.1, color: studioMuted, fontWeight: FontWeight.w600)),
         ],
       )),
       _toolButton(tooltip: 'Undo', icon: Icons.undo_rounded, onPressed: onUndo),
