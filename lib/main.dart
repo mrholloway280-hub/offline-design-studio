@@ -14,30 +14,30 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Color(0xFF111318),
+    statusBarColor: Color(0xFF290E0E),
     statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFF111318),
+    systemNavigationBarColor: Color(0xFF290E0E),
     systemNavigationBarIconBrightness: Brightness.light,
   ));
   runApp(const DesignStudioApp());
 }
 
-const studioBlue = Color(0xFFD5F36A); // electric-lime signature accent
-const studioDark = Color(0xFF111318);
-const studioPanel = Color(0xFF1B1E25);
-const studioMuted = Color(0xFF9299A8);
+const studioBlue = Color(0xFF8C0A01); // VELTRIX signature burgundy red
+const studioDark = Color(0xFF290E0E);
+const studioPanel = Color(0xFF400B0B);
+const studioMuted = Color(0xFFC7A6A3);
 
 class DesignStudioApp extends StatelessWidget {
   const DesignStudioApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Design Studio',
+    title: 'VELTRIX STUDIO — Create Without Limits.',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(useMaterial3: true, brightness: Brightness.dark,
       scaffoldBackgroundColor: studioDark,
       cardColor: studioPanel,
-      dividerColor: const Color(0xFF303540),
-      colorScheme: ColorScheme.fromSeed(seedColor: studioBlue, brightness: Brightness.dark).copyWith(primary: studioBlue, onPrimary: const Color(0xFF111318), surface: studioPanel)),
+      dividerColor: const Color(0xFF5B0C09),
+      colorScheme: ColorScheme.fromSeed(seedColor: studioBlue, brightness: Brightness.dark).copyWith(primary: studioBlue, onPrimary: Colors.white, surface: studioPanel)),
     home: const StudioHomePage(),
   );
 }
@@ -67,7 +67,7 @@ class DesignLayer {
   Color gradientStart = const Color(0xFFFFB347);
   Color gradientEnd = const Color(0xFFFF4D8D);
   bool backgroundEnabled = false;
-  Color textBackgroundColor = const Color(0xFF252A35);
+  Color textBackgroundColor = const Color(0xFF5B0C09);
   double backgroundPadding = 8;
   double backgroundRadius = 8;
   bool uppercase = false;
@@ -187,7 +187,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   StateSetter? _toolPanelSetState;
   bool exportingCanvas = false;
   final Map<String, String> installedFonts = {};
-  final List<Color> studioSwatches = const [Color(0xFFF4F1E8), Color(0xFF171920), Color(0xFFD5F36A), Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5), Color(0xFF6AA8FF), Color(0xFFFFC857)];
+  final List<Color> studioSwatches = const [Color(0xFF8C0A01), Color(0xFF5B0C09), Color(0xFF400B0B), Color(0xFF290E0E), Color(0xFFFFFFFF), Color(0xFFF3F0EF), Color(0xFFB94A43), Color(0xFF76201B)];
   bool grid = false;
   bool layersPanelOpen = false;
   double? verticalGuideX;
@@ -1817,7 +1817,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
     if (inlineEditor == 'text' && layer != null && layer.kind == LayerKind.text) {
       return Container(
-        height: 66, color: const Color(0xFF20242D),
+        height: 66, color: const Color(0xFF400B0B),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(children: [
           const Icon(Icons.edit, color: studioBlue, size: 19),
@@ -2066,8 +2066,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return Container(
       height: 66,
       decoration: const BoxDecoration(
-        color: Color(0xFF20242D),
-        border: Border(top: BorderSide(color: Color(0xFF343A46)), bottom: BorderSide(color: Color(0xFF343A46))),
+        color: Color(0xFF400B0B),
+        border: Border(top: BorderSide(color: Color(0xFF5B0C09)), bottom: BorderSide(color: Color(0xFF343A46))),
       ),
       child: Row(children: [
         Expanded(child: SingleChildScrollView(
@@ -2139,7 +2139,7 @@ class _TopToolbar extends StatelessWidget {
     height: 104,
     decoration: const BoxDecoration(
       color: Color(0xFF20242D),
-      border: Border(bottom: BorderSide(color: Color(0xFF343B49), width: 1)),
+      border: Border(bottom: BorderSide(color: Color(0xFF5B0C09), width: 1)),
     ),
     child: Column(children: [
       Expanded(child: Row(
@@ -2163,7 +2163,7 @@ class _TopToolbar extends StatelessWidget {
                 decoration: BoxDecoration(color: studioBlue, borderRadius: BorderRadius.circular(7)),
                 child: const Icon(Icons.auto_awesome, color: Color(0xFF111318), size: 16)),
               const SizedBox(width: 6),
-              const Text('DESIGN', style: TextStyle(color: Colors.white, fontSize: 10,
+              const Text('VELTRIX', style: TextStyle(color: Colors.white, fontSize: 10,
                 fontWeight: FontWeight.w900, letterSpacing: 1.1)),
             ],
           )),
@@ -2418,7 +2418,7 @@ class _DesktopTools extends StatelessWidget {
   const _DesktopTools({required this.onText, required this.onShape, required this.onImage});
   final VoidCallback onText, onShape, onImage;
   @override
-  Widget build(BuildContext context) => Container(color: const Color(0xFF191A20), child: Column(children: [
+  Widget build(BuildContext context) => Container(color: const Color(0xFF400B0B), child: Column(children: [
     IconButton(tooltip: 'Text tools', onPressed: onText, icon: const Icon(Icons.title)),
     IconButton(tooltip: 'Shape tools', onPressed: onShape, icon: const Icon(Icons.crop_square)),
     IconButton(tooltip: 'Image tools', onPressed: onImage, icon: const Icon(Icons.image_outlined)),
