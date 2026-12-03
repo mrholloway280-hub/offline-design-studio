@@ -2141,8 +2141,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, size) {
     final desktop = size.maxWidth >= 850;
-    final selectedLayer = layers.where((item) => item.id == selectedId).isEmpty
-        ? null : layers.firstWhere((item) => item.id == selectedId);
     return Scaffold(backgroundColor: studioDark, body: SafeArea(child: Column(children: [
       _TopToolbar(
         onAdd: showAddMenu,
