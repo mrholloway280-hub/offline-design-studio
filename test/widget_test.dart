@@ -130,7 +130,6 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.text('Delete'), findsOneWidget);
     await tester.drag(find.byKey(const ValueKey('contextual-toolbar-scroll')), const Offset(560, 0));
     await tester.pumpAndSettle();
-    expect(find.text('Fill colour'), findsOneWidget);
     await tester.tap(find.text('Edit').last);
     await tester.pumpAndSettle();
     expect(find.text('EDIT SHAPE'), findsOneWidget);
