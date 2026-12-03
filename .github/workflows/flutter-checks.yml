@@ -18,9 +18,11 @@ on:
 permissions:
   contents: write
 
+# Keep each verification run independent so a stalled runner cannot block
+# the latest commit from being tested and deployed.
 concurrency:
-  group: flutter-checks-${{ github.ref }}
-  cancel-in-progress: true
+  group: flutter-checks-${{ github.workflow }}-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   analyze-and-test:
