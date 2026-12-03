@@ -2401,7 +2401,7 @@ class _TopToolbar extends StatelessWidget {
           _button('Undo', Icons.undo_rounded, onUndo),
           _button('Zoom canvas', Icons.zoom_in_rounded, onZoom),
           _button('Grid', Icons.grid_on_rounded, onGrid),
-          _button('Layers', Icons.layers_rounded, onLayers),
+          _button('Layers panel', Icons.layers_rounded, onLayers),
         ],
       )),
     ]),
@@ -2607,7 +2607,7 @@ class _ToolShelf extends StatelessWidget {
     [('Stickers', Icons.stars_rounded), ('Import', Icons.image_outlined),
       ('Draw', Icons.brush_rounded), ('Shapes', Icons.category_outlined),
       ('Bezier', Icons.gesture_rounded), ('Arrow', Icons.arrow_upward_rounded),
-      ('Canvas', Icons.aspect_ratio_rounded)],
+      ('Canvas', Icons.aspect_ratio_rounded), ('Delete', Icons.delete_outline_rounded)],
     [('Text', Icons.title_rounded), ('Font', Icons.font_download_outlined),
       ('Colour', Icons.palette_outlined), ('Shadow', Icons.blur_on_rounded),
       ('Stroke', Icons.border_color_rounded), ('Gradient', Icons.gradient_rounded)],
@@ -2633,7 +2633,9 @@ class _ToolShelf extends StatelessWidget {
         separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final entry = entries[index];
-          return InkWell(
+          return Tooltip(
+            message: entry.$1 == 'Delete' ? 'Delete selected object' : entry.$1,
+            child: InkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: () => onTool(entry.$1),
             child: SizedBox(
@@ -2645,7 +2647,7 @@ class _ToolShelf extends StatelessWidget {
                   style: const TextStyle(fontSize: 10, color: Color(0xFF666666))),
               ]),
             ),
-          );
+          ));
         },
       ),
     );
