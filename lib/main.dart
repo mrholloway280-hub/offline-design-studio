@@ -2025,64 +2025,75 @@ class _StudioHomePageState extends State<StudioHomePage> {
     };
     var category = 'Popular';
     showModalBottomSheet<void>(
-      context: context, isScrollControlled: true, useSafeArea: true,
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: studioPanel,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => SizedBox(
-          height: MediaQuery.sizeOf(context).height * .72,
-          child: Column(children: [
-            const SizedBox(height: 12),
-            const Text('STICKER LIBRARY', style: TextStyle(color: Colors.white,
-              fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
-            const Padding(padding: EdgeInsets.fromLTRB(18, 5, 18, 12),
-              child: Text('Choose a sticker to add it as an editable, movable object.',
-                style: TextStyle(color: studioMuted, fontSize: 11))),
-            SizedBox(height: 42, child: ListView(
-              scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: categories.keys.map((name) => Padding(
-                padding: const EdgeInsets.only(right: 7),
-                child: ChoiceChip(label: Text(name), selected: category == name,
-                  onSelected: (_) => setSheetState(() => category = name)),
-              )).toList(),
-            )),
-            Expanded(child: GridView.builder(
-              padding: const EdgeInsets.all(14),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4, mainAxisSpacing: 10, crossAxisSpacing: 10),
-              itemCount: categories[category]!.length,
-              itemBuilder: (context, index) {
-                final sticker = categories[category]![index];
-                return InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () {
-                    _recordHistory();
-                    final layer = DesignLayer(nextId++, 'Sticker $sticker',
-                      LayerKind.text, text: sticker, x: .38, y: .38,
-                      fontSize: 66, color: Colors.white);
-                    layer.bold = false;
-                    setState(() {
-                      layers.insert(0, layer);
-                      selectedId = layer.id;
-                      selectedIds..clear()..add(layer.id);
-                      activeTab = 1;
-                    });
-                    Navigator.pop(sheetContext);
-                    toast('Sticker added. Drag it anywhere on your design.');
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(color: const Color(0xFF252B36),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white10)),
-                    alignment: Alignment.center,
-                    child: Text(sticker, style: const TextStyle(fontSize: 34)),
-                  ),
-                );
-              },
-            )),
-          ]),
-        ),
+        builder: (context, setSheetState) {
+          Widget tile(String sticker) => InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () {
+              _recordHistory();
+              final layer = DesignLayer(nextId++, 'Sticker $sticker',
+                LayerKind.text, text: sticker, x: .38, y: .38,
+                fontSize: 66, color: Colors.white);
+              layer.bold = false;
+              setState(() {
+                layers.insert(0, layer);
+                selectedId = layer.id;
+                selectedIds..clear()..add(layer.id);
+                activeTab = 1;
+              });
+              Navigator.pop(sheetContext);
+              toast('Sticker added. Drag it anywhere on your design.');
+            },
+            child: Container(
+              width: 64, height: 64,
+              decoration: BoxDecoration(color: const Color(0xFF252B36),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.white10)),
+              alignment: Alignment.center,
+              child: Text(sticker, style: const TextStyle(fontSize: 34)),
+            ),
+          );
+          return SizedBox(
+            height: MediaQuery.sizeOf(context).height * .72,
+            child: Column(children: [
+              const SizedBox(height: 12),
+              const Text('STICKER LIBRARY', style: TextStyle(color: Colors.white,
+                fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+              const Padding(padding: EdgeInsets.fromLTRB(18, 5, 18, 12),
+                child: Text('Choose a sticker to add it as an editable, movable object.',
+                  style: TextStyle(color: studioMuted, fontSize: 11))),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(children: [
+                  for (final name in categories.keys)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 7),
+                      child: ChoiceChip(
+                        label: Text(name),
+                        selected: category == name,
+                        onSelected: (_) => setSheetState(() => category = name),
+                      ),
+                    ),
+                ]),
+              ),
+              Expanded(child: SingleChildScrollView(
+                padding: const EdgeInsets.all(14),
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [for (final sticker in categories[category]!) tile(sticker)],
+                ),
+              )),
+            ]),
+          );
+        },
       ),
     );
   }
