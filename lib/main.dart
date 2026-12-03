@@ -1620,6 +1620,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void openImageTool() => _openToolPanel(3);
 
+  // Retained for the desktop advanced inspector.
+  // ignore: unused_element
   Widget _buildToolPanel() {
     final layer = selected;
     Widget swatches({required ValueChanged<Color> onPick, Color? active}) => SizedBox(
@@ -2183,7 +2185,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
           addTool('Rotate', Icons.rotate_right, () => transformSelected(rotationDelta: math.pi / 12));
-          addTool('Flip', Icons.flip, () => _updateToolPanel(() => layer.flipX = !layer.flipX));
+          addTool('Flip', Icons.flip, () => _updateToolPanel(() => layer.flipHorizontal = !layer.flipHorizontal));
         }
         break;
       case 4:
