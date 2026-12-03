@@ -2339,10 +2339,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
-      if (!desktop) ...[
-        _ToolShelf(active: activeTab, onTool: _activateShelfTool),
-        _BottomBar(active: activeTab, onTap: _openToolPanel),
-      ],
+      if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
   });
 }
@@ -2593,62 +2590,6 @@ List<Color> _colors(String name) {
   if (name == 'Bold') return const [Color(0xFFB45C48), Color(0xFF542D3A)];
   if (name == 'Neon') return const [Color(0xFF3B356B), Color(0xFF1A2035)];
   return const [Color(0xFF344A5C), Color(0xFF121C2B)];
-}
-
-class _ToolShelf extends StatelessWidget {
-  const _ToolShelf({required this.active, required this.onTool});
-  final int active;
-  final ValueChanged<String> onTool;
-
-  static const List<List<(String, IconData)>> tools = [
-    [('Stickers', Icons.stars_rounded), ('Import', Icons.image_outlined),
-('Shapes', Icons.category_outlined),
-      ('Bezier', Icons.gesture_rounded), ('Arrow', Icons.arrow_upward_rounded),
-      ('Canvas', Icons.aspect_ratio_rounded), ('Delete', Icons.delete_outline_rounded)],
-    [('Text', Icons.title_rounded), ('Font', Icons.font_download_outlined),
-      ('Colour', Icons.palette_outlined), ('Shadow', Icons.blur_on_rounded),
-      ('Stroke', Icons.border_color_rounded), ('Gradient', Icons.gradient_rounded)],
-    [('Shapes', Icons.category_outlined), ('Bezier', Icons.gesture_rounded),
-      ('Arrow', Icons.arrow_upward_rounded), ('Colour', Icons.palette_outlined),
-      ('Stroke', Icons.border_style_rounded)],
-    [('Import', Icons.add_photo_alternate_outlined), ('Adjust', Icons.tune_rounded),
-      ('Filters', Icons.photo_filter_outlined), ('Canvas', Icons.crop_rounded)],
-    [('Layers', Icons.layers_outlined), ('Align', Icons.align_horizontal_center),
-      ('Duplicate', Icons.copy_rounded), ('Delete', Icons.delete_outline_rounded)],
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final entries = tools[active.clamp(0, tools.length - 1)];
-    return Container(
-      height: 76,
-      color: const Color(0xFFF0F0F0),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-        itemCount: entries.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (context, index) {
-          final entry = entries[index];
-          return Tooltip(
-            message: entry.$1 == 'Delete' ? 'Delete selected object' : entry.$1,
-            child: InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: () => onTool(entry.$1),
-            child: SizedBox(
-              width: 76,
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(entry.$2, size: 25, color: const Color(0xFF5B5B5B)),
-                const SizedBox(height: 4),
-                Text(entry.$1.toLowerCase(), maxLines: 1,
-                  style: const TextStyle(fontSize: 10, color: Color(0xFF666666))),
-              ]),
-            ),
-          ));
-        },
-      ),
-    );
-  }
 }
 
 class _BottomBar extends StatelessWidget {
