@@ -1504,7 +1504,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   item('Colour Studio', Icons.palette_outlined, editColour),
                   item('Advanced text effects', Icons.auto_awesome, () {
                     setState(() => activeTab = 1);
-                    _showAdvancedTools();
+                    _openToolPanel(1);
                   }),
                 ]),
                 section('SHAPE STUDIO', [
@@ -1513,7 +1513,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   item('Edit selected shape', Icons.tune, editShape),
                   item('Shape builder & controls', Icons.category_outlined, () {
                     setState(() => activeTab = 2);
-                    _showAdvancedTools();
+                    _openToolPanel(2);
                   }),
                 ]),
                 section('IMAGE STUDIO', [
@@ -1524,7 +1524,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   }),
                   item('Image tools & effects', Icons.photo_filter_outlined, () {
                     setState(() => activeTab = 3);
-                    _showAdvancedTools();
+                    _openToolPanel(3);
                   }),
                 ]),
                 section('CANVAS & VIEW', [
@@ -1533,7 +1533,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   }),
                   item('Canvas background & settings', Icons.wallpaper_outlined, () {
                     setState(() => activeTab = 0);
-                    _showAdvancedTools();
+                    _openToolPanel(0);
                   }),
                   item(grid ? 'Hide grid' : 'Show grid', Icons.grid_on,
                     () => setState(() => grid = !grid)),
