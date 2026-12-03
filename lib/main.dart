@@ -2160,12 +2160,36 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
-      if (!desktop && selectedLayer != null && selectedLayer.kind == LayerKind.text)
+      if (!desktop)
         _TextEffectsToolbar(
-          onColour: editColour,
-          onShadow: () { _recordHistory(); setState(() => selectedLayer.shadowEnabled = !selectedLayer.shadowEnabled); },
-          onStroke: () { _recordHistory(); setState(() => selectedLayer.outlineWidth = selectedLayer.outlineWidth > 0 ? 0 : 2); },
-          onGradient: () { _recordHistory(); setState(() => selectedLayer.gradientEnabled = !selectedLayer.gradientEnabled); },
+          onColour: selectedLayer == null ? () => toast('Select an object to change its colour.') : editColour,
+          onShadow: () {
+            if (selectedLayer == null) { toast('Select an object first.'); return; }
+            _recordHistory();
+            setState(() => selectedLayer.shadowEnabled = !selectedLayer.shadowEnabled);
+          },
+          onStroke: () {
+            if (selectedLayer == null) { toast('Select an object first.'); return; }
+            _recordHistory();
+            setState(() {
+              if (selectedLayer.kind == LayerKind.shape) {
+                selectedLayer.shapeStrokeWidth = selectedLayer.shapeStrokeWidth > 0 ? 0 : 2;
+              } else if (selectedLayer.kind == LayerKind.bezier) {
+                selectedLayer.bezierStrokeWidth = selectedLayer.bezierStrokeWidth > 0 ? 0 : 2;
+              } else {
+                selectedLayer.outlineWidth = selectedLayer.outlineWidth > 0 ? 0 : 2;
+              }
+            });
+          },
+          onGradient: () {
+            if (selectedLayer == null) { toast('Select an object first.'); return; }
+            if (selectedLayer.kind != LayerKind.text && selectedLayer.kind != LayerKind.shape) {
+              toast('Gradient is available for text and shape objects.');
+              return;
+            }
+            _recordHistory();
+            setState(() => selectedLayer.gradientEnabled = !selectedLayer.gradientEnabled);
+          },
         ),
       if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
