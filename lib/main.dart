@@ -1965,7 +1965,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
               color: const Color(0xE61B1E25), borderRadius: BorderRadius.circular(11), elevation: 8,
               child: Tooltip(message: 'Layers panel', child: InkWell(key: const ValueKey('floating-layers-toggle'), onTap: showLayers,
                 borderRadius: BorderRadius.circular(11), child: const Padding(padding: EdgeInsets.all(10),
-                  child: Icon(Icons.layers_outlined, color: studioBlue, size: 21))))),
+                  child: Icon(Icons.layers_outlined, color: studioBlue, size: 21)))))),
           ])),
       if (!desktop) ...[
         _buildContextToolbar(),
