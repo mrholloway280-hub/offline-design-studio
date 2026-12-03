@@ -892,7 +892,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   void editText() {
     final existing = selected != null && selected!.kind == LayerKind.text ? selected : null;
     final controller = TextEditingController(text: existing?.text ?? '');
-    var draftSize = (existing?.fontSize ?? 30).clamp(12.0, 100.0);
+    var draftSize = (existing?.fontSize ?? 30).clamp(12.0, 100.0).toDouble();
     var draftColour = existing?.color ?? Colors.white;
     const colours = <Color>[
       Color(0xFF222222), Color(0xFFFFFFFF), Color(0xFF3478DF),
