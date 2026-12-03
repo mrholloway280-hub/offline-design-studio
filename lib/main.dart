@@ -2311,14 +2311,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     ).whenComplete(() => _toolPanelSetState = null);
   }
 
-  Widget _contextAction(String label, IconData icon, VoidCallback action, {Color? color}) =>
-    InkWell(onTap: action, borderRadius: BorderRadius.circular(9), child: Container(
-      constraints: const BoxConstraints(minWidth: 62), padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 19, color: color ?? Colors.white70), const SizedBox(height: 3),
-        Text(label, style: const TextStyle(fontSize: 9, color: Colors.white70, fontWeight: FontWeight.w600)),
-      ]),
-    ));
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, size) {
