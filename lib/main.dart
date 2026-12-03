@@ -2343,8 +2343,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         _showDrawStudio();
         break;
       case 'Shapes':
-        addShape('Rectangle');
         setState(() => activeTab = 2);
+        showOptions('Shapes', ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon']);
         break;
       case 'Bezier':
         setState(() => activeTab = 2);
@@ -2609,7 +2609,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           ])),
       if (!desktop) ...[
         _ToolShelf(active: activeTab, onTool: _activateShelfTool),
-        _buildContextToolbar(),
+        if (activeTab != 2 || quickTool != null) _buildContextToolbar(),
         _BottomBar(active: activeTab, onTap: _openToolPanel),
       ],
     ])));
