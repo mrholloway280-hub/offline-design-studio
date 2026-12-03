@@ -2083,7 +2083,7 @@ class _CanvasArea extends StatelessWidget {
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
         child: Stack(children: [
           if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
-          ...visible.reversed.map((layer) => _CanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen, onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id), onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side * zoom), onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta), onRotate: (delta) => onRotate(layer.id, delta))),
+          ...visible.reversed.map((layer) => DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen, onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id), onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side * zoom), onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta), onRotate: (delta) => onRotate(layer.id, delta))),
           if (verticalGuideX != null || horizontalGuideY != null)
             Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
         ]),
@@ -2094,8 +2094,8 @@ class _CanvasArea extends StatelessWidget {
   });
 }
 
-class _CanvasLayer extends StatelessWidget {
-  const _CanvasLayer({required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, required this.onTap, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate});
+class DesignCanvasLayer extends StatelessWidget {
+  const DesignCanvasLayer({required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, required this.onTap, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate});
   final DesignLayer layer;
   final bool selected;
   final double canvasSide;
