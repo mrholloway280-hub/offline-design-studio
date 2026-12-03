@@ -357,6 +357,23 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.text('bezier'), findsOneWidget);
   });
 
+  testWidgets('Draw tool opens a functional freehand drawing studio', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('draw'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('DRAW STUDIO'), findsOneWidget);
+    expect(find.text('Undo stroke'), findsOneWidget);
+    expect(find.text('Clear'), findsOneWidget);
+    expect(find.text('Add to canvas'), findsOneWidget);
+    expect(find.text('BRUSH'), findsOneWidget);
+  });
+
   testWidgets('Bezier tool opens the logo path editor and creates a canvas layer', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
