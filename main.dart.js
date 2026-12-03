@@ -94588,7 +94588,7 @@ return A.c5(r,A.cy(A.b([A.bR(A.bF(A.b([s.lc("Add",B.JG,s.c),s.lc("Save project",
 A.QG.prototype={
 L(a){return A.a6K(new A.akn(this))}}
 A.akn.prototype={
-$2(a,b){var s,r,q=null,p=this.a,o=p.x,n=p.y,m=o/n,l=Math.min(B.d.bn(b.b-12,120,1e5),B.d.bn(b.d-20,120,1e5)*m),k=l/m,j=p.d,i=A.Y(j).i("aJ<1>"),h=A.X(new A.aJ(j,new A.akl(),i),i.i("B.E"))
+$2(a,b){var s,r,q=null,p=this.a,o=p.x,n=p.y,m=o/n,l=Math.min(B.d.bn(b.b-2,120,1e5),B.d.bn(b.d-4,120,1e5)*m),k=l/m,j=p.d,i=A.Y(j).i("aJ<1>"),h=A.X(new A.aJ(j,new A.akl(),i),i.i("B.E"))
 j=p.f
 i=t.p
 s=A.b([],i)
