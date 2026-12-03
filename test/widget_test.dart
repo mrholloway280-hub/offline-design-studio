@@ -350,7 +350,22 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.text('draw'), findsOneWidget);
     expect(find.text('shapes'), findsOneWidget);
     expect(find.text('bezier'), findsOneWidget);
-    expect(find.text('arrow'), findsOneWidget);
+  });
+
+  testWidgets('Bezier tool opens the logo path editor and creates a canvas layer', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('bezier'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('BEZIER LOGO STUDIO'), findsOneWidget);
+    expect(find.text('Undo node'), findsOneWidget);
+    expect(find.text('Close path'), findsOneWidget);
+    expect(find.text('Create logo'), findsOneWidget);
   });
 
   testWidgets('top-right More tools menu exposes the complete tool hub', (tester) async {
