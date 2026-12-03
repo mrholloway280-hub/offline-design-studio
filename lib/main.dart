@@ -2371,7 +2371,7 @@ class _TopToolbar extends StatelessWidget {
             child: Slider(
               min: .1,
               max: 2.0,
-              divisions: 19,
+              divisions: 38,
               value: zoom.clamp(.1, 2.0).toDouble(),
               onChanged: onZoomChanged,
               activeColor: studioBlue,
