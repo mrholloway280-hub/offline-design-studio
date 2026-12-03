@@ -42,6 +42,24 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
   });
 
 
+
+  testWidgets('text objects can be dragged around the canvas', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    final object = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final before = tester.getTopLeft(object);
+    await tester.drag(object, const Offset(90, -70));
+    await tester.pumpAndSettle();
+    final after = tester.getTopLeft(object);
+
+    expect(after.dx, greaterThan(before.dx + 20));
+    expect(after.dy, lessThan(before.dy - 20));
+  });
+
   testWidgets('dedicated delete tool removes the selected object and undo restores it', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
@@ -72,7 +90,7 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
 
     await tapToolbarAction(tester, 'Add text');
     await tapToolbarAction(tester, 'Font');
-    expect(find.text('TEXT STUDIO'), findsOneWidget);
+    expect(find.text('FONT STUDIO'), findsOneWidget);
     expect(find.byType(TextFormField), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField), 'Made with imagination');
@@ -180,8 +198,8 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.tap(find.text('Text').last);
     await tester.pumpAndSettle();
     await tapToolbarAction(tester, 'Add text');
-    await tapToolbarAction(tester, 'Font');
-
+    
+    expect(find.text('TEXT STUDIO'), findsOneWidget);
     expect(find.text('Gradient fill'), findsOneWidget);
     expect(find.text('Text background'), findsOneWidget);
     expect(find.text('Shadow'), findsOneWidget);
@@ -247,12 +265,13 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tapToolbarAction(tester, 'Add text');
     await tapToolbarAction(tester, 'Font');
 
+    expect(find.text('FONT STUDIO'), findsOneWidget);
     expect(find.text('Import font'), findsOneWidget);
-    expect(find.text('Download fonts'), findsOneWidget);
-    await tester.ensureVisible(find.text('Download fonts'));
-    await tester.tap(find.text('Download fonts'));
+    expect(find.text('Get fonts'), findsOneWidget);
+    await tester.tap(find.text('Get fonts'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Download fonts'), findsOneWidget);
     expect(find.text('Poppins'), findsOneWidget);
     expect(find.text('Montserrat'), findsOneWidget);
     expect(find.text('Download for offline use'), findsWidgets);
