@@ -327,4 +327,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Canvas resized to 1280 × 720 px.'), findsOneWidget);
   });
+  testWidgets('canvas zoom defaults to 125 percent, stays visible, and supports 10 to 200 percent', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+
+    expect(find.byTooltip('Zoom canvas'), findsOneWidget);
+    expect(find.text('125%'), findsOneWidget);
+    expect(find.text('1080 × 1080 px'), findsNothing);
+
+    final zoomSlider = tester.widget<Slider>(find.byType(Slider).first);
+    expect(zoomSlider.min, .1);
+    expect(zoomSlider.max, 2.0);
+    expect(zoomSlider.value, 1.25);
+
+    zoomSlider.onChanged!(.1);
+    await tester.pump();
+    expect(tester.widget<Slider>(find.byType(Slider).first).value, .1);
+    expect(find.byTooltip('Zoom canvas'), findsOneWidget);
+
+    tester.widget<Slider>(find.byType(Slider).first).onChanged!(2.0);
+    await tester.pump();
+    expect(tester.widget<Slider>(find.byType(Slider).first).value, 2.0);
+    expect(find.byTooltip('Zoom canvas'), findsOneWidget);
+  });
+
 }
