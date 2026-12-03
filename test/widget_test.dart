@@ -96,7 +96,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('YOUR DESIGN\\nSTARTS HERE'));
+    await tester.tap(find.text('YOUR DESIGN\nSTARTS HERE'));
     await tester.pumpAndSettle();
 
     expect(find.text('TEXT STUDIO'), findsOneWidget);
@@ -162,11 +162,13 @@ void main() {
     expect(find.text('Outline'), findsOneWidget);
     expect(find.text('UPPERCASE'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Gradient fill'));
     await tester.tap(find.text('Gradient fill'));
     await tester.pumpAndSettle();
     expect(find.text('Gradient on'), findsOneWidget);
     expect(find.text('GRADIENT START'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Text background'));
     await tester.tap(find.text('Text background'));
     await tester.pumpAndSettle();
     expect(find.text('Background on'), findsOneWidget);
