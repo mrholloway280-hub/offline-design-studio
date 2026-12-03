@@ -374,6 +374,27 @@ class _StudioHomePageState extends State<StudioHomePage> {
     });
   }
 
+  void toggleLayerLock(int id) {
+    final item = layers.where((entry) => entry.id == id).firstOrNull;
+    if (item == null) return;
+    _recordHistory();
+    setState(() => item.locked = !item.locked);
+    _toolPanelSetState?.call(() {});
+    toast(item.locked ? 'Layer locked.' : 'Layer unlocked.');
+  }
+
+  void changeLayerOrder(int id, int direction) {
+    final index = layers.indexWhere((item) => item.id == id);
+    final target = index + direction;
+    if (index < 0 || target < 0 || target >= layers.length) return;
+    _recordHistory();
+    setState(() {
+      final item = layers.removeAt(index);
+      layers.insert(target, item);
+    });
+    _toolPanelSetState?.call(() {});
+  }
+
   void groupSelected() {
     if (selectedIds.length < 2) return;
     setState(() { groupedIds..clear()..addAll(selectedIds); });
@@ -434,6 +455,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       selectedId = layers.isEmpty ? -1 : layers[math.min(index, layers.length - 1)].id;
       if (selectedId >= 0) selectedIds.add(selectedId);
     });
+    _toolPanelSetState?.call(() {});
     toast('Object deleted. Use Undo to restore it.');
   }
 
@@ -452,7 +474,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
       final copy = DesignLayer.fromJson(copyData);
       layers.insert(0, copy);
       selectedId = copy.id;
+      selectedIds..clear()..add(copy.id);
     });
+    _toolPanelSetState?.call(() {});
   }
 
   void moveLayer(int id, Offset delta, double side) {
@@ -1000,6 +1024,18 @@ class _StudioHomePageState extends State<StudioHomePage> {
           Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: .4, color: Colors.white)),
           Text(subtitle, style: const TextStyle(fontSize: 10, color: studioMuted)),
         ])),
+        if (layer != null) IconButton(
+          visualDensity: VisualDensity.compact, tooltip: layer.locked ? 'Unlock selected object' : 'Lock selected object',
+          onPressed: () => toggleLayerLock(layer.id),
+          icon: Icon(layer.locked ? Icons.lock : Icons.lock_open, size: 17, color: studioMuted)),
+        if (layer != null) IconButton(
+          visualDensity: VisualDensity.compact, tooltip: 'Bring forward',
+          onPressed: () => changeLayerOrder(layer.id, -1),
+          icon: const Icon(Icons.flip_to_front, size: 17, color: studioMuted)),
+        if (layer != null) IconButton(
+          visualDensity: VisualDensity.compact, tooltip: 'Send backward',
+          onPressed: () => changeLayerOrder(layer.id, 1),
+          icon: const Icon(Icons.flip_to_back, size: 17, color: studioMuted)),
         if (layer != null) IconButton(
           visualDensity: VisualDensity.compact, tooltip: 'Duplicate selected object',
           onPressed: () => duplicateLayer(layer.id), icon: const Icon(Icons.content_copy, size: 17, color: studioMuted)),
