@@ -1399,6 +1399,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
     final layer = selected;
     final actions = <Widget>[];
     if (activeTab == 1) {
+      // Keep Add text available even while another text object is selected.
+      actions.add(_contextAction('Add text', Icons.add, () => add(LayerKind.text)));
       if (layer != null && layer.kind == LayerKind.text) {
         actions.addAll([
           _contextAction('Edit', Icons.edit, editText),
@@ -1412,7 +1414,6 @@ class _StudioHomePageState extends State<StudioHomePage> {
           _contextAction('Effects', Icons.auto_awesome, _showAdvancedTools),
         ]);
       } else {
-        actions.add(_contextAction('Add text', Icons.add, () => add(LayerKind.text)));
         actions.add(_contextAction('Advanced', Icons.tune, _showAdvancedTools));
       }
     } else if (activeTab == 2) {
