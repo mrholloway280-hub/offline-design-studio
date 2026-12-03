@@ -1453,10 +1453,10 @@ class _StudioHomePageState extends State<StudioHomePage> {
               ]),
             ),
             const Divider(height: 1, color: Color(0xFF353B48)),
-            Expanded(child: ListView(
+            Expanded(child: SingleChildScrollView(
               controller: scrollController,
               padding: const EdgeInsets.only(bottom: 26),
-              children: [
+              child: Column(children: [
                 section('PROJECT & EXPORT', [
                   item('Save project', Icons.save_outlined, saveProject,
                     subtitle: 'Save this design for later editing'),
@@ -1556,7 +1556,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
                     () { if (selected != null) deleteLayer(selectedId); },
                     color: const Color(0xFFFF8066)),
                 ]),
-              ],
+              ]),
             )),
           ]),
         );
