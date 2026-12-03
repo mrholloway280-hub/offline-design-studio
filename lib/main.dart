@@ -1991,7 +1991,7 @@ class _TopToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 390;
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
     height: 64,
     padding: const EdgeInsets.symmetric(horizontal: 6),
