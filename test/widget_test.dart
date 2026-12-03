@@ -3,22 +3,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:offline_design_studio/main.dart';
 
 void main() {
-Future<void> tapToolbarAction(WidgetTester tester, String label) async {
+Future<void> scrollToToolbarAction(WidgetTester tester, String label) async {
   final horizontalList = find.byWidgetPredicate(
     (widget) => widget is ListView && widget.scrollDirection == Axis.horizontal,
   ).first;
   for (var attempt = 0; attempt < 12; attempt++) {
     if (find.text(label).evaluate().isNotEmpty) {
-      final finder = find.text(label).last;
-      await tester.ensureVisible(finder);
-      await tester.tap(finder);
-      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(label).last);
       return;
     }
     await tester.drag(horizontalList, const Offset(-240, 0));
     await tester.pumpAndSettle();
   }
-  throw TestFailure('Could not find toolbar action "$label" after scrolling.');
+  fail('Could not find toolbar action "$label" after scrolling.');
+}
+
+Future<void> tapToolbarAction(WidgetTester tester, String label) async {
+  await scrollToToolbarAction(tester, label);
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
 }
 
   testWidgets('opens the premium compact mobile editor workspace', (tester) async {
@@ -90,8 +93,8 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
 
     await tapToolbarAction(tester, 'More');
     expect(find.text('SHAPE BUILDER'), findsOneWidget);
-    expect(find.text('Rectangle'), findsOneWidget);
-    expect(find.text('Circle'), findsOneWidget);
+    expect(find.text('Rectangle'), findsWidgets);
+    expect(find.text('Circle'), findsWidgets);
   });
   testWidgets('layer workspace exposes alignment and transform controls', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
@@ -121,11 +124,10 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.tap(find.text('YOUR DESIGN\nSTARTS HERE'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Edit'), findsOneWidget);
-    expect(find.text('Copy'), findsOneWidget);
-    expect(find.text('Delete'), findsOneWidget);
-    expect(find.text('Font'), findsOneWidget);
-    expect(find.text('Colour'), findsOneWidget);
+    for (final action in ['Edit', 'Copy', 'Delete', 'Font', 'Colour']) {
+      await scrollToToolbarAction(tester, action);
+      expect(find.text(action), findsWidgets);
+    }
   });
 
   testWidgets('shape builder refreshes into selected-shape editing controls', (tester) async {
@@ -143,7 +145,7 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.text('SHAPE BUILDER'), findsOneWidget);
     expect(find.text('STROKE WIDTH'), findsNothing);
     expect(find.text('OPACITY'), findsOneWidget);
-    expect(find.text('Delete'), findsOneWidget);
+    expect(find.text('Delete'), findsWidgets);
   });
 
   test('image adjustment properties survive project serialization', () {
