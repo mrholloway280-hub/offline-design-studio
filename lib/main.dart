@@ -862,6 +862,29 @@ class _StudioHomePageState extends State<StudioHomePage> {
               String.fromCharCodes(imageBytes.sublist(8, 12)) == 'WEBP';
           final mime = isJpeg ? 'image/jpeg' : isWebp ? 'image/webp' : 'image/png';
           elements.add('<g transform="$transform" opacity="$opacity"><image x="0" y="0" width="160" height="160" preserveAspectRatio="xMidYMid meet" href="data:$mime;base64,${layer.imageData}"/></g>');
+        } else if (layer.kind == LayerKind.bezier) {
+          if (layer.bezierPoints.isNotEmpty) {
+            final points = layer.bezierPoints.map((point) =>
+              Offset(point.dx * 180, point.dy * 180)).toList();
+            final first = points.first;
+            final commands = <String>['M ${first.dx.toStringAsFixed(2)} ${first.dy.toStringAsFixed(2)}'];
+            if (points.length > 1) {
+              for (var index = 1; index < points.length; index++) {
+                final previous = points[index - 1];
+                final current = points[index];
+                final midpoint = Offset((previous.dx + current.dx) / 2,
+                  (previous.dy + current.dy) / 2);
+                commands.add('Q ${previous.dx.toStringAsFixed(2)} ${previous.dy.toStringAsFixed(2)} ${midpoint.dx.toStringAsFixed(2)} ${midpoint.dy.toStringAsFixed(2)}');
+                if (index == points.length - 1) {
+                  commands.add('Q ${midpoint.dx.toStringAsFixed(2)} ${midpoint.dy.toStringAsFixed(2)} ${current.dx.toStringAsFixed(2)} ${current.dy.toStringAsFixed(2)}');
+                }
+              }
+            }
+            if (layer.bezierClosed && points.length > 2) commands.add('Z');
+            final fill = layer.bezierClosed ? '#${layer.color.value.toRadixString(16).substring(2)}' : 'none';
+            final pathData = commands.join(' ');
+            elements.add('<g transform="$transform" opacity="$opacity"><path d="$pathData" fill="$fill" fill-opacity=".22" stroke="#${layer.color.value.toRadixString(16).substring(2)}" stroke-width="${layer.bezierStrokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></g>');
+          }
         } else if (layer.kind == LayerKind.shape) {
           final fill = '#${layer.color.value.toRadixString(16).substring(2)}';
           final stroke = layer.shapeStrokeWidth > 0
