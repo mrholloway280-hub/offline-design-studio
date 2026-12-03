@@ -2509,7 +2509,7 @@ class DesignCanvasLayer extends StatelessWidget {
         fontFamily: layer.fontFamily, letterSpacing: layer.letterSpacing,
         shadows: layer.shadowEnabled ? [Shadow(color: const Color(0x99000000),
           blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null);
-      content = FractionalTranslation(translation: Offset(-.5, 0), child: Container(padding: const EdgeInsets.all(5),
+      content = FractionalTranslation(translation: Offset(-.5, -.5), child: Container(padding: const EdgeInsets.all(5),
         decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 2), borderRadius: BorderRadius.circular(2)) : null,
         child: Container(
           padding: layer.backgroundEnabled ? EdgeInsets.all(layer.backgroundPadding) : EdgeInsets.zero,
