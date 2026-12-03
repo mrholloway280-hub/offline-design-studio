@@ -357,6 +357,24 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.text('bezier'), findsOneWidget);
   });
 
+  testWidgets('Stickers opens a categorized sticker library', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('stickers'));
+    await tester.pumpAndSettle();
+    expect(find.text('STICKER LIBRARY'), findsOneWidget);
+    expect(find.text('Popular'), findsOneWidget);
+    expect(find.text('Business'), findsOneWidget);
+    expect(find.text('Food'), findsOneWidget);
+    expect(find.text('Celebration'), findsOneWidget);
+    expect(find.text('Nature'), findsOneWidget);
+    expect(find.text('Love'), findsOneWidget);
+    expect(find.text('⭐'), findsOneWidget);
+  });
+
   testWidgets('Draw tool opens a functional freehand drawing studio', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
