@@ -984,6 +984,123 @@ class _StudioHomePageState extends State<StudioHomePage> {
     ).whenComplete(controller.dispose);
   }
 
+
+  void editShape() {
+    final existing = selected != null && selected!.kind == LayerKind.shape ? selected : null;
+    if (existing == null) {
+      toast('Select a shape to edit.');
+      return;
+    }
+    var draftType = existing.shapeType;
+    var draftFill = existing.color;
+    var draftStroke = existing.shapeStrokeColor;
+    var draftStrokeWidth = existing.shapeStrokeWidth.clamp(0.0, 20.0).toDouble();
+    var draftOpacity = existing.opacity.clamp(0.0, 1.0).toDouble();
+    const palette = <Color>[
+      Color(0xFFD5F36A), Color(0xFFF4F1E8), Color(0xFF171920),
+      Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5),
+      Color(0xFF6AA8FF), Color(0xFFFFC857), Color(0xFFFFFFFF),
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: const Color(0xFF191A20),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setDraftState) => Padding(
+          padding: EdgeInsets.fromLTRB(18, 12, 18,
+            MediaQuery.of(sheetContext).viewInsets.bottom + 18),
+          child: SingleChildScrollView(child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(child: Container(width: 38, height: 4,
+                decoration: BoxDecoration(color: Colors.white30,
+                  borderRadius: BorderRadius.circular(8)))),
+              const SizedBox(height: 14),
+              const Text('EDIT SHAPE', style: TextStyle(fontSize: 13,
+                letterSpacing: 1.1, fontWeight: FontWeight.w800, color: Colors.white)),
+              const SizedBox(height: 14),
+              const Text('SHAPE TYPE', style: TextStyle(fontSize: 10,
+                letterSpacing: 1, color: Colors.white60, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 7, runSpacing: 7, children: [
+                for (final type in ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon'])
+                  ChoiceChip(label: Text(type), selected: draftType == type,
+                    onSelected: (_) => setDraftState(() => draftType = type)),
+              ]),
+              const SizedBox(height: 14),
+              const Text('FILL COLOUR', style: TextStyle(fontSize: 10,
+                letterSpacing: 1, color: Colors.white60, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 9),
+              Wrap(spacing: 11, runSpacing: 9, children: [
+                for (final colour in palette)
+                  GestureDetector(onTap: () => setDraftState(() => draftFill = colour),
+                    child: Container(width: 29, height: 29,
+                      decoration: BoxDecoration(color: colour, shape: BoxShape.circle,
+                        border: Border.all(color: draftFill == colour ? studioBlue : Colors.white38,
+                          width: draftFill == colour ? 3 : 1)))),
+              ]),
+              const SizedBox(height: 12),
+              Row(children: [
+                const Expanded(child: Text('OUTLINE WIDTH',
+                  style: TextStyle(fontSize: 10, letterSpacing: 1, color: Colors.white60))),
+                Text('${draftStrokeWidth.toStringAsFixed(1)} px',
+                  style: const TextStyle(color: studioBlue, fontSize: 11)),
+              ]),
+              Slider(min: 0, max: 20, divisions: 20, value: draftStrokeWidth,
+                onChanged: (v) => setDraftState(() => draftStrokeWidth = v)),
+              const Text('OUTLINE COLOUR', style: TextStyle(fontSize: 10,
+                letterSpacing: 1, color: Colors.white60, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 11, children: [
+                for (final colour in palette)
+                  GestureDetector(onTap: () => setDraftState(() => draftStroke = colour),
+                    child: Container(width: 25, height: 25,
+                      decoration: BoxDecoration(color: colour, shape: BoxShape.circle,
+                        border: Border.all(color: draftStroke == colour ? studioBlue : Colors.white38,
+                          width: draftStroke == colour ? 3 : 1)))),
+              ]),
+              const SizedBox(height: 10),
+              Row(children: [
+                const Expanded(child: Text('OPACITY',
+                  style: TextStyle(fontSize: 10, letterSpacing: 1, color: Colors.white60))),
+                Text('${(draftOpacity * 100).round()}%',
+                  style: const TextStyle(color: studioBlue, fontSize: 11)),
+              ]),
+              Slider(min: 0, max: 1, divisions: 20, value: draftOpacity,
+                onChanged: (v) => setDraftState(() => draftOpacity = v)),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(child: OutlinedButton(
+                  onPressed: () => Navigator.pop(sheetContext),
+                  child: const Text('Cancel'))),
+                const SizedBox(width: 12),
+                Expanded(child: FilledButton(
+                  onPressed: () {
+                    _recordHistory();
+                    setState(() {
+                      existing.shapeType = draftType;
+                      existing.name = draftType;
+                      existing.color = draftFill;
+                      existing.shapeStrokeColor = draftStroke;
+                      existing.shapeStrokeWidth = draftStrokeWidth;
+                      existing.opacity = draftOpacity;
+                    });
+                    _toolPanelSetState?.call(() {});
+                    Navigator.pop(sheetContext);
+                  },
+                  child: const Text('OK'))),
+              ]),
+            ],
+          )),
+        ),
+      ),
+    );
+  }
+
   void showLayers() {
     showModalBottomSheet<void>(context: context, isScrollControlled: true,
       backgroundColor: const Color(0xFF191A20),
@@ -1550,6 +1667,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         _contextAction('Triangle', Icons.change_history, () => addShape('Triangle')),
         _contextAction('Star', Icons.star_outline, () => addShape('Star')),
         _contextAction('Polygon', Icons.hexagon_outlined, () => addShape('Polygon')),
+        if (layer != null && layer.kind == LayerKind.shape) _contextAction('Edit', Icons.edit, editShape),
         if (layer != null && layer.kind == LayerKind.shape) _contextAction('Delete', Icons.delete_outline, () => deleteLayer(layer.id), color: const Color(0xFFFF8066)),
         _contextAction('Fill colour', Icons.palette_outlined, () => setState(() => quickTool = 'colour')),
       ]);
