@@ -2065,7 +2065,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         border: Border(top: BorderSide(color: Color(0xFF343A46)), bottom: BorderSide(color: Color(0xFF343A46))),
       ),
       child: Row(children: [
-        Expanded(child: ListView(scrollDirection: Axis.horizontal, children: actions)),
+        Expanded(child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: actions),
+        )),
         closeEditor(),
       ]),
     );
