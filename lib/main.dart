@@ -2578,7 +2578,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return Container(height: 62, decoration: const BoxDecoration(
       color: Color(0xFF20242D),
       border: Border(top: BorderSide(color: Color(0xFF303744)), bottom: BorderSide(color: Color(0xFF303744))),
-    ), child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8), children: actions));
+    ), child: ListView(key: const ValueKey('contextual-toolbar-scroll'), scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8), children: actions));
   }
 
   @override
