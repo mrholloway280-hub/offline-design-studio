@@ -113,8 +113,7 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    // The bottom category bar has five equal-width items; Shapes is the centre item.
-    await tester.tapAt(const Offset(215, 900));
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-shapes')));
     await tester.pumpAndSettle();
 
     for (final shape in ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon']) {
