@@ -871,6 +871,18 @@ class _StudioHomePageState extends State<StudioHomePage> {
               String.fromCharCodes(imageBytes.sublist(8, 12)) == 'WEBP';
           final mime = isJpeg ? 'image/jpeg' : isWebp ? 'image/webp' : 'image/png';
           elements.add('<g transform="$transform" opacity="$opacity"><image x="0" y="0" width="160" height="160" preserveAspectRatio="xMidYMid meet" href="data:$mime;base64,${layer.imageData}"/></g>');
+        } else if (layer.kind == LayerKind.draw) {
+          final pathElements = <String>[];
+          for (final stroke in layer.drawStrokes) {
+            if (stroke.isEmpty) continue;
+            final first = stroke.first;
+            final commands = <String>['M ${(first.dx * 1080).toStringAsFixed(2)} ${(first.dy * 1080).toStringAsFixed(2)}'];
+            for (final point in stroke.skip(1)) {
+              commands.add('L ${(point.dx * 1080).toStringAsFixed(2)} ${(point.dy * 1080).toStringAsFixed(2)}');
+            }
+            pathElements.add('<path d="${commands.join(' ')}" fill="none" stroke="#${layer.color.value.toRadixString(16).substring(2)}" stroke-width="${layer.drawStrokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>');
+          }
+          elements.add('<g transform="$transform" opacity="$opacity">${pathElements.join()}</g>');
         } else if (layer.kind == LayerKind.bezier) {
           if (layer.bezierPoints.isNotEmpty) {
             final points = layer.bezierPoints.map((point) =>
@@ -2004,6 +2016,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
 
   void _showDrawStudio() {
     final strokes = <List<Offset>>[];
+    final drawPadKey = GlobalKey();
     var strokeWidth = 5.0;
     var colour = studioBlue;
     showModalBottomSheet<void>(
@@ -2027,16 +2040,17 @@ class _StudioHomePageState extends State<StudioHomePage> {
                 border: Border.all(color: Colors.white24),
                 borderRadius: BorderRadius.circular(12)),
               child: GestureDetector(
+                key: drawPadKey,
                 behavior: HitTestBehavior.opaque,
                 onPanStart: (details) {
-                  final box = context.findRenderObject() as RenderBox?;
+                  final box = drawPadKey.currentContext?.findRenderObject() as RenderBox?;
                   if (box == null) return;
                   final p = box.globalToLocal(details.globalPosition);
                   setSheetState(() => strokes.add([Offset(
                     (p.dx / 280).clamp(0.0, 1.0), (p.dy / 280).clamp(0.0, 1.0)]));
                 },
                 onPanUpdate: (details) {
-                  final box = context.findRenderObject() as RenderBox?;
+                  final box = drawPadKey.currentContext?.findRenderObject() as RenderBox?;
                   if (box == null || strokes.isEmpty) return;
                   final p = box.globalToLocal(details.globalPosition);
                   setSheetState(() => strokes.last.add(Offset(
