@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:offline_design_studio/main.dart';
+import 'package:veltrix_studio/main.dart';
 
 void main() {
   testWidgets('opens the premium compact mobile editor workspace', (tester) async {
