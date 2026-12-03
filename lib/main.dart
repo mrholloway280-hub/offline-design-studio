@@ -41,7 +41,7 @@ class DesignStudioApp extends StatelessWidget {
   );
 }
 
-enum LayerKind { text, shape, image }
+enum LayerKind { text, shape, image, bezier }
 class DesignLayer {
   DesignLayer(this.id, this.name, this.kind, {this.text = '', this.x = .06, this.y = .58, this.fontSize = 30, this.color = const Color(0xFF222222)});
   final int id;
@@ -74,6 +74,9 @@ class DesignLayer {
   bool locked = false;
   String? imageData;
   String shapeType = 'Rectangle';
+  List<Offset> bezierPoints = [];
+  bool bezierClosed = false;
+  double bezierStrokeWidth = 5;
   double shapeStrokeWidth = 0;
   Color shapeStrokeColor = const Color(0xFF171920);
   String imageFilter = 'Original';
@@ -96,6 +99,8 @@ class DesignLayer {
     'backgroundEnabled': backgroundEnabled, 'textBackgroundColor': textBackgroundColor.value,
     'backgroundPadding': backgroundPadding, 'backgroundRadius': backgroundRadius, 'uppercase': uppercase,
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType,
+    'bezierPoints': bezierPoints.map((point) => {'x': point.dx, 'y': point.dy}).toList(),
+    'bezierClosed': bezierClosed, 'bezierStrokeWidth': bezierStrokeWidth,
     'shapeStrokeWidth': shapeStrokeWidth, 'shapeStrokeColor': shapeStrokeColor.value,
     'imageFilter': imageFilter, 'brightness': brightness, 'contrast': contrast,
     'saturation': saturation, 'blur': blur, 'flipHorizontal': flipHorizontal,
@@ -117,6 +122,12 @@ class DesignLayer {
      ..locked = json['locked'] as bool? ?? false
      ..imageData = json['imageData'] as String?
      ..shapeType = json['shapeType'] as String? ?? 'Rectangle'
+     ..bezierPoints = ((json['bezierPoints'] as List?) ?? []).map((point) {
+       final data = Map<String, dynamic>.from(point as Map);
+       return Offset((data['x'] as num).toDouble(), (data['y'] as num).toDouble());
+     }).toList()
+     ..bezierClosed = json['bezierClosed'] as bool? ?? false
+     ..bezierStrokeWidth = (json['bezierStrokeWidth'] as num?)?.toDouble() ?? 5
      ..shapeStrokeWidth = (json['shapeStrokeWidth'] as num?)?.toDouble() ?? 0
      ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF171920)
      ..imageFilter = json['imageFilter'] as String? ?? 'Original'
@@ -1492,6 +1503,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
                   }),
                 ]),
                 section('SHAPE STUDIO', [
+                  item('Bezier Logo Studio', Icons.gesture_rounded, _showBezierStudio,
+                    subtitle: 'Create smooth vector-style logo paths'),
                   item('Edit selected shape', Icons.tune, editShape),
                   item('Shape builder & controls', Icons.category_outlined, () {
                     setState(() => activeTab = 2);
@@ -1957,6 +1970,99 @@ class _StudioHomePageState extends State<StudioHomePage> {
     return content;
   }
 
+  void _showBezierStudio() {
+    final points = <Offset>[];
+    var closed = false;
+    var strokeWidth = 5.0;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: studioPanel,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(height: 12),
+            const Text('BEZIER LOGO STUDIO', style: TextStyle(
+              color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900,
+              letterSpacing: 1.1)),
+            const Padding(padding: EdgeInsets.fromLTRB(20, 5, 20, 12),
+              child: Text('Tap to place anchor points. Curves are smoothed automatically. Close the path to create a filled logo mark.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: studioMuted, fontSize: 11))),
+            Center(child: GestureDetector(
+              onTapDown: (details) {
+                final box = context.findRenderObject() as RenderBox?;
+                if (box == null) return;
+                final local = details.localPosition;
+                setSheetState(() => points.add(Offset(
+                  (local.dx / 240).clamp(0.02, .98),
+                  (local.dy / 240).clamp(0.02, .98))));
+              },
+              child: Container(
+                width: 240, height: 240,
+                decoration: BoxDecoration(color: const Color(0xFF101319),
+                  border: Border.all(color: Colors.white24),
+                  borderRadius: BorderRadius.circular(12)),
+                child: CustomPaint(painter: _BezierPainter(
+                  points: points, color: studioBlue, closed: closed,
+                  strokeWidth: strokeWidth)),
+              ),
+            )),
+            Padding(padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+              child: Row(children: [
+                const Text('STROKE', style: TextStyle(color: studioMuted, fontSize: 10)),
+                Expanded(child: Slider(min: 1, max: 16, divisions: 15,
+                  value: strokeWidth, onChanged: (value) =>
+                    setSheetState(() => strokeWidth = value))),
+                Text(strokeWidth.round().toString(),
+                  style: const TextStyle(color: Colors.white, fontSize: 11)),
+              ])),
+            Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
+              child: Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: points.isEmpty ? null : () =>
+                      setSheetState(() => points.removeLast()),
+                    icon: const Icon(Icons.undo, size: 16), label: const Text('Undo node')),
+                  OutlinedButton.icon(
+                    onPressed: points.isEmpty ? null : () =>
+                      setSheetState(() { points.clear(); closed = false; }),
+                    icon: const Icon(Icons.delete_outline, size: 16), label: const Text('Clear')),
+                  OutlinedButton.icon(
+                    onPressed: points.length < 3 ? null : () =>
+                      setSheetState(() => closed = !closed),
+                    icon: Icon(closed ? Icons.lock_open : Icons.check_circle_outline, size: 16),
+                    label: Text(closed ? 'Open path' : 'Close path')),
+                  FilledButton.icon(
+                    onPressed: points.length < 2 ? null : () {
+                      _recordHistory();
+                      final layer = DesignLayer(nextId++, 'Bezier Logo', LayerKind.bezier,
+                        x: .28, y: .28, color: studioBlue);
+                      layer.bezierPoints = List<Offset>.from(points);
+                      layer.bezierClosed = closed;
+                      layer.bezierStrokeWidth = strokeWidth;
+                      setState(() {
+                        layers.insert(0, layer);
+                        selectedId = layer.id;
+                        selectedIds..clear()..add(layer.id);
+                        activeTab = 2;
+                      });
+                      Navigator.pop(sheetContext);
+                      toast('Bezier logo added to canvas.');
+                    },
+                    icon: const Icon(Icons.add, size: 16), label: const Text('Create logo')),
+                ],
+              )),
+          ]),
+        ),
+      ),
+    );
+  }
+
   void _activateShelfTool(String tool) {
     switch (tool) {
       case 'Stickers':
@@ -1975,8 +2081,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
         setState(() => activeTab = 2);
         break;
       case 'Bezier':
-        setState(() { activeTab = 2; quickTool = 'bezier'; });
-        _showAdvancedTools();
+        setState(() => activeTab = 2);
+        _showBezierStudio();
         break;
       case 'Arrow':
         addShape('Arrow');
@@ -2363,7 +2469,11 @@ class DesignCanvasLayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget content;
-    if (layer.kind == LayerKind.shape) {
+    if (layer.kind == LayerKind.bezier) {
+      content = SizedBox(width: 180, height: 180, child: CustomPaint(
+        painter: _BezierPainter(points: layer.bezierPoints, color: layer.color,
+          closed: layer.bezierClosed, strokeWidth: layer.bezierStrokeWidth)));
+    } else if (layer.kind == LayerKind.shape) {
       content = SizedBox(width: 112, height: 112, child: CustomPaint(
         painter: _ShapePainter(type: layer.shapeType, color: layer.color, selected: selected,
           strokeWidth: layer.shapeStrokeWidth, strokeColor: layer.shapeStrokeColor)));
@@ -2686,6 +2796,55 @@ ColorFilter _imageFilter(String name) {
     default:
       return const ColorFilter.mode(Colors.transparent, BlendMode.dst);
   }
+}
+
+class _BezierPainter extends CustomPainter {
+  const _BezierPainter({required this.points, required this.color,
+    required this.closed, required this.strokeWidth});
+  final List<Offset> points;
+  final Color color;
+  final bool closed;
+  final double strokeWidth;
+
+  Path buildPath(Size size) {
+    final path = Path();
+    if (points.isEmpty) return path;
+    Offset scaled(Offset point) => Offset(point.dx * size.width, point.dy * size.height);
+    final first = scaled(points.first);
+    path.moveTo(first.dx, first.dy);
+    if (points.length == 1) {
+      path.addOval(Rect.fromCircle(center: first, radius: 3));
+      return path;
+    }
+    for (var i = 1; i < points.length; i++) {
+      final previous = scaled(points[i - 1]);
+      final current = scaled(points[i]);
+      final midpoint = Offset((previous.dx + current.dx) / 2, (previous.dy + current.dy) / 2);
+      path.quadraticBezierTo(previous.dx, previous.dy, midpoint.dx, midpoint.dy);
+      if (i == points.length - 1) path.quadraticBezierTo(midpoint.dx, midpoint.dy, current.dx, current.dy);
+    }
+    if (closed && points.length > 2) path.close();
+    return path;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = buildPath(size);
+    if (closed && points.length > 2) {
+      canvas.drawPath(path, Paint()..color = color.withValues(alpha: .22)..style = PaintingStyle.fill);
+    }
+    canvas.drawPath(path, Paint()..color = color..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round);
+    for (final point in points) {
+      canvas.drawCircle(Offset(point.dx * size.width, point.dy * size.height), 3.5,
+        Paint()..color = studioBlue);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BezierPainter oldDelegate) =>
+    oldDelegate.points != points || oldDelegate.color != color ||
+    oldDelegate.closed != closed || oldDelegate.strokeWidth != strokeWidth;
 }
 
 class _ShapePainter extends CustomPainter {
