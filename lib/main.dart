@@ -2609,7 +2609,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           ])),
       if (!desktop) ...[
         _ToolShelf(active: activeTab, onTool: _activateShelfTool),
-        if (activeTab != 2 || quickTool != null) _buildContextToolbar(),
+        _buildContextToolbar(),
         _BottomBar(active: activeTab, onTap: _openToolPanel),
       ],
     ])));
