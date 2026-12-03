@@ -198,8 +198,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   bool layersPanelOpen = false;
   double? verticalGuideX;
   double? horizontalGuideY;
-  double zoom = 1;
+  double zoom = 1.25;
   String preset = 'Default';
+  String? canvasBackgroundImageData;
   List<Color> canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)];
 
   @override
@@ -600,7 +601,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   Map<String, dynamic> _projectDocument() => {
     'format': 'offline-design-studio', 'version': 1, 'title': projectTitle,
     'canvas': {'width': canvasWidth, 'height': canvasHeight,
-      'backgroundColors': canvasBackgroundColors.map((color) => color.value).toList()},
+      'backgroundColors': canvasBackgroundColors.map((color) => color.value).toList(),
+      'backgroundImageData': canvasBackgroundImageData},
     'preset': preset,
     'groupedIds': groupedIds.toList(),
     'layers': layers.map((item) => item.toJson()).toList(),
@@ -637,6 +639,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       canvasBackgroundColors = colors is List && colors.length >= 2
         ? colors.take(2).map((value) => Color((value as num).toInt())).toList()
         : [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)];
+      canvasBackgroundImageData = canvas['backgroundImageData'] as String?;
       selectedId = layers.isEmpty ? -1 : layers.first.id;
       selectedIds..clear();
       if (selectedId >= 0) selectedIds.add(selectedId);
@@ -734,6 +737,28 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       });
       _toolPanelSetState?.call(() {});
     } catch (error) { toast('Could not import image: $error'); }
+  }
+
+  Future<void> importCanvasBackground() async {
+    try {
+      final picked = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
+      if (picked == null || picked.files.single.bytes == null) return;
+      final bytes = picked.files.single.bytes!;
+      if (bytes.lengthInBytes > 20 * 1024 * 1024) {
+        toast('Background images must be 20 MB or smaller.');
+        return;
+      }
+      setState(() => canvasBackgroundImageData = base64Encode(bytes));
+      toast('Canvas background uploaded.');
+    } catch (error) {
+      toast('Could not upload background: $error');
+    }
+  }
+
+  void removeCanvasBackground() {
+    if (canvasBackgroundImageData == null) return;
+    setState(() => canvasBackgroundImageData = null);
+    toast('Canvas background removed.');
   }
 
   Future<void> replaceSelectedImage() async {
@@ -1961,6 +1986,17 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             child: const Text('Cancel', style: TextStyle(color: Colors.white70, fontSize: 11)),
           )),
           IconButton(
+            tooltip: 'Upload canvas background',
+            onPressed: importCanvasBackground,
+            icon: const Icon(Icons.wallpaper_outlined, color: Colors.white, size: 19),
+          ),
+          if (canvasBackgroundImageData != null)
+            IconButton(
+              tooltip: 'Remove canvas background',
+              onPressed: removeCanvasBackground,
+              icon: const Icon(Icons.layers_clear_outlined, color: Colors.white70, size: 18),
+            ),
+          IconButton(
             tooltip: 'Close tool options',
             onPressed: () => setState(() { inlineEditor = null; showContextToolbar = false; }),
             icon: const Icon(Icons.close, color: Colors.white70, size: 18),
@@ -2258,7 +2294,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         onMore: showMoreTools,
         onUndo: undo,
         onDelete: selected == null ? null : () => deleteLayer(selectedId),
-        onZoom: () => setState(() => zoom = zoom >= 1.5 ? .75 : zoom + .25),
+        onZoom: () => setState(() {
+          zoom = zoom >= 2.0 ? 1.0 : zoom >= 1.5 ? 2.0 : zoom >= 1.25 ? 1.5 : 1.25;
+        }),
         onGrid: () => setState(() => grid = !grid),
         onLayers: showLayers,
       ),
@@ -2266,11 +2304,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: openTextTool, onShape: openShapeTool, onImage: openImageTool)),
-            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
         : Stack(fit: StackFit.expand, children: [
-            _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
+            _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
             if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
@@ -2337,13 +2375,14 @@ class _TopToolbar extends StatelessWidget {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.backgroundColors, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
+  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.backgroundColors, required this.backgroundImageData, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
   final GlobalKey repaintKey;
   final List<DesignLayer> layers;
   final int selectedId;
   final double zoom;
   final bool grid;
   final List<Color> backgroundColors;
+  final String? backgroundImageData;
   final int canvasWidth;
   final int canvasHeight;
   final ValueChanged<int> onSelect;
@@ -2368,6 +2407,8 @@ class _CanvasArea extends StatelessWidget {
         width: side, height: canvasHeightOnScreen, clipBehavior: Clip.hardEdge,
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
         child: Stack(children: [
+          if (backgroundImageData != null)
+            Positioned.fill(child: Image.memory(base64Decode(backgroundImageData!), fit: BoxFit.cover)),
           if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
           ...visible.reversed.map((layer) => DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen, onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id), onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side), onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta), onRotate: (delta) => onRotate(layer.id, delta))),
           if (verticalGuideX != null || horizontalGuideY != null)
