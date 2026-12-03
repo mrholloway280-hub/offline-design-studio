@@ -71,7 +71,10 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
 
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete selected object'));
+    final deleteAction = find.text('Delete selected object');
+    await tester.ensureVisible(deleteAction);
+    await tester.pumpAndSettle();
+    await tester.tap(deleteAction);
     await tester.pumpAndSettle();
     expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsNothing);
 
