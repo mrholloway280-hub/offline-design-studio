@@ -175,6 +175,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
   final Map<String, String> installedFonts = {};
   final List<Color> studioSwatches = const [Color(0xFFF4F1E8), Color(0xFF171920), Color(0xFFD5F36A), Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5), Color(0xFF6AA8FF), Color(0xFFFFC857)];
   bool grid = false;
+  bool layersPanelOpen = false;
   double? verticalGuideX;
   double? horizontalGuideY;
   double zoom = 1;
@@ -1304,35 +1305,66 @@ class _StudioHomePageState extends State<StudioHomePage> {
     );
   }
 
-  void showLayers() {
-    showModalBottomSheet<void>(context: context, isScrollControlled: true,
-      backgroundColor: const Color(0xFF191A20),
-      builder: (sheetContext) => SafeArea(child: SizedBox(height: 390, child: Column(children: [
-        _SheetTitle('Layers'),
-        Expanded(child: ListView.builder(itemCount: layers.length, itemBuilder: (context, index) {
-          final layer = layers[index];
-          return ListTile(
-            selected: layer.id == selectedId,
-            leading: Icon(layer.kind == LayerKind.text ? Icons.title :
-              layer.kind == LayerKind.shape ? Icons.crop_square : Icons.image_outlined),
-            title: Text(layer.name),
-            subtitle: Text(layer.kind.name.toUpperCase()),
-            trailing: Wrap(spacing: 0, children: [
-              IconButton(tooltip: 'Duplicate layer', onPressed: () { duplicateLayer(layer.id); Navigator.pop(sheetContext); },
-                icon: const Icon(Icons.copy, size: 19)),
-              IconButton(tooltip: 'Toggle visibility', onPressed: () => setState(() => layer.visible = !layer.visible),
-                icon: Icon(layer.visible ? Icons.visibility : Icons.visibility_off, size: 19)),
-              IconButton(tooltip: 'Lock layer', onPressed: () => setState(() => layer.locked = !layer.locked),
-                icon: Icon(layer.locked ? Icons.lock : Icons.lock_open, size: 19)),
-              IconButton(tooltip: 'Delete layer', onPressed: () { deleteLayer(layer.id); Navigator.pop(sheetContext); },
-                icon: const Icon(Icons.delete_outline, size: 19, color: Colors.redAccent)),
-            ]),
-            onTap: () { setState(() => selectedId = layer.id); Navigator.pop(sheetContext); },
-          );
-        })),
-      ]))),
-    );
-  }
+  void showLayers() => setState(() => layersPanelOpen = !layersPanelOpen);
+
+  Widget _buildFloatingLayersPanel() => Positioned(
+    top: 10, right: 10,
+    child: Material(
+      color: const Color(0xF21B1E25), elevation: 14,
+      borderRadius: BorderRadius.circular(14), clipBehavior: Clip.antiAlias,
+      child: SizedBox(width: 224, child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Padding(padding: const EdgeInsets.fromLTRB(12, 7, 6, 7), child: Row(children: [
+          const Icon(Icons.layers_rounded, color: studioBlue, size: 17),
+          const SizedBox(width: 7),
+          Expanded(child: Text('LAYERS  ·  ${layers.length}', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white))),
+          IconButton(tooltip: 'Close layers panel', visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 30, height: 30), padding: EdgeInsets.zero,
+            onPressed: () => setState(() => layersPanelOpen = false),
+            icon: const Icon(Icons.close, size: 17, color: Colors.white70)),
+        ])),
+        const Divider(height: 1, color: Colors.white12),
+        if (layers.isEmpty)
+          const Padding(padding: EdgeInsets.all(16), child: Text('No layers yet', style: TextStyle(color: studioMuted, fontSize: 11)))
+        else
+          ConstrainedBox(constraints: const BoxConstraints(maxHeight: 250), child: ListView.separated(
+            shrinkWrap: true, padding: const EdgeInsets.symmetric(vertical: 4), itemCount: layers.length,
+            separatorBuilder: (_, __) => const Divider(height: 1, indent: 10, endIndent: 10, color: Colors.white10),
+            itemBuilder: (context, index) {
+              final item = layers[index];
+              final active = item.id == selectedId;
+              final icon = item.kind == LayerKind.text ? Icons.title : item.kind == LayerKind.shape ? Icons.category_outlined : Icons.image_outlined;
+              return Container(color: active ? studioBlue.withValues(alpha: .12) : Colors.transparent,
+                child: Row(children: [
+                  const SizedBox(width: 9),
+                  Icon(icon, size: 17, color: active ? studioBlue : studioMuted),
+                  const SizedBox(width: 7),
+                  Expanded(child: InkWell(onTap: () => selectLayer(item.id),
+                    child: Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 10, fontWeight: active ? FontWeight.w800 : FontWeight.w500, color: item.visible ? Colors.white : studioMuted)),
+                      Text(item.kind.name.toUpperCase(), style: const TextStyle(fontSize: 7, color: studioMuted, letterSpacing: .7)),
+                    ])))),
+                  IconButton(tooltip: item.visible ? 'Hide layer' : 'Show layer', visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(width: 27, height: 32), padding: EdgeInsets.zero,
+                    onPressed: () { _recordHistory(); setState(() => item.visible = !item.visible); },
+                    icon: Icon(item.visible ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 15, color: item.visible ? Colors.white70 : studioMuted)),
+                  IconButton(tooltip: item.locked ? 'Unlock layer' : 'Lock layer', visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(width: 27, height: 32), padding: EdgeInsets.zero,
+                    onPressed: () => toggleLayerLock(item.id),
+                    icon: Icon(item.locked ? Icons.lock : Icons.lock_open, size: 14, color: item.locked ? studioBlue : Colors.white70)),
+                  const SizedBox(width: 5),
+                ]));
+            })),
+        const Divider(height: 1, color: Colors.white12),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5), child: Row(children: [
+          Expanded(child: TextButton.icon(onPressed: selected == null ? null : () => duplicateLayer(selectedId),
+            icon: const Icon(Icons.copy, size: 14), label: const Text('Duplicate', style: TextStyle(fontSize: 9)))),
+          Expanded(child: TextButton.icon(onPressed: selected == null ? null : () => deleteLayer(selectedId),
+            icon: const Icon(Icons.delete_outline, size: 14), label: const Text('Delete', style: TextStyle(fontSize: 9)))),
+        ])),
+      ])),
+    ),
+  );
 
   void showAddMenu() {
     showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF191A20),
@@ -1927,7 +1959,10 @@ class _StudioHomePageState extends State<StudioHomePage> {
             Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
-        : _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer)),
+        : Stack(fit: StackFit.expand, children: [
+            _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
+            if (layersPanelOpen) _buildFloatingLayersPanel(),
+          ])),
       if (!desktop) ...[
         _buildContextToolbar(),
         _BottomBar(active: activeTab, onTap: _openToolPanel),
@@ -1994,6 +2029,7 @@ class _TopToolbar extends StatelessWidget {
         icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF8066), size: 19),
       ),
       _toolButton(tooltip: 'Add object', icon: Icons.add_rounded, onPressed: onAdd),
+      _toolButton(tooltip: 'Layers panel', icon: Icons.layers_outlined, onPressed: onLayers),
       _toolButton(tooltip: 'Save project', icon: Icons.save_outlined, onPressed: onSave),
       const SizedBox(width: 3),
       SizedBox(height: 36, child: FilledButton.icon(
