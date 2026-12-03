@@ -50,7 +50,7 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    final object = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final object = find.text('YOUR DESIGN\nSTARTS HERE');
     final before = tester.getTopLeft(object);
     await tester.drag(object, const Offset(90, -70));
     await tester.pumpAndSettle();
@@ -89,11 +89,13 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.pumpAndSettle();
 
     await tapToolbarAction(tester, 'Add text');
-    await tapToolbarAction(tester, 'Font');
-    expect(find.text('FONT STUDIO'), findsOneWidget);
-    expect(find.byType(TextFormField), findsOneWidget);
+    await tapToolbarAction(tester, 'Edit');
+    expect(find.text('EDIT TEXT'), findsOneWidget);
+    expect(find.text('TEXT COLOUR'), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
 
-    await tester.enterText(find.byType(TextFormField), 'Made with imagination');
+    await tester.enterText(find.byType(TextField), 'Made with imagination');
+    await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
     expect(find.text('Made with imagination').first, findsOneWidget);
@@ -197,8 +199,6 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Text').last);
     await tester.pumpAndSettle();
-    await tapToolbarAction(tester, 'Add text');
-    
     expect(find.text('TEXT STUDIO'), findsOneWidget);
     expect(find.text('Gradient fill'), findsOneWidget);
     expect(find.text('Text background'), findsOneWidget);
