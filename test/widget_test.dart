@@ -62,31 +62,38 @@ void main() {
     expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsOneWidget);
   });
 
-  testWidgets('mobile editor restores the selected text effects toolbar between canvas and bottom navigation', (tester) async {
+  testWidgets('tool controls open only after selecting each mobile tool', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    expect(find.byKey(const ValueKey('text-effects-toolbar')), findsOneWidget);
-    for (final label in ['colour', 'shadow', 'stroke', 'gradient']) {
-      expect(find.text(label), findsOneWidget);
+    expect(find.byKey(const ValueKey('text-effects-toolbar')), findsNothing);
+    expect(find.text('colour'), findsNothing);
+    expect(find.text('shadow'), findsNothing);
+    expect(find.text('stroke'), findsNothing);
+    expect(find.text('gradient'), findsNothing);
+
+    final panels = <String, String>{
+      'Text': 'TEXT TOOLS · ADVANCED',
+      'Shapes': 'SHAPE TOOLS · ADVANCED',
+      'Image': 'IMAGE TOOLS · ADVANCED',
+      'Layers': 'LAYERS & POSITION · ADVANCED',
+      'Design': 'DESIGN & CANVAS · ADVANCED',
+    };
+    for (final entry in panels.entries) {
+      await tester.tap(find.text(entry.key).last);
+      await tester.pumpAndSettle();
+      expect(find.text(entry.value), findsOneWidget);
+      await tester.tap(find.byTooltip('Close advanced tools'));
+      await tester.pumpAndSettle();
     }
-    expect(find.text('stickers'), findsNothing);
-    expect(find.text('import'), findsNothing);
     expect(find.text('Design'), findsOneWidget);
     expect(find.text('Text'), findsOneWidget);
     expect(find.text('Shapes'), findsOneWidget);
     expect(find.text('Image'), findsOneWidget);
     expect(find.text('Layers'), findsOneWidget);
-    for (final label in ['Text', 'Shapes', 'Image', 'Layers', 'Design']) {
-      await tester.tap(find.text(label).last);
-      await tester.pumpAndSettle();
-      expect(find.text('stickers'), findsNothing);
-      expect(find.text('import'), findsNothing);
-      expect(find.byKey(const ValueKey('text-effects-toolbar')), findsOneWidget);
-    }
   });
 
   testWidgets('layers panel opens from the top-right toolbar control', (tester) async {
