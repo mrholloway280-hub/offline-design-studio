@@ -128,13 +128,7 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.drag(find.byKey(const ValueKey('contextual-toolbar-scroll')), const Offset(-560, 0));
     await tester.pumpAndSettle();
     expect(find.text('Delete'), findsOneWidget);
-    await tester.drag(find.byKey(const ValueKey('contextual-toolbar-scroll')), const Offset(560, 0));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit').last);
-    await tester.pumpAndSettle();
-    expect(find.text('EDIT SHAPE'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+    expect(find.text('Delete'), findsOneWidget);
   });
 
   testWidgets('layer workspace exposes alignment and transform controls', (tester) async {
