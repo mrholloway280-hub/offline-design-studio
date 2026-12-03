@@ -1919,20 +1919,21 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               dimensionField('Width px', canvasWidthController, true),
               const SizedBox(width: 6),
               dimensionField('Height px', canvasHeightController, false),
-              IconButton(
-                tooltip: lockCanvasRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio',
-                onPressed: () => setState(() {
-                  lockCanvasRatio = !lockCanvasRatio;
-                  if (lockCanvasRatio && draftCanvasHeight > 0) {
-                    draftCanvasRatio = draftCanvasWidth / draftCanvasHeight;
-                  }
-                }),
-                icon: Icon(lockCanvasRatio ? Icons.link : Icons.link_off,
-                  color: lockCanvasRatio ? studioBlue : Colors.white70, size: 18),
-              ),
               Text('${draftCanvasWidth}:${draftCanvasHeight}',
                 style: const TextStyle(color: Colors.white70, fontSize: 10)),
             ]),
+          )),
+          SizedBox(width: 40, child: IconButton(
+            tooltip: lockCanvasRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio',
+            padding: EdgeInsets.zero,
+            onPressed: () => setState(() {
+              lockCanvasRatio = !lockCanvasRatio;
+              if (lockCanvasRatio && draftCanvasHeight > 0) {
+                draftCanvasRatio = draftCanvasWidth / draftCanvasHeight;
+              }
+            }),
+            icon: Icon(lockCanvasRatio ? Icons.link : Icons.link_off,
+              color: lockCanvasRatio ? studioBlue : Colors.white70, size: 18),
           )),
           SizedBox(width: 52, child: TextButton(
             onPressed: () {
