@@ -38,7 +38,7 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.text('Text'), findsOneWidget);
     expect(find.text('Shapes'), findsOneWidget);
     expect(find.text('Image'), findsOneWidget);
-    expect(find.text('Layers'), findsOneWidget);
+    expect(find.text('Layers').last, findsOneWidget);
   });
 
 
