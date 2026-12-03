@@ -212,6 +212,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     'Roboto', 'Serif', 'Monospace', 'Cursive', ...installedFonts.keys,
   ];
 
+  @override
+  void dispose() {
+    canvasWidthController.dispose();
+    canvasHeightController.dispose();
+    super.dispose();
+  }
+
   Future<void> _restoreInstalledFonts() async {
     try {
       final prefs = await SharedPreferences.getInstance();
