@@ -1963,9 +1963,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
             _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel() else Positioned(top: 10, right: 10, child: Material(
               color: const Color(0xE61B1E25), borderRadius: BorderRadius.circular(11), elevation: 8,
-              child: InkWell(key: const ValueKey('floating-layers-toggle'), onTap: showLayers,
+              child: Tooltip(message: 'Layers panel', child: InkWell(key: const ValueKey('floating-layers-toggle'), onTap: showLayers,
                 borderRadius: BorderRadius.circular(11), child: const Padding(padding: EdgeInsets.all(10),
-                  child: Icon(Icons.layers_outlined, color: studioBlue, size: 21)))),
+                  child: Icon(Icons.layers_outlined, color: studioBlue, size: 21))))),
           ])),
       if (!desktop) ...[
         _buildContextToolbar(),
