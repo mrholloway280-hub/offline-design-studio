@@ -167,6 +167,9 @@ class _StudioHomePageState extends State<StudioHomePage> {
   final GlobalKey canvasKey = GlobalKey();
   String projectTitle = 'Untitled design';
   int activeTab = 0;
+  String? quickTool;
+  int canvasWidth = 1080;
+  int canvasHeight = 1080;
   StateSetter? _toolPanelSetState;
   bool exportingCanvas = false;
   final Map<String, String> installedFonts = {};
@@ -575,7 +578,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
 
   Map<String, dynamic> _projectDocument() => {
     'format': 'offline-design-studio', 'version': 1, 'title': projectTitle,
-    'canvas': {'width': 1080, 'height': 1080,
+    'canvas': {'width': canvasWidth, 'height': canvasHeight,
       'backgroundColors': canvasBackgroundColors.map((color) => color.value).toList()},
     'preset': preset,
     'groupedIds': groupedIds.toList(),
@@ -620,6 +623,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
       if (data['groupedIds'] is List) {
         groupedIds.addAll((data['groupedIds'] as List).whereType<num>().map((value) => value.toInt()));
       }
+      canvasWidth = (canvas['width'] as num?)?.toInt() ?? 1080;
+      canvasHeight = (canvas['height'] as num?)?.toInt() ?? 1080;
       preset = data['preset'] as String? ?? 'Default';
       nextId = layers.fold<int>(0, (value, item) => item.id > value ? item.id : value) + 1;
       undoStack.clear(); redoStack.clear();
@@ -979,6 +984,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
             if (title == 'Design presets') setState(() => preset = option);
             if (title == 'Shapes') addShape(option);
             if (title == 'More tools') {
+              if (option == 'Canvas size') { setState(() { activeTab = 0; quickTool = 'canvas'; }); Navigator.pop(sheetContext); return; }
               if (option == 'Open projects') { Navigator.pop(sheetContext); openProject(); return; }
               if (option == 'Export project file') { Navigator.pop(sheetContext); exportProjectFile(); return; }
               if (option == 'Export SVG') { Navigator.pop(sheetContext); exportSvg(); return; }
@@ -1397,25 +1403,91 @@ class _StudioHomePageState extends State<StudioHomePage> {
 
   Widget _buildContextToolbar() {
     final layer = selected;
+    Widget chip(String label, IconData icon, VoidCallback action, {Color? color}) =>
+      _contextAction(label, icon, action, color: color);
+    if (quickTool == 'colour') {
+      final target = layer;
+      return Container(height: 62, color: const Color(0xFF20242D),
+        child: Row(children: [
+          chip('Back', Icons.arrow_back, () => setState(() => quickTool = null)),
+          Expanded(child: ListView(scrollDirection: Axis.horizontal, children: [
+            for (final colour in studioSwatches)
+              GestureDetector(onTap: () {
+                if (target != null && (target.kind == LayerKind.text || target.kind == LayerKind.shape)) {
+                  _recordHistory(); setState(() => target.color = colour);
+                }
+              }, child: Container(width: 30, height: 30, margin: const EdgeInsets.symmetric(horizontal: 7, vertical: 15),
+                decoration: BoxDecoration(color: colour, shape: BoxShape.circle,
+                  border: Border.all(color: target?.color == colour ? studioBlue : Colors.white38, width: target?.color == colour ? 3 : 1)))),
+          ])),
+          chip('More colours', Icons.color_lens_outlined, _showAdvancedTools),
+        ]));
+    }
+    if (quickTool == 'size' && layer != null && layer.kind == LayerKind.text) {
+      return Container(height: 62, color: const Color(0xFF20242D), padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(children: [
+          chip('Back', Icons.arrow_back, () => setState(() => quickTool = null)),
+          const Text('SIZE', style: TextStyle(fontSize: 9, color: studioMuted)),
+          Expanded(child: Slider(min: 12, max: 120, divisions: 54, value: layer.fontSize.clamp(12, 120).toDouble(),
+            onChangeStart: (_) => _recordHistory(),
+            onChanged: (value) => setState(() => layer.fontSize = value))),
+          SizedBox(width: 34, child: Text(layer.fontSize.round().toString(), style: const TextStyle(fontSize: 11))),
+        ]));
+    }
+    if (quickTool == 'canvas') {
+      final presets = <String, List<int>>{
+        'Square': [1080, 1080], 'Portrait': [1080, 1350],
+        'Story': [1080, 1920], 'Landscape': [1920, 1080],
+        'Banner': [1500, 500],
+      };
+      return Container(height: 62, color: const Color(0xFF20242D),
+        child: Row(children: [
+          chip('Back', Icons.arrow_back, () => setState(() => quickTool = null)),
+          Expanded(child: ListView(scrollDirection: Axis.horizontal, children: [
+            for (final entry in presets.entries)
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+                child: ActionChip(label: Text(entry.key, style: const TextStyle(fontSize: 10)),
+                  onPressed: () => setState(() { canvasWidth = entry.value[0]; canvasHeight = entry.value[1]; }))),
+          ])),
+          Padding(padding: const EdgeInsets.only(right: 8), child: Text('$canvasWidth × $canvasHeight', style: const TextStyle(fontSize: 9, color: studioBlue))),
+        ]));
+    }
+    if (quickTool == 'layers') {
+      return Container(height: 76, color: const Color(0xFF20242D),
+        child: Row(children: [
+          chip('Back', Icons.arrow_back, () => setState(() => quickTool = null)),
+          Expanded(child: ListView(scrollDirection: Axis.horizontal, children: [
+            for (final item in layers)
+              Container(width: 142, margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+                decoration: BoxDecoration(color: selectedId == item.id ? const Color(0xFF39402D) : studioPanel,
+                  borderRadius: BorderRadius.circular(8), border: Border.all(color: selectedId == item.id ? studioBlue : Colors.white12)),
+                child: Row(children: [
+                  Expanded(child: InkWell(onTap: () => selectLayer(item.id), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 7),
+                    child: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10))))),
+                  IconButton(tooltip: item.visible ? 'Hide layer' : 'Show layer', visualDensity: VisualDensity.compact,
+                    onPressed: () => setState(() => item.visible = !item.visible),
+                    icon: Icon(item.visible ? Icons.visibility : Icons.visibility_off, size: 16)),
+                  IconButton(tooltip: item.locked ? 'Unlock layer' : 'Lock layer', visualDensity: VisualDensity.compact,
+                    onPressed: () => toggleLayerLock(item.id),
+                    icon: Icon(item.locked ? Icons.lock : Icons.lock_open, size: 16, color: item.locked ? studioBlue : Colors.white70)),
+                ])),
+          ])),
+        ]));
+    }
     final actions = <Widget>[];
     if (activeTab == 1) {
-      // Keep Add text available even while another text object is selected.
       actions.add(_contextAction('Add text', Icons.add, () => add(LayerKind.text)));
-      if (layer != null && layer.kind == LayerKind.text) {
-        actions.addAll([
-          _contextAction('Edit', Icons.edit, editText),
-          _contextAction('Delete', Icons.delete_outline, () => deleteLayer(layer.id), color: const Color(0xFFFF8066)),
-          _contextAction('Copy', Icons.copy, () => duplicateLayer(layer.id)),
-          _contextAction(layer.bold ? 'Bold on' : 'Bold', Icons.format_bold, () { _recordHistory(); setState(() => layer.bold = !layer.bold); }),
-          _contextAction(layer.italic ? 'Italic on' : 'Italic', Icons.format_italic, () { _recordHistory(); setState(() => layer.italic = !layer.italic); }),
-          _contextAction('Font', Icons.font_download_outlined, _showAdvancedTools),
-          _contextAction('Colour', Icons.palette_outlined, _showAdvancedTools),
-          _contextAction('Size', Icons.format_size, _showAdvancedTools),
-          _contextAction('Effects', Icons.auto_awesome, _showAdvancedTools),
-        ]);
-      } else {
-        actions.add(_contextAction('Advanced', Icons.tune, _showAdvancedTools));
-      }
+      if (layer != null && layer.kind == LayerKind.text) actions.addAll([
+        _contextAction('Edit', Icons.edit, editText),
+        _contextAction('Delete', Icons.delete_outline, () => deleteLayer(layer.id), color: const Color(0xFFFF8066)),
+        _contextAction('Copy', Icons.copy, () => duplicateLayer(layer.id)),
+        _contextAction(layer.bold ? 'Bold on' : 'Bold', Icons.format_bold, () { _recordHistory(); setState(() => layer.bold = !layer.bold); }),
+        _contextAction(layer.italic ? 'Italic on' : 'Italic', Icons.format_italic, () { _recordHistory(); setState(() => layer.italic = !layer.italic); }),
+        _contextAction('Font', Icons.font_download_outlined, _showAdvancedTools),
+        _contextAction('Colour', Icons.palette_outlined, () => setState(() => quickTool = 'colour')),
+        _contextAction('Size', Icons.format_size, () => setState(() => quickTool = 'size')),
+        _contextAction('Effects', Icons.auto_awesome, _showAdvancedTools),
+      ]);
     } else if (activeTab == 2) {
       actions.addAll([
         _contextAction('Rectangle', Icons.crop_square, () => addShape('Rectangle')),
@@ -1424,7 +1496,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
         _contextAction('Star', Icons.star_outline, () => addShape('Star')),
         _contextAction('Polygon', Icons.hexagon_outlined, () => addShape('Polygon')),
         if (layer != null && layer.kind == LayerKind.shape) _contextAction('Delete', Icons.delete_outline, () => deleteLayer(layer.id), color: const Color(0xFFFF8066)),
-        _contextAction('Fill & stroke', Icons.palette_outlined, _showAdvancedTools),
+        _contextAction('Fill colour', Icons.palette_outlined, () => setState(() => quickTool = 'colour')),
       ]);
     } else if (activeTab == 3) {
       actions.add(_contextAction('Import', Icons.add_photo_alternate_outlined, importImage));
@@ -1436,7 +1508,7 @@ class _StudioHomePageState extends State<StudioHomePage> {
       ]);
     } else if (activeTab == 4) {
       actions.addAll([
-        _contextAction('Layers', Icons.layers_outlined, showLayers),
+        _contextAction('Layers', Icons.layers_outlined, () => setState(() => quickTool = 'layers')),
         if (layer != null) _contextAction('Duplicate', Icons.copy, () => duplicateLayer(layer.id)),
         if (layer != null) _contextAction('Delete', Icons.delete_outline, () => deleteLayer(layer.id), color: const Color(0xFFFF8066)),
         _contextAction('Advanced', Icons.tune, _showAdvancedTools),
@@ -1444,7 +1516,8 @@ class _StudioHomePageState extends State<StudioHomePage> {
     } else {
       actions.addAll([
         _contextAction('Background', Icons.palette_outlined, _showAdvancedTools),
-        _contextAction('Presets', Icons.dashboard_customize_outlined, _showAdvancedTools),
+        _contextAction('Canvas size', Icons.aspect_ratio, () => setState(() => quickTool = 'canvas')),
+        _contextAction('Layers', Icons.layers_outlined, () => setState(() => quickTool = 'layers')),
         _contextAction('Grid', Icons.grid_on, () => setState(() => grid = !grid)),
         _contextAction('Advanced', Icons.tune, _showAdvancedTools),
       ]);
