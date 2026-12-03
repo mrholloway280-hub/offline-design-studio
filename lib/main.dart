@@ -2132,7 +2132,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   if (box == null) return;
                   final p = box.globalToLocal(details.globalPosition);
                   setSheetState(() => strokes.add([Offset(
-                    (p.dx / 280).clamp(0.0, 1.0), (p.dy / 280).clamp(0.0, 1.0)]));
+                    (p.dx / 280).clamp(0.0, 1.0), (p.dy / 280).clamp(0.0, 1.0))]));
                 },
                 onPanUpdate: (details) {
                   final box = drawPadKey.currentContext?.findRenderObject() as RenderBox?;
