@@ -2942,6 +2942,7 @@ class _BottomBar extends StatelessWidget {
     ),
     child: SafeArea(top: false, child: Row(children: List.generate(5, (i) =>
       Expanded(child: InkWell(
+        key: ValueKey('bottom-nav-${labels[i].toLowerCase()}'),
         onTap: () => onTap(i),
         borderRadius: BorderRadius.circular(12),
         child: fw.Padding(
