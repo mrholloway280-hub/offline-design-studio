@@ -342,6 +342,7 @@ void main() {
     final zoomSlider = tester.widget<Slider>(find.byType(Slider).first);
     expect(zoomSlider.min, .1);
     expect(zoomSlider.max, 2.0);
+    expect(zoomSlider.divisions, 38);
     expect(zoomSlider.value, 1.25);
 
     zoomSlider.onChanged!(.1);
