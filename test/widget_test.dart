@@ -199,9 +199,14 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('Text').last);
+    await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('font'));
+    await tester.tap(find.text('Add text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Font Studio'));
+    await tester.tap(find.text('Font Studio'));
     await tester.pumpAndSettle();
 
     expect(find.text('FONT STUDIO'), findsOneWidget);
@@ -232,28 +237,12 @@ void main() {
     expect(find.byTooltip('Zoom canvas'), findsOneWidget);
     expect(find.byTooltip('Grid'), findsOneWidget);
     expect(find.byTooltip('Layers panel'), findsOneWidget);
-    expect(find.text('stickers'), findsOneWidget);
-    expect(find.text('import'), findsOneWidget);
-    expect(find.text('shapes'), findsOneWidget);
-    expect(find.text('bezier'), findsOneWidget);
-  });
-
-  testWidgets('Stickers opens a categorized sticker library', (tester) async {
-    tester.view.physicalSize = const Size(430, 932);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('stickers'));
-    await tester.pumpAndSettle();
-    expect(find.text('STICKER LIBRARY'), findsOneWidget);
-    expect(find.text('Popular'), findsOneWidget);
-    expect(find.text('Business'), findsOneWidget);
-    expect(find.text('Food'), findsOneWidget);
-    expect(find.text('Celebration'), findsOneWidget);
-    expect(find.text('Nature'), findsOneWidget);
-    expect(find.text('Love'), findsOneWidget);
-    expect(find.text('⭐'), findsOneWidget);
+    for (final label in ['Design', 'Text', 'Shapes', 'Image', 'Layers']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.text('stickers'), findsNothing);
+    expect(find.text('import'), findsNothing);
+    expect(find.text('bezier'), findsNothing);
   });
 
   testWidgets('Bezier tool opens the logo path editor and creates a canvas layer', (tester) async {
@@ -263,7 +252,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('bezier'));
+    await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Bezier Logo Studio'));
+    await tester.tap(find.text('Bezier Logo Studio'));
     await tester.pumpAndSettle();
 
     expect(find.text('BEZIER LOGO STUDIO'), findsOneWidget);
