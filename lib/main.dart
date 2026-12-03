@@ -180,6 +180,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   String projectTitle = 'Untitled design';
   int activeTab = 0;
   bool showContextToolbar = false;
+  String? inlineEditor;
   String? quickTool;
   int canvasWidth = 1080;
   int canvasHeight = 1080;
@@ -2130,6 +2131,66 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   Widget _buildContextToolbar() {
     final layer = selected;
+    Widget closeEditor() => IconButton(
+      tooltip: 'Close tool options',
+      onPressed: () => setState(() { inlineEditor = null; showContextToolbar = false; }),
+      icon: const Icon(Icons.close, color: Colors.white70, size: 18),
+    );
+
+    if (inlineEditor == 'text' && layer != null && layer.kind == LayerKind.text) {
+      return Container(
+        height: 66, color: const Color(0xFF20242D),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(children: [
+          const Icon(Icons.edit, color: studioBlue, size: 19),
+          const SizedBox(width: 8),
+          Expanded(child: TextField(
+            key: ValueKey('inline-text-${layer.id}'),
+            controller: TextEditingController(text: layer.text)
+              ..selection = TextSelection.collapsed(offset: layer.text.length),
+            onChanged: (value) {
+              _recordHistoryOnceForInlineEdit(layer.id);
+              _updateToolPanel(() => layer.text = value);
+            },
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+            decoration: const InputDecoration(
+              hintText: 'Type your text', isDense: true,
+              border: UnderlineInputBorder(),
+              hintStyle: TextStyle(color: Colors.white38),
+            ),
+          )),
+          closeEditor(),
+        ]),
+      );
+    }
+
+    if (inlineEditor == 'colour' && layer != null) {
+      return Container(
+        height: 66, color: const Color(0xFF20242D),
+        child: Row(children: [
+          Expanded(child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+            children: studioSwatches.map((colour) => GestureDetector(
+              onTap: () {
+                _recordHistory();
+                _updateToolPanel(() => layer.color = colour);
+              },
+              child: Container(
+                width: 31, height: 31, margin: const EdgeInsets.only(right: 12),
+                decoration: BoxDecoration(
+                  color: colour, shape: BoxShape.circle,
+                  border: Border.all(color: layer.color == colour ? studioBlue : Colors.white38,
+                    width: layer.color == colour ? 3 : 1),
+                ),
+              ),
+            )).toList(),
+          )),
+          closeEditor(),
+        ]),
+      );
+    }
+
     final actions = <Widget>[];
     void addTool(String label, IconData icon, VoidCallback onTap) {
       actions.add(_contextTool(label, icon, onTap));
@@ -2139,16 +2200,26 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         if (layer == null || layer.kind != LayerKind.text) {
           addTool('Add text', Icons.add, () => add(LayerKind.text));
         } else {
-          addTool('Edit text', Icons.edit, editText);
-          addTool('Size', Icons.format_size, editText);
+          addTool('Edit text', Icons.edit, () => setState(() => inlineEditor = 'text'));
+          addTool('Size +', Icons.add, () {
+            _recordHistory(); _updateToolPanel(() => layer.fontSize = (layer.fontSize + 2).clamp(12, 180));
+          });
+          addTool('Size −', Icons.remove, () {
+            _recordHistory(); _updateToolPanel(() => layer.fontSize = (layer.fontSize - 2).clamp(12, 180));
+          });
           addTool(layer.bold ? 'Bold on' : 'Bold', Icons.format_bold, () {
             _recordHistory(); _updateToolPanel(() => layer.bold = !layer.bold);
           });
           addTool(layer.italic ? 'Italic on' : 'Italic', Icons.format_italic, () {
             _recordHistory(); _updateToolPanel(() => layer.italic = !layer.italic);
           });
-          addTool('Colour', Icons.palette_outlined, () => _showQuickColours(layer));
-          addTool('Font', Icons.font_download_outlined, showFontLibrary);
+          addTool('Colour', Icons.palette_outlined, () => setState(() => inlineEditor = 'colour'));
+          addTool('Font', Icons.font_download_outlined, () {
+            final fonts = availableFonts;
+            final index = fonts.indexOf(layer.fontFamily);
+            _recordHistory();
+            _updateToolPanel(() => layer.fontFamily = fonts[(index + 1) % fonts.length]);
+          });
           addTool(layer.shadowEnabled ? 'Shadow on' : 'Shadow', Icons.blur_on, () {
             _recordHistory(); _updateToolPanel(() => layer.shadowEnabled = !layer.shadowEnabled);
           });
@@ -2170,7 +2241,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool(item.$1, item.$2, () => addShape(item.$1));
         }
         if (layer != null && layer.kind == LayerKind.shape) {
-          addTool('Colour', Icons.palette_outlined, () => _showQuickColours(layer));
+          addTool('Colour', Icons.palette_outlined, () => setState(() => inlineEditor = 'colour'));
           addTool('Outline', Icons.border_outer, () {
             _recordHistory(); _updateToolPanel(() => layer.shapeStrokeWidth = layer.shapeStrokeWidth > 0 ? 0 : 3);
           });
@@ -2186,6 +2257,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
           addTool('Rotate', Icons.rotate_right, () => transformSelected(rotationDelta: math.pi / 12));
           addTool('Flip', Icons.flip, () => _updateToolPanel(() => layer.flipHorizontal = !layer.flipHorizontal));
+          addTool('Brighten', Icons.brightness_high, () => _updateToolPanel(() => layer.brightness = (layer.brightness + .1).clamp(-1, 1)));
+          addTool('Dim', Icons.brightness_low, () => _updateToolPanel(() => layer.brightness = (layer.brightness - .1).clamp(-1, 1)));
         }
         break;
       case 4:
@@ -2193,7 +2266,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           setState(() => selectedIds..clear()..addAll(layers.map((item) => item.id)));
         });
         if (layer != null) {
-          addTool('Lock', layer.locked ? Icons.lock_open : Icons.lock, () => toggleLayerLock(layer.id));
+          addTool(layer.locked ? 'Unlock' : 'Lock', layer.locked ? Icons.lock_open : Icons.lock,
+            () => toggleLayerLock(layer.id));
           addTool('Forward', Icons.flip_to_front, () => changeLayerOrder(layer.id, -1));
           addTool('Backward', Icons.flip_to_back, () => changeLayerOrder(layer.id, 1));
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
@@ -2212,7 +2286,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             };
           }));
         }
-        addTool('Canvas size', Icons.aspect_ratio, () => showMoreTools());
+        addTool('Square', Icons.crop_square, () => _updateToolPanel(() { canvasWidth = 1080; canvasHeight = 1080; }));
+        addTool('Portrait', Icons.crop_portrait, () => _updateToolPanel(() { canvasWidth = 1080; canvasHeight = 1350; }));
+        addTool('Story', Icons.phone_android, () => _updateToolPanel(() { canvasWidth = 1080; canvasHeight = 1920; }));
         break;
     }
     return Container(
@@ -2223,32 +2299,16 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       ),
       child: Row(children: [
         Expanded(child: ListView(scrollDirection: Axis.horizontal, children: actions)),
-        IconButton(
-          tooltip: 'Close tool options',
-          onPressed: () => setState(() => showContextToolbar = false),
-          icon: const Icon(Icons.close, color: Colors.white70, size: 18),
-        ),
+        closeEditor(),
       ]),
     );
   }
 
-  void _showQuickColours(DesignLayer layer) {
-    showModalBottomSheet<void>(
-      context: context, backgroundColor: studioPanel,
-      builder: (sheetContext) => SafeArea(child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Wrap(spacing: 14, runSpacing: 14, children: studioSwatches.map((color) => InkWell(
-          onTap: () {
-            _recordHistory();
-            _updateToolPanel(() => layer.color = color);
-            Navigator.pop(sheetContext);
-          },
-          child: Container(width: 34, height: 34, decoration: BoxDecoration(
-            color: color, shape: BoxShape.circle, border: Border.all(color: Colors.white30),
-          )),
-        )).toList()),
-      )),
-    );
+  int? _inlineHistoryLayerId;
+  void _recordHistoryOnceForInlineEdit(int layerId) {
+    if (_inlineHistoryLayerId == layerId) return;
+    _recordHistory();
+    _inlineHistoryLayerId = layerId;
   }
 
   // Mobile editor intentionally uses only the top tool shelf and bottom navigation.
