@@ -1961,7 +1961,11 @@ class _StudioHomePageState extends State<StudioHomePage> {
           ])
         : Stack(fit: StackFit.expand, children: [
             _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
-            if (layersPanelOpen) _buildFloatingLayersPanel(),
+            if (layersPanelOpen) _buildFloatingLayersPanel() else Positioned(top: 10, right: 10, child: Material(
+              color: const Color(0xE61B1E25), borderRadius: BorderRadius.circular(11), elevation: 8,
+              child: InkWell(key: const ValueKey('floating-layers-toggle'), onTap: showLayers,
+                borderRadius: BorderRadius.circular(11), child: const Padding(padding: EdgeInsets.all(10),
+                  child: Icon(Icons.layers_outlined, color: studioBlue, size: 21)))),
           ])),
       if (!desktop) ...[
         _buildContextToolbar(),
@@ -2029,7 +2033,6 @@ class _TopToolbar extends StatelessWidget {
         icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF8066), size: 19),
       ),
       _toolButton(tooltip: 'Add object', icon: Icons.add_rounded, onPressed: onAdd),
-      _toolButton(tooltip: 'Layers panel', icon: Icons.layers_outlined, onPressed: onLayers),
       _toolButton(tooltip: 'Save project', icon: Icons.save_outlined, onPressed: onSave),
       const SizedBox(width: 3),
       SizedBox(height: 36, child: FilledButton.icon(
