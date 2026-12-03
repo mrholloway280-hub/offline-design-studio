@@ -125,7 +125,15 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     await tester.tap(find.text('Circle').last);
     await tester.pumpAndSettle();
     expect(find.text('Edit'), findsOneWidget);
-    expect(find.text('Delete'), findsOneWidget);
+    final deleteAction = find.text('Delete').last;
+    await tester.ensureVisible(deleteAction);
+    await tester.pumpAndSettle();
+    expect(deleteAction, findsOneWidget);
+    await tester.tap(deleteAction);
+    await tester.pumpAndSettle();
+    expect(find.text('Object deleted. Use Undo to restore it.'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
     expect(find.text('Fill colour'), findsOneWidget);
     await tester.tap(find.text('Edit').last);
     await tester.pumpAndSettle();
