@@ -329,6 +329,30 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.text('Download for offline use'), findsWidgets);
   });
 
+  testWidgets('PixelLab-style top toolbar and tool shelf show the expected controls', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+
+    expect(find.byTooltip('Add'), findsOneWidget);
+    expect(find.byTooltip('Save project'), findsOneWidget);
+    expect(find.byTooltip('Share / export'), findsOneWidget);
+    expect(find.byTooltip('More tools'), findsOneWidget);
+    expect(find.byTooltip('Undo'), findsOneWidget);
+    expect(find.byTooltip('Zoom canvas'), findsOneWidget);
+    expect(find.byTooltip('Grid'), findsOneWidget);
+    expect(find.byTooltip('Layers'), findsOneWidget);
+    expect(find.text('stickers'), findsOneWidget);
+    expect(find.text('import'), findsOneWidget);
+    expect(find.text('draw'), findsOneWidget);
+    expect(find.text('shapes'), findsOneWidget);
+    expect(find.text('bezier'), findsOneWidget);
+    expect(find.text('arrow'), findsOneWidget);
+  });
+
   testWidgets('top-right More tools menu exposes the complete tool hub', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
