@@ -168,6 +168,56 @@ Future<void> tapToolbarAction(WidgetTester tester, String label) async {
     expect(find.text('Delete'), findsWidgets);
   });
 
+  testWidgets('layers panel opens from the top-right toolbar control', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.byTooltip('Layers panel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('LAYERS  ·  1'), findsOneWidget);
+    expect(find.text('Headline'), findsOneWidget);
+    expect(find.byTooltip('Close layers panel'), findsOneWidget);
+  });
+
+  testWidgets('image canvas layers respond to direct drag gestures', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final imageLayer = DesignLayer(20, 'Imported image', LayerKind.image, x: .1, y: .1)
+      ..imageData = 'R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+    var movedBy = Offset.zero;
+    var dragStarted = false;
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: Center(child: SizedBox(
+        width: 320, height: 320,
+        child: Stack(clipBehavior: Clip.none, children: [
+          DesignCanvasLayer(
+            layer: imageLayer, selected: true, canvasSide: 280, canvasHeight: 280,
+            onTap: () {}, onDragSelect: () {}, onMoveStart: () => dragStarted = true,
+            onMoveEnd: () {}, onMove: (delta) => movedBy += delta,
+            onResize: (_) {}, onRotate: (_) {},
+          ),
+        ]),
+      ))),
+    ));
+    await tester.pumpAndSettle();
+
+    final image = find.byType(Image).first;
+    await tester.drag(image, const Offset(70, -45));
+    await tester.pumpAndSettle();
+
+    expect(dragStarted, isTrue);
+    expect(movedBy.dx, greaterThan(20));
+    expect(movedBy.dy, lessThan(-15));
+  });
+
   test('image adjustment properties survive project serialization', () {
     final layer = DesignLayer(7, 'Portrait', LayerKind.image)
       ..imageData = 'aGVsbG8='
