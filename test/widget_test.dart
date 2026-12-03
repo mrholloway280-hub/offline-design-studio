@@ -88,6 +88,42 @@ void main() {
     expect(find.text('Rotate +15°'), findsOneWidget);
   });
 
+
+  testWidgets('tapping a canvas text object opens its contextual PixelLab-style toolbar', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('YOUR DESIGN\\nSTARTS HERE'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('TEXT STUDIO'), findsOneWidget);
+    expect(find.text('Edit text'), findsOneWidget);
+    expect(find.text('Duplicate'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
+    expect(find.byTooltip('Lock selected object'), findsOneWidget);
+  });
+
+  testWidgets('shape builder refreshes into selected-shape editing controls', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('Shapes').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Circle').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('SHAPE BUILDER'), findsOneWidget);
+    expect(find.text('STROKE WIDTH'), findsNothing);
+    expect(find.text('OPACITY'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
+  });
+
   test('image adjustment properties survive project serialization', () {
     final layer = DesignLayer(7, 'Portrait', LayerKind.image)
       ..imageData = 'aGVsbG8='
