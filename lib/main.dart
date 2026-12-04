@@ -2935,7 +2935,7 @@ class _TopToolbar extends StatelessWidget {
             const SizedBox(width: 7),
             Text(label, style: TextStyle(color: destructive
               ? const Color(0xFFF0C4D0) : const Color(0xFFF4F1EA),
-              fontSize: 11, fontWeight: FontWeight.w650, letterSpacing: .1)),
+              fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .1)),
           ]),
         ),
       ),
