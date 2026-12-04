@@ -1,4 +1,6 @@
 import 'dart:convert';
+
+import 'package:archive/archive.dart';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -385,9 +387,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   Future<void> importFont() async {
     try {
+      // ZIP support lets mobile and web users import a complete fonts folder
+      // in one operation, including platforms without directory picking.
       final picked = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['ttf', 'otf'],
+        allowedExtensions: ['ttf', 'otf', 'zip'],
         allowMultiple: true,
         withData: true,
       );
@@ -395,16 +399,51 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       var imported = 0;
       var skipped = 0;
       var failed = 0;
-      for (final file in picked.files) {
-        final bytes = file.bytes;
-        if (bytes == null || bytes.isEmpty) { failed++; continue; }
-        final family = file.name
+
+      Future<void> importOne(String filename, Uint8List bytes) async {
+        if (bytes.isEmpty) { failed++; return; }
+        final leafName = filename.split(RegExp(r'[/\\]')).last;
+        final family = leafName
             .replaceFirst(RegExp(r'\.(ttf|otf)$', caseSensitive: false), '')
             .replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '')
             .trim();
-        if (family.isEmpty || installedFonts.containsKey(family)) { skipped++; continue; }
+        if (family.isEmpty || installedFonts.containsKey(family)) {
+          skipped++;
+          return;
+        }
         await _installFont(family, bytes, userImported: true);
-        if (installedFonts.containsKey(family)) { imported++; } else { failed++; }
+        if (installedFonts.containsKey(family)) {
+          imported++;
+        } else {
+          failed++;
+        }
+      }
+
+      for (final file in picked.files) {
+        final bytes = file.bytes;
+        if (bytes == null || bytes.isEmpty) { failed++; continue; }
+        if (file.name.toLowerCase().endsWith('.zip')) {
+          try {
+            final archive = ZipDecoder().decodeBytes(bytes);
+            for (final entry in archive.files) {
+              if (!entry.isFile ||
+                  !RegExp(r'\.(ttf|otf)$', caseSensitive: false)
+                      .hasMatch(entry.name)) {
+                continue;
+              }
+              final data = entry.readBytes();
+              if (data != null) {
+                await importOne(entry.name, Uint8List.fromList(data));
+              } else {
+                failed++;
+              }
+            }
+          } catch (_) {
+            failed++;
+          }
+        } else {
+          await importOne(file.name, bytes);
+        }
       }
       if (mounted) {
         toast('Font import complete: $imported added, $skipped skipped, $failed failed.');
@@ -511,7 +550,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     child: SizedBox(width: double.infinity, child: OutlinedButton.icon(
                       onPressed: importFont,
                       icon: const Icon(Icons.folder_open_rounded),
-                      label: const Text('Browse device and import fonts'),
+                      label: const Text('Import fonts or a ZIP folder'),
                     )),
                   ),
                   const Padding(
@@ -521,7 +560,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                         style: TextStyle(color: studioMuted, fontSize: 11))),
                   ),
                   Expanded(child: userImportedFonts.isEmpty
-                    ? const Center(child: Text('No personal fonts yet. Browse your device to import TTF or OTF files.',
+                    ? const Center(child: Text('No personal fonts yet. Import TTF/OTF files together, or choose a ZIP of your fonts folder.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: studioMuted)))
                     : ListView.builder(
