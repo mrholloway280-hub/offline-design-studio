@@ -39,6 +39,25 @@ void main() {
     expect(after.dy, lessThan(before.dy - 20));
   });
 
+  testWidgets('dragging follows the finger accurately at 125 percent canvas zoom', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpAndSettle();
+
+    final object = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final before = tester.getRect(object);
+    await tester.drag(object, const Offset(50, 0));
+    await tester.pumpAndSettle();
+    final after = tester.getRect(object);
+
+    expect(after.left - before.left, closeTo(50, 3),
+      reason: 'The object should track the finger without zoom-related drift.');
+  });
+
   testWidgets('keeps the full text layer inside the canvas on every edge', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
