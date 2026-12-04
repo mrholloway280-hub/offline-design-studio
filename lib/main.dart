@@ -29,7 +29,7 @@ const studioSurface = Color(0xFF1A2930);
 const studioBorder = Color(0xFF34464B);
 const studioDark = Color(0xFF111C24);
 const studioPanel = Color(0xFF26343A);
-const studioMuted = Color(0xFFD6B77A);
+const studioMuted = Color(0xFFAAB5B6);
 
 class DesignStudioApp extends StatelessWidget {
   const DesignStudioApp({super.key});
@@ -221,8 +221,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   @override
   void initState() {
     super.initState();
-    _restoreInstalledFonts();
-    _loadFontCatalog();
+    _initializeFonts();
+  }
+
+  Future<void> _initializeFonts() async {
+    await _loadFontCatalog();
+    await _restoreInstalledFonts();
   }
 
   List<String> get availableFonts => [
@@ -1284,10 +1288,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var saturation = HSVColor.fromColor(draft).saturation;
     var value = HSVColor.fromColor(draft).value;
     const palette = <Color>[
-      Color(0xFF111C24), Color(0xFFFFFFFF), Color(0xFFD5F36A),
-      Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5),
-      Color(0xFF6AA8FF), Color(0xFFFFC857), Color(0xFFEC4899),
-      Color(0xFF3478DF), Color(0xFF20A477), Color(0xFFE65353),
+      Color(0xFF111C24), Color(0xFF1E665B), Color(0xFFD6B77A),
+      Color(0xFFF4F1EA), Color(0xFF26343A), Color(0xFF7FA99C),
+      Color(0xFFBFA879), Color(0xFFFFFFFF), Color(0xFF000000),
+      Color(0xFF34464B), Color(0xFFAAB5B6), Color(0xFF4B7F75),
     ];
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
