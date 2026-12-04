@@ -218,11 +218,11 @@ void main() {
     await tester.tap(find.text('Font Studio'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Import font'), findsOneWidget);
-    expect(find.text('Get fonts'), findsOneWidget);
-    expect(find.text('Roboto'), findsOneWidget);
-    expect(find.text('Serif'), findsOneWidget);
-    expect(find.text('FONT STUDIO'), findsNothing);
+    expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
+    expect(find.text('App Fonts'), findsOneWidget);
+    expect(find.text('My Fonts'), findsOneWidget);
+    expect(find.text('Browse device and import fonts'), findsNothing);
+    expect(find.text('Roboto'), findsNothing);
   });
 
   testWidgets('PixelLab-style top toolbar and tool shelf show the expected controls', (tester) async {
@@ -378,18 +378,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Font Studio'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Get fonts'));
-    await tester.tap(find.text('Get fonts'));
-    await tester.pumpAndSettle();
-
     expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
-    expect(find.text('200 free Google Fonts · Install for offline use'), findsOneWidget);
+    expect(find.text('Choose a font first. Nothing is installed or applied just by tapping it.'), findsOneWidget);
     expect(find.text('App Fonts'), findsOneWidget);
     final myFontsTab = find.descendant(of: find.byType(TabBar), matching: find.text('My Fonts'));
     expect(myFontsTab, findsOneWidget);
     await tester.tap(myFontsTab);
     await tester.pumpAndSettle();
-    expect(find.text('Import fonts from device'), findsOneWidget);
+    expect(find.text('Browse device and import fonts'), findsOneWidget);
+    expect(find.text('No personal fonts yet. Browse your device to import TTF or OTF files.'), findsOneWidget);
   });
 
   testWidgets('premium jade and champagne theme renders on phone, tablet and desktop layouts', (tester) async {
