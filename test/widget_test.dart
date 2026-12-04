@@ -46,15 +46,20 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('Shapes').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rectangle'));
     await tester.pumpAndSettle();
 
-    final object = find.text('YOUR DESIGN\nSTARTS HERE');
+    // Use a compact shape with clear space around it so canvas-edge clamping
+    // does not distort the movement measurement.
+    final object = find.byKey(const ValueKey('canvas-layer-2'));
     final before = tester.getRect(object);
-    await tester.drag(object, const Offset(50, 0));
+    await tester.drag(object, const Offset(-50, 0));
     await tester.pumpAndSettle();
     final after = tester.getRect(object);
 
-    expect(after.left - before.left, closeTo(50, 3),
+    expect(after.left - before.left, closeTo(-50, 3),
       reason: 'The object should track the finger without zoom-related drift.');
   });
 
