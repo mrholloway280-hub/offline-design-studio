@@ -19,3 +19,19 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto.ttf
+    - family: Open Sans
+      fonts:
+        - asset: assets/fonts/OpenSans.ttf
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat.ttf
+    - family: Playfair Display
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay.ttf
+    - family: Oswald
+      fonts:
+        - asset: assets/fonts/Oswald.ttf

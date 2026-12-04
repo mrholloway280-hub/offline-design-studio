@@ -310,7 +310,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Font Studio exposes local import and downloadable font library', (tester) async {
+  testWidgets('Font Studio exposes bundled offline fonts and local import', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -326,7 +326,11 @@ void main() {
     expect(find.text('App Fonts'), findsOneWidget);
     expect(find.text('My Fonts'), findsOneWidget);
     expect(find.text('Browse device and import fonts'), findsNothing);
-    expect(find.text('Roboto'), findsNothing);
+    expect(find.text('Roboto'), findsOneWidget);
+    expect(find.text('Open Sans'), findsOneWidget);
+    expect(find.text('Montserrat'), findsOneWidget);
+    expect(find.text('Playfair Display'), findsOneWidget);
+    expect(find.text('Oswald'), findsOneWidget);
   });
 
   testWidgets('PixelLab-style top toolbar and tool shelf show the expected controls', (tester) async {
@@ -471,7 +475,7 @@ void main() {
     await tester.tap(find.text('Font Studio'));
     await tester.pumpAndSettle();
     expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
-    expect(find.text('Choose a font first. Nothing is installed or applied just by tapping it.'), findsOneWidget);
+    expect(find.text('These fonts are included in VELTRIX STUDIO and ready to use offline.'), findsOneWidget);
     expect(find.text('App Fonts'), findsOneWidget);
     final myFontsTab = find.descendant(of: find.byType(TabBar), matching: find.text('My Fonts'));
     expect(myFontsTab, findsOneWidget);

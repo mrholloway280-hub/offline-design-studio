@@ -267,9 +267,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     });
   }
 
-  Future<void> _initializeFonts() async {
-    await _loadFontCatalog();
-    await _restoreInstalledFonts();
+  void _initializeFonts() {
+    _loadFontCatalog();
+    _restoreInstalledFonts();
   }
 
   List<String> get availableFonts => [
