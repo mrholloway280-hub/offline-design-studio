@@ -15,21 +15,27 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Color(0xFF111C24),
+    statusBarColor: Color(0xFF151A27),
     statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFF111C24),
+    systemNavigationBarColor: Color(0xFF151A27),
     systemNavigationBarIconBrightness: Brightness.light,
   ));
   runApp(const DesignStudioApp());
 }
 
-const studioBlue = Color(0xFF1E665B); // Deep jade
-const studioAccent = Color(0xFFD6B77A); // Champagne gold
-const studioSurface = Color(0xFF1A2930);
-const studioBorder = Color(0xFF34464B);
-const studioDark = Color(0xFF111C24);
-const studioPanel = Color(0xFF26343A);
-const studioMuted = Color(0xFFAAB5B6);
+const studioBlue = Color(0xFFA77E9C); // Deep jade
+const studioAccent = Color(0xFFC9CBAA); // Champagne gold
+const studioSurface = Color(0xFF242638);
+const studioBorder = Color(0xFF39384D);
+const studioDark = Color(0xFF151A27);
+const studioPanel = Color(0xFF29283D);
+const studioMuted = Color(0xFFB9B5C6);
+const studioGradient = LinearGradient(
+  begin: Alignment.centerLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFF151A27), Color(0xFF514D69), Color(0xFFA77E9C), Color(0xFFC9CBAA)],
+  stops: [0, .32, .66, 1],
+);
 
 const _fallbackAppFontFamilies = <String>[
   "ABeeZee",
@@ -277,14 +283,14 @@ class DesignLayer {
   TextAlign textAlign = TextAlign.center;
   double opacity = 1;
   double outlineWidth = 0;
-  Color outlineColor = const Color(0xFF111C24);
+  Color outlineColor = const Color(0xFF151A27);
   bool shadowEnabled = false;
   double shadowBlur = 6;
   bool gradientEnabled = false;
   Color gradientStart = const Color(0xFFFFB347);
   Color gradientEnd = const Color(0xFFFF4D8D);
   bool backgroundEnabled = false;
-  Color textBackgroundColor = const Color(0xFF34464B);
+  Color textBackgroundColor = const Color(0xFF39384D);
   double backgroundPadding = 8;
   double backgroundRadius = 8;
   bool uppercase = false;
@@ -296,7 +302,7 @@ class DesignLayer {
   bool bezierClosed = false;
   double bezierStrokeWidth = 5;
   double shapeStrokeWidth = 0;
-  Color shapeStrokeColor = const Color(0xFF111C24);
+  Color shapeStrokeColor = const Color(0xFF151A27);
   String imageFilter = 'Original';
   double brightness = 0;
   double contrast = 0;
@@ -347,7 +353,7 @@ class DesignLayer {
      ..bezierClosed = json['bezierClosed'] as bool? ?? false
      ..bezierStrokeWidth = (json['bezierStrokeWidth'] as num?)?.toDouble() ?? 5
      ..shapeStrokeWidth = (json['shapeStrokeWidth'] as num?)?.toDouble() ?? 0
-     ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF111C24)
+     ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF151A27)
      ..imageFilter = json['imageFilter'] as String? ?? 'Original'
      ..brightness = (json['brightness'] as num?)?.toDouble() ?? 0
      ..contrast = (json['contrast'] as num?)?.toDouble() ?? 0
@@ -363,7 +369,7 @@ class DesignLayer {
      ..textAlign = TextAlign.values.firstWhere((value) => value.name == (json['textAlign'] as String? ?? 'center'), orElse: () => TextAlign.center)
      ..opacity = (json['opacity'] as num?)?.toDouble() ?? 1
      ..outlineWidth = (json['outlineWidth'] as num?)?.toDouble() ?? 0
-     ..outlineColor = Color((json['outlineColor'] as num?)?.toInt() ?? 0xFF111C24)
+     ..outlineColor = Color((json['outlineColor'] as num?)?.toInt() ?? 0xFF151A27)
      ..shadowEnabled = json['shadowEnabled'] as bool? ?? false
      ..shadowBlur = (json['shadowBlur'] as num?)?.toDouble() ?? 6
      ..gradientEnabled = json['gradientEnabled'] as bool? ?? false
@@ -412,7 +418,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   final Map<String, String> installedFonts = {};
   final Set<String> userImportedFonts = {};
   final Map<String, String> appFontCatalog = {};
-  final List<Color> studioSwatches = const [Color(0xFF111C24), Color(0xFF1E665B), Color(0xFFD6B77A), Color(0xFFF4F1EA), Color(0xFF26343A), Color(0xFF7FA99C), Color(0xFFBFA879), Color(0xFFFFFFFF)];
+  final List<Color> studioSwatches = const [Color(0xFF151A27), Color(0xFFA77E9C), Color(0xFFC9CBAA), Color(0xFFF4F1EA), Color(0xFF29283D), Color(0xFF8F829F), Color(0xFFB8B99C), Color(0xFFFFFFFF)];
   bool grid = false;
   bool layersPanelOpen = false;
   double? verticalGuideX;
@@ -1094,7 +1100,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       if (!mounted) return;
       showModalBottomSheet<void>(
         context: context, isScrollControlled: true,
-        backgroundColor: const Color(0xFF26343A),
+        backgroundColor: const Color(0xFF29283D),
         builder: (sheetContext) => SafeArea(child: SizedBox(
           height: MediaQuery.of(sheetContext).size.height * .65,
           child: Column(children: [
@@ -1376,7 +1382,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: const Color(0xFF26343A),
+      backgroundColor: const Color(0xFF29283D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -1459,7 +1465,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var draftStrokeWidth = existing.shapeStrokeWidth.clamp(0.0, 20.0).toDouble();
     var draftOpacity = existing.opacity.clamp(0.0, 1.0).toDouble();
     const palette = <Color>[
-      Color(0xFFD5F36A), Color(0xFFF4F1E8), Color(0xFF111C24),
+      Color(0xFFD5F36A), Color(0xFFF4F1E8), Color(0xFF151A27),
       Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5),
       Color(0xFF6AA8FF), Color(0xFFFFC857), Color(0xFFFFFFFF),
     ];
@@ -1467,7 +1473,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: const Color(0xFF26343A),
+      backgroundColor: const Color(0xFF29283D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -1576,14 +1582,14 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var saturation = HSVColor.fromColor(draft).saturation;
     var value = HSVColor.fromColor(draft).value;
     const palette = <Color>[
-      Color(0xFF111C24), Color(0xFF1E665B), Color(0xFFD6B77A),
-      Color(0xFFF4F1EA), Color(0xFF26343A), Color(0xFF7FA99C),
-      Color(0xFFBFA879), Color(0xFFFFFFFF), Color(0xFF000000),
-      Color(0xFF34464B), Color(0xFFAAB5B6), Color(0xFF4B7F75),
+      Color(0xFF151A27), Color(0xFFA77E9C), Color(0xFFC9CBAA),
+      Color(0xFFF4F1EA), Color(0xFF29283D), Color(0xFF8F829F),
+      Color(0xFFB8B99C), Color(0xFFFFFFFF), Color(0xFF000000),
+      Color(0xFF39384D), Color(0xFFB9B5C6), Color(0xFF81718E),
     ];
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF26343A),
+      backgroundColor: const Color(0xFF29283D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -1661,7 +1667,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var italic = layer.italic;
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF26343A),
+      backgroundColor: const Color(0xFF29283D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -1732,7 +1738,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var rotation = layer.rotation.clamp(-math.pi, math.pi).toDouble();
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF26343A),
+      backgroundColor: const Color(0xFF29283D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -1852,7 +1858,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   void showOptions(String title, List<String> options) {
-    showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF26343A),
+    showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF29283D),
       builder: (sheetContext) => SafeArea(child: SizedBox(height: 250, child: Column(children: [
         _SheetTitle(title),
         Expanded(child: ListView(scrollDirection: Axis.horizontal, children: options.map((option) =>
@@ -1969,7 +1975,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 onChanged: (value) => _updateToolPanel(() => layer.text = value),
                 style: const TextStyle(fontSize: 13, color: Colors.white),
                 decoration: InputDecoration(
-                  hintText: 'Type your text', isDense: true, filled: true, fillColor: const Color(0xFF1A2930),
+                  hintText: 'Type your text', isDense: true, filled: true, fillColor: const Color(0xFF242638),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                 ),
@@ -2047,7 +2053,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 Expanded(child: DropdownButtonFormField<String>(
                   value: availableFonts.contains(layer.fontFamily) ? layer.fontFamily : 'Roboto',
                   dropdownColor: studioPanel, style: const TextStyle(fontSize: 12, color: Colors.white),
-                  decoration: InputDecoration(isDense: true, filled: true, fillColor: const Color(0xFF1A2930),
+                  decoration: InputDecoration(isDense: true, filled: true, fillColor: const Color(0xFF242638),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide.none)),
                   items: availableFonts.map((family) => DropdownMenuItem(
@@ -2167,7 +2173,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     onLongPress: () => toggleLayerSelection(item.id),
                     child: Container(
                       width: 112, margin: const EdgeInsets.only(right: 8), padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(color: selectedIds.contains(item.id) ? const Color(0xFF39402D) : const Color(0xFF1A2930),
+                      decoration: BoxDecoration(color: selectedIds.contains(item.id) ? const Color(0xFF383347) : const Color(0xFF242638),
                         borderRadius: BorderRadius.circular(10), border: Border.all(color: selectedIds.contains(item.id) ? studioBlue : Colors.white10)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Icon(item.kind == LayerKind.text ? Icons.title : item.kind == LayerKind.shape ? Icons.category_outlined : Icons.image_outlined,
@@ -2355,7 +2361,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         ));
       return Container(
         height: 82,
-        color: const Color(0xFF26343A),
+        color: const Color(0xFF29283D),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         child: Row(children: [
           Expanded(child: SingleChildScrollView(
@@ -2368,7 +2374,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   orElse: () => const MapEntry('Custom', Size(1080, 1080)),
                 ).key,
                 isExpanded: true,
-                dropdownColor: const Color(0xFF26343A),
+                dropdownColor: const Color(0xFF29283D),
                 style: const TextStyle(color: Colors.white, fontSize: 11),
                 decoration: const InputDecoration(labelText: 'Canvas preset',
                   labelStyle: TextStyle(color: Colors.white60, fontSize: 10),
@@ -2449,7 +2455,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
     if (inlineEditor == 'text' && layer != null && layer.kind == LayerKind.text) {
       return Container(
-        height: 66, color: const Color(0xFF26343A),
+        height: 66, color: const Color(0xFF29283D),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(children: [
           const Icon(Icons.edit, color: studioAccent, size: 19),
@@ -2709,8 +2715,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return Container(
       height: 66,
       decoration: const BoxDecoration(
-        color: Color(0xFF26343A),
-        border: Border(top: BorderSide(color: Color(0xFF34464B)), bottom: BorderSide(color: Color(0xFF343A46))),
+        color: Color(0xFF29283D),
+        border: Border(top: BorderSide(color: Color(0xFF39384D)), bottom: BorderSide(color: Color(0xFF343A46))),
       ),
       child: Row(children: [
         Expanded(child: SingleChildScrollView(
@@ -2790,7 +2796,7 @@ class _TopToolbar extends StatelessWidget {
     height: 104,
     decoration: const BoxDecoration(
       color: studioPanel,
-      border: Border(bottom: BorderSide(color: Color(0xFF34464B), width: 1)),
+      border: Border(bottom: BorderSide(color: Color(0xFF39384D), width: 1)),
     ),
     child: Column(children: [
       Expanded(child: Row(
@@ -2812,8 +2818,8 @@ class _TopToolbar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(width: 26, height: 26,
-                decoration: BoxDecoration(color: studioBlue, borderRadius: BorderRadius.circular(7)),
-                child: const Icon(Icons.auto_awesome, color: Color(0xFF111318), size: 16)),
+                decoration: BoxDecoration(gradient: studioGradient, borderRadius: BorderRadius.circular(7)),
+                child: const Icon(Icons.auto_awesome, color: Color(0xFF151A27), size: 16)),
               const SizedBox(width: 6),
               const Text('VELTRIX', style: TextStyle(color: Colors.white, fontSize: 10,
                 fontWeight: FontWeight.w900, letterSpacing: 1.1)),
@@ -2829,7 +2835,7 @@ class _TopToolbar extends StatelessWidget {
               value: zoom.clamp(.1, 1.25).toDouble(),
               onChanged: zoomLocked ? null : onZoomChanged,
               activeColor: studioBlue,
-              inactiveColor: const Color(0xFF34464B),
+              inactiveColor: const Color(0xFF39384D),
             ),
           )),
           IconButton(
@@ -2882,7 +2888,7 @@ class _CanvasArea extends StatelessWidget {
     final side = math.min(availableWidth, availableHeight * aspect).toDouble();
     final canvasHeightOnScreen = side / aspect;
     final visible = layers.where((item) => item.visible).toList();
-    return Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1A2930), Color(0xFF111318)])), child: Stack(children: [
+    return Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF242638), Color(0xFF151A27)])), child: Stack(children: [
       Center(child: Transform.scale(scale: zoom, child: RepaintBoundary(key: repaintKey, child: Container(
         width: side, height: canvasHeightOnScreen, clipBehavior: Clip.hardEdge,
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
@@ -3002,7 +3008,7 @@ class _SnapGuidePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF39D9C4)
+      ..color = const Color(0xFFC9CBAA)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
     if (vertical != null) {
@@ -3038,7 +3044,7 @@ class _TransformHandle extends StatelessWidget {
 }
 
 List<Color> _colors(String name) {
-  if (name == 'Default') return const [Color(0xFF416B60), Color(0xFFB2B77C)];
+  if (name == 'Default') return const [Color(0xFF514D69), Color(0xFFA77E9C), Color(0xFFC9CBAA)];
   if (name.toLowerCase().contains('thin') || name == 'Minimal') return const [Color(0xFF59616F), Color(0xFF242A35)];
   if (name == 'Bold') return const [Color(0xFFB45C48), Color(0xFF542D3A)];
   if (name == 'Neon') return const [Color(0xFF3B356B), Color(0xFF1A2035)];
@@ -3059,8 +3065,8 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 68,
     decoration: const BoxDecoration(
-      color: Color(0xFF1A2930),
-      border: Border(top: BorderSide(color: Color(0xFF34464B), width: 1)),
+      color: Color(0xFF242638),
+      border: Border(top: BorderSide(color: Color(0xFF39384D), width: 1)),
     ),
     child: SafeArea(top: false, child: Row(children: List.generate(5, (i) =>
       Expanded(child: InkWell(
@@ -3096,7 +3102,7 @@ class _DesktopTools extends StatelessWidget {
   const _DesktopTools({required this.onText, required this.onShape, required this.onImage});
   final VoidCallback onText, onShape, onImage;
   @override
-  Widget build(BuildContext context) => Container(color: const Color(0xFF26343A), child: Column(children: [
+  Widget build(BuildContext context) => Container(color: const Color(0xFF29283D), child: Column(children: [
     IconButton(tooltip: 'Text tools', onPressed: onText, icon: const Icon(Icons.title)),
     IconButton(tooltip: 'Shape tools', onPressed: onShape, icon: const Icon(Icons.crop_square)),
     IconButton(tooltip: 'Image tools', onPressed: onImage, icon: const Icon(Icons.image_outlined)),
@@ -3110,7 +3116,7 @@ class _DesktopLayers extends StatelessWidget {
   final ValueChanged<int> onSelect;
   @override
   Widget build(BuildContext context) => Material(
-    color: const Color(0xFF26343A),
+    color: const Color(0xFF29283D),
     child: Column(children: [
       const ListTile(title: Text('LAYERS')),
       Expanded(child: ListView(children: layers.map((item) => ListTile(
