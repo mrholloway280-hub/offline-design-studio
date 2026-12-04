@@ -959,22 +959,111 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     final index = layers.indexWhere((layer) => layer.id == id);
     if (index < 0 || layers[index].locked || side <= 0) return;
 
-    // Direct finger movement: do not pull objects toward alignment guides while
-    // the user is dragging. This keeps the object under the finger naturally.
-
+    // Keep the complete visible object inside the artboard, not just its
+    // top-left anchor. Text layers use a centred anchor; other layers use
+    // their top-left anchor. Rotation and scale are included in the bounds.
     final movingIds = groupedIds.contains(id)
         ? groupedIds.toSet()
         : (selectedIds.contains(id) && selectedIds.length > 1
             ? selectedIds.toSet()
             : <int>{id});
-    final dx = delta.dx / side;
-    final dy = delta.dy / side;
+    final movingLayers = layers
+        .where((layer) => movingIds.contains(layer.id) && !layer.locked)
+        .toList();
+    if (movingLayers.isEmpty) return;
+
+    final canvasHeightOnScreen =
+        side * canvasHeight.toDouble() / canvasWidth.toDouble();
+    final direction = Directionality.of(context);
+    var minDx = double.negativeInfinity;
+    var maxDx = double.infinity;
+    var minDy = double.negativeInfinity;
+    var maxDy = double.infinity;
+
+    for (final item in movingLayers) {
+      Size contentSize;
+      final isText = item.kind == LayerKind.text;
+      if (isText) {
+        final displayText =
+            item.uppercase ? item.text.toUpperCase() : item.text;
+        final textPadding =
+            10.0 + (item.backgroundEnabled ? item.backgroundPadding * 2 : 0);
+        final painter = TextPainter(
+          text: TextSpan(
+            text: displayText,
+            style: TextStyle(
+              fontSize: item.fontSize,
+              height: 1,
+              fontWeight: item.bold ? FontWeight.w800 : FontWeight.w400,
+              fontStyle: item.italic ? FontStyle.italic : FontStyle.normal,
+              fontFamily: item.fontFamily,
+              letterSpacing: item.letterSpacing,
+            ),
+          ),
+          textAlign: item.textAlign,
+          textDirection: direction,
+        )..layout(maxWidth: math.max(1.0, side - textPadding));
+        contentSize = Size(
+          painter.width + textPadding,
+          painter.height + textPadding,
+        );
+      } else if (item.kind == LayerKind.shape) {
+        contentSize = const Size(112, 112);
+      } else if (item.kind == LayerKind.bezier) {
+        contentSize = const Size(180, 180);
+      } else {
+        contentSize = item.imageData == null
+            ? const Size(120, 90)
+            : const Size(160, 160);
+      }
+
+      final scaledWidth = contentSize.width * item.scale;
+      final scaledHeight = contentSize.height * item.scale;
+      final cosine = math.cos(item.rotation).abs();
+      final sine = math.sin(item.rotation).abs();
+      final rotatedWidth = cosine * scaledWidth + sine * scaledHeight;
+      final rotatedHeight = sine * scaledWidth + cosine * scaledHeight;
+
+      final leftLimit = isText
+          ? rotatedWidth / (2 * side)
+          : math.max(0.0, (rotatedWidth - scaledWidth) / (2 * side));
+      final rightLimit = isText
+          ? 1 - rotatedWidth / (2 * side)
+          : 1 - (rotatedWidth + scaledWidth) / (2 * side);
+      final topLimit = isText
+          ? rotatedHeight / (2 * canvasHeightOnScreen)
+          : math.max(
+              0.0, (rotatedHeight - scaledHeight) / (2 * canvasHeightOnScreen));
+      final bottomLimit = isText
+          ? 1 - rotatedHeight / (2 * canvasHeightOnScreen)
+          : 1 -
+              (rotatedHeight + scaledHeight) / (2 * canvasHeightOnScreen);
+
+      // If an object is larger than the artboard, keep its anchor centred
+      // rather than allowing repeated drags to push it farther off-canvas.
+      final safeLeft = leftLimit <= rightLimit ? leftLimit : .5;
+      final safeRight = leftLimit <= rightLimit ? rightLimit : .5;
+      final safeTop = topLimit <= bottomLimit ? topLimit : .5;
+      final safeBottom = topLimit <= bottomLimit ? bottomLimit : .5;
+      minDx = math.max(minDx, safeLeft - item.x);
+      maxDx = math.min(maxDx, safeRight - item.x);
+      minDy = math.max(minDy, safeTop - item.y);
+      maxDy = math.min(maxDy, safeBottom - item.y);
+    }
+
+    final requestedDx = delta.dx / side;
+    final requestedDy = delta.dy / side;
+    final boundedDx = minDx <= maxDx
+        ? requestedDx.clamp(minDx, maxDx).toDouble()
+        : 0.0;
+    final boundedDy = minDy <= maxDy
+        ? requestedDy.clamp(minDy, maxDy).toDouble()
+        : 0.0;
+
     setState(() {
-      for (final item in layers) {
-        if (movingIds.contains(item.id) && !item.locked) {
-          item.x = (item.x + dx).clamp(0.0, .96);
-          item.y = (item.y + dy).clamp(0.0, .96);
-        }
+      for (final item in movingLayers) {
+        item.x += boundedDx;
+        item.y += boundedDy;
       }
       verticalGuideX = null;
       horizontalGuideY = null;
