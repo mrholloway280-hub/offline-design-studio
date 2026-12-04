@@ -39,7 +39,7 @@ void main() {
     expect(after.dy, lessThan(before.dy - 20));
   });
 
-  testWidgets('dragging follows the finger accurately at 125 percent canvas zoom', (tester) async {
+  testWidgets('dragging follows the finger accurately at the 100 percent canvas baseline', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -342,7 +342,7 @@ void main() {
     expect(find.byTooltip('Share / export'), findsOneWidget);
     expect(find.byTooltip('More tools'), findsOneWidget);
     expect(find.byTooltip('Undo'), findsOneWidget);
-    expect(find.byTooltip('Zoom canvas'), findsOneWidget);
+    expect(find.byTooltip('Drag or pinch canvas to zoom'), findsOneWidget);
     expect(find.byTooltip('Grid'), findsOneWidget);
     expect(find.byTooltip('Layers panel'), findsOneWidget);
     for (final label in ['Design', 'Text', 'Shapes', 'Image', 'Layers']) {
@@ -434,7 +434,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Canvas resized to 1280 × 720 px.'), findsOneWidget);
   });
-  testWidgets('canvas zoom defaults to 125 percent, can be locked, and supports 10 to 125 percent', (tester) async {
+  testWidgets('canvas zoom starts at 100 percent and provides drag, pinch and reset controls', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -442,31 +442,19 @@ void main() {
 
     await tester.pumpWidget(const DesignStudioApp());
 
-    expect(find.byTooltip('Zoom canvas'), findsOneWidget);
-    expect(find.text('125%'), findsOneWidget);
-    expect(find.text('1080 × 1080 px'), findsNothing);
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.byTooltip('Drag or pinch canvas to zoom'), findsOneWidget);
+    expect(find.byTooltip('Return canvas to 100%'), findsOneWidget);
 
-    final zoomSlider = tester.widget<Slider>(find.byType(Slider).first);
-    expect(zoomSlider.min, .1);
-    expect(zoomSlider.max, 1.25);
-    expect(zoomSlider.divisions, 23);
-    expect(zoomSlider.value, 1.25);
-
-    zoomSlider.onChanged!(.1);
-    await tester.pump();
-    expect(tester.widget<Slider>(find.byType(Slider).first).value, .1);
-    expect(find.byTooltip('Zoom canvas'), findsOneWidget);
-
-    tester.widget<Slider>(find.byType(Slider).first).onChanged!(1.25);
-    await tester.pump();
-    expect(tester.widget<Slider>(find.byType(Slider).first).value, 1.25);
-    await tester.tap(find.byTooltip('Lock zoom'));
+    await tester.tap(find.byTooltip('Drag or pinch canvas to zoom'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Unlock zoom'), findsOneWidget);
-    expect(tester.widget<Slider>(find.byType(Slider).first).onChanged, isNull);
-    await tester.tap(find.byTooltip('Unlock zoom'));
+    expect(find.text('Zooming'), findsOneWidget);
+    expect(find.byTooltip('Exit canvas zoom mode'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Return canvas to 100%'));
     await tester.pumpAndSettle();
-    expect(tester.widget<Slider>(find.byType(Slider).first).onChanged, isNotNull);
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.byTooltip('Drag or pinch canvas to zoom'), findsOneWidget);
   });
 
 
