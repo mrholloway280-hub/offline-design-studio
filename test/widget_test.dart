@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:veltrix_studio/main.dart';
@@ -363,6 +364,60 @@ void main() {
     await tester.tap(find.byTooltip('Unlock zoom'));
     await tester.pumpAndSettle();
     expect(tester.widget<Slider>(find.byType(Slider).first).onChanged, isNotNull);
+  });
+
+
+  test('the bundled font catalogue contains 200 distinct free font families', () async {
+    final catalog = jsonDecode(await rootBundle.loadString('assets/fonts/font_catalog.json')) as List<dynamic>;
+    final families = catalog.map((entry) => (entry as Map<String, dynamic>)['family']).toSet();
+    expect(catalog, hasLength(200));
+    expect(families, hasLength(200));
+    expect(catalog.every((entry) =>
+      (entry as Map<String, dynamic>)['license'] == 'SIL Open Font License'), isTrue);
+  });
+
+  testWidgets('Font Studio separates App Fonts from My Fonts', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Font Studio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Get fonts'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
+    expect(find.text('App Fonts'), findsOneWidget);
+    expect(find.text('My Fonts'), findsOneWidget);
+    await tester.tap(find.text('My Fonts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Import fonts from device'), findsOneWidget);
+  });
+
+  testWidgets('premium jade and champagne theme renders on phone, tablet and desktop layouts', (tester) async {
+    final sizes = [
+      const Size(360, 800),
+      const Size(768, 1024),
+      const Size(1365, 900),
+    ];
+    for (final size in sizes) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(const DesignStudioApp());
+      await tester.pumpAndSettle();
+      expect(find.byType(DesignStudioApp), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'Layout failed at $size');
+      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.theme!.colorScheme.primary, const Color(0xFF1E665B));
+      expect(app.theme!.colorScheme.secondary, const Color(0xFFD6B77A));
+    }
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
   });
 
 }
