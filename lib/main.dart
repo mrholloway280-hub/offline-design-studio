@@ -434,8 +434,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   bool layersPanelOpen = false;
   double? verticalGuideX;
   double? horizontalGuideY;
-  double zoom = 1.25;
-  bool zoomLocked = false;
+  double zoom = 1.0;
+  bool zoomMode = false;
+  final TransformationController canvasTransformController = TransformationController();
   String preset = 'Default';
   String? canvasBackgroundImageData;
   List<Color> canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)];
@@ -444,6 +445,15 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   void initState() {
     super.initState();
     _initializeFonts();
+    canvasTransformController.addListener(_handleCanvasTransform);
+  }
+  void _handleCanvasTransform() {
+    final value = canvasTransformController.value.getMaxScaleOnAxis().clamp(1.0, 5.0).toDouble();
+    if (mounted && (value - zoom).abs() > .005) setState(() => zoom = value);
+  }
+  void resetCanvasZoom() {
+    canvasTransformController.value = Matrix4.identity();
+    if (mounted) setState(() => zoom = 1.0);
   }
 
   Future<void> _initializeFonts() async {
@@ -487,6 +497,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   void dispose() {
     canvasWidthController.dispose();
     canvasHeightController.dispose();
+    canvasTransformController.removeListener(_handleCanvasTransform);
+    canvasTransformController.dispose();
     super.dispose();
   }
 
@@ -3090,24 +3102,24 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         onUndo: undo,
         onDelete: selected == null ? null : () => deleteLayer(selectedId),
         zoom: zoom,
-        zoomLocked: zoomLocked,
-        onZoomLockToggle: () => setState(() => zoomLocked = !zoomLocked),
-        onZoomChanged: (value) => setState(() => zoom = value.clamp(.1, 1.25).toDouble()),
+        zoomMode: zoomMode,
+        onZoomModeToggle: () => setState(() => zoomMode = !zoomMode),
+        onZoomReset: resetCanvasZoom,
         onGrid: () => setState(() => grid = !grid),
         onLayers: showLayers,
       ),
-      if (!desktop && showContextToolbar) _buildContextToolbar(),
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: openTextTool, onShape: openShapeTool, onImage: openImageTool)),
-            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, transformController: canvasTransformController, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
         : Stack(fit: StackFit.expand, children: [
             _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
-            if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
+      if (!desktop && showContextToolbar) _buildContextToolbar(),
+      if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
   });
 }
@@ -3115,13 +3127,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 class _TopToolbar extends StatelessWidget {
   const _TopToolbar({required this.onAdd, required this.onSave, required this.onShare,
     required this.onText, required this.onFonts, required this.onMore, required this.onUndo, required this.onDelete,
-    required this.zoom, required this.zoomLocked, required this.onZoomLockToggle, required this.onZoomChanged, required this.onGrid, required this.onLayers});
+    required this.zoom, required this.zoomMode, required this.onZoomModeToggle, required this.onZoomReset, required this.onGrid, required this.onLayers});
   final VoidCallback onAdd, onSave, onShare, onText, onFonts, onMore, onUndo, onGrid, onLayers;
   final VoidCallback? onDelete;
   final double zoom;
-  final bool zoomLocked;
-  final VoidCallback onZoomLockToggle;
-  final ValueChanged<double> onZoomChanged;
+  final bool zoomMode;
+  final VoidCallback onZoomModeToggle;
+  final VoidCallback onZoomReset;
 
   Widget _headerAction(String tooltip, String label, IconData icon, VoidCallback action,
       {bool iconOnly = false}) =>
@@ -3231,38 +3243,16 @@ class _TopToolbar extends StatelessWidget {
         ]),
       )),
       Expanded(child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(children: [
-          const Text('ZOOM', style: TextStyle(color: Color(0xFFB9B5C6),
-            fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
-          const SizedBox(width: 10),
-          Expanded(child: Tooltip(
-            message: 'Zoom canvas',
-            child: Slider(
-              min: .1,
-              max: 1.25,
-              divisions: 23,
-              value: zoom.clamp(.1, 1.25).toDouble(),
-              onChanged: zoomLocked ? null : onZoomChanged,
-              activeColor: const Color(0xFFA77E9C),
-              inactiveColor: const Color(0xFF39384D),
-            ),
-          )),
-          SizedBox(width: 38, child: Text(
-            '${(zoom * 100).round()}%',
-            textAlign: TextAlign.end,
-            style: const TextStyle(color: Color(0xFFF4F1EA),
-              fontSize: 10, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()]),
-          )),
-          IconButton(
-            tooltip: zoomLocked ? 'Unlock zoom' : 'Lock zoom',
-            visualDensity: VisualDensity.compact,
-            constraints: const BoxConstraints.tightFor(width: 32, height: 30),
-            padding: EdgeInsets.zero,
-            onPressed: onZoomLockToggle,
-            icon: Icon(zoomLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
-              size: 15, color: zoomLocked ? const Color(0xFFC9CBAA) : Colors.white70),
-          ),
+          const Icon(Icons.zoom_in_map_rounded, size: 15, color: Color(0xFFC9CBAA)),
+          const SizedBox(width: 7),
+          Text('${(zoom * 100).round()}%', style: const TextStyle(color: Color(0xFFF4F1EA), fontSize: 10, fontWeight: FontWeight.w800)),
+          const Spacer(),
+          _headerAction(zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom',
+            zoomMode ? 'Zooming' : 'Zoom', zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded, onZoomModeToggle),
+          const SizedBox(width: 7),
+          _headerAction('Return canvas to 100%', '100%', Icons.center_focus_strong_rounded, onZoomReset),
         ]),
       )),
     ]),
@@ -3270,11 +3260,13 @@ class _TopToolbar extends StatelessWidget {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.grid, required this.backgroundColors, required this.backgroundImageData, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
+  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.zoomMode, required this.transformController, required this.grid, required this.backgroundColors, required this.backgroundImageData, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
   final GlobalKey repaintKey;
   final List<DesignLayer> layers;
   final int selectedId;
   final double zoom;
+  final bool zoomMode;
+  final TransformationController transformController;
   final bool grid;
   final List<Color> backgroundColors;
   final String? backgroundImageData;
@@ -3297,21 +3289,30 @@ class _CanvasArea extends StatelessWidget {
     final side = math.min(availableWidth, availableHeight * aspect).toDouble();
     final canvasHeightOnScreen = side / aspect;
     final visible = layers.where((item) => item.visible).toList();
-    return Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF242638), Color(0xFF151A27)])), child: Stack(children: [
-      Center(child: Transform.scale(scale: zoom, child: RepaintBoundary(key: repaintKey, child: Container(
-        width: side, height: canvasHeightOnScreen, key: const ValueKey('veltrix-design-canvas'),
-        clipBehavior: Clip.hardEdge,
-        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
-        child: Stack(children: [
-          if (backgroundImageData != null)
-            Positioned.fill(child: Image.memory(base64Decode(backgroundImageData!), fit: BoxFit.cover)),
-          if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
-          ...visible.reversed.map((layer) => DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen, onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id), onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side), onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta), onRotate: (delta) => onRotate(layer.id, delta))),
-          if (verticalGuideX != null || horizontalGuideY != null)
-            Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
-        ]),
-      )))),
-    ]));
+    return Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF242638), Color(0xFF151A27)])), child: InteractiveViewer(
+       transformationController: transformController, minScale: 1.0, maxScale: 5.0,
+       panEnabled: zoomMode, scaleEnabled: zoomMode,
+       boundaryMargin: const EdgeInsets.all(700), clipBehavior: Clip.hardEdge,
+       child: SizedBox(width: constraints.maxWidth, height: constraints.maxHeight,
+         child: Center(child: RepaintBoundary(key: repaintKey, child: Container(
+           width: side, height: canvasHeightOnScreen, key: const ValueKey('veltrix-design-canvas'),
+           clipBehavior: Clip.hardEdge,
+           decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
+           child: Stack(children: [
+             if (backgroundImageData != null) Positioned.fill(child: Image.memory(base64Decode(backgroundImageData!), fit: BoxFit.cover)),
+             if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
+             IgnorePointer(ignoring: zoomMode, child: Stack(children: visible.reversed.map((layer) =>
+               DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen,
+                 onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id),
+                 onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side),
+                 onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta),
+                 onRotate: (delta) => onRotate(layer.id, delta))).toList())),
+             if (verticalGuideX != null || horizontalGuideY != null)
+               Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
+           ]),
+         ))),
+       ),
+     ));
   });
 }
 
@@ -3489,16 +3490,20 @@ class _BottomBar extends StatelessWidget {
         child: fw.Padding(
           padding: const EdgeInsets.only(top: 7, bottom: 5),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              width: 42, height: 28,
+            Transform.rotate(angle: i == 0 ? math.pi / 4 : 0, child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180), width: i == 0 ? 27 : 38, height: i == 0 ? 27 : 28,
               decoration: BoxDecoration(
-                color: active == i ? studioBlue.withValues(alpha: .14) : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                color: active == i ? studioBlue.withValues(alpha: .16) : const Color(0xFF1C2030),
+                border: Border.all(color: active == i ? studioBlue.withValues(alpha: .8) : const Color(0xFF39384D)),
+                shape: i == 2 ? BoxShape.circle : BoxShape.rectangle,
+                borderRadius: i == 2 ? null : i == 1 ? BorderRadius.circular(6)
+                  : i == 3 ? BorderRadius.circular(3)
+                  : i == 4 ? const BorderRadius.only(topLeft: Radius.circular(10), bottomRight: Radius.circular(10), topRight: Radius.circular(3), bottomLeft: Radius.circular(3))
+                  : BorderRadius.circular(8),
               ),
-              child: Icon(icons[i], size: 20,
-                color: active == i ? studioBlue : const Color(0xFF858C9A)),
-            ),
+              child: Transform.rotate(angle: i == 0 ? -math.pi / 4 : 0, child: Icon(icons[i], size: 18,
+                color: active == i ? studioBlue : const Color(0xFF858C9A))),
+            )),
             const SizedBox(height: 3),
             Text(labels[i], style: TextStyle(fontSize: 9,
               letterSpacing: .2,
