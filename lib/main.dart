@@ -3140,6 +3140,7 @@ class DesignCanvasLayer extends StatelessWidget {
     }
     return Positioned(left: layer.x * canvasSide, top: layer.y * canvasHeight,
       child: GestureDetector(
+        key: ValueKey('canvas-layer-${layer.id}'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         onPanStart: (_) {
