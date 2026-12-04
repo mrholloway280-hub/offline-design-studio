@@ -12,6 +12,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'font_directory_stub.dart'
+    if (dart.library.io) 'font_directory_io.dart' as font_directory;
 
 Future<Box<String>>? _fontAssetsBoxFuture;
 
@@ -386,15 +388,16 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     }
   }
 
-  Future<void> _installFont(String family, Uint8List bytes, {bool userImported = false}) async {
+  Future<bool> _installFont(String family, Uint8List bytes,
+      {bool userImported = false, bool showFeedback = true}) async {
     if (bytes.isEmpty) {
-      toast('The selected font file is empty.');
-      return;
+      if (showFeedback) toast('The selected font file is empty.');
+      return false;
     }
     if (installedFonts.containsKey(family) || availableFonts.contains(family) &&
         !appFontCatalog.containsKey(family)) {
-      toast('$family is already available in VELTRIX Font Studio.');
-      return;
+      if (showFeedback) toast('$family is already available in VELTRIX Font Studio.');
+      return false;
     }
     try {
       final loader = FontLoader(family)
@@ -409,19 +412,55 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         userImportedFonts.add(family);
       }
       installedFonts[family] = encoded;
-      if (mounted) {
+      if (showFeedback && mounted) {
         _updateToolPanel(() {});
         toast('$family installed for offline use.');
       }
+      return true;
     } catch (error) {
-      toast('Could not install $family: $error');
+      if (showFeedback) toast('Could not install $family: $error');
+      return false;
+    }
+  }
+
+  Future<void> _importFontBatch(
+    Future<void> Function(Future<void> Function(String, Uint8List) importOne) loadItems,
+  ) async {
+    var imported = 0;
+    var skipped = 0;
+    var failed = 0;
+
+    Future<void> importOne(String filename, Uint8List bytes) async {
+      if (bytes.isEmpty) { failed++; return; }
+      final leafName = filename.split(RegExp(r'[/\\\\]')).last;
+      final family = leafName
+          .replaceFirst(RegExp(r'\\.(ttf|otf)$', caseSensitive: false), '')
+          .replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '')
+          .trim();
+      if (family.isEmpty || installedFonts.containsKey(family)) {
+        skipped++;
+        return;
+      }
+      if (await _installFont(family, bytes, userImported: true, showFeedback: false)) {
+        imported++;
+      } else {
+        failed++;
+      }
+    }
+
+    try {
+      await loadItems(importOne);
+      if (mounted) {
+        _updateToolPanel(() {});
+        toast('Font import complete: $imported added, $skipped skipped, $failed failed.');
+      }
+    } catch (error) {
+      if (mounted) toast('Font import failed: $error');
     }
   }
 
   Future<void> importFont() async {
     try {
-      // ZIP support lets mobile and web users import a complete fonts folder
-      // in one operation, including platforms without directory picking.
       final picked = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['ttf', 'otf', 'zip'],
@@ -429,61 +468,45 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         withData: true,
       );
       if (picked == null || picked.files.isEmpty) return;
-      var imported = 0;
-      var skipped = 0;
-      var failed = 0;
-
-      Future<void> importOne(String filename, Uint8List bytes) async {
-        if (bytes.isEmpty) { failed++; return; }
-        final leafName = filename.split(RegExp(r'[/\\]')).last;
-        final family = leafName
-            .replaceFirst(RegExp(r'\.(ttf|otf)$', caseSensitive: false), '')
-            .replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '')
-            .trim();
-        if (family.isEmpty || installedFonts.containsKey(family)) {
-          skipped++;
-          return;
-        }
-        await _installFont(family, bytes, userImported: true);
-        if (installedFonts.containsKey(family)) {
-          imported++;
-        } else {
-          failed++;
-        }
-      }
-
-      for (final file in picked.files) {
-        final bytes = file.bytes;
-        if (bytes == null || bytes.isEmpty) { failed++; continue; }
-        if (file.name.toLowerCase().endsWith('.zip')) {
-          try {
-            final archive = ZipDecoder().decodeBytes(bytes);
-            for (final entry in archive.files) {
-              if (!entry.isFile ||
-                  !RegExp(r'\.(ttf|otf)$', caseSensitive: false)
-                      .hasMatch(entry.name)) {
-                continue;
+      await _importFontBatch((importOne) async {
+        for (final file in picked.files) {
+          final bytes = file.bytes;
+          if (bytes == null || bytes.isEmpty) continue;
+          if (file.name.toLowerCase().endsWith('.zip')) {
+            try {
+              final archive = ZipDecoder().decodeBytes(bytes);
+              for (final entry in archive.files) {
+                if (!entry.isFile ||
+                    !RegExp(r'\\.(ttf|otf)$', caseSensitive: false)
+                        .hasMatch(entry.name)) continue;
+                final data = entry.readBytes();
+                if (data != null) {
+                  await importOne(entry.name, Uint8List.fromList(data));
+                }
               }
-              final data = entry.readBytes();
-              if (data != null) {
-                await importOne(entry.name, Uint8List.fromList(data));
-              } else {
-                failed++;
-              }
+            } catch (_) {
+              // Continue with other selected files if one archive is damaged.
             }
-          } catch (_) {
-            failed++;
+          } else {
+            await importOne(file.name, bytes);
           }
-        } else {
-          await importOne(file.name, bytes);
         }
-      }
-      if (mounted) {
-        toast('Font import complete: $imported added, $skipped skipped, $failed failed.');
-        _updateToolPanel(() {});
-      }
+      });
     } catch (error) {
       toast('Font import failed: $error');
+    }
+  }
+
+  Future<void> importFontFolder() async {
+    try {
+      final folder = await FilePicker.platform.getDirectoryPath(
+        dialogTitle: 'Select your fonts folder',
+      );
+      if (folder == null || folder.isEmpty) return;
+      await _importFontBatch((importOne) =>
+          font_directory.importFontDirectory(folder, importOne));
+    } catch (error) {
+      toast('Folder import is unavailable here. Select a ZIP of your fonts folder instead. ($error)');
     }
   }
 
@@ -579,11 +602,19 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 ]),
                 Column(children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    child: SizedBox(width: double.infinity, child: FilledButton.icon(
+                      onPressed: importFontFolder,
+                      icon: const Icon(Icons.drive_folder_upload_outlined),
+                      label: const Text('Import entire fonts folder'),
+                    )),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                     child: SizedBox(width: double.infinity, child: OutlinedButton.icon(
                       onPressed: importFont,
-                      icon: const Icon(Icons.folder_open_rounded),
-                      label: const Text('Import fonts or a ZIP folder'),
+                      icon: const Icon(Icons.file_upload_outlined),
+                      label: const Text('Select multiple fonts or ZIP files'),
                     )),
                   ),
                   const Padding(
@@ -593,7 +624,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                         style: TextStyle(color: studioMuted, fontSize: 11))),
                   ),
                   Expanded(child: userImportedFonts.isEmpty
-                    ? const Center(child: Text('No personal fonts yet. Import TTF/OTF files together, or choose a ZIP of your fonts folder.',
+                    ? const Center(child: Text('No personal fonts yet. Import a whole fonts folder, select multiple files, or choose a ZIP archive.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: studioMuted)))
                     : ListView.builder(
