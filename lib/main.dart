@@ -300,6 +300,7 @@ class DesignLayer {
   String shapeType = 'Rectangle';
   List<Offset> bezierPoints = [];
   bool bezierClosed = false;
+  bool bezierAutoRefine = true;
   double bezierStrokeWidth = 5;
   double shapeStrokeWidth = 0;
   Color shapeStrokeColor = const Color(0xFF151A27);
@@ -324,7 +325,8 @@ class DesignLayer {
     'backgroundPadding': backgroundPadding, 'backgroundRadius': backgroundRadius, 'uppercase': uppercase,
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType,
     'bezierPoints': bezierPoints.map((point) => {'x': point.dx, 'y': point.dy}).toList(),
-    'bezierClosed': bezierClosed, 'bezierStrokeWidth': bezierStrokeWidth,
+    'bezierClosed': bezierClosed, 'bezierAutoRefine': bezierAutoRefine,
+    'bezierStrokeWidth': bezierStrokeWidth,
     'shapeStrokeWidth': shapeStrokeWidth, 'shapeStrokeColor': shapeStrokeColor.value,
     'imageFilter': imageFilter, 'brightness': brightness, 'contrast': contrast,
     'saturation': saturation, 'blur': blur, 'flipHorizontal': flipHorizontal,
@@ -351,6 +353,7 @@ class DesignLayer {
        return Offset((data['x'] as num).toDouble(), (data['y'] as num).toDouble());
      }).toList()
      ..bezierClosed = json['bezierClosed'] as bool? ?? false
+      ..bezierAutoRefine = json['bezierAutoRefine'] as bool? ?? true
      ..bezierStrokeWidth = (json['bezierStrokeWidth'] as num?)?.toDouble() ?? 5
      ..shapeStrokeWidth = (json['shapeStrokeWidth'] as num?)?.toDouble() ?? 0
      ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF151A27)
@@ -2634,6 +2637,19 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 _recordHistory(); _updateToolPanel(() => path.bezierClosed = true);
               }
             }),
+            _contextTool(
+              selected != null && selected!.kind == LayerKind.bezier &&
+                  selected!.bezierAutoRefine ? 'Auto refine: ON' : 'Auto refine: OFF',
+              Icons.auto_fix_high_rounded, () {
+                final path = selected;
+                if (path == null || path.kind != LayerKind.bezier) {
+                  toast('Create or select a Bezier path first.');
+                  return;
+                }
+                _recordHistory();
+                _updateToolPanel(() => path.bezierAutoRefine = !path.bezierAutoRefine);
+              }),
+            _contextTool('Import sketch', Icons.image_search_rounded, importImage),
             _contextTool('Create logo', Icons.done_all, () {
               var path = selected;
               if (path == null || path.kind != LayerKind.bezier) add(LayerKind.bezier);
@@ -3098,7 +3114,8 @@ class DesignCanvasLayer extends StatelessWidget {
     if (layer.kind == LayerKind.bezier) {
       content = SizedBox(width: 180, height: 180, child: CustomPaint(
         painter: _BezierPainter(points: layer.bezierPoints, color: layer.color,
-          closed: layer.bezierClosed, strokeWidth: layer.bezierStrokeWidth)));
+          closed: layer.bezierClosed, autoRefine: layer.bezierAutoRefine,
+          strokeWidth: layer.bezierStrokeWidth)));
     } else if (layer.kind == LayerKind.shape) {
       content = SizedBox(width: 112, height: 112, child: CustomPaint(
         painter: _ShapePainter(type: layer.shapeType, color: layer.color, selected: selected,
@@ -3371,10 +3388,11 @@ ColorFilter _imageFilter(String name) {
 
 class _BezierPainter extends CustomPainter {
   const _BezierPainter({required this.points, required this.color,
-    required this.closed, required this.strokeWidth});
+    required this.closed, required this.autoRefine, required this.strokeWidth});
   final List<Offset> points;
   final Color color;
   final bool closed;
+  final bool autoRefine;
   final double strokeWidth;
 
   Path buildPath(Size size) {
@@ -3387,12 +3405,27 @@ class _BezierPainter extends CustomPainter {
       path.addOval(Rect.fromCircle(center: first, radius: 3));
       return path;
     }
-    for (var i = 1; i < points.length; i++) {
-      final previous = scaled(points[i - 1]);
-      final current = scaled(points[i]);
-      final midpoint = Offset((previous.dx + current.dx) / 2, (previous.dy + current.dy) / 2);
-      path.quadraticBezierTo(previous.dx, previous.dy, midpoint.dx, midpoint.dy);
-      if (i == points.length - 1) path.quadraticBezierTo(midpoint.dx, midpoint.dy, current.dx, current.dy);
+    if (autoRefine && points.length > 2) {
+      // Catmull-Rom to cubic Bezier conversion smooths hand-placed anchors.
+      final count = points.length;
+      final segments = closed ? count : count - 1;
+      for (var i = 0; i < segments; i++) {
+        final p0 = scaled(points[(i - 1 + count) % count]);
+        final p1 = scaled(points[i % count]);
+        final p2 = scaled(points[(i + 1) % count]);
+        final p3 = scaled(points[(i + 2) % count]);
+        final c1 = p1 + (p2 - p0) / 6;
+        final c2 = p2 - (p3 - p1) / 6;
+        path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
+      }
+    } else {
+      for (var i = 1; i < points.length; i++) {
+        final previous = scaled(points[i - 1]);
+        final current = scaled(points[i]);
+        final midpoint = Offset((previous.dx + current.dx) / 2, (previous.dy + current.dy) / 2);
+        path.quadraticBezierTo(previous.dx, previous.dy, midpoint.dx, midpoint.dy);
+        if (i == points.length - 1) path.quadraticBezierTo(midpoint.dx, midpoint.dy, current.dx, current.dy);
+      }
     }
     if (closed && points.length > 2) path.close();
     return path;
@@ -3415,7 +3448,8 @@ class _BezierPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _BezierPainter oldDelegate) =>
     oldDelegate.points != points || oldDelegate.color != color ||
-    oldDelegate.closed != closed || oldDelegate.strokeWidth != strokeWidth;
+    oldDelegate.closed != closed || oldDelegate.autoRefine != autoRefine ||
+    oldDelegate.strokeWidth != strokeWidth;
 }
 
 class _ShapePainter extends CustomPainter {
