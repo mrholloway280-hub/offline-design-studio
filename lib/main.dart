@@ -611,7 +611,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       var imported = 0;
       var skipped = 0;
       var failed = 0;
-      toast('Importing \${files.length} selected font file(s)…');
+      toast('Importing ${files.length} selected font file(s)…');
       for (final file in files) {
         final bytes = file.bytes;
         if (bytes == null || bytes.isEmpty) {
@@ -619,7 +619,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           continue;
         }
         final family = file.name
-          .replaceFirst(RegExp(r'\.(ttf|otf)$', caseSensitive: false), '')
+          .replaceFirst(RegExp(r'\\.(ttf|otf)$', caseSensitive: false), '')
           .replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '')
           .trim();
         if (family.isEmpty || installedFonts.containsKey(family)) {
@@ -646,11 +646,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   Future<void> downloadFont(String family, {bool silent = false}) async {
     final url = appFontCatalog[family];
     if (url == null) {
-      toast('This font is not in the App Fonts catalogue.');
+      if (!silent) toast('This font is not in the App Fonts catalogue.');
       return;
     }
     try {
-      toast('Downloading $family from Google Fonts…');
+      if (!silent) toast('Downloading $family from Google Fonts…');
       final response = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 60));
       if (response.statusCode != 200 || response.bodyBytes.length < 4 ||
           response.bodyBytes[0] != 0x50 || response.bodyBytes[1] != 0x4B) {
@@ -668,9 +668,47 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         });
       if (fontFiles.isEmpty) throw Exception('No TTF or OTF font was found in the archive.');
       final bytes = Uint8List.fromList(fontFiles.first.content as List<int>);
-      await _installFont(family, bytes);
+      await _installFont(family, bytes, silent: silent);
     } catch (error) {
-      toast('Could not download $family. Check your connection and try again.');
+      if (!silent) toast('Could not download $family. Check your connection and try again.');
+    }
+  }
+
+  Future<void> installAllAppFonts() async {
+    if (installingAllFonts) return;
+    final pending = appFontCatalog.keys
+        .where((family) => !installedFonts.containsKey(family)).toList();
+    if (pending.isEmpty) {
+      toast('All App Fonts are already installed for offline use.');
+      return;
+    }
+    setState(() {
+      installingAllFonts = true;
+      fontInstallProgress = 0;
+      fontInstallTotal = pending.length;
+    });
+    _fontLibraryRefresh?.call();
+    toast('Installing ${pending.length} App Fonts for offline use. Keep VELTRIX open and connected to the internet.');
+    var installed = 0;
+    var failed = 0;
+    try {
+      for (final family in pending) {
+        await downloadFont(family, silent: true);
+        if (installedFonts.containsKey(family)) {
+          installed++;
+        } else {
+          failed++;
+        }
+        if (!mounted) return;
+        setState(() => fontInstallProgress++);
+        _fontLibraryRefresh?.call();
+      }
+    } finally {
+      if (mounted) {
+        setState(() => installingAllFonts = false);
+        _fontLibraryRefresh?.call();
+        toast('Offline font installation finished: $installed installed, $failed could not be installed. Retry to get the remaining fonts.');
+      }
     }
   }
 
