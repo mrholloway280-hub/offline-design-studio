@@ -434,7 +434,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       if (bytes.isEmpty) { failed++; return; }
       final leafName = filename.split(RegExp(r'[/\\]')).last;
       final family = leafName
-          .replaceFirst(RegExp(r'\.(ttf|otf), caseSensitive: false), '')
+          .replaceFirst(RegExp(r'\.(ttf|otf)$', caseSensitive: false), '')
           .replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '')
           .trim();
       if (family.isEmpty || installedFonts.containsKey(family)) {
