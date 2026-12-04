@@ -39,6 +39,37 @@ void main() {
     expect(after.dy, lessThan(before.dy - 20));
   });
 
+  testWidgets('keeps the full text layer inside the canvas on every edge', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpAndSettle();
+
+    final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
+    final object = find.text('YOUR DESIGN\nSTARTS HERE');
+    expect(canvas, findsOneWidget);
+    expect(object, findsOneWidget);
+
+    Future<void> expectObjectInsideCanvas() async {
+      await tester.pumpAndSettle();
+      final canvasRect = tester.getRect(canvas);
+      final objectRect = tester.getRect(object);
+      expect(objectRect.left, greaterThanOrEqualTo(canvasRect.left - 1));
+      expect(objectRect.top, greaterThanOrEqualTo(canvasRect.top - 1));
+      expect(objectRect.right, lessThanOrEqualTo(canvasRect.right + 1));
+      expect(objectRect.bottom, lessThanOrEqualTo(canvasRect.bottom + 1));
+    }
+
+    await tester.drag(object, const Offset(900, 900));
+    await expectObjectInsideCanvas();
+
+    await tester.drag(object, const Offset(-1800, -1800));
+    await expectObjectInsideCanvas();
+  });
+
   testWidgets('dedicated delete tool removes the selected object and undo restores it', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
