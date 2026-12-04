@@ -2886,49 +2886,111 @@ class _TopToolbar extends StatelessWidget {
   final VoidCallback onZoomLockToggle;
   final ValueChanged<double> onZoomChanged;
 
-  Widget _button(String tooltip, IconData icon, VoidCallback action) => IconButton(
-    tooltip: tooltip,
-    visualDensity: VisualDensity.compact,
-    constraints: const BoxConstraints.tightFor(width: 42, height: 42),
-    onPressed: action,
-    icon: Icon(icon, color: Colors.white, size: 21),
+  Widget _headerAction(String tooltip, String label, IconData icon, VoidCallback action) =>
+    Tooltip(message: tooltip, child: Material(
+      color: const Color(0xFF242638),
+      borderRadius: BorderRadius.circular(11),
+      child: InkWell(
+        onTap: action,
+        borderRadius: BorderRadius.circular(11),
+        child: Container(
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            border: Border.all(color: const Color(0xFF514D69).withValues(alpha: .72)),
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 16, color: const Color(0xFFC9CBAA)),
+            const SizedBox(width: 6),
+            Text(label, style: const TextStyle(color: Color(0xFFF4F1EA),
+              fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .15)),
+          ]),
+        ),
+      ),
+    ));
+
+  Widget _toolAction(String tooltip, String label, IconData icon, VoidCallback action,
+      {bool destructive = false}) => Padding(
+    padding: const EdgeInsets.only(right: 7),
+    child: Tooltip(message: tooltip, child: Material(
+      color: const Color(0xFF242638),
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: action,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          height: 38,
+          padding: const EdgeInsets.symmetric(horizontal: 11),
+          decoration: BoxDecoration(
+            color: destructive ? const Color(0xFF3A2734) : const Color(0xFF242638),
+            border: Border.all(color: destructive
+              ? const Color(0xFF8F526D).withValues(alpha: .65)
+              : const Color(0xFF39384D)),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 17, color: destructive
+              ? const Color(0xFFE7A6B8) : const Color(0xFFC9CBAA)),
+            const SizedBox(width: 7),
+            Text(label, style: TextStyle(color: destructive
+              ? const Color(0xFFF0C4D0) : const Color(0xFFF4F1EA),
+              fontSize: 11, fontWeight: FontWeight.w650, letterSpacing: .1)),
+          ]),
+        ),
+      ),
+    )),
   );
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 104,
+    height: 126,
     decoration: const BoxDecoration(
-      color: studioPanel,
+      color: Color(0xFF151A27),
       border: Border(bottom: BorderSide(color: Color(0xFF39384D), width: 1)),
     ),
     child: Column(children: [
-      Expanded(child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _button('Add', Icons.add_rounded, onAdd),
-          _button('Save project', Icons.save_outlined, onSave),
-          _button('Share / export', Icons.share_rounded, onShare),
-          _button('Add text', Icons.format_quote_rounded, onText),
-          _button('Font Library', Icons.font_download_outlined, onFonts),
-          _button('More tools', Icons.more_vert_rounded, onMore),
-        ],
+      SizedBox(height: 48, child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 13),
+        child: Row(children: [
+          Container(
+            width: 29, height: 29,
+            decoration: BoxDecoration(gradient: studioGradient,
+              borderRadius: BorderRadius.circular(8)),
+            child: const Icon(Icons.layers_rounded, color: Color(0xFF151A27), size: 17),
+          ),
+          const SizedBox(width: 9),
+          const Text('VELTRIX', style: TextStyle(color: Color(0xFFF4F1EA),
+            fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1.55)),
+          const Spacer(),
+          _headerAction('Save project', 'Save', Icons.save_outlined, onSave),
+          const SizedBox(width: 7),
+          _headerAction('Share / export', 'Export', Icons.ios_share_rounded, onShare),
+        ]),
       )),
-      Container(height: 1, color: Colors.white12),
-      Expanded(child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(width: 26, height: 26,
-                decoration: BoxDecoration(gradient: studioGradient, borderRadius: BorderRadius.circular(7)),
-                child: const Icon(Icons.auto_awesome, color: Color(0xFF151A27), size: 16)),
-              const SizedBox(width: 6),
-              const Text('VELTRIX', style: TextStyle(color: Colors.white, fontSize: 10,
-                fontWeight: FontWeight.w900, letterSpacing: 1.1)),
-            ],
-          )),
-          _button('Undo', Icons.undo_rounded, onUndo),
+      Container(height: 1, color: const Color(0xFF39384D).withValues(alpha: .75)),
+      SizedBox(height: 48, child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        child: Row(children: [
+          _toolAction('Add', 'Add', Icons.add_rounded, onAdd),
+          _toolAction('Add text', 'Text', Icons.title_rounded, onText),
+          _toolAction('Font Library', 'Fonts', Icons.font_download_outlined, onFonts),
+          _toolAction('More tools', 'Tools', Icons.tune_rounded, onMore),
+          _toolAction('Undo', 'Undo', Icons.undo_rounded, onUndo),
+          _toolAction('Grid', 'Grid', Icons.grid_4x4_rounded, onGrid),
+          _toolAction('Layers panel', 'Layers', Icons.layers_outlined, onLayers),
+          if (onDelete != null)
+            _toolAction('Delete selected object', 'Delete',
+              Icons.delete_outline_rounded, onDelete!, destructive: true),
+        ]),
+      )),
+      Expanded(child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(children: [
+          const Text('ZOOM', style: TextStyle(color: Color(0xFFB9B5C6),
+            fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+          const SizedBox(width: 10),
           Expanded(child: Tooltip(
             message: 'Zoom canvas',
             child: Slider(
@@ -2937,27 +2999,26 @@ class _TopToolbar extends StatelessWidget {
               divisions: 23,
               value: zoom.clamp(.1, 1.25).toDouble(),
               onChanged: zoomLocked ? null : onZoomChanged,
-              activeColor: studioBlue,
+              activeColor: const Color(0xFFA77E9C),
               inactiveColor: const Color(0xFF39384D),
             ),
+          )),
+          SizedBox(width: 38, child: Text(
+            '${(zoom * 100).round()}%',
+            textAlign: TextAlign.end,
+            style: const TextStyle(color: Color(0xFFF4F1EA),
+              fontSize: 10, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()]),
           )),
           IconButton(
             tooltip: zoomLocked ? 'Unlock zoom' : 'Lock zoom',
             visualDensity: VisualDensity.compact,
-            constraints: const BoxConstraints.tightFor(width: 34, height: 38),
+            constraints: const BoxConstraints.tightFor(width: 32, height: 30),
             padding: EdgeInsets.zero,
             onPressed: onZoomLockToggle,
             icon: Icon(zoomLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
-              size: 17, color: zoomLocked ? studioBlue : Colors.white70),
+              size: 15, color: zoomLocked ? const Color(0xFFC9CBAA) : Colors.white70),
           ),
-          SizedBox(width: 38, child: Text(
-            '${(zoom * 100).round()}%',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
-          )),
-          _button('Grid', Icons.grid_on_rounded, onGrid),
-          _button('Layers panel', Icons.layers_rounded, onLayers),
-        ],
+        ]),
       )),
     ]),
   );
@@ -3000,7 +3061,7 @@ class _CanvasArea extends StatelessWidget {
           if (backgroundImageData != null)
             Positioned.fill(child: Image.memory(base64Decode(backgroundImageData!), fit: BoxFit.cover)),
           if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
-          ...visible.reversed.map((layer) => DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen, onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id), onMove: (delta) => onMove(layer.id, Offset(delta.dx / zoom, delta.dy * side / canvasHeightOnScreen / zoom), side), onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta), onRotate: (delta) => onRotate(layer.id, delta))),
+          ...visible.reversed.map((layer) => DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen, onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id), onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side), onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta), onRotate: (delta) => onRotate(layer.id, delta))),
           if (verticalGuideX != null || horizontalGuideY != null)
             Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
         ]),
