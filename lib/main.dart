@@ -50,6 +50,7 @@ class DesignStudioApp extends StatelessWidget {
       chipTheme: ChipThemeData(
         backgroundColor: studioSurface, selectedColor: studioBlue.withValues(alpha: .24),
         side: const BorderSide(color: studioBorder), labelStyle: const TextStyle(color: Color(0xFFF4F1EA))),
+    ),
     home: const StudioHomePage(),
   );
 }
