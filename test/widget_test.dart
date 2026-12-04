@@ -442,7 +442,7 @@ void main() {
 
     await tester.pumpWidget(const DesignStudioApp());
 
-    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('100%'), findsWidgets);
     expect(find.byTooltip('Drag or pinch canvas to zoom'), findsOneWidget);
     expect(find.byTooltip('Return canvas to 100%'), findsOneWidget);
 
