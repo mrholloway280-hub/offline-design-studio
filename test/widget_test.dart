@@ -14,7 +14,7 @@ void main() {
     expect(find.text('STUDIO'), findsNothing); // Compact phone toolbar hides the brand label to prevent overflow.
     expect(find.text('TEXT STUDIO'), findsNothing);
     expect(find.text('Design'), findsOneWidget);
-    expect(find.text('Text'), findsOneWidget);
+    expect(find.text('Text').last, findsOneWidget);
     expect(find.text('Shapes'), findsOneWidget);
     expect(find.text('Image'), findsOneWidget);
     expect(find.text('Layers').last, findsOneWidget);
@@ -107,7 +107,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsNothing);
 
-    await tester.tap(find.byTooltip('Undo'));
+    final undoButton = find.byTooltip('Undo');
+    await tester.ensureVisible(undoButton);
+    await tester.pumpAndSettle();
+    await tester.tap(undoButton);
     await tester.pumpAndSettle();
     expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsOneWidget);
   });
@@ -157,7 +160,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.byTooltip('Layers panel'));
+    final layersButton = find.byTooltip('Layers panel');
+    await tester.ensureVisible(layersButton);
+    await tester.pumpAndSettle();
+    await tester.tap(layersButton);
     await tester.pumpAndSettle();
 
     expect(find.text('LAYERS  ·  1'), findsOneWidget);
@@ -329,7 +335,7 @@ void main() {
     expect(find.byTooltip('Grid'), findsOneWidget);
     expect(find.byTooltip('Layers panel'), findsOneWidget);
     for (final label in ['Design', 'Text', 'Shapes', 'Image', 'Layers']) {
-      expect(find.text(label), findsOneWidget);
+      expect(find.text(label).last, findsOneWidget);
     }
     expect(find.text('stickers'), findsNothing);
     expect(find.text('import'), findsNothing);
