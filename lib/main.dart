@@ -453,7 +453,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
   void resetCanvasZoom() {
     canvasTransformController.value = Matrix4.identity();
-    if (mounted) setState(() => zoom = 1.0);
+    if (mounted) setState(() {
+      zoom = 1.0;
+      zoomMode = false;
+    });
   }
 
   Future<void> _initializeFonts() async {
