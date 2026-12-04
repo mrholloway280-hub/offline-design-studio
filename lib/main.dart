@@ -3289,11 +3289,7 @@ class _CanvasArea extends StatelessWidget {
     final side = math.min(availableWidth, availableHeight * aspect).toDouble();
     final canvasHeightOnScreen = side / aspect;
     final visible = layers.where((item) => item.visible).toList();
-    return Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF242638), Color(0xFF151A27)])), child: InteractiveViewer(
-       transformationController: transformController, minScale: 1.0, maxScale: 5.0,
-       panEnabled: zoomMode, scaleEnabled: zoomMode,
-       boundaryMargin: const EdgeInsets.all(700), clipBehavior: Clip.hardEdge,
-       child: SizedBox(width: constraints.maxWidth, height: constraints.maxHeight,
+    final canvasContent = SizedBox(width: constraints.maxWidth, height: constraints.maxHeight,
          child: Center(child: RepaintBoundary(key: repaintKey, child: Container(
            width: side, height: canvasHeightOnScreen, key: const ValueKey('veltrix-design-canvas'),
            clipBehavior: Clip.hardEdge,
@@ -3312,7 +3308,22 @@ class _CanvasArea extends StatelessWidget {
            ]),
          ))),
        ),
-     ));
+    return Container(
+      decoration: const BoxDecoration(gradient: LinearGradient(
+        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+        colors: [Color(0xFF242638), Color(0xFF151A27)],
+      )),
+      // Keep the object-drag gesture arena completely free during normal
+      // editing. InteractiveViewer is mounted only while zoom mode is active.
+      child: zoomMode ? InteractiveViewer(
+        transformationController: transformController,
+        minScale: 1.0, maxScale: 5.0,
+        panEnabled: true, scaleEnabled: true,
+        boundaryMargin: const EdgeInsets.all(700),
+        clipBehavior: Clip.hardEdge,
+        child: canvasContent,
+      ) : canvasContent,
+    );
   });
 }
 
