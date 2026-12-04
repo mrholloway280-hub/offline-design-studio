@@ -2581,6 +2581,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             inlineEditor = 'text';
           }));
           addTool('Colour', Icons.palette_outlined, () => setState(() => inlineEditor = 'colour'));
+          // Keep Font at the start of the horizontal toolbar so it is immediately
+          // visible and reachable on narrow phone screens.
+          addTool('Font', Icons.font_download_outlined, showFontLibrary);
           addTool(layer.bold ? 'Bold on' : 'Bold', Icons.format_bold, () {
             _recordHistory(); _updateToolPanel(() => layer.bold = !layer.bold);
           });
@@ -2592,9 +2595,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           });
           addTool('Size −', Icons.remove, () {
             _recordHistory(); _updateToolPanel(() => layer.fontSize = (layer.fontSize - 2).clamp(12.0, 180.0).toDouble());
-          });
-          addTool('Font', Icons.font_download_outlined, () {
-            showFontLibrary();
           });
           addTool(layer.shadowEnabled ? 'Shadow on' : 'Shadow', Icons.blur_on, () {
             _recordHistory(); _updateToolPanel(() => layer.shadowEnabled = !layer.shadowEnabled);
