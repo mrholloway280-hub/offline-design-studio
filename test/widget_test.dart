@@ -54,13 +54,19 @@ void main() {
     // Use a compact shape with clear space around it so canvas-edge clamping
     // does not distort the movement measurement.
     final object = find.byKey(const ValueKey('canvas-layer-2'));
+    final gesture = await tester.startGesture(tester.getCenter(object));
+    // Move beyond Flutter's touch slop before taking the baseline; slop is
+    // intentionally consumed to recognize a pan and is not object movement.
+    await gesture.moveBy(const Offset(-20, 0));
+    await tester.pump();
     final before = tester.getRect(object);
-    await tester.drag(object, const Offset(-50, 0));
+    await gesture.moveBy(const Offset(-50, 0));
     await tester.pumpAndSettle();
     final after = tester.getRect(object);
+    await gesture.up();
 
     expect(after.left - before.left, closeTo(-50, 3),
-      reason: 'The object should track the finger without zoom-related drift.');
+      reason: 'The object should track the finger after pan recognition.');
   });
 
   testWidgets('keeps the full text layer inside the canvas on every edge', (tester) async {
