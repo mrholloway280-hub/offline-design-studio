@@ -331,9 +331,11 @@ void main() {
     expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
     expect(find.text('App Fonts'), findsOneWidget);
     expect(find.text('My Fonts'), findsOneWidget);
+    await tester.tap(find.text('My Fonts'));
+    await tester.pumpAndSettle();
     expect(find.text('Import entire fonts folder'), findsOneWidget);
     expect(find.text('Select multiple fonts or ZIP files'), findsOneWidget);
-    expect(find.text('Roboto'), findsOneWidget);
+    expect(find.text('Roboto'), findsNothing);
     expect(find.text('Open Sans'), findsOneWidget);
     expect(find.text('Montserrat'), findsOneWidget);
     expect(find.text('Playfair Display'), findsOneWidget);
@@ -490,7 +492,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Import entire fonts folder'), findsOneWidget);
     expect(find.text('Select multiple fonts or ZIP files'), findsOneWidget);
-    expect(find.text('No personal fonts yet. Import TTF/OTF files together, or choose a ZIP of your fonts folder.'), findsOneWidget);
+    expect(find.text('No personal fonts yet. Import a whole fonts folder, select multiple files, or choose a ZIP archive.'), findsOneWidget);
   });
 
   testWidgets('Quantum Opal theme renders on phone, tablet and desktop layouts', (tester) async {
