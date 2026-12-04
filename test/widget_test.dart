@@ -227,6 +227,22 @@ void main() {
     expect(find.text('Browse device and import fonts'), findsOneWidget);
   });
 
+  testWidgets('top toolbar Font Library button opens the font library directly', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.byTooltip('Font Library'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
+    expect(find.text('App Fonts'), findsOneWidget);
+    expect(find.text('My Fonts'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Font Studio exposes local import and downloadable font library', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
