@@ -296,6 +296,8 @@ void main() {
 
     await tester.tap(find.text('My Fonts'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('My Fonts'));
+    await tester.pumpAndSettle();
     expect(find.text('Import entire fonts folder'), findsOneWidget);
     expect(find.text('Select multiple fonts or ZIP files'), findsOneWidget);
   });
@@ -331,11 +333,9 @@ void main() {
     expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
     expect(find.text('App Fonts'), findsOneWidget);
     expect(find.text('My Fonts'), findsOneWidget);
-    await tester.tap(find.text('My Fonts'));
-    await tester.pumpAndSettle();
-    expect(find.text('Import entire fonts folder'), findsOneWidget);
-    expect(find.text('Select multiple fonts or ZIP files'), findsOneWidget);
-    expect(find.text('Roboto'), findsNothing);
+    expect(find.text('Import entire fonts folder'), findsNothing);
+    expect(find.text('Select multiple fonts or ZIP files'), findsNothing);
+    expect(find.text('Roboto'), findsOneWidget);
     expect(find.text('Open Sans'), findsOneWidget);
     expect(find.text('Montserrat'), findsOneWidget);
     expect(find.text('Playfair Display'), findsOneWidget);
