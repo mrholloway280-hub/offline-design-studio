@@ -3658,7 +3658,7 @@ class _BezierPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final path = buildPath(size);
     if (closed && points.length > 2) {
-      canvas.drawPath(path, Paint()..color = color.withValues(alpha: .22)..style = PaintingStyle.fill);
+      canvas.drawPath(path, Paint()..color = color..style = PaintingStyle.fill);
     }
     canvas.drawPath(path, Paint()..color = color..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round);
