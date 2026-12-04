@@ -426,7 +426,7 @@ void main() {
     expect(find.text('No personal fonts yet. Browse your device to import TTF or OTF files.'), findsOneWidget);
   });
 
-  testWidgets('premium jade and champagne theme renders on phone, tablet and desktop layouts', (tester) async {
+  testWidgets('Quantum Opal theme renders on phone, tablet and desktop layouts', (tester) async {
     final sizes = [
       const Size(360, 800),
       const Size(768, 1024),
@@ -440,8 +440,8 @@ void main() {
       expect(find.byType(DesignStudioApp), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'Layout failed at $size');
       final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-      expect(app.theme!.colorScheme.primary, const Color(0xFF1E665B));
-      expect(app.theme!.colorScheme.secondary, const Color(0xFFD6B77A));
+      expect(app.theme!.colorScheme.primary, const Color(0xFFA77E9C));
+      expect(app.theme!.colorScheme.secondary, const Color(0xFFC9CBAA));
     }
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
