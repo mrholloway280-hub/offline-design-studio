@@ -615,7 +615,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           continue;
         }
         final family = file.name
-          .replaceFirst(RegExp(r'\.(ttf|otf)
+          .replaceFirst(RegExp(r'\.(ttf|otf)$', caseSensitive: false), '')
           .replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '')
           .trim();
         if (family.isEmpty || installedFonts.containsKey(family)) {
