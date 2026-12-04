@@ -384,7 +384,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     }
   }
 
-  void showFontLibrary() {
+  void showFontLibrary({int initialTab = 0}) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -394,6 +394,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => DefaultTabController(
         length: 2,
+        initialIndex: initialTab,
         child: SizedBox(
           height: MediaQuery.of(sheetContext).size.height * .78,
           child: Column(children: [
@@ -2192,10 +2193,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   _recordHistory(); _updateToolPanel(() => layer.fontFamily = family);
                 }),
               _contextTool('Import font', Icons.upload_file, importFont),
-              _contextTool('Get fonts', Icons.download, () {
-                const families = ['Poppins', 'Montserrat', 'Oswald', 'Lato', 'Playfair Display', 'Bebas Neue'];
-                downloadFont(families.firstWhere((family) => !availableFonts.contains(family), orElse: () => 'Poppins'));
-              }),
+              _contextTool('Get fonts', Icons.download, () => showFontLibrary()),
+              _contextTool('My Fonts', Icons.folder_open, () => showFontLibrary(initialTab: 1)),
             ]),
           )),
           closeEditor(),
