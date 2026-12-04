@@ -10,7 +10,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart' as fw;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Future<Box<String>>? _fontAssetsBoxFuture;
+
+Future<Box<String>> _openFontAssetsBox() {
+  return _fontAssetsBoxFuture ??= () async {
+    await Hive.initFlutter();
+    return Hive.openBox<String>('veltrix_font_assets');
+  }();
+}
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -309,28 +319,52 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   Future<void> _restoreInstalledFonts() async {
     try {
+      final box = await _openFontAssetsBox();
       final prefs = await SharedPreferences.getInstance();
       final saved = <String, String>{};
-      // Migrate fonts saved by earlier VELTRIX builds.
+
+      // Migrate legacy SharedPreferences font data into the larger local
+      // database. New imports are written directly to this database.
       final legacy = prefs.getString('studio_custom_fonts_v1');
       if (legacy != null) {
         final old = Map<String, dynamic>.from(jsonDecode(legacy) as Map);
         for (final entry in old.entries) {
           if (entry.value is String) {
-            saved[entry.key] = entry.value as String;
-            userImportedFonts.add(entry.key);
+            final key = 'font:${Uri.encodeComponent(entry.key)}';
+            await box.put(key, entry.value as String);
+            await box.put('user:${Uri.encodeComponent(entry.key)}', '1');
           }
         }
       }
+
       const prefix = 'studio_custom_font_v2_';
       for (final key in prefs.getKeys().where((key) => key.startsWith(prefix))) {
         final family = Uri.decodeComponent(key.substring(prefix.length));
         final value = prefs.getString(key);
-        if (value != null) saved[family] = value;
+        if (value != null) {
+          await box.put('font:${Uri.encodeComponent(family)}', value);
+        }
         if (prefs.getBool('studio_user_font_${Uri.encodeComponent(family)}') ?? false) {
+          await box.put('user:${Uri.encodeComponent(family)}', '1');
+        }
+      }
+
+      for (final key in box.keys.whereType<String>().where((key) => key.startsWith('font:'))) {
+        final family = Uri.decodeComponent(key.substring('font:'.length));
+        final value = box.get(key);
+        if (value != null) saved[family] = value;
+        if (box.get('user:${Uri.encodeComponent(family)}') == '1') {
           userImportedFonts.add(family);
         }
       }
+
+      // Remove the old copies only after the migration has been committed.
+      if (legacy != null) await prefs.remove('studio_custom_fonts_v1');
+      for (final key in prefs.getKeys().where((key) =>
+          key.startsWith(prefix) || key.startsWith('studio_user_font_')).toList()) {
+        await prefs.remove(key);
+      }
+
       for (final entry in saved.entries) {
         try {
           final bytes = base64Decode(entry.value);
@@ -338,7 +372,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             ..addFont(Future.value(ByteData.sublistView(bytes)));
           await loader.load();
           installedFonts[entry.key] = entry.value;
-          if (userImportedFonts.contains(entry.key) == false &&
+          if (!userImportedFonts.contains(entry.key) &&
               !appFontCatalog.containsKey(entry.key)) {
             userImportedFonts.add(entry.key);
           }
@@ -367,12 +401,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         ..addFont(Future.value(ByteData.sublistView(bytes)));
       await loader.load();
       final encoded = base64Encode(bytes);
-      final prefs = await SharedPreferences.getInstance();
-      final key = 'studio_custom_font_v2_${Uri.encodeComponent(family)}';
-      final stored = await prefs.setString(key, encoded);
-      if (!stored) throw Exception('Device font storage is full or unavailable.');
+      final box = await _openFontAssetsBox();
+      final key = 'font:${Uri.encodeComponent(family)}';
+      await box.put(key, encoded);
       if (userImported) {
-        await prefs.setBool('studio_user_font_${Uri.encodeComponent(family)}', true);
+        await box.put('user:${Uri.encodeComponent(family)}', '1');
         userImportedFonts.add(family);
       }
       installedFonts[family] = encoded;
