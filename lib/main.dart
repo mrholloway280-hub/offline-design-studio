@@ -3342,6 +3342,45 @@ class _TopToolbar extends StatelessWidget {
   );
 }
 
+class _CanvasBackgroundImage extends StatefulWidget {
+  const _CanvasBackgroundImage({required this.imageData});
+
+  final String imageData;
+
+  @override
+  State<_CanvasBackgroundImage> createState() => _CanvasBackgroundImageState();
+}
+
+class _CanvasBackgroundImageState extends State<_CanvasBackgroundImage> {
+  late MemoryImage _provider;
+
+  @override
+  void initState() {
+    super.initState();
+    _provider = MemoryImage(base64Decode(widget.imageData));
+  }
+
+  @override
+  void didUpdateWidget(covariant _CanvasBackgroundImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.imageData != widget.imageData) {
+      _provider = MemoryImage(base64Decode(widget.imageData));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: Image(
+      key: const ValueKey('veltrix-locked-canvas-background'),
+      image: _provider,
+      fit: BoxFit.cover,
+      filterQuality: FilterQuality.high,
+      gaplessPlayback: true,
+      excludeFromSemantics: true,
+    ),
+  );
+}
+
 class _CanvasArea extends StatelessWidget {
   const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.zoomMode, required this.transformController, required this.grid, required this.backgroundColors, required this.backgroundImageData, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
   final GlobalKey repaintKey;
@@ -3379,13 +3418,7 @@ class _CanvasArea extends StatelessWidget {
            decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
            child: Stack(children: [
              if (backgroundImageData != null) Positioned.fill(
-               child: RepaintBoundary(child: Image.memory(
-                 base64Decode(backgroundImageData!),
-                 key: const ValueKey('veltrix-locked-canvas-background'),
-                 fit: BoxFit.cover,
-                 filterQuality: FilterQuality.high,
-                 gaplessPlayback: true,
-               )),
+               child: _CanvasBackgroundImage(imageData: backgroundImageData!),
              ),
              if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
              IgnorePointer(ignoring: zoomMode, child: Stack(children: visible.reversed.map((layer) =>
