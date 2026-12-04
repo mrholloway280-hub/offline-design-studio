@@ -1273,6 +1273,178 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     } catch (error) { toast('Could not import image: $error'); }
   }
 
+  Future<void> importBezierSketch() async {
+    try {
+      final picked = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
+      if (picked == null || picked.files.single.bytes == null) return;
+      final file = picked.files.single;
+      if (!mounted) return;
+      final mode = await showModalBottomSheet<String>(
+        context: context,
+        backgroundColor: studioPanel,
+        isScrollControlled: true,
+        builder: (sheetContext) => SafeArea(child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 26),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('REFINE YOUR SKETCH', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 1)),
+            const SizedBox(height: 7),
+            const Text('Choose how you want VELTRIX to turn this sketch into editable vector artwork.', style: TextStyle(color: studioMuted)),
+            const SizedBox(height: 18),
+            _sketchModeTile(sheetContext, 'AUTO TRACE', 'Automatically detect the artwork outline and create a clean editable vector path.', Icons.auto_awesome_rounded, 'auto'),
+            const SizedBox(height: 10),
+            _sketchModeTile(sheetContext, 'MANUAL TRACE', 'Keep your sketch as a reference and build or adjust the vector path yourself.', Icons.gesture_rounded, 'manual'),
+          ]),
+        )),
+      );
+      if (mode == null || !mounted) return;
+      final encoded = base64Encode(file.bytes!);
+      if (mode == 'auto') {
+        toast('Tracing sketch…');
+        final points = await _traceSketch(file.bytes!);
+        if (!mounted) return;
+        if (points.length < 3) {
+          toast('Could not find a clear outline. Try a darker sketch on a plain, high-contrast background, or choose Manual Trace.');
+          return;
+        }
+        _recordHistory();
+        setState(() {
+          final reference = DesignLayer(nextId++, '${file.name} — reference', LayerKind.image, x: .12, y: .18);
+          reference.imageData = encoded;
+          reference.opacity = .32;
+          layers.insert(0, reference);
+          final vector = DesignLayer(nextId++, '${file.name} — vector trace', LayerKind.bezier, x: .12, y: .18,
+            color: const Color(0xFF151A27));
+          vector.bezierPoints = points;
+          vector.bezierClosed = true;
+          vector.bezierAutoRefine = true;
+          vector.bezierStrokeWidth = 2.4;
+          layers.insert(0, vector);
+          selectedId = vector.id;
+          selectedIds..clear()..add(vector.id);
+          activeTab = 1;
+          inlineEditor = 'bezier';
+          showContextToolbar = true;
+        });
+        _toolPanelSetState?.call(() {});
+        toast('Vector trace created. The original sketch is kept underneath for comparison.');
+      } else {
+        _recordHistory();
+        setState(() {
+          final reference = DesignLayer(nextId++, '${file.name} — tracing reference', LayerKind.image, x: .12, y: .18);
+          reference.imageData = encoded;
+          layers.insert(0, reference);
+          final vector = DesignLayer(nextId++, 'Manual logo trace', LayerKind.bezier, x: .12, y: .18);
+          vector.bezierAutoRefine = true;
+          layers.insert(0, vector);
+          selectedId = vector.id;
+          selectedIds..clear()..add(vector.id);
+          activeTab = 1;
+          inlineEditor = 'bezier';
+          showContextToolbar = true;
+        });
+        _toolPanelSetState?.call(() {});
+        toast('Manual trace ready. Your sketch is retained as a reference layer.');
+      }
+    } catch (error) {
+      if (mounted) toast('Could not process sketch: $error');
+    }
+  }
+
+  Widget _sketchModeTile(BuildContext sheetContext, String title, String description,
+      IconData icon, String value) => Material(
+    color: studioSurface,
+    borderRadius: BorderRadius.circular(14),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => Navigator.pop(sheetContext, value),
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Row(children: [
+          Container(width: 44, height: 44, decoration: BoxDecoration(
+            gradient: studioGradient, borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: Colors.white)),
+          const SizedBox(width: 13),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: .6)),
+            const SizedBox(height: 4),
+            Text(description, style: const TextStyle(color: studioMuted, fontSize: 12, height: 1.35)),
+          ])),
+          const Icon(Icons.chevron_right_rounded, color: studioMuted),
+        ]),
+      ),
+    ),
+  );
+
+  Future<List<Offset>> _traceSketch(Uint8List bytes) async {
+    final codec = await ui.instantiateImageCodec(bytes, targetWidth: 320, targetHeight: 320);
+    final frame = await codec.getNextFrame();
+    final image = frame.image;
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (data == null) { image.dispose(); codec.dispose(); return const []; }
+    final w = image.width, h = image.height;
+    final rgba = data.buffer.asUint8List();
+    image.dispose();
+    codec.dispose();
+    int pixelIndex(int x, int y) => (y * w + x) * 4;
+    final corners = [pixelIndex(0,0), pixelIndex(w-1,0), pixelIndex(0,h-1), pixelIndex(w-1,h-1)];
+    final bg = List<double>.generate(3, (c) =>
+      corners.map((i) => rgba[i+c].toDouble()).reduce((a,b) => a+b) / corners.length);
+    final mask = List<bool>.filled(w*h, false);
+    for (var y=0; y<h; y++) {
+      for (var x=0; x<w; x++) {
+        final i=pixelIndex(x,y);
+        final alpha=rgba[i+3]/255;
+        final distance=math.sqrt(math.pow(rgba[i]-bg[0],2)+math.pow(rgba[i+1]-bg[1],2)+math.pow(rgba[i+2]-bg[2],2));
+        mask[y*w+x] = alpha > .18 && distance > 52;
+      }
+    }
+    final start = mask.indexWhere((v) => v);
+    if (start < 0) return const [];
+    const dirs = <Offset>[Offset(0,-1),Offset(1,-1),Offset(1,0),Offset(1,1),Offset(0,1),Offset(-1,1),Offset(-1,0),Offset(-1,-1)];
+    bool inside(int x,int y) => x>=0 && y>=0 && x<w && y<h && mask[y*w+x];
+    var current=Offset((start%w).toDouble(),(start~/w).toDouble());
+    var back=Offset(current.dx-1,current.dy);
+    final first=current;
+    final contour=<Offset>[];
+    var guard=0;
+    do {
+      contour.add(current);
+      final bx=back.dx.toInt()-current.dx.toInt();
+      final by=back.dy.toInt()-current.dy.toInt();
+      var backIndex=dirs.indexWhere((d)=>d.dx.toInt()==bx && d.dy.toInt()==by);
+      if(backIndex<0) backIndex=6;
+      var found=false;
+      Offset next=current, nextBack=back;
+      for(var step=1;step<=8;step++) {
+        final index=(backIndex+step)%8;
+        final d=dirs[index];
+        final nx=current.dx.toInt()+d.dx.toInt(), ny=current.dy.toInt()+d.dy.toInt();
+        if(inside(nx,ny)) {
+          final previous=dirs[(index+7)%8];
+          next=Offset(nx.toDouble(),ny.toDouble());
+          nextBack=Offset(current.dx+previous.dx,current.dy+previous.dy);
+          found=true;
+          break;
+        }
+      }
+      if(!found) break;
+      back=nextBack;
+      current=next;
+      guard++;
+    } while (!(current==first && guard>1) && guard<w*h);
+    if(contour.length<8) return const [];
+    final sampled=<Offset>[];
+    final stride=math.max(1,(contour.length/140).ceil());
+    for(var i=0;i<contour.length;i+=stride) sampled.add(contour[i]);
+    final minX=sampled.map((p)=>p.dx).reduce(math.min), maxX=sampled.map((p)=>p.dx).reduce(math.max);
+    final minY=sampled.map((p)=>p.dy).reduce(math.min), maxY=sampled.map((p)=>p.dy).reduce(math.max);
+    final spanX=math.max(1.0,maxX-minX), spanY=math.max(1.0,maxY-minY);
+    final scale=math.min(.88/spanX,.88/spanY);
+    final usedW=spanX*scale, usedH=spanY*scale;
+    final offsetX=(1-usedW)/2, offsetY=(1-usedH)/2;
+    return sampled.map((p)=>Offset(offsetX+(p.dx-minX)*scale,offsetY+(p.dy-minY)*scale)).toList();
+  }
+
   Future<void> importCanvasBackground() async {
     try {
       final picked = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
@@ -2649,7 +2821,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 _recordHistory();
                 _updateToolPanel(() => path.bezierAutoRefine = !path.bezierAutoRefine);
               }),
-            _contextTool('Import sketch', Icons.image_search_rounded, importImage),
+            _contextTool('Import sketch', Icons.image_search_rounded, importBezierSketch),
             _contextTool('Create logo', Icons.done_all, () {
               var path = selected;
               if (path == null || path.kind != LayerKind.bezier) add(LayerKind.bezier);
