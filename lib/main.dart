@@ -606,6 +606,20 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   void showFontLibrary({int initialTab = 0}) {
+    String? selectedAppFont;
+    String? selectedUserFont;
+
+    void applySelectedFont(String family, BuildContext sheetContext) {
+      final layer = selected;
+      if (layer == null || layer.kind != LayerKind.text) {
+        toast('Select a text layer first, then choose Use font.');
+        return;
+      }
+      _recordHistory();
+      _updateToolPanel(() => layer.fontFamily = family);
+      Navigator.pop(sheetContext);
+    }
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -613,84 +627,135 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       backgroundColor: studioPanel,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (sheetContext) => DefaultTabController(
-        length: 2,
-        initialIndex: initialTab,
-        child: SizedBox(
-          height: MediaQuery.of(sheetContext).size.height * .78,
-          child: Column(children: [
-            const SizedBox(height: 12),
-            Container(width: 42, height: 4, decoration: BoxDecoration(
-              color: Colors.white24, borderRadius: BorderRadius.circular(8))),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(18, 16, 18, 8),
-              child: Row(children: [
-                Icon(Icons.font_download_outlined, color: studioAccent),
-                SizedBox(width: 10),
-                Text('VELTRIX FONT LIBRARY', style: TextStyle(
-                  color: Color(0xFFF4F1EA), fontSize: 13,
-                  fontWeight: FontWeight.w800, letterSpacing: 1.1)),
-              ]),
-            ),
-            const TabBar(
-              tabs: [Tab(text: 'App Fonts'), Tab(text: 'My Fonts')],
-              labelColor: studioAccent,
-              unselectedLabelColor: studioMuted,
-              indicatorColor: studioAccent,
-            ),
-            Expanded(child: TabBarView(children: [
-              Column(children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 10, 16, 4),
-                  child: Align(alignment: Alignment.centerLeft,
-                    child: Text('200 free Google Fonts · Install for offline use',
-                      style: TextStyle(color: studioMuted, fontSize: 11))),
-                ),
-                Expanded(child: ListView.builder(
-                  itemCount: appFontCatalog.length,
-                  itemBuilder: (context, index) {
-                    final family = appFontCatalog.keys.elementAt(index);
-                    final installed = installedFonts.containsKey(family);
-                    return ListTile(
-                      leading: const Icon(Icons.text_fields, color: studioAccent),
-                      title: Text(family, style: TextStyle(
-                        color: Colors.white, fontFamily: installed ? family : null)),
-                      subtitle: Text(installed ? 'Installed · Available offline' : 'Free Google Font · Download to use offline'),
-                      trailing: Icon(installed ? Icons.check_circle : Icons.download,
-                        color: installed ? studioBlue : studioAccent),
-                      onTap: installed ? null : () => downloadFont(family),
-                    );
-                  },
-                )),
-              ]),
-              Column(children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                  child: SizedBox(width: double.infinity, child: OutlinedButton.icon(
-                    onPressed: importFont,
-                    icon: const Icon(Icons.upload_file),
-                    label: const Text('Import fonts from device'),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => DefaultTabController(
+          length: 2,
+          initialIndex: initialTab,
+          child: SizedBox(
+            height: MediaQuery.of(sheetContext).size.height * .82,
+            child: Column(children: [
+              const SizedBox(height: 12),
+              Container(width: 42, height: 4, decoration: BoxDecoration(
+                color: Colors.white24, borderRadius: BorderRadius.circular(8))),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(18, 16, 18, 8),
+                child: Row(children: [
+                  Icon(Icons.folder_open_rounded, color: studioAccent),
+                  SizedBox(width: 10),
+                  Text('VELTRIX FONT LIBRARY', style: TextStyle(
+                    color: Color(0xFFF4F1EA), fontSize: 13,
+                    fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                ]),
+              ),
+              const TabBar(
+                tabs: [Tab(text: 'App Fonts'), Tab(text: 'My Fonts')],
+                labelColor: studioAccent,
+                unselectedLabelColor: studioMuted,
+                indicatorColor: studioAccent,
+              ),
+              Expanded(child: TabBarView(children: [
+                Column(children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 10, 16, 4),
+                    child: Align(alignment: Alignment.centerLeft,
+                      child: Text('Choose a font first. Nothing is installed or applied just by tapping it.',
+                        style: TextStyle(color: studioMuted, fontSize: 11))),
+                  ),
+                  Expanded(child: ListView.builder(
+                    itemCount: appFontCatalog.length,
+                    itemBuilder: (context, index) {
+                      final family = appFontCatalog.keys.elementAt(index);
+                      final installed = installedFonts.containsKey(family);
+                      final isSelected = selectedAppFont == family;
+                      return ListTile(
+                        selected: isSelected,
+                        leading: Icon(Icons.text_fields,
+                          color: isSelected ? studioAccent : studioMuted),
+                        title: Text(family, style: TextStyle(
+                          color: Colors.white, fontFamily: installed ? family : null)),
+                        subtitle: Text(installed
+                          ? 'Installed · Available offline'
+                          : 'Free Google Font · Not installed'),
+                        trailing: Icon(isSelected
+                          ? Icons.radio_button_checked
+                          : installed ? Icons.check_circle_outline : Icons.circle_outlined,
+                          color: isSelected ? studioAccent : installed ? studioBlue : studioMuted),
+                        onTap: () => setSheetState(() => selectedAppFont = family),
+                      );
+                    },
                   )),
-                ),
-                Expanded(child: userImportedFonts.isEmpty
-                  ? const Center(child: Text('Your imported fonts will appear here.',
-                      style: TextStyle(color: studioMuted)))
-                  : ListView.builder(
-                      itemCount: userImportedFonts.length,
-                      itemBuilder: (context, index) {
-                        final family = userImportedFonts.elementAt(index);
-                        return ListTile(
-                          leading: const Icon(Icons.folder_open, color: studioAccent),
-                          title: Text(family, style: TextStyle(
-                            color: Colors.white, fontFamily: family)),
-                          subtitle: const Text('Your font · Stored on this device'),
-                          trailing: const Icon(Icons.check_circle, color: studioBlue),
-                        );
-                      },
+                  if (selectedAppFont != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                      child: SizedBox(width: double.infinity, child: FilledButton.icon(
+                        icon: Icon(installedFonts.containsKey(selectedAppFont)
+                          ? Icons.check : Icons.download),
+                        label: Text(installedFonts.containsKey(selectedAppFont)
+                          ? 'Use selected font'
+                          : 'Install selected font'),
+                        onPressed: () async {
+                          final family = selectedAppFont!;
+                          if (!installedFonts.containsKey(family)) {
+                            await downloadFont(family);
+                            setSheetState(() {});
+                          } else {
+                            applySelectedFont(family, sheetContext);
+                          }
+                        },
+                      )),
+                    ),
+                ]),
+                Column(children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                    child: SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                      onPressed: importFont,
+                      icon: const Icon(Icons.folder_open_rounded),
+                      label: const Text('Browse device and import fonts'),
                     )),
-              ]),
-            ])),
-          ]),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Align(alignment: Alignment.centerLeft,
+                      child: Text('Select a font below, then choose Use selected font.',
+                        style: TextStyle(color: studioMuted, fontSize: 11))),
+                  ),
+                  Expanded(child: userImportedFonts.isEmpty
+                    ? const Center(child: Text('No personal fonts yet. Browse your device to import TTF or OTF files.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: studioMuted)))
+                    : ListView.builder(
+                        itemCount: userImportedFonts.length,
+                        itemBuilder: (context, index) {
+                          final family = userImportedFonts.elementAt(index);
+                          final isSelected = selectedUserFont == family;
+                          return ListTile(
+                            selected: isSelected,
+                            leading: Icon(Icons.font_download_outlined,
+                              color: isSelected ? studioAccent : studioMuted),
+                            title: Text(family, style: TextStyle(
+                              color: Colors.white, fontFamily: family)),
+                            subtitle: const Text('Your font · Stored on this device'),
+                            trailing: Icon(isSelected
+                              ? Icons.radio_button_checked : Icons.circle_outlined,
+                              color: isSelected ? studioAccent : studioMuted),
+                            onTap: () => setSheetState(() => selectedUserFont = family),
+                          );
+                        },
+                      )),
+                  if (selectedUserFont != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                      child: SizedBox(width: double.infinity, child: FilledButton.icon(
+                        icon: const Icon(Icons.check),
+                        label: const Text('Use selected font'),
+                        onPressed: () => applySelectedFont(selectedUserFont!, sheetContext),
+                      )),
+                    ),
+                ]),
+              ])),
+            ]),
+          ),
         ),
       ),
     );
@@ -2606,9 +2671,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         }
         break;
       case 5:
-        addTool('Font Studio', Icons.font_download_outlined, () {
-          if (selected == null || selected!.kind != LayerKind.text) add(LayerKind.text);
-          setState(() { activeTab = 1; inlineEditor = 'font'; showContextToolbar = true; });
+        addTool('Font Studio', Icons.folder_open_rounded, () {
+          showFontLibrary();
         });
         addTool('Bezier', Icons.gesture_rounded, () => setState(() {
           activeTab = 1; inlineEditor = 'bezier'; showContextToolbar = true;
