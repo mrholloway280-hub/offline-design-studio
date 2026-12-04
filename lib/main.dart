@@ -1024,20 +1024,34 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final rotatedWidth = cosine * scaledWidth + sine * scaledHeight;
       final rotatedHeight = sine * scaledWidth + cosine * scaledHeight;
 
+      // Leave a small inset on every edge so anti-aliased glyphs, image
+      // pixels, strokes and selection outlines never appear clipped by the
+      // artboard boundary. Bounds are calculated from the transformed visual
+      // rectangle (including rotation), not the untransformed layout box.
+      const edgeInset = 6.0;
+      final horizontalInset = edgeInset / side;
+      final verticalInset = edgeInset / canvasHeightOnScreen;
       final leftLimit = isText
-          ? rotatedWidth / (2 * side)
-          : math.max(0.0, (rotatedWidth - scaledWidth) / (2 * side));
-      final rightLimit = isText
-          ? 1 - rotatedWidth / (2 * side)
-          : 1 - (rotatedWidth + scaledWidth) / (2 * side);
-      final topLimit = isText
-          ? rotatedHeight / (2 * canvasHeightOnScreen)
+          ? (rotatedWidth / 2 + edgeInset) / side
           : math.max(
-              0.0, (rotatedHeight - scaledHeight) / (2 * canvasHeightOnScreen));
+              horizontalInset,
+              (rotatedWidth - scaledWidth) / (2 * side) + horizontalInset);
+      final rightLimit = isText
+          ? 1 - (rotatedWidth / 2 + edgeInset) / side
+          : 1 - (rotatedWidth + scaledWidth) / (2 * side) -
+              horizontalInset;
+      final topLimit = isText
+          ? (rotatedHeight / 2 + edgeInset) / canvasHeightOnScreen
+          : math.max(
+              verticalInset,
+              (rotatedHeight - scaledHeight) /
+                      (2 * canvasHeightOnScreen) +
+                  verticalInset);
       final bottomLimit = isText
-          ? 1 - rotatedHeight / (2 * canvasHeightOnScreen)
-          : 1 -
-              (rotatedHeight + scaledHeight) / (2 * canvasHeightOnScreen);
+          ? 1 - (rotatedHeight / 2 + edgeInset) / canvasHeightOnScreen
+          : 1 - (rotatedHeight + scaledHeight) /
+                  (2 * canvasHeightOnScreen) -
+              verticalInset;
 
       // If an object is larger than the artboard, keep its anchor centred
       // rather than allowing repeated drags to push it farther off-canvas.
