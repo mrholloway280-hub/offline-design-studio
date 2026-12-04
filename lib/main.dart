@@ -2594,10 +2594,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             _recordHistory(); _updateToolPanel(() => layer.fontSize = (layer.fontSize - 2).clamp(12.0, 180.0).toDouble());
           });
           addTool('Font', Icons.font_download_outlined, () {
-            final fonts = availableFonts;
-            final index = fonts.indexOf(layer.fontFamily);
-            _recordHistory();
-            _updateToolPanel(() => layer.fontFamily = fonts[(index + 1) % fonts.length]);
+            showFontLibrary();
           });
           addTool(layer.shadowEnabled ? 'Shadow on' : 'Shadow', Icons.blur_on, () {
             _recordHistory(); _updateToolPanel(() => layer.shadowEnabled = !layer.shadowEnabled);
