@@ -2739,6 +2739,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         onSave: saveProject,
         onShare: exportPng,
         onText: openTextTool,
+        onFonts: showFontLibrary,
         onMore: showMoreTools,
         onUndo: undo,
         onDelete: selected == null ? null : () => deleteLayer(selectedId),
@@ -2767,9 +2768,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
 class _TopToolbar extends StatelessWidget {
   const _TopToolbar({required this.onAdd, required this.onSave, required this.onShare,
-    required this.onText, required this.onMore, required this.onUndo, required this.onDelete,
+    required this.onText, required this.onFonts, required this.onMore, required this.onUndo, required this.onDelete,
     required this.zoom, required this.zoomLocked, required this.onZoomLockToggle, required this.onZoomChanged, required this.onGrid, required this.onLayers});
-  final VoidCallback onAdd, onSave, onShare, onText, onMore, onUndo, onGrid, onLayers;
+  final VoidCallback onAdd, onSave, onShare, onText, onFonts, onMore, onUndo, onGrid, onLayers;
   final VoidCallback? onDelete;
   final double zoom;
   final bool zoomLocked;
@@ -2799,6 +2800,7 @@ class _TopToolbar extends StatelessWidget {
           _button('Save project', Icons.save_outlined, onSave),
           _button('Share / export', Icons.share_rounded, onShare),
           _button('Add text', Icons.format_quote_rounded, onText),
+          _button('Font Library', Icons.font_download_outlined, onFonts),
           _button('More tools', Icons.more_vert_rounded, onMore),
         ],
       )),
