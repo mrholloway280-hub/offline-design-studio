@@ -307,6 +307,10 @@ class DesignLayer {
   double bezierStrokeWidth = 5;
   double shapeStrokeWidth = 0;
   Color shapeStrokeColor = const Color(0xFF151A27);
+  bool shapeGradientEnabled = false;
+  double gradientStartOpacity = 1;
+  double gradientEndOpacity = 0;
+  String shapeBlendMode = 'Normal';
   String imageFilter = 'Original';
   double brightness = 0;
   double contrast = 0;
@@ -333,6 +337,9 @@ class DesignLayer {
     'bezierReferenceLayerId': bezierReferenceLayerId,
     'bezierStrokeWidth': bezierStrokeWidth,
     'shapeStrokeWidth': shapeStrokeWidth, 'shapeStrokeColor': shapeStrokeColor.value,
+    'shapeGradientEnabled': shapeGradientEnabled,
+    'gradientStartOpacity': gradientStartOpacity, 'gradientEndOpacity': gradientEndOpacity,
+    'shapeBlendMode': shapeBlendMode,
     'imageFilter': imageFilter, 'brightness': brightness, 'contrast': contrast,
     'saturation': saturation, 'blur': blur, 'flipHorizontal': flipHorizontal,
     'rotation': rotation, 'scale': scale,
@@ -365,6 +372,10 @@ class DesignLayer {
      ..bezierStrokeWidth = (json['bezierStrokeWidth'] as num?)?.toDouble() ?? 5
      ..shapeStrokeWidth = (json['shapeStrokeWidth'] as num?)?.toDouble() ?? 0
      ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF151A27)
+     ..shapeGradientEnabled = json['shapeGradientEnabled'] as bool? ?? false
+     ..gradientStartOpacity = (json['gradientStartOpacity'] as num?)?.toDouble() ?? 1
+     ..gradientEndOpacity = (json['gradientEndOpacity'] as num?)?.toDouble() ?? 0
+     ..shapeBlendMode = json['shapeBlendMode'] as String? ?? 'Normal'
      ..imageFilter = json['imageFilter'] as String? ?? 'Original'
      ..brightness = (json['brightness'] as num?)?.toDouble() ?? 0
      ..contrast = (json['contrast'] as num?)?.toDouble() ?? 0
@@ -1798,6 +1809,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var draftStroke = existing.shapeStrokeColor;
     var draftStrokeWidth = existing.shapeStrokeWidth.clamp(0.0, 20.0).toDouble();
     var draftOpacity = existing.opacity.clamp(0.0, 1.0).toDouble();
+    var draftGradientEnabled = existing.shapeGradientEnabled;
+    var draftGradientStart = existing.gradientStart;
+    var draftGradientEnd = existing.gradientEnd;
+    var draftStartOpacity = existing.gradientStartOpacity.clamp(0.0, 1.0).toDouble();
+    var draftEndOpacity = existing.gradientEndOpacity.clamp(0.0, 1.0).toDouble();
+    var draftBlendMode = existing.shapeBlendMode;
     const palette = <Color>[
       Color(0xFFD5F36A), Color(0xFFF4F1E8), Color(0xFF151A27),
       Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5),
@@ -1847,6 +1864,63 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               ]),
               const SizedBox(height: 12),
               Row(children: [
+                const Expanded(child: Text('GRADIENT FILL',
+                  style: TextStyle(fontSize: 10, letterSpacing: 1, color: Colors.white60))),
+                Switch(value: draftGradientEnabled,
+                  onChanged: (value) => setDraftState(() => draftGradientEnabled = value)),
+              ]),
+              if (draftGradientEnabled) ...[
+                const Text('GRADIENT COLOURS', style: TextStyle(fontSize: 10,
+                  letterSpacing: 1, color: Colors.white60, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Row(children: [
+                  const Text('START', style: TextStyle(fontSize: 9, color: Colors.white54)),
+                  const SizedBox(width: 8),
+                  Expanded(child: Wrap(spacing: 8, children: [
+                    for (final colour in palette.take(6))
+                      GestureDetector(onTap: () => setDraftState(() => draftGradientStart = colour),
+                        child: Container(width: 23, height: 23, decoration: BoxDecoration(
+                          color: colour, shape: BoxShape.circle,
+                          border: Border.all(color: draftGradientStart == colour ? studioBlue : Colors.white30,
+                            width: draftGradientStart == colour ? 3 : 1)))),
+                  ])),
+                ]),
+                Row(children: [
+                  const Text('END', style: TextStyle(fontSize: 9, color: Colors.white54)),
+                  const SizedBox(width: 18),
+                  Expanded(child: Wrap(spacing: 8, children: [
+                    for (final colour in palette.take(6))
+                      GestureDetector(onTap: () => setDraftState(() => draftGradientEnd = colour),
+                        child: Container(width: 23, height: 23, decoration: BoxDecoration(
+                          color: colour, shape: BoxShape.circle,
+                          border: Border.all(color: draftGradientEnd == colour ? studioBlue : Colors.white30,
+                            width: draftGradientEnd == colour ? 3 : 1)))),
+                  ])),
+                ]),
+                Row(children: [
+                  Expanded(child: Text('START OPACITY  ${(draftStartOpacity * 100).round()}%',
+                    style: const TextStyle(fontSize: 9, color: Colors.white60))),
+                  Expanded(child: Text('END OPACITY  ${(draftEndOpacity * 100).round()}%',
+                    style: const TextStyle(fontSize: 9, color: Colors.white60))),
+                ]),
+                Row(children: [
+                  Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: draftStartOpacity,
+                    onChanged: (v) => setDraftState(() => draftStartOpacity = v))),
+                  Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: draftEndOpacity,
+                    onChanged: (v) => setDraftState(() => draftEndOpacity = v))),
+                ]),
+                const SizedBox(height: 6),
+              ],
+              const Text('BLEND MODE', style: TextStyle(fontSize: 10,
+                letterSpacing: 1, color: Colors.white60, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final mode in ['Normal', 'Multiply', 'Screen', 'Overlay', 'Darken', 'Lighten', 'Difference', 'Add'])
+                  ChoiceChip(label: Text(mode), selected: draftBlendMode == mode,
+                    onSelected: (_) => setDraftState(() => draftBlendMode = mode)),
+              ]),
+              const SizedBox(height: 12),
+              Row(children: [
                 const Expanded(child: Text('OUTLINE WIDTH',
                   style: TextStyle(fontSize: 10, letterSpacing: 1, color: Colors.white60))),
                 Text('${draftStrokeWidth.toStringAsFixed(1)} px',
@@ -1890,6 +1964,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       existing.shapeStrokeColor = draftStroke;
                       existing.shapeStrokeWidth = draftStrokeWidth;
                       existing.opacity = draftOpacity;
+                      existing.shapeGradientEnabled = draftGradientEnabled;
+                      existing.gradientStart = draftGradientStart;
+                      existing.gradientEnd = draftGradientEnd;
+                      existing.gradientStartOpacity = draftStartOpacity;
+                      existing.gradientEndOpacity = draftEndOpacity;
+                      existing.shapeBlendMode = draftBlendMode;
                     });
                     _toolPanelSetState?.call(() {});
                     Navigator.pop(sheetContext);
@@ -3298,7 +3378,15 @@ class _CanvasArea extends StatelessWidget {
            clipBehavior: Clip.hardEdge,
            decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
            child: Stack(children: [
-             if (backgroundImageData != null) Positioned.fill(child: Image.memory(base64Decode(backgroundImageData!), fit: BoxFit.cover)),
+             if (backgroundImageData != null) Positioned.fill(
+               child: RepaintBoundary(child: Image.memory(
+                 base64Decode(backgroundImageData!),
+                 key: const ValueKey('veltrix-locked-canvas-background'),
+                 fit: BoxFit.cover,
+                 filterQuality: FilterQuality.high,
+                 gaplessPlayback: true,
+               )),
+             ),
              if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
              IgnorePointer(ignoring: zoomMode, child: Stack(children: visible.reversed.map((layer) =>
                DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen,
@@ -3355,7 +3443,10 @@ class DesignCanvasLayer extends StatelessWidget {
     } else if (layer.kind == LayerKind.shape) {
       content = SizedBox(width: 112, height: 112, child: CustomPaint(
         painter: _ShapePainter(type: layer.shapeType, color: layer.color, selected: selected,
-          strokeWidth: layer.shapeStrokeWidth, strokeColor: layer.shapeStrokeColor)));
+          strokeWidth: layer.shapeStrokeWidth, strokeColor: layer.shapeStrokeColor,
+          gradientEnabled: layer.shapeGradientEnabled, gradientStart: layer.gradientStart,
+          gradientEnd: layer.gradientEnd, gradientStartOpacity: layer.gradientStartOpacity,
+          gradientEndOpacity: layer.gradientEndOpacity, blendModeName: layer.shapeBlendMode)));
     } else if (layer.kind == LayerKind.image) {
       content = layer.imageData == null
         ? Container(width: 120, height: 90, color: const Color(0xFFE7E7E7),
@@ -3696,21 +3787,37 @@ class _BezierPainter extends CustomPainter {
 }
 
 class _ShapePainter extends CustomPainter {
-  const _ShapePainter({required this.type, required this.color, required this.selected, this.strokeWidth = 0, this.strokeColor = Colors.black});
+  const _ShapePainter({
+    required this.type,
+    required this.color,
+    required this.selected,
+    this.strokeWidth = 0,
+    this.strokeColor = Colors.black,
+    this.gradientEnabled = false,
+    this.gradientStart = const Color(0xFFFFB347),
+    this.gradientEnd = const Color(0xFFFF4D8D),
+    this.gradientStartOpacity = 1,
+    this.gradientEndOpacity = 0,
+    this.blendModeName = 'Normal',
+  });
   final String type;
   final Color color;
   final bool selected;
   final double strokeWidth;
   final Color strokeColor;
+  final bool gradientEnabled;
+  final Color gradientStart;
+  final Color gradientEnd;
+  final double gradientStartOpacity;
+  final double gradientEndOpacity;
+  final String blendModeName;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color..style = PaintingStyle.fill;
+  Path _shapePath(Size size) {
     final rect = Offset.zero & size;
     if (type == 'Circle') {
-      canvas.drawCircle(rect.center, size.shortestSide * .46, paint);
-      if (strokeWidth > 0) canvas.drawCircle(rect.center, size.shortestSide * .46, Paint()..color = strokeColor..style = PaintingStyle.stroke..strokeWidth = strokeWidth);
-    } else if (type == 'Triangle' || type == 'Star' || type == 'Polygon') {
+      return Path()..addOval(Rect.fromCircle(center: rect.center, radius: size.shortestSide * .46));
+    }
+    if (type == 'Triangle' || type == 'Star' || type == 'Polygon') {
       final path = Path();
       final count = type == 'Triangle' ? 3 : type == 'Star' ? 10 : 6;
       for (var i = 0; i < count; i++) {
@@ -3719,23 +3826,71 @@ class _ShapePainter extends CustomPainter {
         final point = Offset(size.width / 2 + radius * math.cos(angle), size.height / 2 + radius * math.sin(angle));
         if (i == 0) { path.moveTo(point.dx, point.dy); } else { path.lineTo(point.dx, point.dy); }
       }
-      path.close();
-      canvas.drawPath(path, paint);
-      if (strokeWidth > 0) canvas.drawPath(path, Paint()..color = strokeColor..style = PaintingStyle.stroke..strokeWidth = strokeWidth);
+      return path..close();
+    }
+    return Path()..addRRect(RRect.fromRectAndRadius(rect.deflate(5), const Radius.circular(4)));
+  }
+
+  BlendMode get _blendMode => switch (blendModeName) {
+    'Multiply' => BlendMode.multiply,
+    'Screen' => BlendMode.screen,
+    'Overlay' => BlendMode.overlay,
+    'Darken' => BlendMode.darken,
+    'Lighten' => BlendMode.lighten,
+    'Difference' => BlendMode.difference,
+    'Add' => BlendMode.plus,
+    _ => BlendMode.srcOver,
+  };
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final path = _shapePath(size);
+    // Isolate only the shape fill so blend modes combine with the fixed
+    // background and lower artwork without changing the selection controls.
+    canvas.saveLayer(rect, Paint()..blendMode = _blendMode);
+    final fill = Paint()
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+    if (gradientEnabled) {
+      fill.shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          gradientStart.withValues(alpha: gradientStartOpacity.clamp(0.0, 1.0)),
+          gradientEnd.withValues(alpha: gradientEndOpacity.clamp(0.0, 1.0)),
+        ],
+      ).createShader(rect);
     } else {
-      final shapeRect = RRect.fromRectAndRadius(rect.deflate(5), const Radius.circular(4));
-      canvas.drawRRect(shapeRect, paint);
-      if (strokeWidth > 0) canvas.drawRRect(shapeRect, Paint()..color = strokeColor..style = PaintingStyle.stroke..strokeWidth = strokeWidth);
+      fill.color = color;
+    }
+    canvas.drawPath(path, fill);
+    canvas.restore();
+
+    if (strokeWidth > 0) {
+      canvas.drawPath(path, Paint()
+        ..color = strokeColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..isAntiAlias = true);
     }
     if (selected) {
-      final outline = Paint()..color = studioBlue..style = PaintingStyle.stroke..strokeWidth = 2;
-      canvas.drawRect(rect.deflate(1), outline);
+      canvas.drawRect(rect.deflate(1), Paint()
+        ..color = studioBlue
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2);
     }
   }
 
   @override
   bool shouldRepaint(covariant _ShapePainter oldDelegate) =>
-      oldDelegate.type != type || oldDelegate.color != color || oldDelegate.selected != selected || oldDelegate.strokeWidth != strokeWidth || oldDelegate.strokeColor != strokeColor;
+    oldDelegate.type != type || oldDelegate.color != color ||
+    oldDelegate.selected != selected || oldDelegate.strokeWidth != strokeWidth ||
+    oldDelegate.strokeColor != strokeColor || oldDelegate.gradientEnabled != gradientEnabled ||
+    oldDelegate.gradientStart != gradientStart || oldDelegate.gradientEnd != gradientEnd ||
+    oldDelegate.gradientStartOpacity != gradientStartOpacity ||
+    oldDelegate.gradientEndOpacity != gradientEndOpacity ||
+    oldDelegate.blendModeName != blendModeName;
 }
 
 class _GridPainter extends CustomPainter {
