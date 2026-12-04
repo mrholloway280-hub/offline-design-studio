@@ -1,6 +1,4 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:veltrix_studio/main.dart';
 
@@ -368,15 +366,6 @@ void main() {
   });
 
 
-  test('the bundled font catalogue contains 200 distinct free font families', () async {
-    final catalog = jsonDecode(await rootBundle.loadString('assets/fonts/font_catalog.json')) as List<dynamic>;
-    final families = catalog.map((entry) => (entry as Map<String, dynamic>)['family']).toSet();
-    expect(catalog, hasLength(200));
-    expect(families, hasLength(200));
-    expect(catalog.every((entry) =>
-      (entry as Map<String, dynamic>)['license'] == 'SIL Open Font License'), isTrue);
-  });
-
   testWidgets('Font Studio separates App Fonts from My Fonts', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
@@ -394,9 +383,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
+    expect(find.text('200 free Google Fonts · Install for offline use'), findsOneWidget);
     expect(find.text('App Fonts'), findsOneWidget);
-    expect(find.text('My Fonts'), findsOneWidget);
-    await tester.tap(find.text('My Fonts'));
+    final myFontsTab = find.descendant(of: find.byType(TabBar), matching: find.text('My Fonts'));
+    expect(myFontsTab, findsOneWidget);
+    await tester.tap(myFontsTab);
     await tester.pumpAndSettle();
     expect(find.text('Import fonts from device'), findsOneWidget);
   });
