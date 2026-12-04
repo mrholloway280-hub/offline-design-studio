@@ -17,7 +17,7 @@ Future<void> importFontDirectory(
     }
     found = true;
     final bytes = await entity.readAsBytes();
-    await onFont(entity.uri.pathSegments.last, bytes);
+    await onFont(entity.path.split(Platform.pathSeparator).last, bytes);
   }
   if (!found) {
     throw FileSystemException('No TTF or OTF fonts were found in the selected folder.', path);
