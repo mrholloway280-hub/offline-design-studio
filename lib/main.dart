@@ -31,6 +31,210 @@ const studioDark = Color(0xFF111C24);
 const studioPanel = Color(0xFF26343A);
 const studioMuted = Color(0xFFAAB5B6);
 
+const _fallbackAppFontFamilies = <String>[
+  "ABeeZee",
+  "Abel",
+  "Abhaya Libre",
+  "Aboreto",
+  "Abril Fatface",
+  "Acme",
+  "Actor",
+  "Adamina",
+  "Advent Pro",
+  "Afacad",
+  "Alegreya",
+  "Alegreya Sans",
+  "Alex Brush",
+  "Alfa Slab One",
+  "Alice",
+  "Almarai",
+  "Amatic SC",
+  "Amiri",
+  "Andada Pro",
+  "Andika",
+  "Anonymous Pro",
+  "Anton",
+  "Antonio",
+  "Archivo",
+  "Archivo Black",
+  "Arimo",
+  "Arvo",
+  "Asap",
+  "Assistant",
+  "Atkinson Hyperlegible",
+  "Barlow",
+  "Barlow Condensed",
+  "Bebas Neue",
+  "Bellota",
+  "BenchNine",
+  "Bentham",
+  "Berkshire Swash",
+  "Bitter",
+  "Black Han Sans",
+  "Bodoni Moda",
+  "Bruno Ace",
+  "Brygada 1918",
+  "Cabin",
+  "Cairo",
+  "Calistoga",
+  "Cambo",
+  "Candal",
+  "Cantarell",
+  "Cantata One",
+  "Cardo",
+  "Caveat",
+  "Chakra Petch",
+  "Changa",
+  "Chivo",
+  "Comfortaa",
+  "Commissioner",
+  "Concert One",
+  "Cookie",
+  "Cormorant Garamond",
+  "Courgette",
+  "Cousine",
+  "Crimson Pro",
+  "DM Mono",
+  "DM Sans",
+  "DM Serif Display",
+  "DM Serif Text",
+  "Dancing Script",
+  "Days One",
+  "Didact Gothic",
+  "Dosis",
+  "Eczar",
+  "El Messiri",
+  "Encode Sans",
+  "Exo 2",
+  "Fahkwang",
+  "Fira Code",
+  "Fira Sans",
+  "Fjalla One",
+  "Frank Ruhl Libre",
+  "Fraunces",
+  "Forum",
+  "Gloria Hallelujah",
+  "Golos Text",
+  "Great Vibes",
+  "Grenze",
+  "Heebo",
+  "Hind",
+  "Hind Siliguri",
+  "IBM Plex Mono",
+  "IBM Plex Sans",
+  "IBM Plex Serif",
+  "Inconsolata",
+  "Indie Flower",
+  "Instrument Sans",
+  "Inter",
+  "Italiana",
+  "Josefin Sans",
+  "Jost",
+  "Kanit",
+  "Karla",
+  "Kaushan Script",
+  "Khula",
+  "Kosugi",
+  "Krub",
+  "La Belle Aurore",
+  "League Spartan",
+  "Lexend",
+  "Libre Baskerville",
+  "Libre Franklin",
+  "Lilita One",
+  "Lora",
+  "Manrope",
+  "Maven Pro",
+  "Merriweather",
+  "Merriweather Sans",
+  "Metrophobic",
+  "Micro 5",
+  "Mitr",
+  "Monda",
+  "Monoton",
+  "Montserrat",
+  "Mulish",
+  "Nanum Gothic",
+  "Neuton",
+  "Newsreader",
+  "Nobile",
+  "Noticia Text",
+  "Noto Sans",
+  "Noto Sans Arabic",
+  "Noto Sans Bengali",
+  "Noto Sans Devanagari",
+  "Noto Sans Display",
+  "Noto Serif",
+  "Nunito",
+  "Nunito Sans",
+  "Old Standard TT",
+  "Onest",
+  "Open Sans",
+  "Orbitron",
+  "Oswald",
+  "Outfit",
+  "Overpass",
+  "Overpass Mono",
+  "Oxanium",
+  "Oxygen",
+  "PT Mono",
+  "PT Sans",
+  "PT Serif",
+  "Pacifico",
+  "Pathway Gothic One",
+  "Petrona",
+  "Philosopher",
+  "Play",
+  "Playfair Display",
+  "Plus Jakarta Sans",
+  "Poiret One",
+  "Poller One",
+  "Prata",
+  "Prompt",
+  "Public Sans",
+  "Quattrocento",
+  "Quicksand",
+  "Radio Canada",
+  "Recursive",
+  "Red Hat Display",
+  "Red Hat Mono",
+  "Red Hat Text",
+  "Roboto",
+  "Roboto Condensed",
+  "Roboto Mono",
+  "Roboto Slab",
+  "Rokkitt",
+  "Rubik",
+  "Ruda",
+  "Rufina",
+  "Rye",
+  "Saira",
+  "Saira Condensed",
+  "Saira Extra Condensed",
+  "Saira Semi Condensed",
+  "Sarabun",
+  "Schibsted Grotesk",
+  "Shadows Into Light",
+  "Signika",
+  "Signika Negative",
+  "Silkscreen",
+  "Space Grotesk",
+  "Space Mono",
+  "Special Elite",
+  "Spectral",
+  "Spartan",
+  "Spinnaker",
+  "Staatliches",
+  "Stick No Bills",
+  "Style Script",
+  "Sunflower",
+  "Syncopate",
+  "Tajawal",
+  "Teko",
+  "Tenor Sans",
+];
+
+
 class DesignStudioApp extends StatelessWidget {
   const DesignStudioApp({super.key});
   @override
@@ -235,19 +439,31 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   ];
 
   Future<void> _loadFontCatalog() async {
+    // Seed immediately so the library remains usable even if the bundled asset
+    // cannot be read by a platform-specific asset loader.
+    for (final family in _fallbackAppFontFamilies) {
+      appFontCatalog[family] =
+        'https://fonts.google.com/download?family=${Uri.encodeQueryComponent(family)}';
+    }
     try {
       final raw = await rootBundle.loadString('assets/fonts/font_catalog.json');
       final entries = jsonDecode(raw) as List<dynamic>;
+      final loaded = <String, String>{};
       for (final item in entries) {
         final entry = Map<String, dynamic>.from(item as Map);
         final family = entry['family'] as String?;
         final url = entry['url'] as String?;
-        if (family != null && url != null) appFontCatalog[family] = url;
+        if (family != null && url != null) loaded[family] = url;
       }
-      if (mounted) _updateToolPanel(() {});
+      if (loaded.length == 200) {
+        appFontCatalog
+          ..clear()
+          ..addAll(loaded);
+      }
     } catch (_) {
-      // The editor remains usable if the optional font catalogue is unavailable.
+      // Keep the 200-family fallback catalogue already seeded above.
     }
+    if (mounted) _updateToolPanel(() {});
   }
 
   @override
@@ -423,24 +639,30 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               indicatorColor: studioAccent,
             ),
             Expanded(child: TabBarView(children: [
-              appFontCatalog.isEmpty
-                ? const Center(child: CircularProgressIndicator())
-                : ListView.builder(
-                    itemCount: appFontCatalog.length,
-                    itemBuilder: (context, index) {
-                      final family = appFontCatalog.keys.elementAt(index);
-                      final installed = installedFonts.containsKey(family);
-                      return ListTile(
-                        leading: const Icon(Icons.text_fields, color: studioAccent),
-                        title: Text(family, style: TextStyle(
-                          color: Colors.white, fontFamily: installed ? family : null)),
-                        subtitle: Text(installed ? 'Installed · Available offline' : 'Free Google Font · Download to use offline'),
-                        trailing: Icon(installed ? Icons.check_circle : Icons.download,
-                          color: installed ? studioBlue : studioAccent),
-                        onTap: installed ? null : () => downloadFont(family),
-                      );
-                    },
-                  ),
+              Column(children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 10, 16, 4),
+                  child: Align(alignment: Alignment.centerLeft,
+                    child: Text('200 free Google Fonts · Install for offline use',
+                      style: TextStyle(color: studioMuted, fontSize: 11))),
+                ),
+                Expanded(child: ListView.builder(
+                  itemCount: appFontCatalog.length,
+                  itemBuilder: (context, index) {
+                    final family = appFontCatalog.keys.elementAt(index);
+                    final installed = installedFonts.containsKey(family);
+                    return ListTile(
+                      leading: const Icon(Icons.text_fields, color: studioAccent),
+                      title: Text(family, style: TextStyle(
+                        color: Colors.white, fontFamily: installed ? family : null)),
+                      subtitle: Text(installed ? 'Installed · Available offline' : 'Free Google Font · Download to use offline'),
+                      trailing: Icon(installed ? Icons.check_circle : Icons.download,
+                        color: installed ? studioBlue : studioAccent),
+                      onTap: installed ? null : () => downloadFont(family),
+                    );
+                  },
+                )),
+              ]),
               Column(children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -2824,11 +3046,17 @@ class _DesktopLayers extends StatelessWidget {
   final int selectedId;
   final ValueChanged<int> onSelect;
   @override
-  Widget build(BuildContext context) => Container(color: const Color(0xFF26343A), child: Column(children: [
-    const ListTile(title: Text('LAYERS')),
-    Expanded(child: ListView(children: layers.map((item) => ListTile(selected: item.id == selectedId,
-      title: Text(item.name), onTap: () => onSelect(item.id))).toList())),
-  ]));
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xFF26343A),
+    child: Column(children: [
+      const ListTile(title: Text('LAYERS')),
+      Expanded(child: ListView(children: layers.map((item) => ListTile(
+        selected: item.id == selectedId,
+        title: Text(item.name),
+        onTap: () => onSelect(item.id),
+      )).toList())),
+    ]),
+  );
 }
 
 class _SheetTitle extends StatelessWidget {
