@@ -2886,7 +2886,8 @@ class _TopToolbar extends StatelessWidget {
   final VoidCallback onZoomLockToggle;
   final ValueChanged<double> onZoomChanged;
 
-  Widget _headerAction(String tooltip, String label, IconData icon, VoidCallback action) =>
+  Widget _headerAction(String tooltip, String label, IconData icon, VoidCallback action,
+      {bool iconOnly = false}) =>
     Tooltip(message: tooltip, child: Material(
       color: const Color(0xFF242638),
       borderRadius: BorderRadius.circular(11),
@@ -2902,9 +2903,11 @@ class _TopToolbar extends StatelessWidget {
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 16, color: const Color(0xFFC9CBAA)),
-            const SizedBox(width: 6),
-            Text(label, style: const TextStyle(color: Color(0xFFF4F1EA),
-              fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .15)),
+            if (!iconOnly) ...[
+              const SizedBox(width: 6),
+              Text(label, style: const TextStyle(color: Color(0xFFF4F1EA),
+                fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .15)),
+            ],
           ]),
         ),
       ),
@@ -2950,24 +2953,29 @@ class _TopToolbar extends StatelessWidget {
       border: Border(bottom: BorderSide(color: Color(0xFF39384D), width: 1)),
     ),
     child: Column(children: [
-      SizedBox(height: 48, child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 13),
-        child: Row(children: [
-          Container(
-            width: 29, height: 29,
-            decoration: BoxDecoration(gradient: studioGradient,
-              borderRadius: BorderRadius.circular(8)),
-            child: const Icon(Icons.layers_rounded, color: Color(0xFF151A27), size: 17),
-          ),
-          const SizedBox(width: 9),
-          const Text('VELTRIX', style: TextStyle(color: Color(0xFFF4F1EA),
-            fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1.55)),
-          const Spacer(),
-          _headerAction('Save project', 'Save', Icons.save_outlined, onSave),
-          const SizedBox(width: 7),
-          _headerAction('Share / export', 'Export', Icons.ios_share_rounded, onShare),
-        ]),
-      )),
+      SizedBox(height: 48, child: LayoutBuilder(builder: (context, constraints) {
+        final compact = constraints.maxWidth < 400;
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 9 : 13),
+          child: Row(children: [
+            Container(
+              width: 29, height: 29,
+              decoration: BoxDecoration(gradient: studioGradient,
+                borderRadius: BorderRadius.circular(8)),
+              child: const Icon(Icons.layers_rounded, color: Color(0xFF151A27), size: 17),
+            ),
+            if (!compact) ...[
+              const SizedBox(width: 9),
+              const Text('VELTRIX', style: TextStyle(color: Color(0xFFF4F1EA),
+                fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1.55)),
+            ],
+            const Spacer(),
+            _headerAction('Save project', 'Save', Icons.save_outlined, onSave, iconOnly: compact),
+            const SizedBox(width: 7),
+            _headerAction('Share / export', 'Export', Icons.ios_share_rounded, onShare, iconOnly: compact),
+          ]),
+        );
+      })),
       Container(height: 1, color: const Color(0xFF39384D).withValues(alpha: .75)),
       SizedBox(height: 48, child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
