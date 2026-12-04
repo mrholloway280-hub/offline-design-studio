@@ -276,7 +276,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     'Roboto', 'Serif', 'Monospace', 'Cursive', ...installedFonts.keys,
   ];
 
-  Future<void> _loadFontCatalog() async {
+  void _loadFontCatalog() {
+    // Bundled families are declared in pubspec.yaml. Flutter registers them
+    // from the app asset bundle before the first frame, so do not run a
+    // second FontLoader here: that emits asynchronous system-font change
+    // notifications while widget tests may already be disposing the tree.
     const bundledFonts = <String, String>{
       'Roboto': 'assets/fonts/Roboto.ttf',
       'Open Sans': 'assets/fonts/OpenSans.ttf',
@@ -284,18 +288,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       'Playfair Display': 'assets/fonts/PlayfairDisplay.ttf',
       'Oswald': 'assets/fonts/Oswald.ttf',
     };
-    appFontCatalog..clear()..addAll(bundledFonts);
-    for (final entry in bundledFonts.entries) {
-      try {
-        final data = await rootBundle.load(entry.value);
-        final loader = FontLoader(entry.key)..addFont(Future.value(data));
-        await loader.load();
-        installedFonts[entry.key] = 'bundled';
-      } catch (error) {
-        debugPrint('Could not load bundled font \${entry.key}: $error');
-      }
-    }
-    if (mounted) _updateToolPanel(() {});
+    appFontCatalog
+      ..clear()
+      ..addAll(bundledFonts);
+    installedFonts
+      ..removeWhere((family, _) => appFontCatalog.containsKey(family))
+      ..addAll({for (final family in bundledFonts.keys) family: 'bundled'});
   }
 
   @override
