@@ -3307,7 +3307,7 @@ class _CanvasArea extends StatelessWidget {
                Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
            ]),
          ))),
-       ),
+       );
     return Container(
       decoration: const BoxDecoration(gradient: LinearGradient(
         begin: Alignment.topCenter, end: Alignment.bottomCenter,
