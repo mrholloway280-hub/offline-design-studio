@@ -388,6 +388,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Font Studio'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Get fonts'));
     await tester.tap(find.text('Get fonts'));
     await tester.pumpAndSettle();
 
