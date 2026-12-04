@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart' as fw;
@@ -14,18 +15,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Color(0xFF290E0E),
+    statusBarColor: Color(0xFF111C24),
     statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFF290E0E),
+    systemNavigationBarColor: Color(0xFF111C24),
     systemNavigationBarIconBrightness: Brightness.light,
   ));
   runApp(const DesignStudioApp());
 }
 
-const studioBlue = Color(0xFF8C0A01); // VELTRIX signature burgundy red
-const studioDark = Color(0xFF290E0E);
-const studioPanel = Color(0xFF400B0B);
-const studioMuted = Color(0xFFC7A6A3);
+const studioBlue = Color(0xFF1E665B); // Deep jade
+const studioAccent = Color(0xFFD6B77A); // Champagne gold
+const studioSurface = Color(0xFF1A2930);
+const studioBorder = Color(0xFF34464B);
+const studioDark = Color(0xFF111C24);
+const studioPanel = Color(0xFF26343A);
+const studioMuted = Color(0xFFD6B77A);
 
 class DesignStudioApp extends StatelessWidget {
   const DesignStudioApp({super.key});
@@ -36,8 +40,16 @@ class DesignStudioApp extends StatelessWidget {
     theme: ThemeData(useMaterial3: true, brightness: Brightness.dark,
       scaffoldBackgroundColor: studioDark,
       cardColor: studioPanel,
-      dividerColor: const Color(0xFF5B0C09),
-      colorScheme: ColorScheme.fromSeed(seedColor: studioBlue, brightness: Brightness.dark).copyWith(primary: studioBlue, onPrimary: Colors.white, surface: studioPanel)),
+      dividerColor: studioBorder,
+      colorScheme: ColorScheme.fromSeed(seedColor: studioBlue, brightness: Brightness.dark).copyWith(
+        primary: studioBlue, onPrimary: Colors.white, secondary: studioAccent,
+        onSecondary: studioDark, surface: studioPanel, outline: studioBorder),
+      filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+        backgroundColor: studioBlue, foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))),
+      chipTheme: ChipThemeData(
+        backgroundColor: studioSurface, selectedColor: studioBlue.withValues(alpha: .24),
+        side: const BorderSide(color: studioBorder), labelStyle: const TextStyle(color: Color(0xFFF4F1EA))),
     home: const StudioHomePage(),
   );
 }
@@ -60,14 +72,14 @@ class DesignLayer {
   TextAlign textAlign = TextAlign.center;
   double opacity = 1;
   double outlineWidth = 0;
-  Color outlineColor = const Color(0xFF171920);
+  Color outlineColor = const Color(0xFF111C24);
   bool shadowEnabled = false;
   double shadowBlur = 6;
   bool gradientEnabled = false;
   Color gradientStart = const Color(0xFFFFB347);
   Color gradientEnd = const Color(0xFFFF4D8D);
   bool backgroundEnabled = false;
-  Color textBackgroundColor = const Color(0xFF5B0C09);
+  Color textBackgroundColor = const Color(0xFF34464B);
   double backgroundPadding = 8;
   double backgroundRadius = 8;
   bool uppercase = false;
@@ -79,7 +91,7 @@ class DesignLayer {
   bool bezierClosed = false;
   double bezierStrokeWidth = 5;
   double shapeStrokeWidth = 0;
-  Color shapeStrokeColor = const Color(0xFF171920);
+  Color shapeStrokeColor = const Color(0xFF111C24);
   String imageFilter = 'Original';
   double brightness = 0;
   double contrast = 0;
@@ -130,7 +142,7 @@ class DesignLayer {
      ..bezierClosed = json['bezierClosed'] as bool? ?? false
      ..bezierStrokeWidth = (json['bezierStrokeWidth'] as num?)?.toDouble() ?? 5
      ..shapeStrokeWidth = (json['shapeStrokeWidth'] as num?)?.toDouble() ?? 0
-     ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF171920)
+     ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF111C24)
      ..imageFilter = json['imageFilter'] as String? ?? 'Original'
      ..brightness = (json['brightness'] as num?)?.toDouble() ?? 0
      ..contrast = (json['contrast'] as num?)?.toDouble() ?? 0
@@ -146,7 +158,7 @@ class DesignLayer {
      ..textAlign = TextAlign.values.firstWhere((value) => value.name == (json['textAlign'] as String? ?? 'center'), orElse: () => TextAlign.center)
      ..opacity = (json['opacity'] as num?)?.toDouble() ?? 1
      ..outlineWidth = (json['outlineWidth'] as num?)?.toDouble() ?? 0
-     ..outlineColor = Color((json['outlineColor'] as num?)?.toInt() ?? 0xFF171920)
+     ..outlineColor = Color((json['outlineColor'] as num?)?.toInt() ?? 0xFF111C24)
      ..shadowEnabled = json['shadowEnabled'] as bool? ?? false
      ..shadowBlur = (json['shadowBlur'] as num?)?.toDouble() ?? 6
      ..gradientEnabled = json['gradientEnabled'] as bool? ?? false
@@ -193,7 +205,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   StateSetter? _toolPanelSetState;
   bool exportingCanvas = false;
   final Map<String, String> installedFonts = {};
-  final List<Color> studioSwatches = const [Color(0xFF8C0A01), Color(0xFF5B0C09), Color(0xFF400B0B), Color(0xFF290E0E), Color(0xFFFFFFFF), Color(0xFFF3F0EF), Color(0xFFB94A43), Color(0xFF76201B)];
+  final Set<String> userImportedFonts = {};
+  final Map<String, String> appFontCatalog = {};
+  final List<Color> studioSwatches = const [Color(0xFF111C24), Color(0xFF1E665B), Color(0xFFD6B77A), Color(0xFFF4F1EA), Color(0xFF26343A), Color(0xFF7FA99C), Color(0xFFBFA879), Color(0xFFFFFFFF)];
   bool grid = false;
   bool layersPanelOpen = false;
   double? verticalGuideX;
@@ -208,11 +222,28 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   void initState() {
     super.initState();
     _restoreInstalledFonts();
+    _loadFontCatalog();
   }
 
   List<String> get availableFonts => [
     'Roboto', 'Serif', 'Monospace', 'Cursive', ...installedFonts.keys,
   ];
+
+  Future<void> _loadFontCatalog() async {
+    try {
+      final raw = await rootBundle.loadString('assets/fonts/font_catalog.json');
+      final entries = jsonDecode(raw) as List<dynamic>;
+      for (final item in entries) {
+        final entry = Map<String, dynamic>.from(item as Map);
+        final family = entry['family'] as String?;
+        final url = entry['url'] as String?;
+        if (family != null && url != null) appFontCatalog[family] = url;
+      }
+      if (mounted) _updateToolPanel(() {});
+    } catch (_) {
+      // The editor remains usable if the optional font catalogue is unavailable.
+    }
+  }
 
   @override
   void dispose() {
@@ -224,19 +255,40 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   Future<void> _restoreInstalledFonts() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('studio_custom_fonts_v1');
-      if (raw == null) return;
-      final saved = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      final saved = <String, String>{};
+      // Migrate fonts saved by earlier VELTRIX builds.
+      final legacy = prefs.getString('studio_custom_fonts_v1');
+      if (legacy != null) {
+        final old = Map<String, dynamic>.from(jsonDecode(legacy) as Map);
+        for (final entry in old.entries) {
+          if (entry.value is String) {
+            saved[entry.key] = entry.value as String;
+            userImportedFonts.add(entry.key);
+          }
+        }
+      }
+      const prefix = 'studio_custom_font_v2_';
+      for (final key in prefs.getKeys().where((key) => key.startsWith(prefix))) {
+        final family = Uri.decodeComponent(key.substring(prefix.length));
+        final value = prefs.getString(key);
+        if (value != null) saved[family] = value;
+        if (prefs.getBool('studio_user_font_${Uri.encodeComponent(family)}') ?? false) {
+          userImportedFonts.add(family);
+        }
+      }
       for (final entry in saved.entries) {
         try {
-          final bytes = base64Decode(entry.value as String);
-          if (bytes.lengthInBytes > 2 * 1024 * 1024) continue;
+          final bytes = base64Decode(entry.value);
           final loader = FontLoader(entry.key)
             ..addFont(Future.value(ByteData.sublistView(bytes)));
           await loader.load();
-          installedFonts[entry.key] = entry.value as String;
+          installedFonts[entry.key] = entry.value;
+          if (userImportedFonts.contains(entry.key) == false &&
+              !appFontCatalog.containsKey(entry.key)) {
+            userImportedFonts.add(entry.key);
+          }
         } catch (_) {
-          // Skip invalid fonts without blocking the editor startup.
+          // Skip invalid font files without blocking editor startup.
         }
       }
       if (mounted) _updateToolPanel(() {});
@@ -245,25 +297,33 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     }
   }
 
-  Future<void> _installFont(String family, Uint8List bytes) async {
-    if (bytes.isEmpty || bytes.lengthInBytes > 2 * 1024 * 1024) {
-      toast('Font files must be smaller than 2 MB.');
+  Future<void> _installFont(String family, Uint8List bytes, {bool userImported = false}) async {
+    if (bytes.isEmpty) {
+      toast('The selected font file is empty.');
       return;
     }
-    if (availableFonts.contains(family)) {
-      toast('$family is already available in Font Studio.');
+    if (installedFonts.containsKey(family) || availableFonts.contains(family) &&
+        !appFontCatalog.containsKey(family)) {
+      toast('$family is already available in VELTRIX Font Studio.');
       return;
     }
     try {
       final loader = FontLoader(family)
         ..addFont(Future.value(ByteData.sublistView(bytes)));
       await loader.load();
-      installedFonts[family] = base64Encode(bytes);
+      final encoded = base64Encode(bytes);
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('studio_custom_fonts_v1', jsonEncode(installedFonts));
+      final key = 'studio_custom_font_v2_${Uri.encodeComponent(family)}';
+      final stored = await prefs.setString(key, encoded);
+      if (!stored) throw Exception('Device font storage is full or unavailable.');
+      if (userImported) {
+        await prefs.setBool('studio_user_font_${Uri.encodeComponent(family)}', true);
+        userImportedFonts.add(family);
+      }
+      installedFonts[family] = encoded;
       if (mounted) {
         _updateToolPanel(() {});
-        toast('$family installed and ready to use.');
+        toast('$family installed for offline use.');
       }
     } catch (error) {
       toast('Could not install $family: $error');
@@ -287,56 +347,124 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         toast('That font file does not have a usable name.');
         return;
       }
-      await _installFont(family, file.bytes!);
+      await _installFont(family, file.bytes!, userImported: true);
     } catch (error) {
       toast('Font import failed: $error');
     }
   }
 
   Future<void> downloadFont(String family) async {
-    const urls = <String, String>{
-      'Poppins': 'https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-Regular.ttf',
-      'Montserrat': 'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf',
-      'Oswald': 'https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald%5Bwght%5D.ttf',
-      'Lato': 'https://raw.githubusercontent.com/google/fonts/main/ofl/lato/Lato-Regular.ttf',
-      'Playfair Display': 'https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf',
-      'Bebas Neue': 'https://raw.githubusercontent.com/google/fonts/main/ofl/bebasneue/BebasNeue-Regular.ttf',
-    };
-    final url = urls[family];
-    if (url == null) return;
+    final url = appFontCatalog[family];
+    if (url == null) {
+      toast('This font is not in the App Fonts catalogue.');
+      return;
+    }
     try {
-      toast('Downloading $family…');
-      final response = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 30));
-      if (response.statusCode != 200) {
-        throw Exception('Font server returned HTTP ${response.statusCode}');
+      toast('Downloading $family from Google Fonts…');
+      final response = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 60));
+      if (response.statusCode != 200 || response.bodyBytes.length < 4 ||
+          response.bodyBytes[0] != 0x50 || response.bodyBytes[1] != 0x4B) {
+        throw Exception('The font archive could not be downloaded.');
       }
-      await _installFont(family, response.bodyBytes);
-    } catch (_) {
+      final archive = ZipDecoder().decodeBytes(response.bodyBytes);
+      final fontFiles = archive.files.where((file) {
+        final name = file.name.toLowerCase();
+        return file.isFile && (name.endsWith('.ttf') || name.endsWith('.otf'));
+      }).toList()
+        ..sort((a, b) {
+          final aRegular = a.name.toLowerCase().contains('regular') ? 0 : 1;
+          final bRegular = b.name.toLowerCase().contains('regular') ? 0 : 1;
+          return aRegular.compareTo(bRegular);
+        });
+      if (fontFiles.isEmpty) throw Exception('No TTF or OTF font was found in the archive.');
+      final bytes = Uint8List.fromList(fontFiles.first.content as List<int>);
+      await _installFont(family, bytes);
+    } catch (error) {
       toast('Could not download $family. Check your connection and try again.');
     }
   }
 
   void showFontLibrary() {
-    const families = ['Poppins', 'Montserrat', 'Oswald', 'Lato', 'Playfair Display', 'Bebas Neue'];
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: studioPanel,
-      builder: (sheetContext) => SafeArea(child: SizedBox(
-        height: 390,
-        child: Column(children: [
-          const _SheetTitle('Download fonts'),
-          Expanded(child: ListView(children: families.map((family) => ListTile(
-            leading: const Icon(Icons.text_fields, color: studioBlue),
-            title: Text(family),
-            subtitle: Text(availableFonts.contains(family) ? 'Installed' : 'Download for offline use'),
-            trailing: Icon(availableFonts.contains(family) ? Icons.check_circle : Icons.download),
-            onTap: availableFonts.contains(family) ? null : () {
-              Navigator.pop(sheetContext);
-              downloadFont(family);
-            },
-          )).toList())),
-        ]),
-      )),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => DefaultTabController(
+        length: 2,
+        child: SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .78,
+          child: Column(children: [
+            const SizedBox(height: 12),
+            Container(width: 42, height: 4, decoration: BoxDecoration(
+              color: Colors.white24, borderRadius: BorderRadius.circular(8))),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(18, 16, 18, 8),
+              child: Row(children: [
+                Icon(Icons.font_download_outlined, color: studioAccent),
+                SizedBox(width: 10),
+                Text('VELTRIX FONT LIBRARY', style: TextStyle(
+                  color: Color(0xFFF4F1EA), fontSize: 13,
+                  fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+              ]),
+            ),
+            const TabBar(
+              tabs: [Tab(text: 'App Fonts'), Tab(text: 'My Fonts')],
+              labelColor: studioAccent,
+              unselectedLabelColor: studioMuted,
+              indicatorColor: studioAccent,
+            ),
+            Expanded(child: TabBarView(children: [
+              appFontCatalog.isEmpty
+                ? const Center(child: CircularProgressIndicator())
+                : ListView.builder(
+                    itemCount: appFontCatalog.length,
+                    itemBuilder: (context, index) {
+                      final family = appFontCatalog.keys.elementAt(index);
+                      final installed = installedFonts.containsKey(family);
+                      return ListTile(
+                        leading: const Icon(Icons.text_fields, color: studioAccent),
+                        title: Text(family, style: TextStyle(
+                          color: Colors.white, fontFamily: installed ? family : null)),
+                        subtitle: Text(installed ? 'Installed · Available offline' : 'Free Google Font · Download to use offline'),
+                        trailing: Icon(installed ? Icons.check_circle : Icons.download,
+                          color: installed ? studioBlue : studioAccent),
+                        onTap: installed ? null : () => downloadFont(family),
+                      );
+                    },
+                  ),
+              Column(children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                    onPressed: importFont,
+                    icon: const Icon(Icons.upload_file),
+                    label: const Text('Import fonts from device'),
+                  )),
+                ),
+                Expanded(child: userImportedFonts.isEmpty
+                  ? const Center(child: Text('Your imported fonts will appear here.',
+                      style: TextStyle(color: studioMuted)))
+                  : ListView.builder(
+                      itemCount: userImportedFonts.length,
+                      itemBuilder: (context, index) {
+                        final family = userImportedFonts.elementAt(index);
+                        return ListTile(
+                          leading: const Icon(Icons.folder_open, color: studioAccent),
+                          title: Text(family, style: TextStyle(
+                            color: Colors.white, fontFamily: family)),
+                          subtitle: const Text('Your font · Stored on this device'),
+                          trailing: const Icon(Icons.check_circle, color: studioBlue),
+                        );
+                      },
+                    )),
+              ]),
+            ])),
+          ]),
+        ),
+      ),
     );
   }
 
@@ -673,7 +801,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       if (!mounted) return;
       showModalBottomSheet<void>(
         context: context, isScrollControlled: true,
-        backgroundColor: const Color(0xFF191A20),
+        backgroundColor: const Color(0xFF26343A),
         builder: (sheetContext) => SafeArea(child: SizedBox(
           height: MediaQuery.of(sheetContext).size.height * .65,
           child: Column(children: [
@@ -955,7 +1083,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: const Color(0xFF191A20),
+      backgroundColor: const Color(0xFF26343A),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -983,7 +1111,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 style: TextStyle(fontSize: 10, letterSpacing: 1,
                   color: Colors.white60, fontWeight: FontWeight.w700))),
               Text('${draftSize.round()} px',
-                style: const TextStyle(color: studioBlue, fontSize: 11)),
+                style: const TextStyle(color: studioAccent, fontSize: 11)),
             ]),
             Slider(min: 12, max: 100, divisions: 44, value: draftSize,
               onChanged: (value) => setDraftState(() => draftSize = value)),
@@ -1038,7 +1166,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var draftStrokeWidth = existing.shapeStrokeWidth.clamp(0.0, 20.0).toDouble();
     var draftOpacity = existing.opacity.clamp(0.0, 1.0).toDouble();
     const palette = <Color>[
-      Color(0xFFD5F36A), Color(0xFFF4F1E8), Color(0xFF171920),
+      Color(0xFFD5F36A), Color(0xFFF4F1E8), Color(0xFF111C24),
       Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5),
       Color(0xFF6AA8FF), Color(0xFFFFC857), Color(0xFFFFFFFF),
     ];
@@ -1046,7 +1174,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: const Color(0xFF191A20),
+      backgroundColor: const Color(0xFF26343A),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -1155,14 +1283,14 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var saturation = HSVColor.fromColor(draft).saturation;
     var value = HSVColor.fromColor(draft).value;
     const palette = <Color>[
-      Color(0xFF171920), Color(0xFFFFFFFF), Color(0xFFD5F36A),
+      Color(0xFF111C24), Color(0xFFFFFFFF), Color(0xFFD5F36A),
       Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5),
       Color(0xFF6AA8FF), Color(0xFFFFC857), Color(0xFFEC4899),
       Color(0xFF3478DF), Color(0xFF20A477), Color(0xFFE65353),
     ];
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF191A20),
+      backgroundColor: const Color(0xFF26343A),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -1240,7 +1368,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var italic = layer.italic;
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF191A20),
+      backgroundColor: const Color(0xFF26343A),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -1311,7 +1439,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var rotation = layer.rotation.clamp(-math.pi, math.pi).toDouble();
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF191A20),
+      backgroundColor: const Color(0xFF26343A),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -1370,7 +1498,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       borderRadius: BorderRadius.circular(14), clipBehavior: Clip.antiAlias,
       child: SizedBox(width: 224, child: Column(mainAxisSize: MainAxisSize.min, children: [
         fw.Padding(padding: const EdgeInsets.fromLTRB(12, 7, 6, 7), child: Row(children: [
-          const Icon(Icons.layers_rounded, color: studioBlue, size: 17),
+          const Icon(Icons.layers_rounded, color: studioAccent, size: 17),
           const SizedBox(width: 7),
           Expanded(child: Text('LAYERS  ·  ${layers.length}', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white))),
           IconButton(tooltip: 'Close layers panel', visualDensity: VisualDensity.compact,
@@ -1431,7 +1559,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   void showOptions(String title, List<String> options) {
-    showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF191A20),
+    showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF26343A),
       builder: (sheetContext) => SafeArea(child: SizedBox(height: 250, child: Column(children: [
         _SheetTitle(title),
         Expanded(child: ListView(scrollDirection: Axis.horizontal, children: options.map((option) =>
@@ -1520,9 +1648,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       borderRadius: BorderRadius.circular(10),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        decoration: BoxDecoration(color: const Color(0xFF303644), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white10)),
+        decoration: BoxDecoration(color: studioSurface, borderRadius: BorderRadius.circular(12), border: Border.all(color: studioBorder), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 7, offset: Offset(0, 2))]),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 16, color: studioBlue), const SizedBox(width: 7),
+          Icon(icon, size: 16, color: studioAccent), const SizedBox(width: 7),
           Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white)),
         ]),
       ),
@@ -1548,7 +1676,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 onChanged: (value) => _updateToolPanel(() => layer.text = value),
                 style: const TextStyle(fontSize: 13, color: Colors.white),
                 decoration: InputDecoration(
-                  hintText: 'Type your text', isDense: true, filled: true, fillColor: const Color(0xFF303644),
+                  hintText: 'Type your text', isDense: true, filled: true, fillColor: const Color(0xFF1A2930),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                 ),
@@ -1626,7 +1754,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 Expanded(child: DropdownButtonFormField<String>(
                   value: availableFonts.contains(layer.fontFamily) ? layer.fontFamily : 'Roboto',
                   dropdownColor: studioPanel, style: const TextStyle(fontSize: 12, color: Colors.white),
-                  decoration: InputDecoration(isDense: true, filled: true, fillColor: const Color(0xFF303644),
+                  decoration: InputDecoration(isDense: true, filled: true, fillColor: const Color(0xFF1A2930),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide.none)),
                   items: availableFonts.map((family) => DropdownMenuItem(
@@ -1746,7 +1874,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     onLongPress: () => toggleLayerSelection(item.id),
                     child: Container(
                       width: 112, margin: const EdgeInsets.only(right: 8), padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(color: selectedIds.contains(item.id) ? const Color(0xFF39402D) : const Color(0xFF303644),
+                      decoration: BoxDecoration(color: selectedIds.contains(item.id) ? const Color(0xFF39402D) : const Color(0xFF1A2930),
                         borderRadius: BorderRadius.circular(10), border: Border.all(color: selectedIds.contains(item.id) ? studioBlue : Colors.white10)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Icon(item.kind == LayerKind.text ? Icons.title : item.kind == LayerKind.shape ? Icons.category_outlined : Icons.image_outlined,
@@ -1838,18 +1966,33 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     });
   }
 
-  Widget _contextTool(String label, IconData icon, VoidCallback onTap) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(9),
-    child: Container(
-      constraints: const BoxConstraints(minWidth: 62),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 19, color: studioBlue),
-        const SizedBox(height: 3),
-        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.w600)),
-      ]),
+  Widget _contextTool(String label, IconData icon, VoidCallback onTap) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+    child: Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 68, minHeight: 54),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: studioSurface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: studioBorder, width: 1),
+            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 2))],
+          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, size: 19, color: studioAccent),
+              const SizedBox(height: 4),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 9, color: Color(0xFFF4F1EA),
+                  fontWeight: FontWeight.w700, letterSpacing: .15)),
+            ]),
+        ),
+      ),
     ),
   );
 
@@ -1919,7 +2062,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         ));
       return Container(
         height: 82,
-        color: const Color(0xFF400B0B),
+        color: const Color(0xFF26343A),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         child: Row(children: [
           Expanded(child: SingleChildScrollView(
@@ -1932,7 +2075,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   orElse: () => const MapEntry('Custom', Size(1080, 1080)),
                 ).key,
                 isExpanded: true,
-                dropdownColor: const Color(0xFF400B0B),
+                dropdownColor: const Color(0xFF26343A),
                 style: const TextStyle(color: Colors.white, fontSize: 11),
                 decoration: const InputDecoration(labelText: 'Canvas preset',
                   labelStyle: TextStyle(color: Colors.white60, fontSize: 10),
@@ -1975,7 +2118,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               });
               toast('Canvas resized to $canvasWidth × $canvasHeight px.');
             },
-            child: const Text('Apply', style: TextStyle(color: studioBlue, fontWeight: FontWeight.w800, fontSize: 11)),
+            child: const Text('Apply', style: TextStyle(color: studioDark, fontWeight: FontWeight.w800, fontSize: 11)),
           )),
           SizedBox(width: 52, child: TextButton(
             onPressed: () => setState(() {
@@ -2013,10 +2156,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
     if (inlineEditor == 'text' && layer != null && layer.kind == LayerKind.text) {
       return Container(
-        height: 66, color: const Color(0xFF400B0B),
+        height: 66, color: const Color(0xFF26343A),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(children: [
-          const Icon(Icons.edit, color: studioBlue, size: 19),
+          const Icon(Icons.edit, color: studioAccent, size: 19),
           const SizedBox(width: 8),
           Expanded(child: TextFormField(
             key: ValueKey('inline-text-${layer.id}'),
@@ -2279,8 +2422,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return Container(
       height: 66,
       decoration: const BoxDecoration(
-        color: Color(0xFF400B0B),
-        border: Border(top: BorderSide(color: Color(0xFF5B0C09)), bottom: BorderSide(color: Color(0xFF343A46))),
+        color: Color(0xFF26343A),
+        border: Border(top: BorderSide(color: Color(0xFF34464B)), bottom: BorderSide(color: Color(0xFF343A46))),
       ),
       child: Row(children: [
         Expanded(child: SingleChildScrollView(
@@ -2359,7 +2502,7 @@ class _TopToolbar extends StatelessWidget {
     height: 104,
     decoration: const BoxDecoration(
       color: studioPanel,
-      border: Border(bottom: BorderSide(color: Color(0xFF5B0C09), width: 1)),
+      border: Border(bottom: BorderSide(color: Color(0xFF34464B), width: 1)),
     ),
     child: Column(children: [
       Expanded(child: Row(
@@ -2397,7 +2540,7 @@ class _TopToolbar extends StatelessWidget {
               value: zoom.clamp(.1, 1.25).toDouble(),
               onChanged: zoomLocked ? null : onZoomChanged,
               activeColor: studioBlue,
-              inactiveColor: const Color(0xFF5B0C09),
+              inactiveColor: const Color(0xFF34464B),
             ),
           )),
           IconButton(
@@ -2450,7 +2593,7 @@ class _CanvasArea extends StatelessWidget {
     final side = math.min(availableWidth, availableHeight * aspect).toDouble();
     final canvasHeightOnScreen = side / aspect;
     final visible = layers.where((item) => item.visible).toList();
-    return Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF171A21), Color(0xFF111318)])), child: Stack(children: [
+    return Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1A2930), Color(0xFF111318)])), child: Stack(children: [
       Center(child: Transform.scale(scale: zoom, child: RepaintBoundary(key: repaintKey, child: Container(
         width: side, height: canvasHeightOnScreen, clipBehavior: Clip.hardEdge,
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
@@ -2627,8 +2770,8 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 68,
     decoration: const BoxDecoration(
-      color: Color(0xFF171A21),
-      border: Border(top: BorderSide(color: Color(0xFF2B303A), width: 1)),
+      color: Color(0xFF1A2930),
+      border: Border(top: BorderSide(color: Color(0xFF34464B), width: 1)),
     ),
     child: SafeArea(top: false, child: Row(children: List.generate(5, (i) =>
       Expanded(child: InkWell(
@@ -2664,7 +2807,7 @@ class _DesktopTools extends StatelessWidget {
   const _DesktopTools({required this.onText, required this.onShape, required this.onImage});
   final VoidCallback onText, onShape, onImage;
   @override
-  Widget build(BuildContext context) => Container(color: const Color(0xFF400B0B), child: Column(children: [
+  Widget build(BuildContext context) => Container(color: const Color(0xFF26343A), child: Column(children: [
     IconButton(tooltip: 'Text tools', onPressed: onText, icon: const Icon(Icons.title)),
     IconButton(tooltip: 'Shape tools', onPressed: onShape, icon: const Icon(Icons.crop_square)),
     IconButton(tooltip: 'Image tools', onPressed: onImage, icon: const Icon(Icons.image_outlined)),
@@ -2677,7 +2820,7 @@ class _DesktopLayers extends StatelessWidget {
   final int selectedId;
   final ValueChanged<int> onSelect;
   @override
-  Widget build(BuildContext context) => Container(color: const Color(0xFF191A20), child: Column(children: [
+  Widget build(BuildContext context) => Container(color: const Color(0xFF26343A), child: Column(children: [
     const ListTile(title: Text('LAYERS')),
     Expanded(child: ListView(children: layers.map((item) => ListTile(selected: item.id == selectedId,
       title: Text(item.name), onTap: () => onSelect(item.id))).toList())),
