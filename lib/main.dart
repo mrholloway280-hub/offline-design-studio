@@ -1389,13 +1389,14 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     final corners = [pixelIndex(0,0), pixelIndex(w-1,0), pixelIndex(0,h-1), pixelIndex(w-1,h-1)];
     final bg = List<double>.generate(3, (c) =>
       corners.map((i) => rgba[i+c].toDouble()).reduce((a,b) => a+b) / corners.length);
+    final backgroundAlpha = corners.map((i) => rgba[i+3].toDouble()).reduce((a,b) => a+b) / (corners.length * 255);
     final mask = List<bool>.filled(w*h, false);
     for (var y=0; y<h; y++) {
       for (var x=0; x<w; x++) {
         final i=pixelIndex(x,y);
         final alpha=rgba[i+3]/255;
         final distance=math.sqrt(math.pow(rgba[i]-bg[0],2)+math.pow(rgba[i+1]-bg[1],2)+math.pow(rgba[i+2]-bg[2],2));
-        mask[y*w+x] = alpha > .18 && distance > 52;
+        mask[y*w+x] = alpha > .18 && (backgroundAlpha < .2 || distance > 52);
       }
     }
     final start = mask.indexWhere((v) => v);
@@ -1434,12 +1435,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     } while (!(current==first && guard>1) && guard<w*h);
     if(contour.length<8) return const [];
     final sampled=<Offset>[];
-    final stride=math.max(1,(contour.length/140).ceil());
+    final stride=math.max(1,(contour.length/140).ceil()).toInt();
     for(var i=0;i<contour.length;i+=stride) sampled.add(contour[i]);
-    final minX=sampled.map((p)=>p.dx).reduce(math.min), maxX=sampled.map((p)=>p.dx).reduce(math.max);
-    final minY=sampled.map((p)=>p.dy).reduce(math.min), maxY=sampled.map((p)=>p.dy).reduce(math.max);
-    final spanX=math.max(1.0,maxX-minX), spanY=math.max(1.0,maxY-minY);
-    final scale=math.min(.88/spanX,.88/spanY);
+    final minX=sampled.map((p)=>p.dx).reduce((a,b)=>math.min(a,b).toDouble()), maxX=sampled.map((p)=>p.dx).reduce((a,b)=>math.max(a,b).toDouble());
+    final minY=sampled.map((p)=>p.dy).reduce((a,b)=>math.min(a,b).toDouble()), maxY=sampled.map((p)=>p.dy).reduce((a,b)=>math.max(a,b).toDouble());
+    final spanX=math.max(1.0,maxX-minX).toDouble(), spanY=math.max(1.0,maxY-minY).toDouble();
+    final scale=math.min(.88/spanX,.88/spanY).toDouble();
     final usedW=spanX*scale, usedH=spanY*scale;
     final offsetX=(1-usedW)/2, offsetY=(1-usedH)/2;
     return sampled.map((p)=>Offset(offsetX+(p.dx-minX)*scale,offsetY+(p.dy-minY)*scale)).toList();
