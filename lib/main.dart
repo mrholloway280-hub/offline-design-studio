@@ -2979,7 +2979,8 @@ class _CanvasArea extends StatelessWidget {
     final visible = layers.where((item) => item.visible).toList();
     return Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF242638), Color(0xFF151A27)])), child: Stack(children: [
       Center(child: Transform.scale(scale: zoom, child: RepaintBoundary(key: repaintKey, child: Container(
-        width: side, height: canvasHeightOnScreen, clipBehavior: Clip.hardEdge,
+        width: side, height: canvasHeightOnScreen, key: const ValueKey('veltrix-design-canvas'),
+        clipBehavior: Clip.hardEdge,
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
         child: Stack(children: [
           if (backgroundImageData != null)
