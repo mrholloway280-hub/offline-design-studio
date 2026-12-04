@@ -291,7 +291,7 @@ void main() {
 
     await tester.tap(find.text('My Fonts'));
     await tester.pumpAndSettle();
-    expect(find.text('Browse device and import fonts'), findsOneWidget);
+    expect(find.text('Import fonts or a ZIP folder'), findsOneWidget);
   });
 
   testWidgets('top toolbar Font Library button opens the font library directly', (tester) async {
@@ -325,7 +325,7 @@ void main() {
     expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
     expect(find.text('App Fonts'), findsOneWidget);
     expect(find.text('My Fonts'), findsOneWidget);
-    expect(find.text('Browse device and import fonts'), findsNothing);
+    expect(find.text('Import fonts or a ZIP folder'), findsNothing);
     expect(find.text('Roboto'), findsOneWidget);
     expect(find.text('Open Sans'), findsOneWidget);
     expect(find.text('Montserrat'), findsOneWidget);
@@ -481,8 +481,8 @@ void main() {
     expect(myFontsTab, findsOneWidget);
     await tester.tap(myFontsTab);
     await tester.pumpAndSettle();
-    expect(find.text('Browse device and import fonts'), findsOneWidget);
-    expect(find.text('No personal fonts yet. Browse your device to import TTF or OTF files.'), findsOneWidget);
+    expect(find.text('Import fonts or a ZIP folder'), findsOneWidget);
+    expect(find.text('No personal fonts yet. Import TTF/OTF files together, or choose a ZIP of your fonts folder.'), findsOneWidget);
   });
 
   testWidgets('Quantum Opal theme renders on phone, tablet and desktop layouts', (tester) async {
