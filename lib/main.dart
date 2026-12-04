@@ -768,6 +768,18 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       child: Text('Choose a font first. Nothing is installed or applied just by tapping it.',
                         style: TextStyle(color: studioMuted, fontSize: 11))),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    child: SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                      onPressed: installingAllFonts ? null : installAllAppFonts,
+                      icon: installingAllFonts
+                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.download_for_offline_rounded),
+                      label: Text(installingAllFonts
+                        ? 'Installing offline fonts  $fontInstallProgress/$fontInstallTotal'
+                        : 'INSTALL ALL APP FONTS FOR OFFLINE USE'),
+                    )),
+                  ),
                   Expanded(child: ListView.builder(
                     itemCount: appFontCatalog.length,
                     itemBuilder: (context, index) {
