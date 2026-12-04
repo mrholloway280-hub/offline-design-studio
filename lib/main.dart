@@ -301,6 +301,9 @@ class DesignLayer {
   List<Offset> bezierPoints = [];
   bool bezierClosed = false;
   bool bezierAutoRefine = true;
+  bool bezierShowNodes = true;
+  bool bezierNeedsApproval = false;
+  int? bezierReferenceLayerId;
   double bezierStrokeWidth = 5;
   double shapeStrokeWidth = 0;
   Color shapeStrokeColor = const Color(0xFF151A27);
@@ -326,6 +329,8 @@ class DesignLayer {
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType,
     'bezierPoints': bezierPoints.map((point) => {'x': point.dx, 'y': point.dy}).toList(),
     'bezierClosed': bezierClosed, 'bezierAutoRefine': bezierAutoRefine,
+    'bezierShowNodes': bezierShowNodes, 'bezierNeedsApproval': bezierNeedsApproval,
+    'bezierReferenceLayerId': bezierReferenceLayerId,
     'bezierStrokeWidth': bezierStrokeWidth,
     'shapeStrokeWidth': shapeStrokeWidth, 'shapeStrokeColor': shapeStrokeColor.value,
     'imageFilter': imageFilter, 'brightness': brightness, 'contrast': contrast,
@@ -354,6 +359,9 @@ class DesignLayer {
      }).toList()
      ..bezierClosed = json['bezierClosed'] as bool? ?? false
       ..bezierAutoRefine = json['bezierAutoRefine'] as bool? ?? true
+     ..bezierShowNodes = json['bezierShowNodes'] as bool? ?? true
+     ..bezierNeedsApproval = json['bezierNeedsApproval'] as bool? ?? false
+     ..bezierReferenceLayerId = (json['bezierReferenceLayerId'] as num?)?.toInt()
      ..bezierStrokeWidth = (json['bezierStrokeWidth'] as num?)?.toDouble() ?? 5
      ..shapeStrokeWidth = (json['shapeStrokeWidth'] as num?)?.toDouble() ?? 0
      ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF151A27)
@@ -1314,6 +1322,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           layers.insert(0, reference);
           final vector = DesignLayer(nextId++, '${file.name} — vector trace', LayerKind.bezier, x: .12, y: .18,
             color: const Color(0xFF151A27));
+          vector.bezierReferenceLayerId = reference.id;
+          vector.bezierNeedsApproval = true;
+          vector.bezierShowNodes = true;
           vector.bezierPoints = points;
           vector.bezierClosed = true;
           vector.bezierAutoRefine = true;
@@ -1326,7 +1337,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           showContextToolbar = true;
         });
         _toolPanelSetState?.call(() {});
-        toast('Vector trace created. The original sketch is kept underneath for comparison.');
+        toast('Trace ready. Refine the outline if needed, then tap Okay to clean the artwork.');
       } else {
         _recordHistory();
         setState(() {
@@ -1334,6 +1345,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           reference.imageData = encoded;
           layers.insert(0, reference);
           final vector = DesignLayer(nextId++, 'Manual logo trace', LayerKind.bezier, x: .12, y: .18);
+          vector.bezierReferenceLayerId = reference.id;
+          vector.bezierNeedsApproval = true;
+          vector.bezierShowNodes = true;
           vector.bezierAutoRefine = true;
           layers.insert(0, vector);
           selectedId = vector.id;
@@ -1348,6 +1362,32 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     } catch (error) {
       if (mounted) toast('Could not process sketch: $error');
     }
+  }
+
+  void finalizeBezierArtwork() {
+    final path = selected;
+    if (path == null || path.kind != LayerKind.bezier) {
+      toast('Select the traced logo first.');
+      return;
+    }
+    if (path.bezierPoints.length < 3) {
+      toast('Add at least three points before finishing the logo.');
+      return;
+    }
+    _recordHistory();
+    setState(() {
+      final referenceId = path.bezierReferenceLayerId;
+      if (referenceId != null) layers.removeWhere((item) => item.id == referenceId);
+      path.bezierReferenceLayerId = null;
+      path.bezierNeedsApproval = false;
+      path.bezierShowNodes = false;
+      path.name = path.name.replaceAll(' — vector trace', '').replaceAll('Manual logo trace', 'Logo');
+      selectedId = path.id;
+      selectedIds..clear()..add(path.id);
+      inlineEditor = null;
+    });
+    _toolPanelSetState?.call(() {});
+    toast('Logo finished. Anchor nodes and the sketch reference are hidden; the vector remains editable and recolourable.');
   }
 
   Widget _sketchModeTile(BuildContext sheetContext, String title, String description,
@@ -2503,6 +2543,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             actionChip('Sunset', Icons.wb_twilight, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFFFF8066), const Color(0xFFFFC857)])),
             actionChip('Ocean', Icons.water, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF123C69), const Color(0xFF2A9D8F)])),
             actionChip('Violet', Icons.gradient, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF42275A), const Color(0xFF734B6D)])),
+            actionChip('Reset', Icons.restart_alt_rounded, () => _updateToolPanel(() { canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)]; canvasBackgroundImageData = null; })),
+            actionChip('Clear image', Icons.hide_image_outlined, () => _updateToolPanel(() => canvasBackgroundImageData = null)),
           ])),
           fw.Padding(padding: const EdgeInsets.fromLTRB(16, 5, 16, 0), child: Text('BACKGROUND COLOURS', style: const TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
           fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
@@ -2823,6 +2865,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 _updateToolPanel(() => path.bezierAutoRefine = !path.bezierAutoRefine);
               }),
             _contextTool('Import sketch', Icons.image_search_rounded, importBezierSketch),
+            _contextTool('Colour', Icons.palette_outlined, () {
+              setState(() => inlineEditor = 'colour');
+              _toolPanelSetState?.call(() {});
+            }),
+            if (selected != null && selected!.kind == LayerKind.bezier && selected!.bezierNeedsApproval)
+              _contextTool('Okay', Icons.check_circle_outline_rounded, finalizeBezierArtwork),
             _contextTool('Create logo', Icons.done_all, () {
               var path = selected;
               if (path == null || path.kind != LayerKind.bezier) add(LayerKind.bezier);
@@ -3288,6 +3336,7 @@ class DesignCanvasLayer extends StatelessWidget {
       content = SizedBox(width: 180, height: 180, child: CustomPaint(
         painter: _BezierPainter(points: layer.bezierPoints, color: layer.color,
           closed: layer.bezierClosed, autoRefine: layer.bezierAutoRefine,
+          showNodes: layer.bezierShowNodes,
           strokeWidth: layer.bezierStrokeWidth)));
     } else if (layer.kind == LayerKind.shape) {
       content = SizedBox(width: 112, height: 112, child: CustomPaint(
@@ -3561,11 +3610,12 @@ ColorFilter _imageFilter(String name) {
 
 class _BezierPainter extends CustomPainter {
   const _BezierPainter({required this.points, required this.color,
-    required this.closed, required this.autoRefine, required this.strokeWidth});
+    required this.closed, required this.autoRefine, required this.showNodes, required this.strokeWidth});
   final List<Offset> points;
   final Color color;
   final bool closed;
   final bool autoRefine;
+  final bool showNodes;
   final double strokeWidth;
 
   Path buildPath(Size size) {
@@ -3612,9 +3662,11 @@ class _BezierPainter extends CustomPainter {
     }
     canvas.drawPath(path, Paint()..color = color..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round);
-    for (final point in points) {
-      canvas.drawCircle(Offset(point.dx * size.width, point.dy * size.height), 3.5,
-        Paint()..color = studioBlue);
+    if (showNodes) {
+      for (final point in points) {
+        canvas.drawCircle(Offset(point.dx * size.width, point.dy * size.height), 3.5,
+          Paint()..color = studioBlue);
+      }
     }
   }
 
@@ -3622,7 +3674,7 @@ class _BezierPainter extends CustomPainter {
   bool shouldRepaint(covariant _BezierPainter oldDelegate) =>
     oldDelegate.points != points || oldDelegate.color != color ||
     oldDelegate.closed != closed || oldDelegate.autoRefine != autoRefine ||
-    oldDelegate.strokeWidth != strokeWidth;
+    oldDelegate.showNodes != showNodes || oldDelegate.strokeWidth != strokeWidth;
 }
 
 class _ShapePainter extends CustomPainter {
