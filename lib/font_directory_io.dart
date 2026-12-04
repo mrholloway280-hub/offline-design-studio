@@ -11,7 +11,5 @@ Future<void> importFontDirectory(String path, Future<void> Function(String, Uint
   }
   if (!found) throw FileSystemException('No TTF or OTF fonts were found in the selected folder.', path);
 }
-
-Future<Uint8List> readFontFile(String path) async {
-  return Uint8List.fromList(await File(path).readAsBytes());
-}
+Future<Uint8List> readFontFile(String path) async =>
+    Uint8List.fromList(await File(path).readAsBytes());
