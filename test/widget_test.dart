@@ -502,4 +502,25 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   });
 
+
+  test('shape gradient transparency and blend settings survive project serialization', () {
+    final shape = DesignLayer(41, 'Gradient shape', LayerKind.shape)
+      ..shapeGradientEnabled = true
+      ..gradientStart = const Color(0xFF8B7CFF)
+      ..gradientEnd = const Color(0xFF57C9B5)
+      ..gradientStartOpacity = .85
+      ..gradientEndOpacity = .12
+      ..shapeBlendMode = 'Screen'
+      ..opacity = .9;
+    final restored = DesignLayer.fromJson(shape.toJson());
+
+    expect(restored.shapeGradientEnabled, isTrue);
+    expect(restored.gradientStart, const Color(0xFF8B7CFF));
+    expect(restored.gradientEnd, const Color(0xFF57C9B5));
+    expect(restored.gradientStartOpacity, .85);
+    expect(restored.gradientEndOpacity, .12);
+    expect(restored.shapeBlendMode, 'Screen');
+    expect(restored.opacity, .9);
+  });
+
 }
