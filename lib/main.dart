@@ -2389,7 +2389,7 @@ class _TopToolbar extends StatelessWidget {
           )),
           _button('Undo', Icons.undo_rounded, onUndo),
           Expanded(child: Tooltip(
-            message: zoomLocked ? 'Zoom locked — unlock to adjust' : 'Zoom canvas · 10% to 125%',
+            message: 'Zoom canvas (10%–125%)',
             child: Slider(
               min: .1,
               max: 1.25,
