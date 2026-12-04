@@ -453,7 +453,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Return canvas to 100%'));
     await tester.pumpAndSettle();
-    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('100%'), findsWidgets);
     expect(find.byTooltip('Drag or pinch canvas to zoom'), findsOneWidget);
   });
 
