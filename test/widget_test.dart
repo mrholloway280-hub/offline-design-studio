@@ -48,7 +48,7 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.pumpAndSettle();
 
-    final object = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final object = find.text('YOUR DESIGN\nSTARTS HERE');
     final before = tester.getRect(object);
     await tester.drag(object, const Offset(50, 0));
     await tester.pumpAndSettle();
