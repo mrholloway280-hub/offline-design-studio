@@ -477,7 +477,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               final archive = ZipDecoder().decodeBytes(bytes);
               for (final entry in archive.files) {
                 if (!entry.isFile ||
-                    !RegExp(r'\\.(ttf|otf)$', caseSensitive: false)
+                    !RegExp(r'\.(ttf|otf)$', caseSensitive: false)
                         .hasMatch(entry.name)) continue;
                 final data = entry.readBytes();
                 if (data != null) {
@@ -3843,7 +3843,7 @@ class _GridPainter extends CustomPainter {
               final archive = ZipDecoder().decodeBytes(bytes);
               for (final entry in archive.files) {
                 if (!entry.isFile ||
-                    !RegExp(r'\.(ttf|otf), caseSensitive: false)
+                    !RegExp(r'\.(ttf|otf)$', caseSensitive: false)
                         .hasMatch(entry.name)) continue;
                 final data = entry.readBytes();
                 if (data != null) {
