@@ -22,7 +22,7 @@ Future<void> importFontDirectory(
     }
     var found = 0;
     for (final file in files) {
-      if (!RegExp(r'\\.(ttf|otf)$', caseSensitive: false).hasMatch(file.name)) {
+      if (!RegExp(r'\.(ttf|otf)$', caseSensitive: false).hasMatch(file.name)) {
         continue;
       }
       found++;
