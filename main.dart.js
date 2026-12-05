@@ -30381,7 +30381,7 @@ throw A.e(g)}l=0
 g=m,f=g.length,e=t.l,d=t.pI,c=t.fg,b=0
 case 6:if(!(b<g.length)){s=8
 break}k=g[b]
-a=A.d4("\\\\.(ttf|otf)$",!1,!1)
+a=A.d4("\\.(ttf|otf)$",!1,!1)
 a0=k.name
 a0.toString
 if(!a.b.test(a0)){s=7
