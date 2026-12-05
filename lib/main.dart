@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart' as fw;
 import 'package:flutter/rendering.dart';
@@ -13,7 +14,8 @@ import 'package:flutter/services.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'font_directory_stub.dart'
-    if (dart.library.io) 'font_directory_io.dart' as font_directory;
+    if (dart.library.io) 'font_directory_io.dart'
+    if (dart.library.html) 'font_directory_web.dart' as font_directory;
 
 Future<Box<String>>? _fontAssetsBoxFuture;
 
@@ -460,14 +462,22 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         type: FileType.custom,
         allowedExtensions: ['ttf', 'otf', 'zip'],
         allowMultiple: true,
-        withData: false,
-        withReadStream: true,
+        // Browsers have no filesystem path or reliable read stream for
+        // selected files, so request their bytes from the picker. Native
+        // platforms stream one file at a time to avoid loading the whole batch.
+        withData: kIsWeb,
+        withReadStream: !kIsWeb,
       );
       if (picked == null || picked.files.isEmpty) return;
       await _importFontBatch((importOne) async {
         for (final file in picked.files) {
           final bytes = await _readPickedFontBytes(file);
-          if (bytes == null || bytes.isEmpty) continue;
+          if (bytes == null || bytes.isEmpty) {
+            // Count unreadable selections as failures instead of silently
+            // reporting a successful import with missing fonts.
+            await importOne(file.name, Uint8List(0));
+            continue;
+          }
           if (file.name.toLowerCase().endsWith('.zip')) {
             final archive = ZipDecoder().decodeBytes(bytes);
             for (final entry in archive.files) {
@@ -489,11 +499,23 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   Future<void> importFontFolder() async {
     try {
-      final folder = await FilePicker.platform.getDirectoryPath(dialogTitle: 'Select your fonts folder');
-      if (folder == null || folder.isEmpty) return;
-      await _importFontBatch((importOne) => font_directory.importFontDirectory(folder, importOne));
+      if (kIsWeb) {
+        // The web picker uses the browser's directory-upload control
+        // (webkitdirectory) and reads each selected font individually.
+        await _importFontBatch(
+          (importOne) => font_directory.importFontDirectory('', importOne),
+        );
+      } else {
+        final folder = await FilePicker.platform.getDirectoryPath(
+          dialogTitle: 'Select your fonts folder',
+        );
+        if (folder == null || folder.isEmpty) return;
+        await _importFontBatch(
+          (importOne) => font_directory.importFontDirectory(folder, importOne),
+        );
+      }
     } catch (error) {
-      toast('Folder import is unavailable here. Select a ZIP of your fonts folder instead. ($error)');
+      toast('Folder import failed: $error');
     }
   }
 
