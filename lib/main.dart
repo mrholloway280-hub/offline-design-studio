@@ -38,7 +38,7 @@ void main() {
 }
 
 const studioBlue = Color(0xFFB313F3);
-const studioAccent = Color(0xFFEA20D4);
+const studioAccent = Color(0xFFED21D3);
 const studioSurface = Color(0xFF0B0720);
 const studioBorder = Color(0xFF281044);
 const studioDark = Color(0xFF030316);
