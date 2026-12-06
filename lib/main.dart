@@ -37,8 +37,8 @@ void main() {
   runApp(const DesignStudioApp());
 }
 
-const studioBlue = Color(0xFFB51CFF); // VELTRIX electric violet
-const studioAccent = Color(0xFFE02BFF); // VELTRIX magenta
+const studioBlue = Color(0xFFA77E9C); // Dusty Opal
+const studioAccent = Color(0xFFC9CBAA); // Celadon Mist
 const studioSurface = Color(0xFF242638);
 const studioBorder = Color(0xFF39384D);
 const studioDark = Color(0xFF151A27);
@@ -47,7 +47,7 @@ const studioMuted = Color(0xFFB9B5C6);
 const studioGradient = LinearGradient(
   begin: Alignment.centerLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF151A27), Color(0xFF4A16A8), Color(0xFFB51CFF), Color(0xFFE02BFF)],
+  colors: [Color(0xFF151A27), Color(0xFF514D69), Color(0xFFA77E9C), Color(0xFFC9CBAA)],
   stops: [0, .32, .66, 1],
 );
 
@@ -3117,56 +3117,124 @@ class _TopToolbar extends StatelessWidget {
   final VoidCallback onZoomModeToggle;
   final VoidCallback onZoomReset;
 
-  Widget _action(String tooltip, IconData icon, VoidCallback callback) =>
-    IconButton(
-      tooltip: tooltip,
-      onPressed: callback,
-      icon: Icon(icon, size: 27, color: const Color(0xFFB51CFF)),
-      splashRadius: 24,
-      visualDensity: VisualDensity.compact,
-    );
+  Widget _headerAction(String tooltip, String label, IconData icon, VoidCallback action,
+      {bool iconOnly = false}) =>
+    Tooltip(message: tooltip, child: Material(
+      color: const Color(0xFF242638),
+      borderRadius: BorderRadius.circular(11),
+      child: InkWell(
+        onTap: action,
+        borderRadius: BorderRadius.circular(11),
+        child: Container(
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            border: Border.all(color: const Color(0xFF514D69).withValues(alpha: .72)),
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 16, color: const Color(0xFFC9CBAA)),
+            if (!iconOnly) ...[
+              const SizedBox(width: 6),
+              Text(label, style: const TextStyle(color: Color(0xFFF4F1EA),
+                fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .15)),
+            ],
+          ]),
+        ),
+      ),
+    ));
+
+  Widget _toolAction(String tooltip, String label, IconData icon, VoidCallback action,
+      {bool destructive = false}) => Padding(
+    padding: const EdgeInsets.only(right: 7),
+    child: Tooltip(message: tooltip, child: Material(
+      color: const Color(0xFF242638),
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: action,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          height: 38,
+          padding: const EdgeInsets.symmetric(horizontal: 11),
+          decoration: BoxDecoration(
+            color: destructive ? const Color(0xFF3A2734) : const Color(0xFF242638),
+            border: Border.all(color: destructive
+              ? const Color(0xFF8F526D).withValues(alpha: .65)
+              : const Color(0xFF39384D)),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 17, color: destructive
+              ? const Color(0xFFE7A6B8) : const Color(0xFFC9CBAA)),
+            const SizedBox(width: 7),
+            Text(label, style: TextStyle(color: destructive
+              ? const Color(0xFFF0C4D0) : const Color(0xFFF4F1EA),
+              fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .1)),
+          ]),
+        ),
+      ),
+    )),
+  );
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 112,
+    height: 126,
     decoration: const BoxDecoration(
-      color: Color(0xFF030311),
-      border: Border(bottom: BorderSide(color: Color(0xFF25143D), width: 1)),
+      color: Color(0xFF151A27),
+      border: Border(bottom: BorderSide(color: Color(0xFF39384D), width: 1)),
     ),
     child: Column(children: [
-      SizedBox(height: 52, child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          _action('Add elements', Icons.add_rounded, onAdd),
-          _action('Save project', Icons.save_outlined, onSave),
-          _action('Share / export', Icons.share_rounded, onShare),
-          _action('Add text or quotes', Icons.format_quote_rounded, onText),
-          _action('All tools and settings', Icons.more_vert_rounded, onMore),
+      SizedBox(height: 48, child: LayoutBuilder(builder: (context, constraints) {
+        final compact = constraints.maxWidth < 400;
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 9 : 13),
+          child: Row(children: [
+            Container(
+              width: 29, height: 29,
+              decoration: BoxDecoration(gradient: studioGradient,
+                borderRadius: BorderRadius.circular(8)),
+              child: const Icon(Icons.layers_rounded, color: Color(0xFF151A27), size: 17),
+            ),
+            if (!compact) ...[
+              const SizedBox(width: 9),
+              const Text('VELTRIX', style: TextStyle(color: Color(0xFFF4F1EA),
+                fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1.55)),
+            ],
+            const Spacer(),
+            _headerAction('Save project', 'Save', Icons.save_outlined, onSave, iconOnly: compact),
+            const SizedBox(width: 7),
+            _headerAction('Share / export', 'Export', Icons.ios_share_rounded, onShare, iconOnly: compact),
+          ]),
+        );
+      })),
+      Container(height: 1, color: const Color(0xFF39384D).withValues(alpha: .75)),
+      SizedBox(height: 48, child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        child: Row(children: [
+          _toolAction('Add', 'Add', Icons.add_rounded, onAdd),
+          _toolAction('Add text', 'Text', Icons.title_rounded, onText),
+          _toolAction('Font Library', 'Fonts', Icons.font_download_outlined, onFonts),
+          _toolAction('More tools', 'Tools', Icons.tune_rounded, onMore),
+          _toolAction('Undo', 'Undo', Icons.undo_rounded, onUndo),
+          _toolAction('Grid', 'Grid', Icons.grid_4x4_rounded, onGrid),
+          _toolAction('Layers panel', 'Layers', Icons.layers_outlined, onLayers),
+          if (onDelete != null)
+            _toolAction('Delete selected object', 'Delete',
+              Icons.delete_outline_rounded, onDelete!, destructive: true),
         ]),
       )),
-      SizedBox(height: 59, child: Padding(
+      Expanded(child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFF100D27),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: const [
-              Text('VELTRIX', style: TextStyle(
-                color: Color(0xFFBD28FF), fontSize: 16,
-                fontWeight: FontWeight.w900, letterSpacing: .4, height: 1)),
-              Text('S T U D I O', style: TextStyle(
-                color: Color(0xFFE5DFF5), fontSize: 8,
-                fontWeight: FontWeight.w600, letterSpacing: 1.7, height: 1.5)),
-            ]),
-          ),
+          const Icon(Icons.zoom_in_map_rounded, size: 15, color: Color(0xFFC9CBAA)),
+          const SizedBox(width: 7),
+          Text('${(zoom * 100).round()}%', style: const TextStyle(color: Color(0xFFF4F1EA), fontSize: 10, fontWeight: FontWeight.w800)),
           const Spacer(),
-          _action('Undo', Icons.undo_rounded, onUndo),
-          _action('Zoom canvas', Icons.zoom_in_rounded, onZoomModeToggle),
-          _action('Toggle grid', Icons.grid_on_rounded, onGrid),
-          _action('Open layers', Icons.layers_rounded, onLayers),
+          _headerAction(zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom',
+            zoomMode ? 'Zooming' : 'Zoom', zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded, onZoomModeToggle),
+          const SizedBox(width: 7),
+          _headerAction('Return canvas to 100%', '100%', Icons.center_focus_strong_rounded, onZoomReset),
         ]),
       )),
     ]),
@@ -3437,47 +3505,50 @@ class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.active, required this.onTap});
   final int active;
   final ValueChanged<int> onTap;
-  static const tabIds = [0, 1, 2, 4, 5];
   static const icons = [
-    Icons.palette_outlined, Icons.text_fields_rounded, Icons.hexagon_outlined,
-    Icons.layers_rounded, Icons.auto_awesome_rounded,
+    Icons.palette_outlined, Icons.text_fields_rounded, Icons.category_outlined,
+    Icons.image_outlined, Icons.layers_outlined,
   ];
-  static const labels = ['Color', 'Style', 'Shapes', 'Layers', 'Effects'];
+  static const labels = ['Design', 'Text', 'Shapes', 'Image', 'Layers'];
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 78,
+    height: 68,
     decoration: const BoxDecoration(
-      color: Color(0xFF030311),
-      border: Border(top: BorderSide(color: Color(0xFF25143D), width: 1)),
+      color: Color(0xFF242638),
+      border: Border(top: BorderSide(color: Color(0xFF39384D), width: 1)),
     ),
-    child: SafeArea(top: false, child: Row(children: List.generate(5, (i) {
-      final selected = active == tabIds[i];
-      return Expanded(child: InkWell(
+    child: SafeArea(top: false, child: Row(children: List.generate(5, (i) =>
+      Expanded(child: InkWell(
         key: ValueKey('bottom-nav-${labels[i].toLowerCase()}'),
-        onTap: () => onTap(tabIds[i]),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            height: 3,
-            width: 42,
-            margin: const EdgeInsets.only(bottom: 8),
-            decoration: BoxDecoration(
-              color: selected ? const Color(0xFFB51CFF) : Colors.transparent,
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-          Icon(icons[i], size: 31,
-            color: selected ? const Color(0xFFCF2BFF) : const Color(0xFF9D1ACD)),
-          const SizedBox(height: 5),
-          Text(labels[i], style: TextStyle(
-            fontSize: 11,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? const Color(0xFFE8DDF7) : const Color(0xFFB7AFC5),
-          )),
-        ]),
-      ));
-    }))),
+        onTap: () => onTap(i),
+        borderRadius: BorderRadius.circular(12),
+        child: fw.Padding(
+          padding: const EdgeInsets.only(top: 7, bottom: 5),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Transform.rotate(angle: i == 0 ? math.pi / 4 : 0, child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180), width: i == 0 ? 27 : 38, height: i == 0 ? 27 : 28,
+              decoration: BoxDecoration(
+                color: active == i ? studioBlue.withValues(alpha: .16) : const Color(0xFF1C2030),
+                border: Border.all(color: active == i ? studioBlue.withValues(alpha: .8) : const Color(0xFF39384D)),
+                shape: i == 2 ? BoxShape.circle : BoxShape.rectangle,
+                borderRadius: i == 2 ? null : i == 1 ? BorderRadius.circular(6)
+                  : i == 3 ? BorderRadius.circular(3)
+                  : i == 4 ? const BorderRadius.only(topLeft: Radius.circular(10), bottomRight: Radius.circular(10), topRight: Radius.circular(3), bottomLeft: Radius.circular(3))
+                  : BorderRadius.circular(8),
+              ),
+              child: Transform.rotate(angle: i == 0 ? -math.pi / 4 : 0, child: Icon(icons[i], size: 18,
+                color: active == i ? studioBlue : const Color(0xFF858C9A))),
+            )),
+            const SizedBox(height: 3),
+            Text(labels[i], style: TextStyle(fontSize: 9,
+              letterSpacing: .2,
+              fontWeight: active == i ? FontWeight.w800 : FontWeight.w500,
+              color: active == i ? studioBlue : const Color(0xFF858C9A))),
+          ]),
+        ),
+      )),
+    ))),
   );
 }
 
