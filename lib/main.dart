@@ -29,25 +29,25 @@ Future<Box<String>> _openFontAssetsBox() {
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Color(0xFF151A27),
+    statusBarColor: Color(0xFF050414),
     statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFF151A27),
+    systemNavigationBarColor: Color(0xFF050414),
     systemNavigationBarIconBrightness: Brightness.light,
   ));
   runApp(const DesignStudioApp());
 }
 
-const studioBlue = Color(0xFFA77E9C); // Dusty Opal
-const studioAccent = Color(0xFFC9CBAA); // Celadon Mist
-const studioSurface = Color(0xFF242638);
-const studioBorder = Color(0xFF39384D);
-const studioDark = Color(0xFF151A27);
-const studioPanel = Color(0xFF29283D);
-const studioMuted = Color(0xFFB9B5C6);
+const studioBlue = Color(0xFFB313F3); // Dusty Opal
+const studioAccent = Color(0xFFED21D3); // Celadon Mist
+const studioSurface = Color(0xFF0D0920);
+const studioBorder = Color(0xFF302044);
+const studioDark = Color(0xFF050414);
+const studioPanel = Color(0xFF100B26);
+const studioMuted = Color(0xFFC8BDD8);
 const studioGradient = LinearGradient(
   begin: Alignment.centerLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF151A27), Color(0xFF514D69), Color(0xFFA77E9C), Color(0xFFC9CBAA)],
+  colors: [Color(0xFF050414), Color(0xFF6520A8), Color(0xFFB313F3), Color(0xFFED21D3)],
   stops: [0, .32, .66, 1],
 );
 
@@ -96,14 +96,14 @@ class DesignLayer {
   TextAlign textAlign = TextAlign.center;
   double opacity = 1;
   double outlineWidth = 0;
-  Color outlineColor = const Color(0xFF151A27);
+  Color outlineColor = const Color(0xFF050414);
   bool shadowEnabled = false;
   double shadowBlur = 6;
   bool gradientEnabled = false;
   Color gradientStart = const Color(0xFFFFB347);
   Color gradientEnd = const Color(0xFFFF4D8D);
   bool backgroundEnabled = false;
-  Color textBackgroundColor = const Color(0xFF39384D);
+  Color textBackgroundColor = const Color(0xFF302044);
   double backgroundPadding = 8;
   double backgroundRadius = 8;
   bool uppercase = false;
@@ -119,7 +119,7 @@ class DesignLayer {
   int? bezierReferenceLayerId;
   double bezierStrokeWidth = 5;
   double shapeStrokeWidth = 0;
-  Color shapeStrokeColor = const Color(0xFF151A27);
+  Color shapeStrokeColor = const Color(0xFF050414);
   bool shapeGradientEnabled = false;
   double gradientStartOpacity = 1;
   double gradientEndOpacity = 0;
@@ -184,7 +184,7 @@ class DesignLayer {
      ..bezierReferenceLayerId = (json['bezierReferenceLayerId'] as num?)?.toInt()
      ..bezierStrokeWidth = (json['bezierStrokeWidth'] as num?)?.toDouble() ?? 5
      ..shapeStrokeWidth = (json['shapeStrokeWidth'] as num?)?.toDouble() ?? 0
-     ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF151A27)
+     ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF050414)
      ..shapeGradientEnabled = json['shapeGradientEnabled'] as bool? ?? false
      ..gradientStartOpacity = (json['gradientStartOpacity'] as num?)?.toDouble() ?? 1
      ..gradientEndOpacity = (json['gradientEndOpacity'] as num?)?.toDouble() ?? 0
@@ -204,7 +204,7 @@ class DesignLayer {
      ..textAlign = TextAlign.values.firstWhere((value) => value.name == (json['textAlign'] as String? ?? 'center'), orElse: () => TextAlign.center)
      ..opacity = (json['opacity'] as num?)?.toDouble() ?? 1
      ..outlineWidth = (json['outlineWidth'] as num?)?.toDouble() ?? 0
-     ..outlineColor = Color((json['outlineColor'] as num?)?.toInt() ?? 0xFF151A27)
+     ..outlineColor = Color((json['outlineColor'] as num?)?.toInt() ?? 0xFF050414)
      ..shadowEnabled = json['shadowEnabled'] as bool? ?? false
      ..shadowBlur = (json['shadowBlur'] as num?)?.toDouble() ?? 6
      ..gradientEnabled = json['gradientEnabled'] as bool? ?? false
@@ -253,7 +253,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   final Map<String, String> installedFonts = {};
   final Set<String> userImportedFonts = {};
   final Map<String, String> appFontCatalog = {};
-  final List<Color> studioSwatches = const [Color(0xFF151A27), Color(0xFFA77E9C), Color(0xFFC9CBAA), Color(0xFFF4F1EA), Color(0xFF29283D), Color(0xFF8F829F), Color(0xFFB8B99C), Color(0xFFFFFFFF)];
+  final List<Color> studioSwatches = const [Color(0xFF050414), Color(0xFFB313F3), Color(0xFFED21D3), Color(0xFFF4F1EA), Color(0xFF100B26), Color(0xFF8F829F), Color(0xFFB8B99C), Color(0xFFFFFFFF)];
   bool grid = false;
   bool layersPanelOpen = false;
   double? verticalGuideX;
@@ -1109,7 +1109,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       if (!mounted) return;
       showModalBottomSheet<void>(
         context: context, isScrollControlled: true,
-        backgroundColor: const Color(0xFF29283D),
+        backgroundColor: const Color(0xFF100B26),
         builder: (sheetContext) => SafeArea(child: SizedBox(
           height: MediaQuery.of(sheetContext).size.height * .65,
           child: Column(children: [
@@ -1216,7 +1216,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           reference.opacity = .32;
           layers.insert(0, reference);
           final vector = DesignLayer(nextId++, '${file.name} — vector trace', LayerKind.bezier, x: .12, y: .18,
-            color: const Color(0xFF151A27));
+            color: const Color(0xFF050414));
           vector.bezierReferenceLayerId = reference.id;
           vector.bezierNeedsApproval = true;
           vector.bezierShowNodes = true;
@@ -1596,7 +1596,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: const Color(0xFF29283D),
+      backgroundColor: const Color(0xFF100B26),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -1685,7 +1685,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var draftEndOpacity = existing.gradientEndOpacity.clamp(0.0, 1.0).toDouble();
     var draftBlendMode = existing.shapeBlendMode;
     const palette = <Color>[
-      Color(0xFFD5F36A), Color(0xFFF4F1E8), Color(0xFF151A27),
+      Color(0xFFD5F36A), Color(0xFFF4F1E8), Color(0xFF050414),
       Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5),
       Color(0xFF6AA8FF), Color(0xFFFFC857), Color(0xFFFFFFFF),
     ];
@@ -1693,7 +1693,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: const Color(0xFF29283D),
+      backgroundColor: const Color(0xFF100B26),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -1865,14 +1865,14 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var saturation = HSVColor.fromColor(draft).saturation;
     var value = HSVColor.fromColor(draft).value;
     const palette = <Color>[
-      Color(0xFF151A27), Color(0xFFA77E9C), Color(0xFFC9CBAA),
-      Color(0xFFF4F1EA), Color(0xFF29283D), Color(0xFF8F829F),
+      Color(0xFF050414), Color(0xFFB313F3), Color(0xFFED21D3),
+      Color(0xFFF4F1EA), Color(0xFF100B26), Color(0xFF8F829F),
       Color(0xFFB8B99C), Color(0xFFFFFFFF), Color(0xFF000000),
-      Color(0xFF39384D), Color(0xFFB9B5C6), Color(0xFF81718E),
+      Color(0xFF302044), Color(0xFFC8BDD8), Color(0xFF81718E),
     ];
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF29283D),
+      backgroundColor: const Color(0xFF100B26),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -1950,7 +1950,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var italic = layer.italic;
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF29283D),
+      backgroundColor: const Color(0xFF100B26),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -2021,7 +2021,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var rotation = layer.rotation.clamp(-math.pi, math.pi).toDouble();
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF29283D),
+      backgroundColor: const Color(0xFF100B26),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -2141,7 +2141,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   void showOptions(String title, List<String> options) {
-    showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF29283D),
+    showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF100B26),
       builder: (sheetContext) => SafeArea(child: SizedBox(height: 250, child: Column(children: [
         _SheetTitle(title),
         Expanded(child: ListView(scrollDirection: Axis.horizontal, children: options.map((option) =>
@@ -2168,6 +2168,21 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void openTextTool() {
     if (selected == null || selected!.kind != LayerKind.text) add(LayerKind.text);
+    _openToolPanel(1);
+  }
+
+  void addQuoteText() {
+    add(LayerKind.text);
+    final quote = selected;
+    if (quote != null) {
+      setState(() {
+        quote.name = 'Quote';
+        quote.text = '“Your quote here”';
+        quote.fontSize = 34;
+        quote.italic = true;
+        quote.color = const Color(0xFFF7F2FF);
+      });
+    }
     _openToolPanel(1);
   }
 
@@ -2258,7 +2273,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 onChanged: (value) => _updateToolPanel(() => layer.text = value),
                 style: const TextStyle(fontSize: 13, color: Colors.white),
                 decoration: InputDecoration(
-                  hintText: 'Type your text', isDense: true, filled: true, fillColor: const Color(0xFF242638),
+                  hintText: 'Type your text', isDense: true, filled: true, fillColor: const Color(0xFF0D0920),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                 ),
@@ -2336,7 +2351,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 Expanded(child: DropdownButtonFormField<String>(
                   value: availableFonts.contains(layer.fontFamily) ? layer.fontFamily : 'Roboto',
                   dropdownColor: studioPanel, style: const TextStyle(fontSize: 12, color: Colors.white),
-                  decoration: InputDecoration(isDense: true, filled: true, fillColor: const Color(0xFF242638),
+                  decoration: InputDecoration(isDense: true, filled: true, fillColor: const Color(0xFF0D0920),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide.none)),
                   items: availableFonts.map((family) => DropdownMenuItem(
@@ -2456,7 +2471,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     onLongPress: () => toggleLayerSelection(item.id),
                     child: Container(
                       width: 112, margin: const EdgeInsets.only(right: 8), padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(color: selectedIds.contains(item.id) ? const Color(0xFF383347) : const Color(0xFF242638),
+                      decoration: BoxDecoration(color: selectedIds.contains(item.id) ? const Color(0xFF383347) : const Color(0xFF0D0920),
                         borderRadius: BorderRadius.circular(10), border: Border.all(color: selectedIds.contains(item.id) ? studioBlue : Colors.white10)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Icon(item.kind == LayerKind.text ? Icons.title : item.kind == LayerKind.shape ? Icons.category_outlined : Icons.image_outlined,
@@ -2646,7 +2661,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         ));
       return Container(
         height: 82,
-        color: const Color(0xFF29283D),
+        color: const Color(0xFF100B26),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         child: Row(children: [
           Expanded(child: SingleChildScrollView(
@@ -2659,7 +2674,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   orElse: () => const MapEntry('Custom', Size(1080, 1080)),
                 ).key,
                 isExpanded: true,
-                dropdownColor: const Color(0xFF29283D),
+                dropdownColor: const Color(0xFF100B26),
                 style: const TextStyle(color: Colors.white, fontSize: 11),
                 decoration: const InputDecoration(labelText: 'Canvas preset',
                   labelStyle: TextStyle(color: Colors.white60, fontSize: 10),
@@ -2740,7 +2755,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
     if (inlineEditor == 'text' && layer != null && layer.kind == LayerKind.text) {
       return Container(
-        height: 66, color: const Color(0xFF29283D),
+        height: 66, color: const Color(0xFF100B26),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(children: [
           const Icon(Icons.edit, color: studioAccent, size: 19),
@@ -3049,8 +3064,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return Container(
       height: 66,
       decoration: const BoxDecoration(
-        color: Color(0xFF29283D),
-        border: Border(top: BorderSide(color: Color(0xFF39384D)), bottom: BorderSide(color: Color(0xFF343A46))),
+        color: Color(0xFF100B26),
+        border: Border(top: BorderSide(color: Color(0xFF302044)), bottom: BorderSide(color: Color(0xFF343A46))),
       ),
       child: Row(children: [
         Expanded(child: SingleChildScrollView(
@@ -3100,6 +3115,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, transformController: canvasTransformController, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
+      if (!desktop) _QuickActions(onText: openTextTool, onQuotes: addQuoteText),
       if (!desktop && showContextToolbar) _buildContextToolbar(),
       if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
@@ -3120,20 +3136,20 @@ class _TopToolbar extends StatelessWidget {
   Widget _headerAction(String tooltip, String label, IconData icon, VoidCallback action,
       {bool iconOnly = false}) =>
     Tooltip(message: tooltip, child: Material(
-      color: const Color(0xFF242638),
+      color: const Color(0xFF0D0920),
       borderRadius: BorderRadius.circular(11),
       child: InkWell(
         onTap: action,
         borderRadius: BorderRadius.circular(11),
         child: Container(
-          height: 34,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 11),
           decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xFF514D69).withValues(alpha: .72)),
+            border: Border.all(color: const Color(0xFF6520A8).withValues(alpha: .72)),
             borderRadius: BorderRadius.circular(11),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 16, color: const Color(0xFFC9CBAA)),
+            Icon(icon, size: 21, color: const Color(0xFFB313F3)),
             if (!iconOnly) ...[
               const SizedBox(width: 6),
               Text(label, style: const TextStyle(color: Color(0xFFF4F1EA),
@@ -3148,7 +3164,7 @@ class _TopToolbar extends StatelessWidget {
       {bool destructive = false}) => Padding(
     padding: const EdgeInsets.only(right: 7),
     child: Tooltip(message: tooltip, child: Material(
-      color: const Color(0xFF242638),
+      color: const Color(0xFF0D0920),
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: action,
@@ -3157,15 +3173,15 @@ class _TopToolbar extends StatelessWidget {
           height: 38,
           padding: const EdgeInsets.symmetric(horizontal: 11),
           decoration: BoxDecoration(
-            color: destructive ? const Color(0xFF3A2734) : const Color(0xFF242638),
+            color: destructive ? const Color(0xFF3A2734) : const Color(0xFF0D0920),
             border: Border.all(color: destructive
               ? const Color(0xFF8F526D).withValues(alpha: .65)
-              : const Color(0xFF39384D)),
+              : const Color(0xFF302044)),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 17, color: destructive
-              ? const Color(0xFFE7A6B8) : const Color(0xFFC9CBAA)),
+              ? const Color(0xFFE7A6B8) : const Color(0xFFED21D3)),
             const SizedBox(width: 7),
             Text(label, style: TextStyle(color: destructive
               ? const Color(0xFFF0C4D0) : const Color(0xFFF4F1EA),
@@ -3178,13 +3194,13 @@ class _TopToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 96,
+    height: 112,
     decoration: const BoxDecoration(
-      color: Color(0xFF151A27),
-      border: Border(bottom: BorderSide(color: Color(0xFF39384D), width: 1)),
+      color: Color(0xFF050414),
+      border: Border(bottom: BorderSide(color: Color(0xFF302044), width: 1)),
     ),
     child: Column(children: [
-      SizedBox(height: 47, child: LayoutBuilder(builder: (context, constraints) {
+      SizedBox(height: 55, child: LayoutBuilder(builder: (context, constraints) {
         final compact = constraints.maxWidth < 520;
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -3204,17 +3220,16 @@ class _TopToolbar extends StatelessWidget {
           ]),
         );
       })),
-      Container(height: 1, color: const Color(0xFF39384D).withValues(alpha: .75)),
-      SizedBox(height: 47, child: Row(children: [
+      Container(height: 1, color: const Color(0xFF302044).withValues(alpha: .75)),
+      SizedBox(height: 55, child: Row(children: [
         const SizedBox(width: 11),
         Container(
-          width: 27, height: 27,
-          decoration: BoxDecoration(gradient: studioGradient, borderRadius: BorderRadius.circular(8)),
-          child: const Icon(Icons.layers_rounded, color: Color(0xFF151A27), size: 16),
+          width: 118, height: 42,
+          decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF160B2E), Color(0xFF24103E)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: Color(0xFF32104D))),
+          alignment: Alignment.center,
+          child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('VELTRIX', style: TextStyle(color: Color(0xFFB313F3), fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: .6)), Text('S T U D I O', style: TextStyle(color: Color(0xFFC8BDD8), fontSize: 7, letterSpacing: 2.1, height: 1.1))]),
         ),
         const SizedBox(width: 8),
-        const Text('VELTRIX', style: TextStyle(color: Color(0xFFF4F1EA),
-          fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
         const SizedBox(width: 10),
         Expanded(child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -3329,7 +3344,7 @@ class _CanvasArea extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(gradient: LinearGradient(
         begin: Alignment.topCenter, end: Alignment.bottomCenter,
-        colors: [Color(0xFF242638), Color(0xFF151A27)],
+        colors: [Color(0xFF0D0920), Color(0xFF050414)],
       )),
       // Keep the object-drag gesture arena completely free during normal
       // editing. InteractiveViewer is mounted only while zoom mode is active.
@@ -3454,7 +3469,7 @@ class _SnapGuidePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFC9CBAA)
+      ..color = const Color(0xFFED21D3)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
     if (vertical != null) {
@@ -3490,11 +3505,51 @@ class _TransformHandle extends StatelessWidget {
 }
 
 List<Color> _colors(String name) {
-  if (name == 'Default') return const [Color(0xFF514D69), Color(0xFFA77E9C), Color(0xFFC9CBAA)];
+  if (name == 'Default') return const [Color(0xFF6520A8), Color(0xFFB313F3), Color(0xFFED21D3)];
   if (name.toLowerCase().contains('thin') || name == 'Minimal') return const [Color(0xFF59616F), Color(0xFF242A35)];
   if (name == 'Bold') return const [Color(0xFFB45C48), Color(0xFF542D3A)];
   if (name == 'Neon') return const [Color(0xFF3B356B), Color(0xFF1A2035)];
   return const [Color(0xFF344A5C), Color(0xFF121C2B)];
+}
+
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({required this.onText, required this.onQuotes});
+  final VoidCallback onText;
+  final VoidCallback onQuotes;
+
+  Widget _action(String label, IconData icon, VoidCallback onTap) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(14),
+    child: SizedBox(width: 82, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      Container(width: 54, height: 54,
+        decoration: BoxDecoration(
+          color: const Color(0xFF0D0920),
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: const Color(0xFF302044)),
+          boxShadow: const [BoxShadow(color: Color(0x3329004D), blurRadius: 14)],
+        ),
+        child: Icon(icon, color: const Color(0xFFB313F3), size: 29),
+      ),
+      const SizedBox(height: 6),
+      Text(label, style: const TextStyle(color: Color(0xFFC8BDD8), fontSize: 11)),
+    ])),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 104,
+    alignment: Alignment.centerLeft,
+    padding: const EdgeInsets.symmetric(horizontal: 22),
+    decoration: const BoxDecoration(
+      color: Color(0xFF050414),
+      border: Border(bottom: BorderSide(color: Color(0xFF211431))),
+    ),
+    child: Row(children: [
+      _action('text', Icons.add_rounded, onText),
+      const SizedBox(width: 12),
+      _action('quotes', Icons.format_quote_rounded, onQuotes),
+    ]),
+  );
 }
 
 class _BottomBar extends StatelessWidget {
@@ -3510,10 +3565,10 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 68,
+    height: 92,
     decoration: const BoxDecoration(
-      color: Color(0xFF242638),
-      border: Border(top: BorderSide(color: Color(0xFF39384D), width: 1)),
+      color: Color(0xFF050414),
+      border: Border(top: BorderSide(color: Color(0xFF302044), width: 1)),
     ),
     child: SafeArea(top: false, child: Row(children: List.generate(5, (i) =>
       Expanded(child: InkWell(
@@ -3527,7 +3582,7 @@ class _BottomBar extends StatelessWidget {
               duration: const Duration(milliseconds: 180), width: i == 0 ? 27 : 38, height: i == 0 ? 27 : 28,
               decoration: BoxDecoration(
                 color: active == tabIndices[i] ? studioBlue.withValues(alpha: .16) : const Color(0xFF1C2030),
-                border: Border.all(color: active == tabIndices[i] ? studioBlue.withValues(alpha: .8) : const Color(0xFF39384D)),
+                border: Border.all(color: active == tabIndices[i] ? studioBlue.withValues(alpha: .8) : const Color(0xFF302044)),
                 shape: i == 2 ? BoxShape.circle : BoxShape.rectangle,
                 borderRadius: i == 2 ? null : i == 1 ? BorderRadius.circular(6)
                   : i == 3 ? BorderRadius.circular(3)
@@ -3553,7 +3608,7 @@ class _DesktopTools extends StatelessWidget {
   const _DesktopTools({required this.onText, required this.onShape, required this.onImage});
   final VoidCallback onText, onShape, onImage;
   @override
-  Widget build(BuildContext context) => Container(color: const Color(0xFF29283D), child: Column(children: [
+  Widget build(BuildContext context) => Container(color: const Color(0xFF100B26), child: Column(children: [
     IconButton(tooltip: 'Text tools', onPressed: onText, icon: const Icon(Icons.title)),
     IconButton(tooltip: 'Shape tools', onPressed: onShape, icon: const Icon(Icons.crop_square)),
     IconButton(tooltip: 'Image tools', onPressed: onImage, icon: const Icon(Icons.image_outlined)),
@@ -3567,7 +3622,7 @@ class _DesktopLayers extends StatelessWidget {
   final ValueChanged<int> onSelect;
   @override
   Widget build(BuildContext context) => Material(
-    color: const Color(0xFF29283D),
+    color: const Color(0xFF100B26),
     child: Column(children: [
       const ListTile(title: Text('LAYERS')),
       Expanded(child: ListView(children: layers.map((item) => ListTile(

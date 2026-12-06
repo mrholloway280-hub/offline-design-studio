@@ -509,8 +509,8 @@ void main() {
       expect(find.byType(DesignStudioApp), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'Layout failed at $size');
       final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-      expect(app.theme!.colorScheme.primary, const Color(0xFFA77E9C));
-      expect(app.theme!.colorScheme.secondary, const Color(0xFFC9CBAA));
+      expect(app.theme!.colorScheme.primary, const Color(0xFFB313F3));
+      expect(app.theme!.colorScheme.secondary, const Color(0xFFED21D3));
     }
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
