@@ -1854,6 +1854,161 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
 
 
+  void _showColorStudio({
+    required Color initialColor,
+    required ValueChanged<Color> onColor,
+    ValueChanged<List<Color>>? onGradient,
+  }) {
+    var first = initialColor;
+    var second = HSVColor.fromColor(initialColor).withHue(
+      (HSVColor.fromColor(initialColor).hue + 115) % 360).toColor();
+    var alpha = initialColor.opacity;
+    var hue = HSVColor.fromColor(initialColor).hue;
+    var saturation = HSVColor.fromColor(initialColor).saturation;
+    var brightness = HSVColor.fromColor(initialColor).value;
+    var tab = 0;
+    var showTheory = false;
+    final uniqueColors = List<Color>.generate(48, (i) {
+      final row = i ~/ 8;
+      final col = i % 8;
+      return HSVColor.fromAHSV(1, (col * 43.0 + row * 17.0) % 360,
+        (.48 + row * .075).clamp(.0, 1.0), (.48 + col * .065).clamp(.0, 1.0)).toColor();
+    });
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, useSafeArea: true,
+      backgroundColor: studioPanel,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => StatefulBuilder(builder: (context, refresh) {
+        final current = HSVColor.fromAHSV(alpha, hue, saturation, brightness).toColor();
+        Widget swatch(Color color, VoidCallback tap, {double size = 31}) => GestureDetector(
+          onTap: tap,
+          child: Container(width: size, height: size,
+            decoration: BoxDecoration(
+              color: color.alpha == 0 ? null : color,
+              gradient: color.alpha == 0 ? const LinearGradient(colors: [Colors.white, Color(0xFFB9B9B9)], tileMode: TileMode.repeated) : null,
+              shape: BoxShape.circle, border: Border.all(color: Colors.white38)),
+            child: color.alpha == 0 ? const Icon(Icons.block, color: Colors.redAccent, size: 16) : null),
+        );
+        return Padding(
+          padding: EdgeInsets.fromLTRB(18, 14, 18, 18 + MediaQuery.of(context).viewInsets.bottom),
+          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(8)))),
+            const SizedBox(height: 15),
+            Row(children: [
+              const Expanded(child: Text('VELTRIX COLOUR LAB', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.1, fontSize: 13))),
+              IconButton(tooltip: 'Color Theory', onPressed: () => refresh(() => showTheory = !showTheory),
+                icon: const Icon(Icons.add_circle_outline, color: studioAccent, size: 26)),
+            ]),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: _colorModeButton('COLOR', tab == 0, () => refresh(() => tab = 0))),
+              const SizedBox(width: 8),
+              Expanded(child: _colorModeButton('GRADIENT', tab == 1, () => refresh(() => tab = 1))),
+            ]),
+            const SizedBox(height: 14),
+            if (tab == 0) ...[
+              Container(height: 46, decoration: BoxDecoration(
+                color: current.alpha == 0 ? Colors.transparent : current,
+                borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white30)),
+                child: current.alpha == 0 ? const Center(child: Text('TRANSPARENT', style: TextStyle(color: Colors.white))) : null),
+              const SizedBox(height: 12),
+              const Text('SIGNATURE PALETTE · 48 GENERATED TONES', style: TextStyle(color: studioMuted, fontSize: 9, letterSpacing: 1)),
+              const SizedBox(height: 9),
+              Wrap(spacing: 9, runSpacing: 9, children: [
+                for (final color in uniqueColors) swatch(color, () {
+                  final hsv = HSVColor.fromColor(color);
+                  refresh(() { hue = hsv.hue; saturation = hsv.saturation; brightness = hsv.value; alpha = 1; });
+                }),
+                swatch(const Color(0x00000000), () => refresh(() => alpha = 0)),
+              ]),
+              const SizedBox(height: 12),
+              _colorSliderLabel('HUE', '${hue.round()}°'),
+              Slider(min: 0, max: 360, value: hue.clamp(0, 360), onChanged: (v) => refresh(() => hue = v)),
+              _colorSliderLabel('SATURATION', '${(saturation * 100).round()}%'),
+              Slider(value: saturation, onChanged: (v) => refresh(() => saturation = v)),
+              _colorSliderLabel('OPACITY', '${(alpha * 100).round()}%'),
+              Slider(value: alpha, onChanged: (v) => refresh(() => alpha = v)),
+            ] else ...[
+              const Text('DUAL-STOP GRADIENT', style: TextStyle(color: studioMuted, fontSize: 9, letterSpacing: 1)),
+              const SizedBox(height: 9),
+              Container(height: 58, decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [first, second]),
+                borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white30))),
+              const SizedBox(height: 12),
+              Row(children: [
+                const Expanded(child: Text('START COLOR', style: TextStyle(color: studioMuted, fontSize: 10))),
+                swatch(first, () => refresh(() { hue = HSVColor.fromColor(first).hue; alpha = first.opacity; })),
+                const SizedBox(width: 12),
+                const Expanded(child: Text('END COLOR', style: TextStyle(color: studioMuted, fontSize: 10))),
+                swatch(second, () => refresh(() { hue = HSVColor.fromColor(second).hue; alpha = second.opacity; })),
+              ]),
+              const SizedBox(height: 10),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final pair in <List<Color>>[
+                  [const Color(0xFF00E5FF), const Color(0xFFB000FF)],
+                  [const Color(0xFFFF4D9D), const Color(0xFFFFD166)],
+                  [const Color(0xFF00F5A0), const Color(0xFF00D9F5)],
+                  [const Color(0xFF7B2FF7), const Color(0xFFF107A3)],
+                  [const Color(0xFFFC466B), const Color(0xFF3F5EFB)],
+                  [const Color(0xFFB8F2E6), const Color(0xFFFFC6FF)],
+                  [const Color(0xFFFF6B35), const Color(0xFF2EC4B6)],
+                  [const Color(0xFF3A0CA3), const Color(0xFF4CC9F0)],
+                ])
+                  GestureDetector(onTap: () => refresh(() { first = pair[0]; second = pair[1]; }),
+                    child: Container(width: 66, height: 32, decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: pair), borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.white30)))),
+              ]),
+              const SizedBox(height: 10),
+              _colorSliderLabel('GRADIENT OPACITY', '${(alpha * 100).round()}%'),
+              Slider(value: alpha, onChanged: (v) => refresh(() {
+                alpha = v; first = first.withValues(alpha: v); second = second.withValues(alpha: v);
+              })),
+            ],
+            if (showTheory) ...[
+              const SizedBox(height: 12),
+              const Text('COLOR THEORY · HARMONIES', style: TextStyle(color: studioAccent, fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 9, runSpacing: 9, children: [
+                for (final angle in [0.0, 30.0, 60.0, 120.0, 150.0, 180.0, 210.0, 240.0, 270.0, 300.0, 330.0])
+                  swatch(HSVColor.fromAHSV(1, (hue + angle) % 360, .78, .94).toColor(), () {
+                    final chosen = HSVColor.fromAHSV(1, (hue + angle) % 360, .78, .94).toColor();
+                    refresh(() { hue = (hue + angle) % 360; saturation = .78; brightness = .94; alpha = 1; first = chosen; second = HSVColor.fromColor(chosen).withHue((hue + 180) % 360).toColor(); });
+                  }),
+              ]),
+              const Text('Generated from hue harmonies: analogous, complementary and triadic-inspired combinations.', style: TextStyle(color: studioMuted, fontSize: 10)),
+            ],
+            const SizedBox(height: 16),
+            Row(children: [
+              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: const Text('CANCEL'))),
+              const SizedBox(width: 10),
+              Expanded(child: FilledButton(onPressed: () {
+                _recordHistory();
+                if (tab == 0) { onColor(HSVColor.fromAHSV(alpha, hue, saturation, brightness).toColor()); }
+                else { onGradient?.call([first, second]); onColor(first); }
+                _toolPanelSetState?.call(() {});
+                Navigator.pop(sheetContext);
+              }, child: const Text('APPLY'))),
+            ]),
+          ])),
+        );
+      }),
+    );
+  }
+
+  Widget _colorModeButton(String label, bool selected, VoidCallback tap) => InkWell(
+    onTap: tap, borderRadius: BorderRadius.circular(10),
+    child: Container(height: 38, alignment: Alignment.center,
+      decoration: BoxDecoration(color: selected ? studioBlue.withValues(alpha: .2) : studioSurface,
+        borderRadius: BorderRadius.circular(10), border: Border.all(color: selected ? studioBlue : studioBorder)),
+      child: Text(label, style: TextStyle(color: selected ? Colors.white : studioMuted, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: .8))),
+  );
+
+  Widget _colorSliderLabel(String label, String value) => Row(children: [
+    Expanded(child: Text(label, style: const TextStyle(color: studioMuted, fontSize: 9, letterSpacing: .8))),
+    Text(value, style: const TextStyle(color: studioAccent, fontSize: 10)),
+  ]);
+
   void editColour() {
     final layer = selected;
     if (layer == null || (layer.kind != LayerKind.text && layer.kind != LayerKind.shape)) {
@@ -2195,23 +2350,26 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   Widget _buildToolPanel() {
     final layer = selected;
     Widget swatches({required ValueChanged<Color> onPick, Color? active}) => SizedBox(
-      height: 42,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: studioSwatches.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (context, index) {
-          final color = studioSwatches[index];
-          return GestureDetector(
-            onTap: () => onPick(color),
-            child: Container(
-              width: 30, height: 30,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle,
-                border: Border.all(color: active == color ? studioBlue : Colors.white24, width: active == color ? 3 : 1)),
-            ),
-          );
-        },
-      ),
+      height: 46,
+      child: Row(children: [
+        Expanded(child: OutlinedButton.icon(
+          onPressed: () => _showColorStudio(initialColor: active ?? Colors.white, onColor: onPick),
+          icon: const Icon(Icons.palette_outlined, size: 16), label: const Text('Color'))),
+        const SizedBox(width: 8),
+        Expanded(child: OutlinedButton.icon(
+          onPressed: () => _showColorStudio(initialColor: active ?? Colors.white, onColor: onPick,
+            onGradient: (colors) {
+              final item = selected;
+              if (item != null && item.kind == LayerKind.text) {
+                _updateToolPanel(() { item.gradientEnabled = true; item.gradientStart = colors[0]; item.gradientEnd = colors[1]; });
+              } else if (item != null && item.kind == LayerKind.shape) {
+                _updateToolPanel(() { item.shapeGradientEnabled = true; item.gradientStart = colors[0]; item.gradientEnd = colors[1]; });
+              } else if (activeTab == 0) {
+                _updateToolPanel(() => canvasBackgroundColors = colors);
+              }
+            }),
+          icon: const Icon(Icons.gradient, size: 16), label: const Text('Gradient'))),
+      ]),
     );
     Widget heading(String title, String subtitle) => fw.Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
