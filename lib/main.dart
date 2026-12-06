@@ -3291,9 +3291,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         : Stack(fit: StackFit.expand, children: [
             _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, transformController: canvasTransformController, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel(),
-            if (showContextToolbar) Positioned(top: 0, left: 0, right: 0, child: _buildContextToolbar()),
           ])),
       if (!desktop) _QuickActions(onText: openTextTool, onQuotes: addQuoteText),
+      if (!desktop && showContextToolbar) _buildContextToolbar(),
       if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
   });
@@ -3317,7 +3317,7 @@ class _TopToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 112,
+    height: 111,
     decoration: const BoxDecoration(
       color: Color(0xFF050414),
       border: Border(bottom: BorderSide(color: Color(0xFF281044), width: 1)),
@@ -3331,7 +3331,7 @@ class _TopToolbar extends StatelessWidget {
         _iconAction('More tools', Icons.more_vert_rounded, onMore),
       ])),
       Container(height: 1, color: const Color(0xFF281044)),
-      SizedBox(height: 56, child: Row(children: [
+      SizedBox(height: 55, child: Row(children: [
         const SizedBox(width: 12),
         Container(
           width: 145, height: 42,
