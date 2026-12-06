@@ -3178,13 +3178,13 @@ class _TopToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 98,
+    height: 96,
     decoration: const BoxDecoration(
       color: Color(0xFF151A27),
       border: Border(bottom: BorderSide(color: Color(0xFF39384D), width: 1)),
     ),
     child: Column(children: [
-      SizedBox(height: 49, child: LayoutBuilder(builder: (context, constraints) {
+      SizedBox(height: 48, child: LayoutBuilder(builder: (context, constraints) {
         final compact = constraints.maxWidth < 520;
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -3205,7 +3205,7 @@ class _TopToolbar extends StatelessWidget {
         );
       })),
       Container(height: 1, color: const Color(0xFF39384D).withValues(alpha: .75)),
-      SizedBox(height: 48, child: Row(children: [
+      SizedBox(height: 47, child: Row(children: [
         const SizedBox(width: 11),
         Container(
           width: 27, height: 27,
