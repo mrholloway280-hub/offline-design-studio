@@ -19,7 +19,7 @@ void main() {
     expect(find.text('STUDIO'), findsNothing); // Compact phone toolbar hides the brand label to prevent overflow.
     expect(find.text('TEXT STUDIO'), findsNothing);
     expect(find.text('Design'), findsOneWidget);
-    expect(find.text('Text').last, findsOneWidget);
+    expect(find.text('Style').last, findsOneWidget);
     expect(find.text('Shapes'), findsOneWidget);
     expect(find.text('Image'), findsOneWidget);
     expect(find.text('Layers').last, findsOneWidget);
@@ -140,7 +140,7 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp());
     expect(find.byTooltip('Close tool options'), findsNothing);
 
-    await tester.tap(find.text('Text').last);
+    await tester.tap(find.text('Style').last);
     await tester.pumpAndSettle();
     expect(find.text('Edit text'), findsOneWidget);
     expect(find.text('Center'), findsOneWidget);
@@ -156,7 +156,7 @@ void main() {
     expect(find.text('Rectangle'), findsOneWidget);
     expect(find.text('Circle'), findsOneWidget);
 
-    await tester.tap(find.text('Image').last);
+    await tester.tap(find.text('Effects').last);
     await tester.pumpAndSettle();
     expect(find.text('Import image'), findsOneWidget);
 
@@ -285,7 +285,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('Text').last);
+    await tester.tap(find.text('Style').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Font'));
     await tester.pumpAndSettle();
@@ -358,7 +358,7 @@ void main() {
     expect(find.byTooltip('Drag or pinch canvas to zoom'), findsOneWidget);
     expect(find.byTooltip('Grid'), findsOneWidget);
     expect(find.byTooltip('Layers panel'), findsOneWidget);
-    for (final label in ['Design', 'Text', 'Shapes', 'Image', 'Layers']) {
+    for (final label in ['Color', 'Style', 'Shapes', 'Layers', 'Effects']) {
       expect(find.text(label).last, findsOneWidget);
     }
     expect(find.text('stickers'), findsNothing);
@@ -428,7 +428,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp());
-    await tester.tap(find.text('Design').last);
+    await tester.tap(find.text('Color').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Canvas preset'), findsOneWidget);
