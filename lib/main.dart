@@ -3353,23 +3353,33 @@ class _TopToolbar extends StatelessWidget {
           child: InkWell(
             onTap: onZoomModeToggle,
             onLongPress: onZoomReset,
-            child: SizedBox.expand(child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: SizedBox.expand(child: Stack(
+              alignment: Alignment.center,
               children: [
-                Icon(zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded,
-                  size: 27, color: studioBlue),
-                Text(zoomMode ? 'Zooming' : '${(zoom * 100).round()}%',
-                  style: const TextStyle(color: Color(0xFFC8BDD8),
-                    fontSize: 10, fontWeight: FontWeight.w700)),
-                Tooltip(
-                  message: 'Return canvas to 100%',
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onZoomReset,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      child: Icon(Icons.restart_alt_rounded, size: 13,
-                        color: Color(0xFFC8BDD8)),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded,
+                      size: 23, color: studioBlue),
+                    Text(zoomMode ? 'Zooming' : '${(zoom * 100).round()}%',
+                      style: const TextStyle(color: Color(0xFFC8BDD8),
+                        fontSize: 9, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+                Positioned(
+                  right: 1,
+                  bottom: 1,
+                  child: Tooltip(
+                    message: 'Return canvas to 100%',
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onZoomReset,
+                      child: const Padding(
+                        padding: EdgeInsets.all(2),
+                        child: Icon(Icons.restart_alt_rounded, size: 11,
+                          color: Color(0xFFC8BDD8)),
+                      ),
                     ),
                   ),
                 ),
