@@ -37,13 +37,13 @@ void main() {
   runApp(const DesignStudioApp());
 }
 
-const studioBlue = Color(0xFFB313F3); // Dusty Opal
-const studioAccent = Color(0xFFED21D3); // Celadon Mist
-const studioSurface = Color(0xFF0D0920);
-const studioBorder = Color(0xFF302044);
-const studioDark = Color(0xFF050414);
-const studioPanel = Color(0xFF100B26);
-const studioMuted = Color(0xFFC8BDD8);
+const studioBlue = Color(0xFFB51AFF);
+const studioAccent = Color(0xFFEA20D4);
+const studioSurface = Color(0xFF0B0720);
+const studioBorder = Color(0xFF281044);
+const studioDark = Color(0xFF030316);
+const studioPanel = Color(0xFF08051B);
+const studioMuted = Color(0xFFD0C6E0);
 const studioGradient = LinearGradient(
   begin: Alignment.centerLeft,
   end: Alignment.bottomRight,
@@ -2723,34 +2723,20 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     });
   }
 
-  Widget _contextTool(String label, IconData icon, VoidCallback onTap) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-    child: Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          constraints: const BoxConstraints(minWidth: 68, minHeight: 54),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          decoration: BoxDecoration(
-            color: studioSurface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: studioBorder, width: 1),
-            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 2))],
-          ),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 19, color: studioAccent),
-              const SizedBox(height: 4),
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 9, color: Color(0xFFF4F1EA),
-                  fontWeight: FontWeight.w700, letterSpacing: .15)),
-            ]),
-        ),
-      ),
-    ),
+  Widget _contextTool(String label, IconData icon, VoidCallback onTap) => SizedBox(
+    width: 76, height: 66,
+    child: Material(color: Colors.transparent, child: InkWell(
+      onTap: onTap, borderRadius: BorderRadius.circular(12),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(icon, size: 24, color: studioBlue),
+        const SizedBox(height: 5),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 9, color: Color(0xFFD8D0E5),
+              fontWeight: FontWeight.w600, letterSpacing: .1))),
+      ]),
+    )),
   );
 
   Widget _buildContextToolbar() {
@@ -3239,18 +3225,30 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         addTool('Story', Icons.phone_android, () => _updateToolPanel(() { canvasWidth = 1080; canvasHeight = 1920; }));
         break;
     }
+    final toolTitle = switch (activeTab) {
+      0 => 'CANVAS TOOLS', 1 => 'TEXT TOOLS', 2 => 'SHAPE TOOLS',
+      3 => 'IMAGE TOOLS', 4 => 'LAYER TOOLS', 5 => 'ADVANCED TOOLS',
+      _ => 'DESIGN TOOLS',
+    };
     return Container(
-      height: 66,
+      height: 94,
       decoration: const BoxDecoration(
-        color: Color(0xFF100B26),
-        border: Border(top: BorderSide(color: Color(0xFF302044)), bottom: BorderSide(color: Color(0xFF343A46))),
+        color: Color(0xFF08051B),
+        border: Border(top: BorderSide(color: Color(0xFF281044)), bottom: BorderSide(color: Color(0xFF281044))),
       ),
-      child: Row(children: [
+      child: Column(children: [
+        SizedBox(height: 25, child: Padding(
+          padding: const EdgeInsets.only(left: 13, right: 4),
+          child: Row(children: [
+            Expanded(child: Text(toolTitle, style: const TextStyle(
+              color: Color(0xFFB51AFF), fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.4))),
+            closeEditor(),
+          ]),
+        )),
         Expanded(child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+          scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 5),
           child: Row(children: actions),
         )),
-        closeEditor(),
       ]),
     );
   }
@@ -3735,50 +3733,40 @@ class _BottomBar extends StatelessWidget {
   final int active;
   final ValueChanged<int> onTap;
   static const icons = [
-    Icons.palette_outlined, Icons.auto_awesome_outlined, Icons.category_outlined,
-    Icons.layers_outlined, Icons.tune_rounded,
+    Icons.palette_outlined, Icons.text_fields_rounded, Icons.hexagon_outlined,
+    Icons.layers_outlined, Icons.auto_awesome_outlined,
   ];
-  static const labels = ['Color', 'Style', 'Shapes', 'Layers', 'Effects'];
+  static const labels = ['color', 'style', 'shapes', 'layers', 'effects'];
   static const tabIndices = [0, 1, 2, 4, 5];
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 92,
+    height: 116,
     decoration: const BoxDecoration(
-      color: Color(0xFF050414),
-      border: Border(top: BorderSide(color: Color(0xFF302044), width: 1)),
+      color: Color(0xFF030316),
+      border: Border(top: BorderSide(color: Color(0xFF281044), width: 1)),
     ),
-    child: SafeArea(top: false, child: Row(children: List.generate(5, (i) =>
-      Expanded(child: InkWell(
-        key: ValueKey('bottom-nav-${labels[i].toLowerCase()}'),
+    child: SafeArea(top: false, child: Row(children: List.generate(5, (i) {
+      final selected = active == tabIndices[i];
+      return Expanded(child: InkWell(
+        key: ValueKey('bottom-nav-${labels[i]}'),
         onTap: () => onTap(tabIndices[i]),
-        borderRadius: BorderRadius.circular(12),
-        child: fw.Padding(
-          padding: const EdgeInsets.only(top: 7, bottom: 5),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Transform.rotate(angle: i == 0 ? math.pi / 4 : 0, child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180), width: i == 0 ? 27 : 38, height: i == 0 ? 27 : 28,
-              decoration: BoxDecoration(
-                color: active == tabIndices[i] ? studioBlue.withValues(alpha: .16) : const Color(0xFF1C2030),
-                border: Border.all(color: active == tabIndices[i] ? studioBlue.withValues(alpha: .8) : const Color(0xFF302044)),
-                shape: i == 2 ? BoxShape.circle : BoxShape.rectangle,
-                borderRadius: i == 2 ? null : i == 1 ? BorderRadius.circular(6)
-                  : i == 3 ? BorderRadius.circular(3)
-                  : i == 4 ? const BorderRadius.only(topLeft: Radius.circular(10), bottomRight: Radius.circular(10), topRight: Radius.circular(3), bottomLeft: Radius.circular(3))
-                  : BorderRadius.circular(8),
-              ),
-              child: Transform.rotate(angle: i == 0 ? -math.pi / 4 : 0, child: Icon(icons[i], size: 18,
-                color: active == tabIndices[i] ? studioBlue : const Color(0xFF858C9A))),
-            )),
-            const SizedBox(height: 3),
-            Text(labels[i], style: TextStyle(fontSize: 9,
-              letterSpacing: .2,
-              fontWeight: active == tabIndices[i] ? FontWeight.w800 : FontWeight.w500,
-              color: active == tabIndices[i] ? studioBlue : const Color(0xFF858C9A))),
-          ]),
-        ),
-      )),
-    ))),
+        child: Column(children: [
+          AnimatedContainer(duration: const Duration(milliseconds: 180), height: 3, width: 54,
+            decoration: BoxDecoration(color: selected ? studioBlue : Colors.transparent,
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)),
+              boxShadow: selected ? const [BoxShadow(color: Color(0x885B13FF), blurRadius: 9)] : null)),
+          const Spacer(),
+          Icon(icons[i], size: 39, color: selected
+            ? (i.isEven ? studioBlue : studioAccent) : const Color(0xFFB8AFC9)),
+          const SizedBox(height: 8),
+          Text(labels[i], style: TextStyle(fontSize: 11,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? const Color(0xFFF0E8FA) : const Color(0xFFC8BED7))),
+          const Spacer(),
+        ]),
+      ));
+    }))),
   );
 }
 
