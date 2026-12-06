@@ -3184,7 +3184,7 @@ class _TopToolbar extends StatelessWidget {
       border: Border(bottom: BorderSide(color: Color(0xFF39384D), width: 1)),
     ),
     child: Column(children: [
-      SizedBox(height: 48, child: LayoutBuilder(builder: (context, constraints) {
+      SizedBox(height: 47, child: LayoutBuilder(builder: (context, constraints) {
         final compact = constraints.maxWidth < 520;
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -3221,7 +3221,7 @@ class _TopToolbar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(children: [
             _toolAction('Undo', 'Undo', Icons.undo_rounded, onUndo),
-            _toolAction('Drag or pinch canvas to zoom', zoomMode ? 'Pan' : 'Zoom',
+            _toolAction(zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom', zoomMode ? 'Zooming' : 'Zoom',
               zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded, onZoomModeToggle),
             _toolAction('Return canvas to 100%', '${(zoom * 100).round()}%',
               Icons.center_focus_strong_rounded, onZoomReset),
