@@ -3328,6 +3328,7 @@ class _TopToolbar extends StatelessWidget {
         _iconAction('Save project', Icons.save_outlined, onSave),
         _iconAction('Share / export', Icons.share_outlined, onShare),
         _iconAction('Add quote', Icons.format_quote_rounded, onQuotes),
+        _iconAction('Font Library', Icons.font_download_rounded, onFonts),
         _iconAction('More tools', Icons.more_vert_rounded, onMore),
       ])),
       Container(height: 1, color: const Color(0xFF281044)),
@@ -3357,9 +3358,21 @@ class _TopToolbar extends StatelessWidget {
               children: [
                 Icon(zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded,
                   size: 27, color: studioBlue),
-                Text('${(zoom * 100).round()}%',
+                Text(zoomMode ? 'Zooming' : '${(zoom * 100).round()}%',
                   style: const TextStyle(color: Color(0xFFC8BDD8),
                     fontSize: 10, fontWeight: FontWeight.w700)),
+                Tooltip(
+                  message: 'Return canvas to 100%',
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onZoomReset,
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      child: Icon(Icons.restart_alt_rounded, size: 13,
+                        color: Color(0xFFC8BDD8)),
+                    ),
+                  ),
+                ),
               ],
             )),
           ),
