@@ -3270,6 +3270,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         onSave: saveProject,
         onShare: exportPng,
         onText: openTextTool,
+        onQuotes: addQuoteText,
         onFonts: showFontLibrary,
         onMore: showMoreTools,
         onUndo: undo,
@@ -3290,9 +3291,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         : Stack(fit: StackFit.expand, children: [
             _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, transformController: canvasTransformController, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel(),
+            if (showContextToolbar) Positioned(top: 0, left: 0, right: 0, child: _buildContextToolbar()),
           ])),
       if (!desktop) _QuickActions(onText: openTextTool, onQuotes: addQuoteText),
-      if (!desktop && showContextToolbar) _buildContextToolbar(),
       if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
   });
@@ -3300,129 +3301,56 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
 class _TopToolbar extends StatelessWidget {
   const _TopToolbar({required this.onAdd, required this.onSave, required this.onShare,
-    required this.onText, required this.onFonts, required this.onMore, required this.onUndo, required this.onDelete,
-    required this.zoom, required this.zoomMode, required this.onZoomModeToggle, required this.onZoomReset, required this.onGrid, required this.onLayers});
-  final VoidCallback onAdd, onSave, onShare, onText, onFonts, onMore, onUndo, onGrid, onLayers;
+    required this.onText, required this.onQuotes, required this.onFonts, required this.onMore,
+    required this.onUndo, required this.onDelete, required this.zoom, required this.zoomMode,
+    required this.onZoomModeToggle, required this.onZoomReset, required this.onGrid, required this.onLayers});
+  final VoidCallback onAdd, onSave, onShare, onText, onQuotes, onFonts, onMore, onUndo, onGrid, onLayers;
   final VoidCallback? onDelete;
   final double zoom;
   final bool zoomMode;
-  final VoidCallback onZoomModeToggle;
-  final VoidCallback onZoomReset;
+  final VoidCallback onZoomModeToggle, onZoomReset;
 
-  Widget _headerAction(String tooltip, String label, IconData icon, VoidCallback action,
-      {bool iconOnly = false}) =>
-    Tooltip(message: tooltip, child: Material(
-      color: const Color(0xFF0D0920),
-      borderRadius: BorderRadius.circular(11),
-      child: InkWell(
-        onTap: action,
-        borderRadius: BorderRadius.circular(11),
-        child: Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 11),
-          decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xFF6520A8).withValues(alpha: .72)),
-            borderRadius: BorderRadius.circular(11),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 21, color: const Color(0xFFB313F3)),
-            if (!iconOnly) ...[
-              const SizedBox(width: 6),
-              Text(label, style: const TextStyle(color: Color(0xFFF4F1EA),
-                fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .15)),
-            ],
-          ]),
-        ),
-      ),
-    ));
-
-  Widget _toolAction(String tooltip, String label, IconData icon, VoidCallback action,
-      {bool destructive = false}) => Padding(
-    padding: const EdgeInsets.only(right: 7),
-    child: Tooltip(message: tooltip, child: Material(
-      color: const Color(0xFF0D0920),
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: action,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          height: 38,
-          padding: const EdgeInsets.symmetric(horizontal: 11),
-          decoration: BoxDecoration(
-            color: destructive ? const Color(0xFF3A2734) : const Color(0xFF0D0920),
-            border: Border.all(color: destructive
-              ? const Color(0xFF8F526D).withValues(alpha: .65)
-              : const Color(0xFF302044)),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 17, color: destructive
-              ? const Color(0xFFE7A6B8) : const Color(0xFFED21D3)),
-            const SizedBox(width: 7),
-            Text(label, style: TextStyle(color: destructive
-              ? const Color(0xFFF0C4D0) : const Color(0xFFF4F1EA),
-              fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .1)),
-          ]),
-        ),
-      ),
-    )),
-  );
+  Widget _iconAction(String tooltip, IconData icon, VoidCallback action, {Color? color}) =>
+    Expanded(child: Tooltip(message: tooltip, child: InkWell(
+      onTap: action, child: SizedBox.expand(child: Center(
+        child: Icon(icon, size: 30, color: color ?? studioBlue))))));
 
   @override
   Widget build(BuildContext context) => Container(
     height: 112,
     decoration: const BoxDecoration(
       color: Color(0xFF050414),
-      border: Border(bottom: BorderSide(color: Color(0xFF302044), width: 1)),
+      border: Border(bottom: BorderSide(color: Color(0xFF281044), width: 1)),
     ),
     child: Column(children: [
-      SizedBox(height: 55, child: LayoutBuilder(builder: (context, constraints) {
-        final compact = constraints.maxWidth < 520;
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Row(children: [
-            _headerAction('Add', 'Add', Icons.add_rounded, onAdd, iconOnly: compact),
-            const SizedBox(width: 6),
-            _headerAction('Save project', 'Save', Icons.save_outlined, onSave, iconOnly: compact),
-            const SizedBox(width: 6),
-            _headerAction('Share / export', 'Share', Icons.ios_share_rounded, onShare, iconOnly: compact),
-            const SizedBox(width: 6),
-            _headerAction('Add text', 'Text', Icons.title_rounded, onText, iconOnly: compact),
-            const SizedBox(width: 6),
-            _headerAction('Font Library', 'Fonts', Icons.font_download_outlined, onFonts, iconOnly: compact),
-            const SizedBox(width: 6),
-            _headerAction('More tools', 'More', Icons.tune_rounded, onMore, iconOnly: compact),
-          ]),
-        );
-      })),
-      Container(height: 1, color: const Color(0xFF302044).withValues(alpha: .75)),
       SizedBox(height: 55, child: Row(children: [
-        const SizedBox(width: 11),
+        _iconAction('Add', Icons.add_rounded, onAdd),
+        _iconAction('Save project', Icons.save_outlined, onSave),
+        _iconAction('Share / export', Icons.share_outlined, onShare),
+        _iconAction('Add quote', Icons.format_quote_rounded, onQuotes),
+        _iconAction('More tools', Icons.more_vert_rounded, onMore),
+      ])),
+      Container(height: 1, color: const Color(0xFF281044)),
+      SizedBox(height: 56, child: Row(children: [
+        const SizedBox(width: 12),
         Container(
-          width: 118, height: 42,
-          decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF160B2E), Color(0xFF24103E)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: Color(0xFF32104D))),
+          width: 145, height: 42,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFF160B2E), Color(0xFF24103E)]),
+            borderRadius: BorderRadius.circular(25),
+          ),
           alignment: Alignment.center,
-          child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('VELTRIX', style: TextStyle(color: Color(0xFFB313F3), fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: .6)), Text('S T U D I O', style: TextStyle(color: Color(0xFFC8BDD8), fontSize: 7, letterSpacing: 2.1, height: 1.1))]),
-        ),
-        const SizedBox(width: 8),
-        const SizedBox(width: 10),
-        Expanded(child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(children: [
-            _toolAction('Undo', 'Undo', Icons.undo_rounded, onUndo),
-            _toolAction(zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom', zoomMode ? 'Zooming' : 'Zoom',
-              zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded, onZoomModeToggle),
-            _toolAction('Return canvas to 100%', '${(zoom * 100).round()}%',
-              Icons.center_focus_strong_rounded, onZoomReset),
-            _toolAction('Grid', 'Grid', Icons.grid_4x4_rounded, onGrid),
-            _toolAction('Layers panel', 'Layers', Icons.layers_outlined, onLayers),
-            if (onDelete != null)
-              _toolAction('Delete selected object', 'Delete', Icons.delete_outline_rounded,
-                onDelete!, destructive: true),
+          child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text('VELTRIX', style: TextStyle(color: Color(0xFFB313F3), fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: .5)),
+            Text('S T U D I O', style: TextStyle(color: Color(0xFFC8BDD8), fontSize: 8, letterSpacing: 2.2, height: 1.05)),
           ]),
-        )),
+        ),
+        const SizedBox(width: 7),
+        _iconAction('Undo', Icons.undo_rounded, onUndo),
+        _iconAction(zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom',
+          zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded, onZoomModeToggle),
+        _iconAction('Grid', Icons.grid_on_rounded, onGrid),
+        _iconAction('Layers panel', Icons.layers_rounded, onLayers),
       ])),
     ]),
   );
