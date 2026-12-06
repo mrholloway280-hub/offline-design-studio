@@ -3323,7 +3323,7 @@ class _TopToolbar extends StatelessWidget {
       border: Border(bottom: BorderSide(color: Color(0xFF281044), width: 1)),
     ),
     child: Column(children: [
-      SizedBox(height: 55, child: Row(children: [
+      SizedBox(height: 54.5, child: Row(children: [
         _iconAction('Add', Icons.add_rounded, onAdd),
         _iconAction('Save project', Icons.save_outlined, onSave),
         _iconAction('Share / export', Icons.share_outlined, onShare),
@@ -3331,7 +3331,7 @@ class _TopToolbar extends StatelessWidget {
         _iconAction('More tools', Icons.more_vert_rounded, onMore),
       ])),
       Container(height: 1, color: const Color(0xFF281044)),
-      SizedBox(height: 55, child: Row(children: [
+      SizedBox(height: 54.5, child: Row(children: [
         const SizedBox(width: 12),
         Container(
           width: 145, height: 42,
@@ -3347,8 +3347,23 @@ class _TopToolbar extends StatelessWidget {
         ),
         const SizedBox(width: 7),
         _iconAction('Undo', Icons.undo_rounded, onUndo),
-        _iconAction(zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom',
-          zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded, onZoomModeToggle),
+        Expanded(child: Tooltip(
+          message: zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom',
+          child: InkWell(
+            onTap: onZoomModeToggle,
+            onLongPress: onZoomReset,
+            child: SizedBox.expand(child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded,
+                  size: 27, color: studioBlue),
+                Text('${(zoom * 100).round()}%',
+                  style: const TextStyle(color: Color(0xFFC8BDD8),
+                    fontSize: 10, fontWeight: FontWeight.w700)),
+              ],
+            )),
+          ),
+        )),
         _iconAction('Grid', Icons.grid_on_rounded, onGrid),
         _iconAction('Layers panel', Icons.layers_rounded, onLayers),
       ])),
