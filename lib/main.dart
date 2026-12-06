@@ -3026,25 +3026,45 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     if (inlineEditor == 'colour' && layer != null) {
       return Container(
         height: 66, color: studioPanel,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(children: [
-          Expanded(child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
-            children: studioSwatches.map((colour) => GestureDetector(
-              onTap: () {
-                _recordHistory();
-                _updateToolPanel(() => layer.color = colour);
-              },
-              child: Container(
-                width: 31, height: 31, margin: const EdgeInsets.only(right: 12),
-                decoration: BoxDecoration(
-                  color: colour, shape: BoxShape.circle,
-                  border: Border.all(color: layer.color == colour ? studioBlue : Colors.white38,
-                    width: layer.color == colour ? 3 : 1),
-                ),
-              ),
-            )).toList(),
-          )),
+          Expanded(child: Row(children: [
+            Expanded(child: OutlinedButton.icon(
+              onPressed: () => _showColorStudio(
+                initialColor: layer.color,
+                onColor: (colour) => _updateToolPanel(() => layer.color = colour),
+                onGradient: (colors) {
+                  _updateToolPanel(() {
+                    layer.color = colors.first;
+                    if (layer.kind == LayerKind.text) {
+                      layer.gradientEnabled = true;
+                      layer.gradientStart = colors[0]; layer.gradientEnd = colors[1];
+                    } else if (layer.kind == LayerKind.shape) {
+                      layer.shapeGradientEnabled = true;
+                      layer.gradientStart = colors[0]; layer.gradientEnd = colors[1];
+                    }
+                  });
+                }),
+              icon: const Icon(Icons.palette_outlined, size: 16), label: const Text('Color'))),
+            const SizedBox(width: 7),
+            Expanded(child: OutlinedButton.icon(
+              onPressed: () => _showColorStudio(
+                initialColor: layer.color,
+                onColor: (colour) => _updateToolPanel(() => layer.color = colour),
+                onGradient: (colors) {
+                  _updateToolPanel(() {
+                    layer.color = colors.first;
+                    if (layer.kind == LayerKind.text) {
+                      layer.gradientEnabled = true;
+                      layer.gradientStart = colors[0]; layer.gradientEnd = colors[1];
+                    } else if (layer.kind == LayerKind.shape) {
+                      layer.shapeGradientEnabled = true;
+                      layer.gradientStart = colors[0]; layer.gradientEnd = colors[1];
+                    }
+                  });
+                }),
+              icon: const Icon(Icons.gradient, size: 16), label: const Text('Gradient'))),
+          ])),
           closeEditor(),
         ]),
       );
