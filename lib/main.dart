@@ -37,7 +37,7 @@ void main() {
   runApp(const DesignStudioApp());
 }
 
-const studioBlue = Color(0xFFB51AFF);
+const studioBlue = Color(0xFFB313F3);
 const studioAccent = Color(0xFFEA20D4);
 const studioSurface = Color(0xFF0B0720);
 const studioBorder = Color(0xFF281044);
@@ -3736,7 +3736,7 @@ class _BottomBar extends StatelessWidget {
     Icons.palette_outlined, Icons.text_fields_rounded, Icons.hexagon_outlined,
     Icons.layers_outlined, Icons.auto_awesome_outlined,
   ];
-  static const labels = ['color', 'style', 'shapes', 'layers', 'effects'];
+  static const labels = ['Color', 'Style', 'Shapes', 'Layers', 'Effects'];
   static const tabIndices = [0, 1, 2, 4, 5];
 
   @override
