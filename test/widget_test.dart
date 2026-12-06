@@ -18,10 +18,10 @@ void main() {
 
     expect(find.text('STUDIO'), findsNothing); // Compact phone toolbar hides the brand label to prevent overflow.
     expect(find.text('TEXT STUDIO'), findsNothing);
-    expect(find.text('Design'), findsOneWidget);
+    expect(find.text('Color'), findsOneWidget);
     expect(find.text('Style').last, findsOneWidget);
     expect(find.text('Shapes'), findsOneWidget);
-    expect(find.text('Image'), findsOneWidget);
+    expect(find.text('Effects'), findsOneWidget);
     expect(find.text('Layers').last, findsOneWidget);
   });
 

@@ -2986,7 +2986,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         }));
         addTool('Text', Icons.title, () { add(LayerKind.text); _openToolPanel(1); });
         addTool('Shapes', Icons.category_outlined, () { addShape('Rectangle'); _openToolPanel(2); });
-        addTool('Import', Icons.add_photo_alternate_outlined, () { _openToolPanel(3); importImage(); });
+        addTool('Import image', Icons.add_photo_alternate_outlined, () { _openToolPanel(3); importImage(); });
         addTool('Stickers', Icons.stars_outlined, () { add(LayerKind.text); _openToolPanel(1); });
         addTool('Delete selected object', Icons.delete_outline, () {
           if (selected != null) deleteLayer(selectedId);
@@ -3541,7 +3541,7 @@ class _BottomBar extends StatelessWidget {
             Text(labels[i], style: TextStyle(fontSize: 9,
               letterSpacing: .2,
               fontWeight: active == tabIndices[i] ? FontWeight.w800 : FontWeight.w500,
-              color: active == i ? studioBlue : const Color(0xFF858C9A))),
+              color: active == tabIndices[i] ? studioBlue : const Color(0xFF858C9A))),
           ]),
         ),
       )),
