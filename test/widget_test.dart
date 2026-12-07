@@ -720,7 +720,7 @@ void main() {
 
     final textLayer = DesignLayer(
       40, 'Three nodes', LayerKind.text,
-      text: 'Three nodes', x: .5, y: .5,
+      text: 'Three nodes', x: .8, y: .5,
     );
     var resizeDelta = 0.0;
     var rotationDelta = 0.0;
