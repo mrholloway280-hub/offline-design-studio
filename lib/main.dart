@@ -2165,7 +2165,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(8)))),
             const SizedBox(height: 15),
             Row(children: [
-              const Expanded(child: Text('VELTRIX COLOUR LAB', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.1, fontSize: 13))),
+              Expanded(child: Text(activeTab == 0 ? 'BACKGROUND COLOUR STUDIO' : 'VELTRIX COLOUR LAB', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.1, fontSize: 13))),
               IconButton(tooltip: 'Color Theory', onPressed: () => refresh(() => showTheory = !showTheory),
                 icon: const Icon(Icons.add_circle_outline, color: studioAccent, size: 26)),
             ]),
@@ -2182,7 +2182,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white30)),
                 child: current.alpha == 0 ? const Center(child: Text('TRANSPARENT', style: TextStyle(color: Colors.white))) : null),
               const SizedBox(height: 12),
-              const Text('SIGNATURE PALETTE · 48 GENERATED TONES', style: TextStyle(color: studioMuted, fontSize: 9, letterSpacing: 1)),
+              Text(activeTab == 0 ? 'BACKGROUND COLOR · SIGNATURE PALETTE' : 'SIGNATURE PALETTE · 48 GENERATED TONES', style: const TextStyle(color: studioMuted, fontSize: 9, letterSpacing: 1)),
               const SizedBox(height: 9),
               Wrap(spacing: 9, runSpacing: 9, children: [
                 for (final color in uniqueColors) swatch(color, () {
@@ -2199,7 +2199,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               _colorSliderLabel('OPACITY', '${(alpha * 100).round()}%'),
               Slider(value: alpha, onChanged: (v) => refresh(() => alpha = v)),
             ] else ...[
-              const Text('DUAL-STOP GRADIENT', style: TextStyle(color: studioMuted, fontSize: 9, letterSpacing: 1)),
+              Text(activeTab == 0 ? 'BACKGROUND GRADIENT · DUAL COLOR STOPS' : 'DUAL-STOP GRADIENT', style: const TextStyle(color: studioMuted, fontSize: 9, letterSpacing: 1)),
               const SizedBox(height: 9),
               Container(height: 58, decoration: BoxDecoration(
                 gradient: LinearGradient(colors: [first, second]),
