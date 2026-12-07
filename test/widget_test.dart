@@ -562,9 +562,7 @@ void main() {
     expect(find.text('COLOR THEORY · HARMONIES'), findsOneWidget);
     await tester.tap(find.text('CANCEL'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Color Theory'), findsOneWidget);
-    await tester.tap(find.text('CANCEL'));
-    await tester.pumpAndSettle();
+    expect(find.text('BACKGROUND COLOR STUDIO'), findsNothing);
 
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
