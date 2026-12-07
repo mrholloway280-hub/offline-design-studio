@@ -114,6 +114,7 @@ class DesignLayer {
   bool locked = false;
   String? imageData;
   String shapeType = 'Rectangle';
+  double shapeRadius = 0;
   List<Offset> bezierPoints = [];
   bool bezierClosed = false;
   bool bezierAutoRefine = true;
@@ -146,7 +147,7 @@ class DesignLayer {
     'gradientEnabled': gradientEnabled, 'gradientStart': gradientStart.value, 'gradientEnd': gradientEnd.value,
     'backgroundEnabled': backgroundEnabled, 'textBackgroundColor': textBackgroundColor.value,
     'backgroundPadding': backgroundPadding, 'backgroundRadius': backgroundRadius, 'uppercase': uppercase,
-    'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType,
+    'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType, 'shapeRadius': shapeRadius,
     'bezierPoints': bezierPoints.map((point) => {'x': point.dx, 'y': point.dy}).toList(),
     'bezierClosed': bezierClosed, 'bezierAutoRefine': bezierAutoRefine,
     'bezierShowNodes': bezierShowNodes, 'bezierNeedsApproval': bezierNeedsApproval,
@@ -176,6 +177,7 @@ class DesignLayer {
      ..locked = json['locked'] as bool? ?? false
      ..imageData = json['imageData'] as String?
      ..shapeType = json['shapeType'] as String? ?? 'Rectangle'
+      ..shapeRadius = (json['shapeRadius'] as num?)?.toDouble() ?? 0
      ..bezierPoints = ((json['bezierPoints'] as List?) ?? []).map((point) {
        final data = Map<String, dynamic>.from(point as Map);
        return Offset((data['x'] as num).toDouble(), (data['y'] as num).toDouble());
@@ -821,6 +823,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       layers.insert(0, layer);
       selectedId = layer.id;
       selectedIds..clear()..add(layer.id);
+      activeTab = 2;
+      inlineEditor = 'shape';
+      showContextToolbar = true;
     });
     _toolPanelSetState?.call(() {});
   }
@@ -2611,7 +2616,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     _openToolPanel(1);
   }
 
-  void openShapeTool() => _openToolPanel(2);
+  void openShapeTool() {
+    _openToolPanel(2);
+    if (selected != null && selected!.kind == LayerKind.shape) setState(() => inlineEditor = 'shape');
+  }
 
   void openImageTool() => _openToolPanel(3);
 
@@ -3265,6 +3273,35 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       );
     }
 
+    if (inlineEditor == 'shape' && layer != null && layer.kind == LayerKind.shape) {
+      return Container(height: 142, color: studioPanel, padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Expanded(child: Text('SHAPE', style: TextStyle(color: studioBlue, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2))),
+            IconButton(tooltip: 'Edit shape details', onPressed: editShape, icon: const Icon(Icons.tune, color: studioMuted, size: 19)),
+            IconButton(tooltip: 'Close shape controls', onPressed: () => setState(() { inlineEditor = null; showContextToolbar = false; }), icon: const Icon(Icons.close, color: studioMuted, size: 19)),
+          ]),
+          Row(children: [
+            const Text('Radius', style: TextStyle(color: studioMuted, fontSize: 11)),
+            Expanded(child: Slider(min: 0, max: 56, divisions: 28, value: layer.shapeRadius.clamp(0, 56).toDouble(),
+              onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() => layer.shapeRadius = v))),
+            SizedBox(width: 34, child: Text('${layer.shapeRadius.round()}%', style: const TextStyle(color: Colors.white, fontSize: 10))),
+          ]),
+          Row(children: [
+            Expanded(child: OutlinedButton.icon(onPressed: () => _showColorStudio(initialColor: layer.color,
+              onColor: (color) => _updateToolPanel(() { layer.color = color; layer.shapeGradientEnabled = false; }),
+              onGradient: (colors) => _updateToolPanel(() { layer.shapeGradientEnabled = true; layer.gradientStart = colors[0]; layer.gradientEnd = colors[1]; })),
+              icon: const Icon(Icons.palette_outlined, size: 16), label: const Text('Fill color'))),
+            const SizedBox(width: 8),
+            Expanded(child: OutlinedButton.icon(onPressed: () => _showColorStudio(initialColor: layer.gradientStart,
+              onColor: (color) => _updateToolPanel(() { layer.color = color; layer.shapeGradientEnabled = false; }),
+              onGradient: (colors) => _updateToolPanel(() { layer.shapeGradientEnabled = true; layer.gradientStart = colors[0]; layer.gradientEnd = colors[1]; })),
+              icon: const Icon(Icons.gradient, size: 16), label: const Text('Gradient'))),
+          ]),
+        ]),
+      );
+    }
+
     if (inlineEditor == 'colour' && layer != null) {
       return Container(
         height: 66, color: studioPanel,
@@ -3376,6 +3413,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool(item.$1, item.$2, () => addShape(item.$1));
         }
         if (layer != null && layer.kind == LayerKind.shape) {
+          addTool('Shape settings', Icons.tune, () => setState(() => inlineEditor = 'shape'));
           addTool('Colour', Icons.palette_outlined, () => setState(() => inlineEditor = 'colour'));
           addTool('Outline', Icons.border_outer, () {
             _recordHistory(); _updateToolPanel(() => layer.shapeStrokeWidth = layer.shapeStrokeWidth > 0 ? 0 : 3);
@@ -3775,7 +3813,7 @@ class DesignCanvasLayer extends StatelessWidget {
       content = SizedBox(width: 112, height: 112, child: CustomPaint(
         painter: _ShapePainter(type: layer.shapeType, color: layer.color, selected: selected,
           strokeWidth: layer.shapeStrokeWidth, strokeColor: layer.shapeStrokeColor,
-          gradientEnabled: layer.shapeGradientEnabled, gradientStart: layer.gradientStart,
+          gradientEnabled: layer.shapeGradientEnabled, cornerRadius: layer.shapeRadius, gradientStart: layer.gradientStart,
           gradientEnd: layer.gradientEnd, gradientStartOpacity: layer.gradientStartOpacity,
           gradientEndOpacity: layer.gradientEndOpacity, blendModeName: layer.shapeBlendMode)));
     } else if (layer.kind == LayerKind.image) {
@@ -4131,6 +4169,7 @@ class _ShapePainter extends CustomPainter {
     this.strokeWidth = 0,
     this.strokeColor = Colors.black,
     this.gradientEnabled = false,
+    this.cornerRadius = 0,
     this.gradientStart = const Color(0xFFFFB347),
     this.gradientEnd = const Color(0xFFFF4D8D),
     this.gradientStartOpacity = 1,
@@ -4143,6 +4182,7 @@ class _ShapePainter extends CustomPainter {
   final double strokeWidth;
   final Color strokeColor;
   final bool gradientEnabled;
+  final double cornerRadius;
   final Color gradientStart;
   final Color gradientEnd;
   final double gradientStartOpacity;
@@ -4151,6 +4191,9 @@ class _ShapePainter extends CustomPainter {
 
   Path _shapePath(Size size) {
     final rect = Offset.zero & size;
+    if (type == 'Rectangle' && cornerRadius > 0) {
+      return Path()..addRRect(RRect.fromRectAndRadius(rect.deflate(2), Radius.circular(size.shortestSide * cornerRadius.clamp(0, 56) / 100)));
+    }
     if (type == 'Circle') {
       return Path()..addOval(Rect.fromCircle(center: rect.center, radius: size.shortestSide * .46));
     }
@@ -4223,7 +4266,7 @@ class _ShapePainter extends CustomPainter {
   bool shouldRepaint(covariant _ShapePainter oldDelegate) =>
     oldDelegate.type != type || oldDelegate.color != color ||
     oldDelegate.selected != selected || oldDelegate.strokeWidth != strokeWidth ||
-    oldDelegate.strokeColor != strokeColor || oldDelegate.gradientEnabled != gradientEnabled ||
+    oldDelegate.strokeColor != strokeColor || oldDelegate.gradientEnabled != gradientEnabled || oldDelegate.cornerRadius != cornerRadius ||
     oldDelegate.gradientStart != gradientStart || oldDelegate.gradientEnd != gradientEnd ||
     oldDelegate.gradientStartOpacity != gradientStartOpacity ||
     oldDelegate.gradientEndOpacity != gradientEndOpacity ||
