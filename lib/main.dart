@@ -3021,13 +3021,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   if (widthField) {
                     draftCanvasWidth = value;
                     if (lockCanvasRatio && draftCanvasRatio > 0) {
-                      draftCanvasHeight = (value / draftCanvasRatio).round().clamp(1, 8192);
+                      draftCanvasHeight = (value / draftCanvasRatio).round().clamp(1, 8192).toInt();
                       canvasHeightController.text = '$draftCanvasHeight';
                     }
                   } else {
                     draftCanvasHeight = value;
                     if (lockCanvasRatio && draftCanvasRatio > 0) {
-                      draftCanvasWidth = (value * draftCanvasRatio).round().clamp(1, 8192);
+                      draftCanvasWidth = (value * draftCanvasRatio).round().clamp(1, 8192).toInt();
                       canvasWidthController.text = '$draftCanvasWidth';
                     }
                   }
