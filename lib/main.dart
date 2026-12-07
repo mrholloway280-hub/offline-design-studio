@@ -1780,82 +1780,153 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void editText() {
     final existing = selected != null && selected!.kind == LayerKind.text ? selected : null;
-    final controller = TextEditingController(text: existing?.text ?? '');
-    var draftSize = (existing?.fontSize ?? 30).clamp(12.0, 100.0).toDouble();
-    showModalBottomSheet<void>(
+    final controller = TextEditingController(text: existing?.text ?? 'New text');
+    final focusNode = FocusNode();
+
+    showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: const Color(0xFF100B26),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setDraftState) => fw.Padding(
-          padding: EdgeInsets.fromLTRB(18, 12, 18,
-            MediaQuery.of(sheetContext).viewInsets.bottom + 18),
-          child: Column(mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Center(child: Container(width: 38, height: 4,
-              decoration: BoxDecoration(color: Colors.white30,
-                borderRadius: BorderRadius.circular(8)))),
-            const SizedBox(height: 14),
-            const Text('EDIT TEXT', style: TextStyle(fontSize: 13,
-              letterSpacing: 1.1, fontWeight: FontWeight.w800, color: Colors.white)),
-            const SizedBox(height: 12),
-            TextField(controller: controller, autofocus: true, maxLines: 4,
-              minLines: 2, style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(hintText: 'Type your design text',
-                hintStyle: const TextStyle(color: Colors.white38),
-                filled: true, fillColor: studioPanel,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)))),
-            const SizedBox(height: 14),
-            Row(children: [
-              const Expanded(child: Text('FONT SIZE',
-                style: TextStyle(fontSize: 10, letterSpacing: 1,
-                  color: Colors.white60, fontWeight: FontWeight.w700))),
-              Text('${draftSize.round()} px',
-                style: const TextStyle(color: studioAccent, fontSize: 11)),
-            ]),
-            Slider(min: 12, max: 100, divisions: 44, value: draftSize,
-              onChanged: (value) => setDraftState(() => draftSize = value)),
-            const SizedBox(height: 4),
-            const SizedBox(height: 18),
-            Row(children: [
-              Expanded(child: OutlinedButton(
-                onPressed: () => Navigator.pop(sheetContext),
-                child: const Text('Cancel'))),
-              const SizedBox(width: 12),
-              Expanded(child: FilledButton(
-                onPressed: () {
-                  if (existing != null) {
-                    _recordHistory();
-                    setState(() {
-                      existing.text = controller.text;
-                      existing.fontSize = draftSize;
-                    });
-                  } else {
-                    add(LayerKind.text);
-                    if (selected != null) {
-                      setState(() {
-                        selected!.text = controller.text;
-                        selected!.fontSize = draftSize;
-                      });
-                    }
-                  }
-                  _toolPanelSetState?.call(() {});
-                  Navigator.pop(sheetContext);
-                },
-                child: const Text('OK'))),
-            ]),
-          ]),
-        ),
-      ),
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        final media = MediaQuery.of(dialogContext);
+        final availableHeight = (media.size.height - media.viewInsets.bottom - 28)
+            .clamp(260.0, media.size.height * .90).toDouble();
+
+        Widget actionButton({
+          required Widget child,
+          required VoidCallback onPressed,
+          Color color = studioBlue,
+          double? width,
+        }) => SizedBox(
+          width: width,
+          height: 52,
+          child: FilledButton(
+            onPressed: onPressed,
+            style: FilledButton.styleFrom(
+              backgroundColor: color,
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.zero,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+            ),
+            child: child,
+          ),
+        );
+
+        return Dialog(
+          backgroundColor: Colors.white,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+          child: SizedBox(
+            width: double.infinity,
+            height: availableHeight,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+                  child: Row(
+                    children: [
+                      actionButton(
+                        width: 50,
+                        child: const Text('Tt', style: TextStyle(
+                          fontSize: 21, fontWeight: FontWeight.w700, color: Colors.white)),
+                        onPressed: () => focusNode.requestFocus(),
+                      ),
+                      const SizedBox(width: 8),
+                      actionButton(
+                        width: 50,
+                        color: studioAccent,
+                        child: const Icon(Icons.delete_outline_rounded, size: 25),
+                        onPressed: () {
+                          if (existing != null) {
+                            deleteLayer(existing.id);
+                            Navigator.pop(dialogContext);
+                          } else {
+                            controller.clear();
+                            focusNode.requestFocus();
+                          }
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: SizedBox(
+                          height: 52,
+                          child: FilledButton(
+                            onPressed: () => Navigator.pop(dialogContext),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: studioBlue,
+                              foregroundColor: Colors.white,
+                              padding: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+                            ),
+                            child: const Text('CANCEL', style: TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.w700)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      actionButton(
+                        width: 54,
+                        color: studioAccent,
+                        child: const Text('OK', style: TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w800)),
+                        onPressed: () {
+                          final value = controller.text;
+                          if (existing != null) {
+                            if (existing.text != value) {
+                              _recordHistory();
+                              setState(() => existing.text = value);
+                            }
+                          } else if (value.trim().isNotEmpty) {
+                            add(LayerKind.text);
+                            final created = selected;
+                            if (created != null) {
+                              setState(() {
+                                created.text = value;
+                                created.name = 'Text';
+                              });
+                            }
+                          }
+                          _toolPanelSetState?.call(() {});
+                          Navigator.pop(dialogContext);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    autofocus: true,
+                    expands: true,
+                    minLines: null,
+                    maxLines: null,
+                    keyboardType: TextInputType.multiline,
+                    textAlignVertical: TextAlignVertical.top,
+                    style: const TextStyle(
+                      color: Color(0xFF111111),
+                      fontSize: 25,
+                      height: 1.25,
+                    ),
+                    decoration: const InputDecoration(
+                      hintText: 'Type your text here',
+                      hintStyle: TextStyle(color: Color(0xFF777777)),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.fromLTRB(12, 10, 12, 12),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     ).whenComplete(() {
-      // Wait for the bottom-sheet reverse transition to detach its TextField.
-      Future<void>.delayed(const Duration(milliseconds: 350), controller.dispose);
+      controller.dispose();
+      focusNode.dispose();
     });
   }
-
 
   void editShape() {
     final existing = selected != null && selected!.kind == LayerKind.shape ? selected : null;
@@ -2512,8 +2583,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   void openTextTool() {
-    if (selected == null || selected!.kind != LayerKind.text) add(LayerKind.text);
-    _openToolPanel(1);
+    setState(() {
+      activeTab = 1;
+      inlineEditor = null;
+      quickTool = null;
+      showContextToolbar = true;
+    });
+    editText();
   }
 
   void addQuoteText() {
@@ -2606,7 +2682,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         content = layer == null || layer.kind != LayerKind.text
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               heading('TEXT STUDIO', 'Create and style editable typography'),
-              fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: actionChip('Add text', Icons.add, () { add(LayerKind.text); })),
+              fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: actionChip('Add text', Icons.add, editText)),
             ])
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               heading('TEXT STUDIO', 'Edit content, size and colour'),
@@ -2615,17 +2691,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 actionChip('Duplicate', Icons.copy, () => duplicateLayer(layer.id)),
                 actionChip('Delete', Icons.delete_outline, () => deleteLayer(layer.id)),
               ])),
-              fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextFormField(
-                key: ValueKey('text-content-${layer.id}'), initialValue: layer.text,
-                minLines: 1, maxLines: 2,
-                onChanged: (value) => _updateToolPanel(() => layer.text = value),
-                style: const TextStyle(fontSize: 13, color: Colors.white),
-                decoration: InputDecoration(
-                  hintText: 'Type your text', isDense: true, filled: true, fillColor: const Color(0xFF0D0920),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-                ),
-              )),
               fw.Padding(padding: const EdgeInsets.fromLTRB(16, 7, 16, 0), child: Row(children: [
                 const Text('SIZE', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 Expanded(child: Slider(
@@ -3110,32 +3175,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       icon: const Icon(Icons.close, color: Colors.white70, size: 18),
     );
 
-    if (inlineEditor == 'text' && layer != null && layer.kind == LayerKind.text) {
-      return Container(
-        height: 66, color: const Color(0xFF100B26),
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Row(children: [
-          const Icon(Icons.edit, color: studioAccent, size: 19),
-          const SizedBox(width: 8),
-          Expanded(child: TextFormField(
-            key: ValueKey('inline-text-${layer.id}'),
-            initialValue: layer.text,
-            onChanged: (value) {
-              _recordHistoryOnceForInlineEdit(layer.id);
-              _updateToolPanel(() => layer.text = value);
-            },
-            style: const TextStyle(color: Colors.white, fontSize: 13),
-            decoration: const InputDecoration(
-              hintText: 'Type your text', isDense: true,
-              border: UnderlineInputBorder(),
-              hintStyle: TextStyle(color: Colors.white38),
-            ),
-          )),
-          closeEditor(),
-        ]),
-      );
-    }
-
     if (inlineEditor == 'font' && layer != null && layer.kind == LayerKind.text) {
       return Container(
         height: 66, color: studioPanel,
@@ -3276,12 +3315,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     switch (activeTab) {
       case 1:
         if (layer == null || layer.kind != LayerKind.text) {
-          addTool('Add text', Icons.add, () => add(LayerKind.text));
+          addTool('Add text', Icons.add, editText);
         } else {
-          addTool('Edit text', Icons.edit, () => setState(() {
-            _inlineHistoryLayerId = null;
-            inlineEditor = 'text';
-          }));
+          addTool('Edit text', Icons.edit, editText);
           addTool('Colour', Icons.palette_outlined, () => setState(() => inlineEditor = 'colour'));
           // Keep Font at the start of the horizontal toolbar so it is immediately
           // visible and reachable on narrow phone screens.
@@ -3378,7 +3414,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         addTool('Bezier', Icons.gesture_rounded, () => setState(() {
           activeTab = 1; inlineEditor = 'bezier'; showContextToolbar = true;
         }));
-        addTool('Text', Icons.title, () { add(LayerKind.text); _openToolPanel(1); });
+        addTool('Text', Icons.title, openTextTool);
         addTool('Shapes', Icons.category_outlined, () { addShape('Rectangle'); _openToolPanel(2); });
         addTool('Import image', Icons.add_photo_alternate_outlined, () { _openToolPanel(3); importImage(); });
         addTool('Stickers', Icons.stars_outlined, () { add(LayerKind.text); _openToolPanel(1); });
@@ -3465,13 +3501,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         )),
       ]),
     );
-  }
-
-  int? _inlineHistoryLayerId;
-  void _recordHistoryOnceForInlineEdit(int layerId) {
-    if (_inlineHistoryLayerId == layerId) return;
-    _recordHistory();
-    _inlineHistoryLayerId = layerId;
   }
 
   // Mobile editor intentionally uses only the top tool shelf and bottom navigation.

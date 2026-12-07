@@ -230,6 +230,37 @@ void main() {
     expect(find.byTooltip('Close tool options'), findsNothing);
   });
 
+  testWidgets('text editing uses the reference dialog and applies changes only on OK', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('Style').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit text'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('CANCEL'), findsOneWidget);
+    expect(find.text('OK'), findsOneWidget);
+    expect(find.text('EDIT TEXT'), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Temporary edit');
+    await tester.tap(find.text('CANCEL'));
+    await tester.pumpAndSettle();
+    expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsOneWidget);
+    expect(find.text('Temporary edit'), findsNothing);
+
+    await tester.tap(find.text('Edit text'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'VELTRIX TEXT');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('VELTRIX TEXT'), findsOneWidget);
+  });
+
   testWidgets('layers panel opens from the top-right toolbar control', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
