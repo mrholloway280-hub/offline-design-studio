@@ -765,6 +765,8 @@ void main() {
     await tester.tap(centerNode);
     await tester.pumpAndSettle();
     expect(textLayer.textAlign, TextAlign.center);
+    expect(textLayer.x, .5);
+    expect(textLayer.y, .5);
 
     resizeDelta = 0;
     await tester.drag(leftResize, const Offset(-35, 35));
