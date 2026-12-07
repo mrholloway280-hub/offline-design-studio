@@ -4175,7 +4175,7 @@ class DesignCanvasLayer extends StatelessWidget {
     final hasTextHandles = selected && isText;
     final textSize = textContentSize;
     final layerLeft = isText && textSize != null
-        ? layer.x * canvasSide - textSize.width / 2 - (hasTextHandles ? 12 : 0)
+        ? layer.x * canvasSide - textSize.width / 2 - (hasTextHandles ? 27 : 0)
         : layer.x * canvasSide;
     final layerTop = isText && textSize != null
         ? layer.y * canvasHeight - textSize.height / 2 - (hasTextHandles ? 32 : 0)
@@ -4190,7 +4190,7 @@ class DesignCanvasLayer extends StatelessWidget {
           // Symmetric invisible padding keeps the artwork centred while
           // reserving real hit-test space for the three selection controls.
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 32, 12, 32),
+            padding: const EdgeInsets.fromLTRB(27, 32, 27, 32),
             child: SizedBox(
               width: textSize.width,
               height: textSize.height,
@@ -4209,7 +4209,7 @@ class DesignCanvasLayer extends StatelessWidget {
             ),
           ),
           // Lower-left node scales the text uniformly from the corner.
-          Positioned(left: -1.5, bottom: 18.5, child: GestureDetector(
+          Positioned(left: 0, bottom: 18.5, width: 27, height: 27, child: GestureDetector(
             key: ValueKey('text-handle-resize-left-${layer.id}'),
             behavior: HitTestBehavior.opaque,
             onPanStart: (_) => onMoveStart(),
@@ -4217,7 +4217,7 @@ class DesignCanvasLayer extends StatelessWidget {
             child: const _TextSelectionNode(),
           )),
           // Right-middle node scales the text from the side.
-          Positioned(right: -1.5, top: 32, bottom: 32, width: 27,
+          Positioned(right: 0, top: 32, bottom: 32, width: 27,
             child: GestureDetector(
               key: ValueKey('text-handle-resize-right-${layer.id}'),
               behavior: HitTestBehavior.opaque,
@@ -4226,7 +4226,7 @@ class DesignCanvasLayer extends StatelessWidget {
               child: const Center(child: _TextSelectionNode()),
             )),
           // Curved lower handle rotates around the text's actual centre.
-          Positioned(left: 12, right: 12, bottom: 0, height: 32,
+          Positioned(left: 27, right: 27, bottom: 0, height: 32,
             child: _CanvasRotationHandle(
               key: ValueKey('text-handle-rotate-${layer.id}'),
               centerKey: layer.selectionBoundsKey,
