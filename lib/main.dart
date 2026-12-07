@@ -2376,11 +2376,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       child: Text(label, style: TextStyle(color: selected ? Colors.white : studioMuted, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: .8))),
   );
 
-  Widget _colorSliderLabel(String label, String value) => Row(children: [
-    Expanded(child: Text(label, style: const TextStyle(color: studioMuted, fontSize: 9, letterSpacing: .8))),
-    Text(value, style: const TextStyle(color: studioAccent, fontSize: 10)),
-  ]);
-
   void editColour() {
     final layer = selected;
     if (layer == null || (layer.kind != LayerKind.text && layer.kind != LayerKind.shape)) {
