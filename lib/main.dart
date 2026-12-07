@@ -3292,7 +3292,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, transformController: canvasTransformController, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
-      if (!desktop) _QuickActions(onText: openTextTool, onQuotes: addQuoteText),
       if (!desktop && showContextToolbar) _buildContextToolbar(),
       if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
     ])));
@@ -3652,46 +3651,6 @@ List<Color> _colors(String name) {
   if (name == 'Bold') return const [Color(0xFFB45C48), Color(0xFF542D3A)];
   if (name == 'Neon') return const [Color(0xFF3B356B), Color(0xFF1A2035)];
   return const [Color(0xFF344A5C), Color(0xFF121C2B)];
-}
-
-class _QuickActions extends StatelessWidget {
-  const _QuickActions({required this.onText, required this.onQuotes});
-  final VoidCallback onText;
-  final VoidCallback onQuotes;
-
-  Widget _action(String label, IconData icon, VoidCallback onTap) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(14),
-    child: SizedBox(width: 82, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Container(width: 54, height: 54,
-        decoration: BoxDecoration(
-          color: const Color(0xFF0D0920),
-          borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: const Color(0xFF302044)),
-          boxShadow: const [BoxShadow(color: Color(0x3329004D), blurRadius: 14)],
-        ),
-        child: Icon(icon, color: const Color(0xFFB313F3), size: 29),
-      ),
-      const SizedBox(height: 6),
-      Text(label, style: const TextStyle(color: Color(0xFFC8BDD8), fontSize: 11)),
-    ])),
-  );
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 104,
-    alignment: Alignment.centerLeft,
-    padding: const EdgeInsets.symmetric(horizontal: 22),
-    decoration: const BoxDecoration(
-      color: Color(0xFF050414),
-      border: Border(bottom: BorderSide(color: Color(0xFF211431))),
-    ),
-    child: Row(children: [
-      _action('text', Icons.add_rounded, onText),
-      const SizedBox(width: 12),
-      _action('quotes', Icons.format_quote_rounded, onQuotes),
-    ]),
-  );
 }
 
 class _BottomBar extends StatelessWidget {
