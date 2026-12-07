@@ -136,6 +136,8 @@ class DesignLayer {
   bool flipHorizontal = false;
   double rotation = 0;
   double scale = 1;
+  // Stable render key used by the text rotation handle to measure the layer centre.
+  final GlobalKey selectionBoundsKey = GlobalKey();
 
   Map<String, dynamic> toJson() => {
     'id': id, 'name': name, 'kind': kind.name, 'text': text,
@@ -1027,10 +1029,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       (matches.first.scale + delta * .008).clamp(.25, 4.0));
   }
 
-  void rotateLayer(int id, double delta) {
+  void rotateLayer(int id, double angleDeltaRadians) {
     final matches = layers.where((layer) => layer.id == id);
     if (matches.isEmpty || matches.first.locked) return;
-    setState(() => matches.first.rotation += delta * .012);
+    setState(() => matches.first.rotation += angleDeltaRadians);
   }
 
   void alignSelected(String alignment) {
@@ -4164,9 +4166,35 @@ class DesignCanvasLayer extends StatelessWidget {
           child: Transform.rotate(angle: layer.rotation,
             child: Transform.scale(scale: layer.scale, child: Transform.scale(
               scaleX: layer.flipHorizontal ? -1 : 1,
-              child: Stack(clipBehavior: Clip.none, children: [
+              child: Stack(key: layer.selectionBoundsKey, clipBehavior: Clip.none, children: [
                 content,
-                if (selected) ...[
+                if (selected && layer.kind == LayerKind.text) ...[
+                  // Lower-left resize node.
+                  Positioned(left: -12, bottom: -12, child: GestureDetector(
+                    key: ValueKey('text-handle-resize-left-${layer.id}'),
+                    behavior: HitTestBehavior.opaque,
+                    onPanStart: (_) => onMoveStart(),
+                    onPanUpdate: (details) => onResize((-details.delta.dx + details.delta.dy) * .7071),
+                    child: const _TextSelectionNode(),
+                  )),
+                  // Right-middle resize node.
+                  Positioned(right: -12, top: 0, bottom: 0, width: 24,
+                    child: GestureDetector(
+                      key: ValueKey('text-handle-resize-right-${layer.id}'),
+                      behavior: HitTestBehavior.opaque,
+                      onPanStart: (_) => onMoveStart(),
+                      onPanUpdate: (details) => onResize(details.delta.dx),
+                      child: const Center(child: _TextSelectionNode()),
+                    )),
+                  // Curved lower handle rotates around the text's centre.
+                  Positioned(left: 0, right: 0, bottom: -32, height: 30,
+                    child: _CanvasRotationHandle(
+                      key: ValueKey('text-handle-rotate-${layer.id}'),
+                      centerKey: layer.selectionBoundsKey,
+                      onPanStart: onMoveStart,
+                      onRotate: onRotate,
+                    )),
+                ] else if (selected) ...[
                   Positioned(right: -7, bottom: -7, child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onPanStart: (_) => onMoveStart(),
@@ -4175,7 +4203,7 @@ class DesignCanvasLayer extends StatelessWidget {
                   Positioned(left: -7, top: -27, child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onPanStart: (_) => onMoveStart(),
-                    onPanUpdate: (details) => onRotate(details.delta.dx),
+                    onPanUpdate: (details) => onRotate(details.delta.dx * .012),
                     child: _TransformHandle(icon: Icons.rotate_right_rounded))),
                 ],
               ])))))));
@@ -4207,6 +4235,107 @@ class _SnapGuidePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SnapGuidePainter oldDelegate) =>
       oldDelegate.vertical != vertical || oldDelegate.horizontal != horizontal;
+}
+
+class _TextSelectionNode extends StatelessWidget {
+  const _TextSelectionNode();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 27,
+    height: 27,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      shape: BoxShape.circle,
+      border: Border.all(color: const Color(0xFFD7D7D7), width: 1),
+      boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 3)],
+    ),
+  );
+}
+
+class _CanvasRotationHandle extends StatefulWidget {
+  const _CanvasRotationHandle({
+    super.key,
+    required this.centerKey,
+    required this.onPanStart,
+    required this.onRotate,
+  });
+
+  final GlobalKey centerKey;
+  final VoidCallback onPanStart;
+  final ValueChanged<double> onRotate;
+
+  @override
+  State<_CanvasRotationHandle> createState() => _CanvasRotationHandleState();
+}
+
+class _CanvasRotationHandleState extends State<_CanvasRotationHandle> {
+  double? _lastAngle;
+
+  double? _angleAt(Offset globalPosition) {
+    final renderObject = widget.centerKey.currentContext?.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.hasSize) return null;
+    final center = renderObject.localToGlobal(
+      renderObject.size.center(Offset.zero),
+    );
+    return math.atan2(
+      globalPosition.dy - center.dy,
+      globalPosition.dx - center.dx,
+    );
+  }
+
+  void _handlePanStart(DragStartDetails details) {
+    widget.onPanStart();
+    _lastAngle = _angleAt(details.globalPosition);
+  }
+
+  void _handlePanUpdate(DragUpdateDetails details) {
+    final nextAngle = _angleAt(details.globalPosition);
+    final previousAngle = _lastAngle;
+    if (nextAngle == null || previousAngle == null) return;
+
+    var delta = nextAngle - previousAngle;
+    if (delta > math.pi) delta -= math.pi * 2;
+    if (delta < -math.pi) delta += math.pi * 2;
+    if (delta.abs() > 0.0001) widget.onRotate(delta);
+    _lastAngle = nextAngle;
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onPanStart: _handlePanStart,
+    onPanUpdate: _handlePanUpdate,
+    onPanEnd: (_) => _lastAngle = null,
+    onPanCancel: () => _lastAngle = null,
+    child: Center(
+      child: SizedBox(
+        width: 44,
+        height: 22,
+        child: CustomPaint(painter: _TextRotationGripPainter()),
+      ),
+    ),
+  );
+}
+
+class _TextRotationGripPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(4, 3)
+      ..quadraticBezierTo(size.width / 2, size.height + 2, size.width - 4, 3);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.5
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _TextRotationGripPainter oldDelegate) => false;
 }
 
 class _TransformHandle extends StatelessWidget {
