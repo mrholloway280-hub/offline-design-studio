@@ -1923,8 +1923,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         );
       },
     ).whenComplete(() {
-      controller.dispose();
-      focusNode.dispose();
+      // Wait for the dialog's reverse transition to detach the editor before
+      // disposing the objects still referenced by TextField and EditableText.
+      Future<void>.delayed(const Duration(milliseconds: 350), () {
+        controller.dispose();
+        focusNode.dispose();
+      });
     });
   }
 
