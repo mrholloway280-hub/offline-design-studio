@@ -4166,11 +4166,22 @@ class DesignCanvasLayer extends StatelessWidget {
           child: Transform.rotate(angle: layer.rotation,
             child: Transform.scale(scale: layer.scale, child: Transform.scale(
               scaleX: layer.flipHorizontal ? -1 : 1,
-              child: Stack(key: layer.selectionBoundsKey, clipBehavior: Clip.none, children: [
-                content,
+              child: Stack(clipBehavior: Clip.none, children: [
+                if (selected && layer.kind == LayerKind.text)
+                  // Invisible layout space keeps the overflow handles inside
+                  // Flutter's hit-test bounds without shifting the artwork.
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12, bottom: 32),
+                    child: KeyedSubtree(
+                      key: layer.selectionBoundsKey,
+                      child: content,
+                    ),
+                  )
+                else
+                  KeyedSubtree(key: layer.selectionBoundsKey, child: content),
                 if (selected && layer.kind == LayerKind.text) ...[
                   // Lower-left resize node.
-                  Positioned(left: -12, bottom: -12, child: GestureDetector(
+                  Positioned(left: -12, bottom: 18.5, child: GestureDetector(
                     key: ValueKey('text-handle-resize-left-${layer.id}'),
                     behavior: HitTestBehavior.opaque,
                     onPanStart: (_) => onMoveStart(),
@@ -4178,7 +4189,7 @@ class DesignCanvasLayer extends StatelessWidget {
                     child: const _TextSelectionNode(),
                   )),
                   // Right-middle resize node.
-                  Positioned(right: -12, top: 0, bottom: 0, width: 24,
+                  Positioned(right: 0, top: 0, bottom: 32, width: 12,
                     child: GestureDetector(
                       key: ValueKey('text-handle-resize-right-${layer.id}'),
                       behavior: HitTestBehavior.opaque,
@@ -4187,7 +4198,7 @@ class DesignCanvasLayer extends StatelessWidget {
                       child: const Center(child: _TextSelectionNode()),
                     )),
                   // Curved lower handle rotates around the text's centre.
-                  Positioned(left: 0, right: 0, bottom: -32, height: 30,
+                  Positioned(left: 0, right: 12, bottom: 0, height: 32,
                     child: _CanvasRotationHandle(
                       key: ValueKey('text-handle-rotate-${layer.id}'),
                       centerKey: layer.selectionBoundsKey,
