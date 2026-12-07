@@ -2157,7 +2157,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
     final title = _colorStudioForBackground ? 'BACKGROUND COLOR' : 'OBJECT COLOR';
     return Container(
-      height: _colorTheoryOpen ? 220 : 148,
+      height: _colorTheoryOpen ? 232 : 158,
       color: studioPanel,
       padding: const EdgeInsets.fromLTRB(10, 5, 8, 6),
       child: Column(
@@ -2255,6 +2255,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                               ),
                             ),
                           ),
+                        const SizedBox(width: 4),
+                        for (final color in palette)
+                          swatch(
+                            color,
+                            () => applyStopColor(color),
+                            selected: color.value == getActiveStop().value,
+                          ),
                         IconButton(
                           tooltip: 'Open Color Theory',
                           visualDensity: VisualDensity.compact,
@@ -2329,7 +2336,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   child: Slider(
                     min: 0,
                     max: 1,
-                    value: _colorStudioOpacity.clamp(0.0, 1.0),
+                    value: _colorStudioOpacity.clamp(0.0, 1.0).toDouble(),
                     onChanged: updateOpacity,
                   ),
                 ),
@@ -2727,6 +2734,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         const SizedBox(width: 8),
         Expanded(child: OutlinedButton.icon(
           onPressed: () => _showColorStudio(initialColor: active ?? Colors.white, onColor: onPick,
+            startWithGradient: true,
             onGradient: (colors) {
               final item = selected;
               if (item != null && item.kind == LayerKind.text) {
@@ -3507,6 +3515,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   child: OutlinedButton.icon(
                     onPressed: () => _showColorStudio(
                       initialColor: layer.gradientStart,
+                      startWithGradient: true,
                       onColor: (color) => _updateToolPanel(() {
                         layer.color = color;
                         layer.shapeGradientEnabled = false;
@@ -3598,6 +3607,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             Expanded(child: OutlinedButton.icon(
               onPressed: () => _showColorStudio(
                 initialColor: layer.color,
+                startWithGradient: true,
                 onColor: (colour) => _updateToolPanel(() => layer.color = colour),
                 onGradient: (colors) {
                   _updateToolPanel(() {
