@@ -2304,7 +2304,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             if (title == 'Design presets') setState(() => preset = option);
             if (title == 'Shapes') addShape(option);
             if (title == 'More tools') {
-              if (option == 'Canvas size') { setState(() { activeTab = 0; quickTool = 'canvas'; }); Navigator.pop(sheetContext); return; }
+              if (option == 'Canvas size') { _openCanvasSizeTool(); Navigator.pop(sheetContext); return; }
               if (option == 'Open projects') { Navigator.pop(sheetContext); openProject(); return; }
               if (option == 'Export project file') { Navigator.pop(sheetContext); exportProjectFile(); return; }
               if (option == 'Export SVG') { Navigator.pop(sheetContext); exportSvg(); return; }
@@ -2707,6 +2707,20 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return content;
   }
 
+
+  void _openCanvasSizeTool() {
+    setState(() {
+      activeTab = 0;
+      inlineEditor = null;
+      quickTool = 'canvas';
+      showContextToolbar = true;
+      draftCanvasWidth = canvasWidth;
+      draftCanvasHeight = canvasHeight;
+      draftCanvasRatio = canvasHeight == 0 ? 1 : canvasWidth / canvasHeight;
+      canvasWidthController.text = '$canvasWidth';
+      canvasHeightController.text = '$canvasHeight';
+    });
+  }
 
   void _openToolPanel(int index) {
     if (index == 0) {
@@ -3179,7 +3193,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         addTool('Delete selected object', Icons.delete_outline, () {
           if (selected != null) deleteLayer(selectedId);
         });
-        addTool('Canvas size', Icons.aspect_ratio, () { _openToolPanel(0); });
+        addTool('Canvas size', Icons.aspect_ratio, _openCanvasSizeTool);
         addTool('Layers', Icons.layers_outlined, () { _openToolPanel(4); });
         addTool('Undo', Icons.undo_rounded, undo);
         addTool('Redo', Icons.redo_rounded, redo);

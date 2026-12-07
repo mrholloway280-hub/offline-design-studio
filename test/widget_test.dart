@@ -421,7 +421,7 @@ void main() {
 
 
 
-  testWidgets('canvas size toolbar supports presets and custom dimensions', (tester) async {
+  testWidgets('Color opens color and gradient studio; canvas size remains in More tools', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -429,6 +429,18 @@ void main() {
 
     await tester.pumpWidget(const DesignStudioApp());
     await tester.tap(find.text('Color').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('VELTRIX COLOUR LAB'), findsOneWidget);
+    expect(find.text('COLOR'), findsOneWidget);
+    expect(find.text('GRADIENT'), findsOneWidget);
+    expect(find.byTooltip('Color Theory'), findsOneWidget);
+    await tester.tap(find.text('CANCEL'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Canvas size'));
     await tester.pumpAndSettle();
 
     expect(find.text('Canvas preset'), findsOneWidget);
