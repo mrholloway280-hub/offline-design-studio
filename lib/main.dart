@@ -256,6 +256,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   double _colorStudioOpacity = 1;
   bool _colorTheoryOpen = false;
   bool _colorStudioForBackground = false;
+  String? _colorStudioReturnEditor;
   ValueChanged<Color>? _inlineColorChanged;
   ValueChanged<List<Color>>? _inlineGradientChanged;
   int canvasWidth = 1080;
@@ -1985,6 +1986,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       _colorStudioTab = startWithGradient ? 1 : 0;
       _colorTheoryOpen = false;
       _colorStudioForBackground = forBackground;
+      _colorStudioReturnEditor = inlineEditor;
+      if (forBackground) activeTab = 0;
       _inlineColorChanged = onColor;
       _inlineGradientChanged = onGradient;
       quickTool = null;
@@ -2185,7 +2188,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   constraints: const BoxConstraints.tightFor(width: 28, height: 24),
                   tooltip: 'Close color studio',
                   onPressed: () => setState(() {
-                    inlineEditor = null;
+                    inlineEditor = _colorStudioReturnEditor;
+                    _colorStudioReturnEditor = null;
                     _inlineColorChanged = null;
                     _inlineGradientChanged = null;
                     _colorTheoryOpen = false;
