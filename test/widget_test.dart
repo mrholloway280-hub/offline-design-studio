@@ -730,8 +730,8 @@ void main() {
       home: Scaffold(
         body: Center(
           child: SizedBox(
-            width: 320,
-            height: 320,
+            width: 900,
+            height: 900,
             child: Stack(clipBehavior: Clip.none, children: [
               DesignCanvasLayer(
                 layer: textLayer,
