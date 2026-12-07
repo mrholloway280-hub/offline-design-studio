@@ -1180,21 +1180,21 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             style: TextStyle(color: studioMuted, fontSize: 12)),
           const SizedBox(height: 18),
           Wrap(alignment: WrapAlignment.spaceBetween, runSpacing: 18, spacing: 8, children: [
-            _socialShareTile('WhatsApp', FontAwesomeIcons.whatsapp, const Color(0xFF25D366), sheetContext),
-            _socialShareTile('Facebook', FontAwesomeIcons.facebookF, const Color(0xFF1877F2), sheetContext),
-            _socialShareTile('Instagram', FontAwesomeIcons.instagram, const Color(0xFFE4405F), sheetContext),
-            _socialShareTile('Messenger', FontAwesomeIcons.facebookMessenger, const Color(0xFF168AFF), sheetContext),
-            _socialShareTile('Telegram', FontAwesomeIcons.telegram, const Color(0xFF2AABEE), sheetContext),
-            _socialShareTile('TikTok', FontAwesomeIcons.tiktok, Colors.white, sheetContext),
-            _socialShareTile('Pinterest', FontAwesomeIcons.pinterestP, const Color(0xFFE60023), sheetContext),
-            _socialShareTile('More apps', Icons.more_horiz_rounded, studioBlue, sheetContext),
+            _socialShareTile('WhatsApp', FaIcon(FontAwesomeIcons.whatsapp, color: const Color(0xFF25D366), size: 23), sheetContext),
+            _socialShareTile('Facebook', FaIcon(FontAwesomeIcons.facebookF, color: const Color(0xFF1877F2), size: 23), sheetContext),
+            _socialShareTile('Instagram', FaIcon(FontAwesomeIcons.instagram, color: const Color(0xFFE4405F), size: 23), sheetContext),
+            _socialShareTile('Messenger', FaIcon(FontAwesomeIcons.facebookMessenger, color: const Color(0xFF168AFF), size: 23), sheetContext),
+            _socialShareTile('Telegram', FaIcon(FontAwesomeIcons.telegram, color: const Color(0xFF2AABEE), size: 23), sheetContext),
+            _socialShareTile('TikTok', const FaIcon(FontAwesomeIcons.tiktok, color: Colors.white, size: 23), sheetContext),
+            _socialShareTile('Pinterest', FaIcon(FontAwesomeIcons.pinterestP, color: const Color(0xFFE60023), size: 23), sheetContext),
+            _socialShareTile('More apps', const Icon(Icons.more_horiz_rounded, color: studioBlue, size: 23), sheetContext),
           ]),
         ]),
       )),
     );
   }
 
-  Widget _socialShareTile(String label, IconData icon, Color color, BuildContext sheetContext) =>
+  Widget _socialShareTile(String label, Widget icon, BuildContext sheetContext) =>
     SizedBox(width: 76, child: InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () {
@@ -1206,7 +1206,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           decoration: BoxDecoration(color: Colors.white.withValues(alpha: .07),
             border: Border.all(color: studioBorder),
             borderRadius: BorderRadius.circular(15)),
-          child: Center(child: Icon(icon, color: color, size: 23))),
+          child: Center(child: icon)),
         const SizedBox(height: 6),
         Text(label, textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
