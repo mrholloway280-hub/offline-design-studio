@@ -41,18 +41,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('My projects shortcut opens the saved project library', (tester) async {
+  testWidgets('Save stores a design and My projects reopens it', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const DesignStudioApp());
-    expect(find.text('My projects'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Save project'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save').last);
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const ValueKey('bottom-nav-my-projects')));
     await tester.pumpAndSettle();
-    expect(find.text('My projects'), findsOneWidget);
     expect(find.text('Import project file'), findsOneWidget);
+    expect(find.text('No saved projects yet. Tap Save to keep your first design.'), findsNothing);
+    final savedProject = find.text('Untitled design').last;
+    expect(savedProject, findsOneWidget);
+    await tester.tap(savedProject);
+    await tester.pumpAndSettle();
+    expect(find.text('YOUR DESIGN\\nSTARTS HERE'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
