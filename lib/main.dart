@@ -283,6 +283,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   double? verticalGuideX;
   double? horizontalGuideY;
   double zoom = 1.0;
+  double _zoomGestureStart = 1.0;
   bool zoomMode = false;
   String preset = 'Default';
   String? canvasBackgroundImageData;
@@ -300,14 +301,23 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     });
   }
 
+  void _beginCanvasZoom() {
+    _zoomGestureStart = zoom;
+  }
+
+  void _applyCanvasZoomScale(double scaleFactor) {
+    _updateCanvasZoom(_zoomGestureStart * scaleFactor);
+  }
+
   void _updateCanvasZoom(double value) {
     if (!mounted) return;
     setState(() => zoom = value.clamp(1.0, 5.0).toDouble());
   }
 
   void centerTextLayer(int id) {
-    final item = layers.where((layer) => layer.id == id).firstOrNull;
-    if (item == null || item.kind != LayerKind.text) return;
+    final index = layers.indexWhere((layer) => layer.id == id);
+    if (index < 0 || layers[index].kind != LayerKind.text) return;
+    final item = layers[index];
     _recordHistory();
     _updateToolPanel(() => item.textAlign = TextAlign.center);
     toast('Text aligned to centre.');
@@ -3946,11 +3956,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: openTextTool, onShape: openShapeTool, onImage: openImageTool)),
-            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onCenterText: centerTextLayer, onZoomChanged: _updateCanvasZoom, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onCenterText: centerTextLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
         : Stack(fit: StackFit.expand, children: [
-            _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onCenterText: centerTextLayer, onZoomChanged: _updateCanvasZoom, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
+            _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onCenterText: centerTextLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
       if (!desktop && showContextToolbar) _buildContextToolbar(),
@@ -4094,13 +4104,14 @@ class _CanvasBackgroundImageState extends State<_CanvasBackgroundImage> {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.zoomMode, required this.onZoomChanged, required this.grid, required this.backgroundColors, required this.backgroundImageData, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onDragSelect, required this.onCenterText, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
+  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.zoomMode, required this.onZoomStart, required this.onZoomScaleUpdate, required this.grid, required this.backgroundColors, required this.backgroundImageData, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onDragSelect, required this.onCenterText, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
   final GlobalKey repaintKey;
   final List<DesignLayer> layers;
   final int selectedId;
   final double zoom;
   final bool zoomMode;
-  final ValueChanged<double> onZoomChanged;
+  final VoidCallback onZoomStart;
+  final ValueChanged<double> onZoomScaleUpdate;
   final bool grid;
   final List<Color> backgroundColors;
   final String? backgroundImageData;
@@ -4124,7 +4135,6 @@ class _CanvasArea extends StatelessWidget {
     final side = math.min(availableWidth, availableHeight * aspect).toDouble();
     final canvasHeightOnScreen = side / aspect;
     final visible = layers.where((item) => item.visible).toList();
-    double zoomAtGestureStart = zoom;
     final canvasArtwork = RepaintBoundary(key: repaintKey, child: Container(
            width: side, height: canvasHeightOnScreen, key: const ValueKey('veltrix-design-canvas'),
            clipBehavior: Clip.hardEdge,
@@ -4154,8 +4164,8 @@ class _CanvasArea extends StatelessWidget {
       child: zoomMode
         ? GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onScaleStart: (_) => zoomAtGestureStart = zoom,
-            onScaleUpdate: (details) => onZoomChanged(zoomAtGestureStart * details.scale),
+            onScaleStart: (_) => onZoomStart(),
+            onScaleUpdate: (details) => onZoomScaleUpdate(details.scale),
             child: ClipRect(child: Stack(
               alignment: Alignment.center,
               children: [Transform.scale(
