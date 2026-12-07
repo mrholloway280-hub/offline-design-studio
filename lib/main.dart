@@ -2220,6 +2220,18 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                         : () => setState(() => _colorStudioTab = 1),
                   ),
                 ),
+                const SizedBox(width: 5),
+                SizedBox(
+                  width: 31,
+                  height: 31,
+                  child: IconButton(
+                    tooltip: 'Open Color Theory',
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    onPressed: () => setState(() => _colorTheoryOpen = !_colorTheoryOpen),
+                    icon: const Icon(Icons.add_circle_outline, color: studioAccent, size: 23),
+                  ),
+                ),
               ],
             ),
           ),
@@ -2237,12 +2249,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                             () => applyColor(color),
                             selected: color.value == _colorStudioColor.value,
                           ),
-                        IconButton(
-                          tooltip: 'Open Color Theory',
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () => setState(() => _colorTheoryOpen = !_colorTheoryOpen),
-                          icon: const Icon(Icons.add_circle_outline, color: studioAccent, size: 22),
-                        ),
                       ]
                     : [
                         for (final colors in gradientPresets)
@@ -2266,12 +2272,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                             () => applyStopColor(color),
                             selected: color.value == getActiveStop().value,
                           ),
-                        IconButton(
-                          tooltip: 'Open Color Theory',
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () => setState(() => _colorTheoryOpen = !_colorTheoryOpen),
-                          icon: const Icon(Icons.add_circle_outline, color: studioAccent, size: 22),
-                        ),
                       ],
               ),
             ),
