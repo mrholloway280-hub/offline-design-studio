@@ -54,6 +54,9 @@ void main() {
     await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
 
+    // Let the Save confirmation snackbar clear so it cannot cover the bottom dock.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('bottom-nav-my-projects')));
     await tester.pumpAndSettle();
     expect(find.text('Import project file'), findsOneWidget);
