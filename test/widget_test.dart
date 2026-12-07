@@ -760,17 +760,17 @@ void main() {
     expect(rightResize, findsOneWidget);
     expect(rotation, findsOneWidget);
 
-    await tester.drag(rightResize, const Offset(18, 0));
+    await tester.drag(rightResize, const Offset(40, 0));
     await tester.pumpAndSettle();
     expect(resizeDelta, greaterThan(0));
     expect(historyStarted, isTrue);
 
     resizeDelta = 0;
-    await tester.drag(leftResize, const Offset(-14, 14));
+    await tester.drag(leftResize, const Offset(-35, 35));
     await tester.pumpAndSettle();
     expect(resizeDelta, greaterThan(0));
 
-    await tester.drag(rotation, const Offset(22, -8));
+    await tester.drag(rotation, const Offset(45, -20));
     await tester.pumpAndSettle();
     expect(rotationDelta.abs(), greaterThan(.05));
   });
