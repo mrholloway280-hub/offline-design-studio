@@ -245,6 +245,19 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   bool showContextToolbar = false;
   String? inlineEditor;
   String? quickTool;
+  int _colorStudioTab = 0;
+  int _colorStudioActiveStop = 0;
+  Color _colorStudioColor = Colors.white;
+  Color _colorStudioStart = Colors.white;
+  Color _colorStudioEnd = Colors.black;
+  double _colorStudioHue = 0;
+  double _colorStudioSaturation = 1;
+  double _colorStudioBrightness = 1;
+  double _colorStudioOpacity = 1;
+  bool _colorTheoryOpen = false;
+  bool _colorStudioForBackground = false;
+  ValueChanged<Color>? _inlineColorChanged;
+  ValueChanged<List<Color>>? _inlineGradientChanged;
   int canvasWidth = 1080;
   int canvasHeight = 1080;
   int draftCanvasWidth = 1080;
@@ -1938,190 +1951,18 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   void editShape() {
-    final existing = selected != null && selected!.kind == LayerKind.shape ? selected : null;
-    if (existing == null) {
+    final layer = selected;
+    if (layer == null || layer.kind != LayerKind.shape) {
       toast('Select a shape to edit.');
       return;
     }
-    var draftType = existing.shapeType;
-    var draftFill = existing.color;
-    var draftStroke = existing.shapeStrokeColor;
-    var draftStrokeWidth = existing.shapeStrokeWidth.clamp(0.0, 20.0).toDouble();
-    var draftOpacity = existing.opacity.clamp(0.0, 1.0).toDouble();
-    var draftGradientEnabled = existing.shapeGradientEnabled;
-    var draftGradientStart = existing.gradientStart;
-    var draftGradientEnd = existing.gradientEnd;
-    var draftStartOpacity = existing.gradientStartOpacity.clamp(0.0, 1.0).toDouble();
-    var draftEndOpacity = existing.gradientEndOpacity.clamp(0.0, 1.0).toDouble();
-    var draftBlendMode = existing.shapeBlendMode;
-    const palette = <Color>[
-      Color(0xFFD5F36A), Color(0xFFF4F1E8), Color(0xFF050414),
-      Color(0xFF8B7CFF), Color(0xFFFF8066), Color(0xFF57C9B5),
-      Color(0xFF6AA8FF), Color(0xFFFFC857), Color(0xFFFFFFFF),
-    ];
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: const Color(0xFF100B26),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setDraftState) => fw.Padding(
-          padding: EdgeInsets.fromLTRB(18, 12, 18,
-            MediaQuery.of(sheetContext).viewInsets.bottom + 18),
-          child: SingleChildScrollView(child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(child: Container(width: 38, height: 4,
-                decoration: BoxDecoration(color: Colors.white30,
-                  borderRadius: BorderRadius.circular(8)))),
-              const SizedBox(height: 14),
-              const Text('EDIT SHAPE', style: TextStyle(fontSize: 13,
-                letterSpacing: 1.1, fontWeight: FontWeight.w800, color: Colors.white)),
-              const SizedBox(height: 14),
-              const Text('SHAPE TYPE', style: TextStyle(fontSize: 10,
-                letterSpacing: 1, color: Colors.white60, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              Wrap(spacing: 7, runSpacing: 7, children: [
-                for (final type in ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon'])
-                  ChoiceChip(label: Text(type), selected: draftType == type,
-                    onSelected: (_) => setDraftState(() => draftType = type)),
-              ]),
-              const SizedBox(height: 14),
-              const Text('FILL COLOUR', style: TextStyle(fontSize: 10,
-                letterSpacing: 1, color: Colors.white60, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 9),
-              Wrap(spacing: 11, runSpacing: 9, children: [
-                for (final colour in palette)
-                  GestureDetector(onTap: () => setDraftState(() => draftFill = colour),
-                    child: Container(width: 29, height: 29,
-                      decoration: BoxDecoration(color: colour, shape: BoxShape.circle,
-                        border: Border.all(color: draftFill == colour ? studioBlue : Colors.white38,
-                          width: draftFill == colour ? 3 : 1)))),
-              ]),
-              const SizedBox(height: 12),
-              Row(children: [
-                const Expanded(child: Text('GRADIENT FILL',
-                  style: TextStyle(fontSize: 10, letterSpacing: 1, color: Colors.white60))),
-                Switch(value: draftGradientEnabled,
-                  onChanged: (value) => setDraftState(() => draftGradientEnabled = value)),
-              ]),
-              if (draftGradientEnabled) ...[
-                const Text('GRADIENT COLOURS', style: TextStyle(fontSize: 10,
-                  letterSpacing: 1, color: Colors.white60, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 8),
-                Row(children: [
-                  const Text('START', style: TextStyle(fontSize: 9, color: Colors.white54)),
-                  const SizedBox(width: 8),
-                  Expanded(child: Wrap(spacing: 8, children: [
-                    for (final colour in palette.take(6))
-                      GestureDetector(onTap: () => setDraftState(() => draftGradientStart = colour),
-                        child: Container(width: 23, height: 23, decoration: BoxDecoration(
-                          color: colour, shape: BoxShape.circle,
-                          border: Border.all(color: draftGradientStart == colour ? studioBlue : Colors.white30,
-                            width: draftGradientStart == colour ? 3 : 1)))),
-                  ])),
-                ]),
-                Row(children: [
-                  const Text('END', style: TextStyle(fontSize: 9, color: Colors.white54)),
-                  const SizedBox(width: 18),
-                  Expanded(child: Wrap(spacing: 8, children: [
-                    for (final colour in palette.take(6))
-                      GestureDetector(onTap: () => setDraftState(() => draftGradientEnd = colour),
-                        child: Container(width: 23, height: 23, decoration: BoxDecoration(
-                          color: colour, shape: BoxShape.circle,
-                          border: Border.all(color: draftGradientEnd == colour ? studioBlue : Colors.white30,
-                            width: draftGradientEnd == colour ? 3 : 1)))),
-                  ])),
-                ]),
-                Row(children: [
-                  Expanded(child: Text('START OPACITY  ${(draftStartOpacity * 100).round()}%',
-                    style: const TextStyle(fontSize: 9, color: Colors.white60))),
-                  Expanded(child: Text('END OPACITY  ${(draftEndOpacity * 100).round()}%',
-                    style: const TextStyle(fontSize: 9, color: Colors.white60))),
-                ]),
-                Row(children: [
-                  Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: draftStartOpacity,
-                    onChanged: (v) => setDraftState(() => draftStartOpacity = v))),
-                  Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: draftEndOpacity,
-                    onChanged: (v) => setDraftState(() => draftEndOpacity = v))),
-                ]),
-                const SizedBox(height: 6),
-              ],
-              const Text('BLEND MODE', style: TextStyle(fontSize: 10,
-                letterSpacing: 1, color: Colors.white60, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              Wrap(spacing: 6, runSpacing: 6, children: [
-                for (final mode in ['Normal', 'Multiply', 'Screen', 'Overlay', 'Darken', 'Lighten', 'Difference', 'Add'])
-                  ChoiceChip(label: Text(mode), selected: draftBlendMode == mode,
-                    onSelected: (_) => setDraftState(() => draftBlendMode = mode)),
-              ]),
-              const SizedBox(height: 12),
-              Row(children: [
-                const Expanded(child: Text('OUTLINE WIDTH',
-                  style: TextStyle(fontSize: 10, letterSpacing: 1, color: Colors.white60))),
-                Text('${draftStrokeWidth.toStringAsFixed(1)} px',
-                  style: const TextStyle(color: studioBlue, fontSize: 11)),
-              ]),
-              Slider(min: 0, max: 20, divisions: 20, value: draftStrokeWidth,
-                onChanged: (v) => setDraftState(() => draftStrokeWidth = v)),
-              const Text('OUTLINE COLOUR', style: TextStyle(fontSize: 10,
-                letterSpacing: 1, color: Colors.white60, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              Wrap(spacing: 11, children: [
-                for (final colour in palette)
-                  GestureDetector(onTap: () => setDraftState(() => draftStroke = colour),
-                    child: Container(width: 25, height: 25,
-                      decoration: BoxDecoration(color: colour, shape: BoxShape.circle,
-                        border: Border.all(color: draftStroke == colour ? studioBlue : Colors.white38,
-                          width: draftStroke == colour ? 3 : 1)))),
-              ]),
-              const SizedBox(height: 10),
-              Row(children: [
-                const Expanded(child: Text('OPACITY',
-                  style: TextStyle(fontSize: 10, letterSpacing: 1, color: Colors.white60))),
-                Text('${(draftOpacity * 100).round()}%',
-                  style: const TextStyle(color: studioBlue, fontSize: 11)),
-              ]),
-              Slider(min: 0, max: 1, divisions: 20, value: draftOpacity,
-                onChanged: (v) => setDraftState(() => draftOpacity = v)),
-              const SizedBox(height: 12),
-              Row(children: [
-                Expanded(child: OutlinedButton(
-                  onPressed: () => Navigator.pop(sheetContext),
-                  child: const Text('Cancel'))),
-                const SizedBox(width: 12),
-                Expanded(child: FilledButton(
-                  onPressed: () {
-                    _recordHistory();
-                    setState(() {
-                      existing.shapeType = draftType;
-                      existing.name = draftType;
-                      existing.color = draftFill;
-                      existing.shapeStrokeColor = draftStroke;
-                      existing.shapeStrokeWidth = draftStrokeWidth;
-                      existing.opacity = draftOpacity;
-                      existing.shapeGradientEnabled = draftGradientEnabled;
-                      existing.gradientStart = draftGradientStart;
-                      existing.gradientEnd = draftGradientEnd;
-                      existing.gradientStartOpacity = draftStartOpacity;
-                      existing.gradientEndOpacity = draftEndOpacity;
-                      existing.shapeBlendMode = draftBlendMode;
-                    });
-                    _toolPanelSetState?.call(() {});
-                    Navigator.pop(sheetContext);
-                  },
-                  child: const Text('OK'))),
-              ]),
-            ],
-          )),
-        ),
-      ),
-    );
+    setState(() {
+      activeTab = 2;
+      quickTool = null;
+      inlineEditor = 'shape';
+      showContextToolbar = true;
+    });
   }
-
 
 
   void _showColorStudio({
@@ -2129,21 +1970,31 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     required ValueChanged<Color> onColor,
     ValueChanged<List<Color>>? onGradient,
     bool forBackground = false,
+    bool startWithGradient = false,
   }) {
-    var hue = HSVColor.fromColor(initialColor).hue;
-    var saturation = HSVColor.fromColor(initialColor).saturation;
-    var brightness = HSVColor.fromColor(initialColor).value;
-    var alpha = initialColor.opacity;
-    var first = initialColor;
-    var second = HSVColor.fromColor(initialColor).withHue(
-      (HSVColor.fromColor(initialColor).hue + 115) % 360).toColor();
-    var firstOpacity = first.opacity;
-    var secondOpacity = second.opacity;
-    var tab = 0;
-    var activeStop = 0;
-    var showTheory = false;
+    final hsv = HSVColor.fromColor(initialColor);
+    setState(() {
+      _colorStudioColor = initialColor;
+      _colorStudioStart = initialColor;
+      _colorStudioEnd = hsv.withHue((hsv.hue + 115) % 360).toColor();
+      _colorStudioHue = hsv.hue;
+      _colorStudioSaturation = hsv.saturation;
+      _colorStudioBrightness = hsv.value;
+      _colorStudioOpacity = initialColor.opacity;
+      _colorStudioActiveStop = 0;
+      _colorStudioTab = startWithGradient ? 1 : 0;
+      _colorTheoryOpen = false;
+      _colorStudioForBackground = forBackground;
+      _inlineColorChanged = onColor;
+      _inlineGradientChanged = onGradient;
+      quickTool = null;
+      inlineEditor = 'colorStudio';
+      showContextToolbar = true;
+    });
+  }
 
-    final uniqueColors = List<Color>.generate(48, (i) {
+  Widget _buildInlineColorStudio() {
+    final palette = List<Color>.generate(48, (i) {
       final row = i ~/ 8;
       final col = i % 8;
       return HSVColor.fromAHSV(
@@ -2164,494 +2015,347 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       [Color(0xFF3A0CA3), Color(0xFF4CC9F0)],
     ];
 
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: studioPanel,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, refresh) {
-          final solidColor = HSVColor.fromAHSV(
-            alpha, hue, saturation, brightness,
-          ).toColor();
-          final startColor = first.withValues(alpha: firstOpacity);
-          final endColor = second.withValues(alpha: secondOpacity);
-          final sheetTitle = forBackground
-              ? 'BACKGROUND COLOR STUDIO'
-              : 'OBJECT COLOR STUDIO';
-          final sectionTitle = forBackground
-              ? 'BACKGROUND COLOR SECTION'
-              : 'OBJECT FILL COLOR';
-          final gradientTitle = forBackground
-              ? 'BACKGROUND GRADIENT SECTION'
-              : 'OBJECT GRADIENT FILL';
+    Color getActiveStop() => _colorStudioActiveStop == 0
+        ? _colorStudioStart : _colorStudioEnd;
 
-          Widget swatch(Color color, VoidCallback tap, {bool selected = false}) =>
-            GestureDetector(
-              onTap: tap,
-              child: Container(
-                width: 31,
-                height: 31,
-                decoration: BoxDecoration(
-                  color: color.alpha == 0 ? null : color,
-                  gradient: color.alpha == 0
-                      ? const LinearGradient(
-                          colors: [Colors.white, Color(0xFFB9B9B9)],
-                          tileMode: TileMode.repeated,
-                        )
-                      : null,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: selected ? studioAccent : Colors.white38,
-                    width: selected ? 2.5 : 1,
-                  ),
-                ),
-                child: color.alpha == 0
-                    ? const Icon(Icons.block, color: Colors.redAccent, size: 16)
-                    : null,
-              ),
-            );
+    void applyColor(Color color) {
+      final hsv = HSVColor.fromColor(color);
+      setState(() {
+        _colorStudioColor = color;
+        _colorStudioHue = hsv.hue;
+        _colorStudioSaturation = hsv.saturation;
+        _colorStudioBrightness = hsv.value;
+        _colorStudioOpacity = color.opacity;
+      });
+      _inlineColorChanged?.call(color);
+    }
 
-          void pickColor(Color color) {
-            if (tab == 0) {
-              final hsv = HSVColor.fromColor(color);
-              refresh(() {
-                hue = hsv.hue;
-                saturation = hsv.saturation;
-                brightness = hsv.value;
-                alpha = color.opacity;
-              });
-            } else {
-              refresh(() {
-                if (activeStop == 0) {
-                  first = color;
-                  firstOpacity = color.opacity;
-                } else {
-                  second = color;
-                  secondOpacity = color.opacity;
-                }
-              });
-            }
-          }
+    void applyGradient(List<Color> colors) {
+      if (_inlineGradientChanged == null || colors.length < 2) return;
+      setState(() {
+        _colorStudioStart = colors[0];
+        _colorStudioEnd = colors[1];
+        _colorStudioActiveStop = 0;
+        _colorStudioOpacity = colors[0].opacity;
+      });
+      _inlineGradientChanged?.call(List<Color>.from(colors));
+    }
 
-          Widget stopButton(String label, Color color, int stop) =>
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => refresh(() => activeStop = stop),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
-                  side: BorderSide(
-                    color: activeStop == stop ? studioAccent : studioBorder,
-                  ),
-                  backgroundColor: activeStop == stop
-                      ? studioAccent.withValues(alpha: .12)
-                      : studioSurface,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 19,
-                      height: 19,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white54),
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(
-                        label,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 9, color: Colors.white),
-                      ),
-                    ),
-                    if (activeStop == stop)
-                      const Icon(Icons.check, size: 13, color: studioAccent),
-                  ],
-                ),
-              ),
-            );
+    void applyStopColor(Color color) {
+      final adjusted = color.withValues(alpha: _colorStudioOpacity);
+      final start = _colorStudioActiveStop == 0 ? adjusted : _colorStudioStart;
+      final end = _colorStudioActiveStop == 1 ? adjusted : _colorStudioEnd;
+      setState(() {
+        if (_colorStudioActiveStop == 0) {
+          _colorStudioStart = adjusted;
+        } else {
+          _colorStudioEnd = adjusted;
+        }
+        final hsv = HSVColor.fromColor(adjusted);
+        _colorStudioHue = hsv.hue;
+        _colorStudioSaturation = hsv.saturation;
+        _colorStudioBrightness = hsv.value;
+      });
+      _inlineGradientChanged?.call([start, end]);
+    }
 
-          final sheetHeight = MediaQuery.of(sheetContext).size.height * .86;
-          return SafeArea(
-            child: SizedBox(
-              height: sheetHeight,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  16, 12, 16, 12 + MediaQuery.of(sheetContext).viewInsets.bottom,
-                ),
-                child: Column(
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 38,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.white30,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                sheetTitle,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 1,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                forBackground
-                                    ? 'Change the canvas background color or gradient'
-                                    : 'Change the selected object fill',
-                                style: const TextStyle(
-                                  color: studioMuted,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Color Theory',
-                          onPressed: () => refresh(() => showTheory = !showTheory),
-                          icon: const Icon(
-                            Icons.add_circle_outline,
-                            color: studioAccent,
-                            size: 27,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 9),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _colorModeButton(
-                            'COLOR', tab == 0, () => refresh(() => tab = 0),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _colorModeButton(
-                            'GRADIENT', tab == 1, () => refresh(() => tab = 1),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (tab == 0) ...[
-                              Text(
-                                sectionTitle,
-                                style: const TextStyle(
-                                  color: studioMuted,
-                                  fontSize: 9,
-                                  letterSpacing: 1,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Container(
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: solidColor.alpha == 0
-                                      ? Colors.transparent
-                                      : solidColor,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: Colors.white30),
-                                ),
-                                alignment: Alignment.center,
-                                child: solidColor.alpha == 0
-                                    ? const Text(
-                                        'TRANSPARENT',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 10,
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                              const SizedBox(height: 10),
-                              const Text(
-                                'VELTRIX SIGNATURE PALETTE',
-                                style: TextStyle(
-                                  color: studioMuted,
-                                  fontSize: 9,
-                                  letterSpacing: .9,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 9,
-                                runSpacing: 9,
-                                children: [
-                                  for (final color in uniqueColors)
-                                    swatch(
-                                      color,
-                                      () => pickColor(color),
-                                      selected: color.value == solidColor.value,
-                                    ),
-                                  swatch(
-                                    const Color(0x00000000),
-                                    () => refresh(() => alpha = 0),
-                                    selected: alpha == 0,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              _colorSliderLabel('HUE', '${hue.round()}°'),
-                              Slider(
-                                min: 0,
-                                max: 360,
-                                value: hue.clamp(0, 360).toDouble(),
-                                onChanged: (value) => refresh(() => hue = value),
-                              ),
-                              _colorSliderLabel(
-                                'SATURATION',
-                                '${(saturation * 100).round()}%',
-                              ),
-                              Slider(
-                                value: saturation.clamp(0, 1).toDouble(),
-                                onChanged: (value) =>
-                                    refresh(() => saturation = value),
-                              ),
-                              _colorSliderLabel(
-                                'OPACITY',
-                                '${(alpha * 100).round()}%',
-                              ),
-                              Slider(
-                                value: alpha.clamp(0, 1).toDouble(),
-                                onChanged: (value) => refresh(() => alpha = value),
-                              ),
-                            ] else ...[
-                              Text(
-                                gradientTitle,
-                                style: const TextStyle(
-                                  color: studioMuted,
-                                  fontSize: 9,
-                                  letterSpacing: 1,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Container(
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [startColor, endColor],
-                                  ),
-                                  borderRadius: BorderRadius.circular(11),
-                                  border: Border.all(color: Colors.white30),
-                                ),
-                              ),
-                              const SizedBox(height: 9),
-                              Row(
-                                children: [
-                                  stopButton('START COLOR', startColor, 0),
-                                  const SizedBox(width: 7),
-                                  stopButton('END COLOR', endColor, 1),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                activeStop == 0
-                                    ? 'START COLOR PALETTE'
-                                    : 'END COLOR PALETTE',
-                                style: const TextStyle(
-                                  color: studioMuted,
-                                  fontSize: 9,
-                                  letterSpacing: .9,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 9,
-                                runSpacing: 9,
-                                children: [
-                                  for (final color in uniqueColors)
-                                    swatch(color, () => pickColor(color)),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              const Text(
-                                'GRADIENT PRESETS',
-                                style: TextStyle(
-                                  color: studioMuted,
-                                  fontSize: 9,
-                                  letterSpacing: .9,
-                                ),
-                              ),
-                              const SizedBox(height: 7),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  for (var index = 0;
-                                      index < gradientPresets.length;
-                                      index++)
-                                    GestureDetector(
-                                      key: ValueKey(
-                                        'veltrix-gradient-preset-$index',
-                                      ),
-                                      onTap: () => refresh(() {
-                                        first = gradientPresets[index][0];
-                                        second = gradientPresets[index][1];
-                                        firstOpacity = 1;
-                                        secondOpacity = 1;
-                                      }),
-                                      child: Container(
-                                        width: 62,
-                                        height: 30,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: gradientPresets[index],
-                                          ),
-                                          borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(color: Colors.white30),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              _colorSliderLabel(
-                                'START OPACITY',
-                                '${(firstOpacity * 100).round()}%',
-                              ),
-                              Slider(
-                                value: firstOpacity.clamp(0, 1).toDouble(),
-                                onChanged: (value) =>
-                                    refresh(() => firstOpacity = value),
-                              ),
-                              _colorSliderLabel(
-                                'END OPACITY',
-                                '${(secondOpacity * 100).round()}%',
-                              ),
-                              Slider(
-                                value: secondOpacity.clamp(0, 1).toDouble(),
-                                onChanged: (value) =>
-                                    refresh(() => secondOpacity = value),
-                              ),
-                            ],
-                            if (showTheory) ...[
-                              const SizedBox(height: 12),
-                              const Text(
-                                'COLOR THEORY · HARMONIES',
-                                style: TextStyle(
-                                  color: studioAccent,
-                                  fontSize: 10,
-                                  letterSpacing: 1,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 9,
-                                runSpacing: 9,
-                                children: [
-                                  for (final angle in [
-                                    0.0, 30.0, 60.0, 120.0, 150.0, 180.0,
-                                    210.0, 240.0, 270.0, 300.0, 330.0,
-                                  ])
-                                    swatch(
-                                      HSVColor.fromAHSV(
-                                        1, (hue + angle) % 360, .78, .94,
-                                      ).toColor(),
-                                      () {
-                                        final chosen = HSVColor.fromAHSV(
-                                          1, (hue + angle) % 360, .78, .94,
-                                        ).toColor();
-                                        refresh(() {
-                                          if (tab == 0) {
-                                            hue = (hue + angle) % 360;
-                                            saturation = .78;
-                                            brightness = .94;
-                                            alpha = 1;
-                                          } else if (activeStop == 0) {
-                                            first = chosen;
-                                            firstOpacity = 1;
-                                          } else {
-                                            second = chosen;
-                                            secondOpacity = 1;
-                                          }
-                                        });
-                                      },
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 5),
-                              const Text(
-                                'Generated color harmonies for complementary, analogous and triadic palettes.',
-                                style: TextStyle(
-                                  color: studioMuted,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.pop(sheetContext),
-                            child: const Text('CANCEL'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: () {
-                              _recordHistory();
-                              if (tab == 0) {
-                                onColor(solidColor);
-                              } else {
-                                final colors = [startColor, endColor];
-                                if (onGradient != null) {
-                                  onGradient(colors);
-                                } else {
-                                  onColor(colors.first);
-                                }
-                              }
-                              _toolPanelSetState?.call(() {});
-                              Navigator.pop(sheetContext);
-                            },
-                            child: const Text('APPLY'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+    void updateOpacity(double value) {
+      setState(() {
+        _colorStudioOpacity = value;
+        if (_colorStudioTab == 0) {
+          _colorStudioColor = _colorStudioColor.withValues(alpha: value);
+        } else if (_colorStudioActiveStop == 0) {
+          _colorStudioStart = _colorStudioStart.withValues(alpha: value);
+        } else {
+          _colorStudioEnd = _colorStudioEnd.withValues(alpha: value);
+        }
+      });
+      if (_colorStudioTab == 0) {
+        _inlineColorChanged?.call(_colorStudioColor);
+      } else {
+        _inlineGradientChanged?.call([_colorStudioStart, _colorStudioEnd]);
+      }
+    }
+
+    void updateTheory({double? hue, double? saturation, double? brightness}) {
+      setState(() {
+        if (hue != null) _colorStudioHue = hue;
+        if (saturation != null) _colorStudioSaturation = saturation;
+        if (brightness != null) _colorStudioBrightness = brightness;
+        final adjusted = HSVColor.fromAHSV(
+          _colorStudioOpacity,
+          _colorStudioHue,
+          _colorStudioSaturation,
+          _colorStudioBrightness,
+        ).toColor();
+        if (_colorStudioTab == 0) {
+          _colorStudioColor = adjusted;
+        } else if (_colorStudioActiveStop == 0) {
+          _colorStudioStart = adjusted;
+        } else {
+          _colorStudioEnd = adjusted;
+        }
+      });
+      if (_colorStudioTab == 0) {
+        _inlineColorChanged?.call(_colorStudioColor);
+      } else {
+        _inlineGradientChanged?.call([_colorStudioStart, _colorStudioEnd]);
+      }
+    }
+
+    Widget swatch(Color color, VoidCallback onTap, {bool selected = false}) =>
+        GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 25,
+            height: 25,
+            margin: const EdgeInsets.only(right: 6),
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: selected ? studioAccent : Colors.white38,
+                width: selected ? 2.5 : 1,
               ),
             ),
-          );
-        },
+          ),
+        );
+
+    Widget theorySlider(
+      String label,
+      double value,
+      double min,
+      double max,
+      ValueChanged<double> onChanged,
+    ) => SizedBox(
+      height: 25,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 43,
+            child: Text(label, style: const TextStyle(color: studioMuted, fontSize: 9)),
+          ),
+          Expanded(
+            child: Slider(
+              min: min,
+              max: max,
+              value: value.clamp(min, max).toDouble(),
+              onChanged: onChanged,
+            ),
+          ),
+          SizedBox(
+            width: 34,
+            child: Text(
+              value.round().toString(),
+              textAlign: TextAlign.end,
+              style: const TextStyle(color: Colors.white, fontSize: 9),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final title = _colorStudioForBackground ? 'BACKGROUND COLOR' : 'OBJECT COLOR';
+    return Container(
+      height: _colorTheoryOpen ? 220 : 148,
+      color: studioPanel,
+      padding: const EdgeInsets.fromLTRB(10, 5, 8, 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.max,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 22,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      color: studioBlue,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(width: 28, height: 24),
+                  tooltip: 'Close color studio',
+                  onPressed: () => setState(() {
+                    inlineEditor = null;
+                    _inlineColorChanged = null;
+                    _inlineGradientChanged = null;
+                    _colorTheoryOpen = false;
+                  }),
+                  icon: const Icon(Icons.close, size: 17, color: studioMuted),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 31,
+            child: Row(
+              children: [
+                Expanded(
+                  child: _colorModeButton(
+                    'COLOR',
+                    _colorStudioTab == 0,
+                    () => setState(() => _colorStudioTab = 0),
+                  ),
+                ),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: _colorModeButton(
+                    'GRADIENT',
+                    _colorStudioTab == 1,
+                    _inlineGradientChanged == null
+                        ? () => toast('Gradient is not available for this object.')
+                        : () => setState(() => _colorStudioTab = 1),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 5),
+          SizedBox(
+            height: 34,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: _colorStudioTab == 0
+                    ? [
+                        for (final color in palette)
+                          swatch(
+                            color,
+                            () => applyColor(color),
+                            selected: color.value == _colorStudioColor.value,
+                          ),
+                        IconButton(
+                          tooltip: 'Open Color Theory',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => setState(() => _colorTheoryOpen = !_colorTheoryOpen),
+                          icon: const Icon(Icons.add_circle_outline, color: studioAccent, size: 22),
+                        ),
+                      ]
+                    : [
+                        for (final colors in gradientPresets)
+                          GestureDetector(
+                            onTap: () => applyGradient(colors),
+                            child: Container(
+                              width: 62,
+                              height: 27,
+                              margin: const EdgeInsets.only(right: 7),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(colors: colors),
+                                borderRadius: BorderRadius.circular(7),
+                                border: Border.all(color: studioBorder),
+                              ),
+                            ),
+                          ),
+                        IconButton(
+                          tooltip: 'Open Color Theory',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => setState(() => _colorTheoryOpen = !_colorTheoryOpen),
+                          icon: const Icon(Icons.add_circle_outline, color: studioAccent, size: 22),
+                        ),
+                      ],
+              ),
+            ),
+          ),
+          if (_colorStudioTab == 1 && _inlineGradientChanged != null)
+            SizedBox(
+              height: 25,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => setState(() {
+                        _colorStudioActiveStop = 0;
+                        final hsv = HSVColor.fromColor(_colorStudioStart);
+                        _colorStudioHue = hsv.hue;
+                        _colorStudioSaturation = hsv.saturation;
+                        _colorStudioBrightness = hsv.value;
+                        _colorStudioOpacity = _colorStudioStart.opacity;
+                      }),
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        side: BorderSide(color: _colorStudioActiveStop == 0 ? studioAccent : studioBorder),
+                      ),
+                      child: const Text('START STOP', style: TextStyle(fontSize: 8)),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => setState(() {
+                        _colorStudioActiveStop = 1;
+                        final hsv = HSVColor.fromColor(_colorStudioEnd);
+                        _colorStudioHue = hsv.hue;
+                        _colorStudioSaturation = hsv.saturation;
+                        _colorStudioBrightness = hsv.value;
+                        _colorStudioOpacity = _colorStudioEnd.opacity;
+                      }),
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        side: BorderSide(color: _colorStudioActiveStop == 1 ? studioAccent : studioBorder),
+                      ),
+                      child: const Text('END STOP', style: TextStyle(fontSize: 8)),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    width: 26,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: [_colorStudioStart, _colorStudioEnd]),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          SizedBox(
+            height: 25,
+            child: Row(
+              children: [
+                const SizedBox(
+                  width: 61,
+                  child: Text('OPACITY', style: TextStyle(color: studioMuted, fontSize: 9, letterSpacing: .5)),
+                ),
+                Expanded(
+                  child: Slider(
+                    min: 0,
+                    max: 1,
+                    value: _colorStudioOpacity.clamp(0.0, 1.0),
+                    onChanged: updateOpacity,
+                  ),
+                ),
+                SizedBox(
+                  width: 34,
+                  child: Text(
+                    (_colorStudioOpacity * 100).round().toString() + '%',
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(color: Colors.white, fontSize: 9),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (_colorTheoryOpen) ...[
+            theorySlider('HUE', _colorStudioHue, 0, 360, (value) => updateTheory(hue: value)),
+            theorySlider('SAT', _colorStudioSaturation * 100, 0, 100,
+                (value) => updateTheory(saturation: value / 100)),
+            theorySlider('LIGHT', _colorStudioBrightness * 100, 0, 100,
+                (value) => updateTheory(brightness: value / 100)),
+          ],
+        ],
       ),
     );
   }
+
 
   Widget _colorModeButton(String label, bool selected, VoidCallback tap) => InkWell(
     onTap: tap, borderRadius: BorderRadius.circular(10),
@@ -3366,135 +3070,19 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     setState(() {
       activeTab = 0;
       inlineEditor = null;
-      quickTool = null;
-      showContextToolbar = false;
+      quickTool = 'canvas';
+      showContextToolbar = true;
       draftCanvasWidth = canvasWidth;
       draftCanvasHeight = canvasHeight;
       draftCanvasRatio = canvasHeight == 0 ? 1 : canvasWidth / canvasHeight;
       canvasWidthController.text = '$canvasWidth';
       canvasHeightController.text = '$canvasHeight';
     });
-    const presets = <String, Size>{
-      'Custom': Size(1080, 1080),
-      'Square 1:1': Size(1080, 1080),
-      'Portrait 4:5': Size(1080, 1350),
-      'Story 9:16': Size(1080, 1920),
-      'Landscape 16:9': Size(1920, 1080),
-      'A4 Portrait': Size(2480, 3508),
-      'A4 Landscape': Size(3508, 2480),
-    };
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(builder: (context, refresh) {
-        void setDimensions(int width, int height) {
-          refresh(() {
-            draftCanvasWidth = width;
-            draftCanvasHeight = height;
-            draftCanvasRatio = width / height;
-            canvasWidthController.text = '$width';
-            canvasHeightController.text = '$height';
-          });
-        }
-        Widget dimension(String label, TextEditingController controller, bool widthField) =>
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: const TextStyle(color: Color(0xFF777777), fontSize: 12)),
-            TextField(controller: controller, keyboardType: TextInputType.number,
-              style: const TextStyle(color: Color(0xFF202020), fontSize: 20),
-              decoration: const InputDecoration(isDense: true, enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF888888)))),
-              onChanged: (raw) {
-                final value = int.tryParse(raw);
-                if (value == null || value < 1 || value > 8192) return;
-                refresh(() {
-                  if (widthField) {
-                    draftCanvasWidth = value;
-                    if (lockCanvasRatio && draftCanvasRatio > 0) {
-                      draftCanvasHeight = (value / draftCanvasRatio).round().clamp(1, 8192).toInt();
-                      canvasHeightController.text = '$draftCanvasHeight';
-                    }
-                  } else {
-                    draftCanvasHeight = value;
-                    if (lockCanvasRatio && draftCanvasRatio > 0) {
-                      draftCanvasWidth = (value * draftCanvasRatio).round().clamp(1, 8192).toInt();
-                      canvasWidthController.text = '$draftCanvasWidth';
-                    }
-                  }
-                  if (!lockCanvasRatio && draftCanvasWidth > 0 && draftCanvasHeight > 0) {
-                draftCanvasRatio = draftCanvasWidth / draftCanvasHeight;
-              }
-                });
-              }),
-          ]));
-        final presetName = presets.entries.firstWhere(
-          (entry) => entry.value.width.toInt() == draftCanvasWidth && entry.value.height.toInt() == draftCanvasHeight,
-          orElse: () => const MapEntry('Custom', Size(1080, 1080))).key;
-        return AlertDialog(
-          backgroundColor: const Color(0xFFFDFDFD),
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'IMAGE SIZE',
-                style: TextStyle(
-                  color: Color(0xFF303030),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: .7,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                'ASPECT RATIO  ${draftCanvasWidth / draftCanvasHeight == 1 ? '1:1' : '${draftCanvasWidth}:${draftCanvasHeight}'}',
-                style: const TextStyle(
-                  color: Color(0xFF777777),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-              const SizedBox(height: 14),
-            DropdownButtonFormField<String>(
-              value: presetName, isExpanded: true, dropdownColor: Colors.white,
-              style: const TextStyle(color: Color(0xFF202020), fontSize: 15),
-              decoration: const InputDecoration(labelText: 'Preset', labelStyle: TextStyle(color: Color(0xFF777777)), border: OutlineInputBorder()),
-              items: presets.keys.map((name) => DropdownMenuItem(value: name, child: Text(name))).toList(),
-              onChanged: (name) { if (name != null && presets.containsKey(name)) setDimensions(presets[name]!.width.toInt(), presets[name]!.height.toInt()); },
-            ),
-          ]),
-          content: Row(children: [
-            dimension('Width', canvasWidthController, true),
-            const SizedBox(width: 18),
-            dimension('Height', canvasHeightController, false),
-          ]),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('CANCEL', style: TextStyle(color: Color(0xFF6B6480)))),
-            IconButton(tooltip: lockCanvasRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio',
-              onPressed: () => refresh(() { lockCanvasRatio = !lockCanvasRatio; if (lockCanvasRatio) draftCanvasRatio = draftCanvasWidth / draftCanvasHeight; }),
-              icon: Icon(lockCanvasRatio ? Icons.link : Icons.link_off, color: studioBlue)),
-            TextButton(onPressed: () {
-              if (draftCanvasWidth < 1 || draftCanvasHeight < 1 || draftCanvasWidth > 8192 || draftCanvasHeight > 8192) {
-                toast('Canvas dimensions must be between 1 and 8192 pixels.');
-                return;
-              }
-              setState(() { canvasWidth = draftCanvasWidth; canvasHeight = draftCanvasHeight; preset = 'Custom'; });
-              Navigator.pop(dialogContext);
-              toast('Image resized to $canvasWidth × $canvasHeight px.');
-            }, child: const Text('OK', style: TextStyle(color: studioBlue, fontWeight: FontWeight.w800))),
-          ],
-        );
-      }),
-    );
   }
+
 
   void _openToolPanel(int index) {
     if (index == 0) {
-      setState(() {
-        activeTab = 0;
-        inlineEditor = null;
-        quickTool = null;
-        showContextToolbar = false;
-      });
       _showColorStudio(
         initialColor: canvasBackgroundColors.isNotEmpty
           ? canvasBackgroundColors.first : Colors.white,
@@ -3530,6 +3118,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   Widget _buildContextToolbar() {
     final layer = selected;
+    if (inlineEditor == 'colorStudio') return _buildInlineColorStudio();
     if (quickTool == 'canvas') {
       const presets = <String, Size>{
         'Custom': Size(1080, 1080),
