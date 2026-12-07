@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:image/image.dart' as img;
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -1143,7 +1144,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     controller.dispose();
   }
 
-  Future<Uint8List> _captureCanvasBytes(ui.ImageByteFormat format) async {
+  Future<Uint8List> _captureCanvasBytes() async {
     if (mounted) setState(() => exportingCanvas = true);
     try {
       await WidgetsBinding.instance.endOfFrame;
@@ -1154,10 +1155,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final logicalSide = renderObject.size.width;
       if (logicalSide <= 0) throw Exception('Canvas has no exportable size.');
       final image = await renderObject.toImage(pixelRatio: canvasWidth / logicalSide);
-      final byteData = await image.toByteData(
-        format: format,
-        quality: format == ui.ImageByteFormat.jpeg ? 92 : 100,
-      );
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
       if (byteData == null) throw Exception('Image encoding failed.');
       return byteData.buffer.asUint8List();
@@ -1217,7 +1215,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   Future<void> shareDesign({String? preferredPlatform}) async {
     try {
-      final bytes = await _captureCanvasBytes(ui.ImageByteFormat.png);
+      final bytes = await _captureCanvasBytes();
       final safeTitle = projectTitle.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_');
       await Share.shareXFiles(
         [XFile.fromData(bytes, mimeType: 'image/png',
@@ -1608,7 +1606,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   Future<void> exportPng() async {
     try {
-      final bytes = await _captureCanvasBytes(ui.ImageByteFormat.png);
+      final bytes = await _captureCanvasBytes();
       final savedPath = await FilePicker.platform.saveFile(
         dialogTitle: 'Export design as PNG',
         fileName: '${projectTitle.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')}.png',
@@ -1624,7 +1622,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   Future<void> exportJpg() async {
     try {
-      final bytes = await _captureCanvasBytes(ui.ImageByteFormat.jpeg);
+      final pngBytes = await _captureCanvasBytes();
+      final decoded = img.decodeImage(pngBytes);
+      if (decoded == null) throw Exception('Could not decode the exported image.');
+      final bytes = Uint8List.fromList(img.encodeJpg(decoded, quality: 92));
       final savedPath = await FilePicker.platform.saveFile(
         dialogTitle: 'Export design as JPG',
         fileName: '${projectTitle.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')}.jpg',
