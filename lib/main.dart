@@ -3507,7 +3507,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
       if (!desktop && showContextToolbar) _buildContextToolbar(),
-      if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel),
+      if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel, onProjects: openProject),
     ])));
   });
 }
@@ -3868,9 +3868,10 @@ List<Color> _colors(String name) {
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.active, required this.onTap});
+  const _BottomBar({required this.active, required this.onTap, required this.onProjects});
   final int active;
   final ValueChanged<int> onTap;
+  final VoidCallback onProjects;
   static const icons = [
     Icons.palette_outlined, Icons.text_fields_rounded, Icons.hexagon_outlined,
     Icons.layers_outlined, Icons.auto_awesome_outlined,
@@ -3885,27 +3886,41 @@ class _BottomBar extends StatelessWidget {
       color: Color(0xFF030316),
       border: Border(top: BorderSide(color: Color(0xFF281044), width: 1)),
     ),
-    child: SafeArea(top: false, child: Row(children: List.generate(5, (i) {
-      final selected = active == tabIndices[i];
-      return Expanded(child: InkWell(
-        key: ValueKey('bottom-nav-${labels[i]}'),
-        onTap: () => onTap(tabIndices[i]),
-        child: Column(children: [
-          AnimatedContainer(duration: const Duration(milliseconds: 180), height: 3, width: 54,
-            decoration: BoxDecoration(color: selected ? studioBlue : Colors.transparent,
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)),
-              boxShadow: selected ? const [BoxShadow(color: Color(0x885B13FF), blurRadius: 9)] : null)),
-          const Spacer(),
-          Icon(icons[i], size: 39, color: selected
-            ? (i.isEven ? studioBlue : studioAccent) : const Color(0xFFB8AFC9)),
-          const SizedBox(height: 8),
-          Text(labels[i], style: TextStyle(fontSize: 11,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? const Color(0xFFF0E8FA) : const Color(0xFFC8BED7))),
-          const Spacer(),
+    child: SafeArea(top: false, child: Row(children: [
+      SizedBox(width: 72, child: InkWell(
+        key: const ValueKey('bottom-nav-my-projects'),
+        onTap: onProjects,
+        child: Column(children: const [
+          Spacer(),
+          Icon(Icons.folder_open_rounded, size: 31, color: studioAccent),
+          SizedBox(height: 7),
+          Text('My projects', textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Color(0xFFE8DDF4))),
+          Spacer(),
         ]),
-      ));
-    }))),
+      )),
+      Expanded(child: Row(children: List.generate(5, (i) {
+        final selected = active == tabIndices[i];
+        return Expanded(child: InkWell(
+          key: ValueKey('bottom-nav-${labels[i]}'),
+          onTap: () => onTap(tabIndices[i]),
+          child: Column(children: [
+            AnimatedContainer(duration: const Duration(milliseconds: 180), height: 3, width: 42,
+              decoration: BoxDecoration(color: selected ? studioBlue : Colors.transparent,
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)),
+                boxShadow: selected ? const [BoxShadow(color: Color(0x885B13FF), blurRadius: 9)] : null)),
+            const Spacer(),
+            Icon(icons[i], size: 34, color: selected
+              ? (i.isEven ? studioBlue : studioAccent) : const Color(0xFFB8AFC9)),
+            const SizedBox(height: 7),
+            Text(labels[i], style: TextStyle(fontSize: 9,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? const Color(0xFFF0E8FA) : const Color(0xFFC8BED7))),
+            const Spacer(),
+          ]),
+        ));
+      }))),
+    ])),
   );
 }
 

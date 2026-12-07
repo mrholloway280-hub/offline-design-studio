@@ -40,6 +40,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('My projects shortcut opens the saved project library', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const DesignStudioApp());
+    expect(find.text('My projects'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-my-projects')));
+    await tester.pumpAndSettle();
+    expect(find.text('My projects'), findsOneWidget);
+    expect(find.text('Import project file'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('opens the premium compact mobile editor workspace', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
