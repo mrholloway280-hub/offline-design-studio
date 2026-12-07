@@ -4185,7 +4185,18 @@ class DesignCanvasLayer extends StatelessWidget {
             child: SizedBox(
               width: textSize.width,
               height: textSize.height,
-              child: content,
+              child: GestureDetector(
+                key: ValueKey('canvas-layer-body-${layer.id}'),
+                behavior: HitTestBehavior.opaque,
+                onPanStart: (_) {
+                  onDragSelect();
+                  onMoveStart();
+                },
+                onPanUpdate: (details) => onMove(details.delta),
+                onPanEnd: (_) => onMoveEnd(),
+                onPanCancel: onMoveEnd,
+                child: content,
+              ),
             ),
           ),
           // Lower-left node scales the text uniformly from the corner.
@@ -4242,14 +4253,15 @@ class DesignCanvasLayer extends StatelessWidget {
         key: ValueKey('canvas-layer-${layer.id}'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        onPanStart: (_) {
-          // Select without opening the tool panel so the canvas stays stable
-          // while the pointer is dragging the object.
+        onPanStart: hasTextHandles ? null : (_) {
+          // Selected text uses a separate body-only pan recognizer so its
+          // resize and rotation controls never compete with object dragging.
           onDragSelect();
           onMoveStart();
         },
-        onPanUpdate: (details) => onMove(details.delta),
-        onPanEnd: (_) => onMoveEnd(), onPanCancel: onMoveEnd,
+        onPanUpdate: hasTextHandles ? null : (details) => onMove(details.delta),
+        onPanEnd: hasTextHandles ? null : (_) => onMoveEnd(),
+        onPanCancel: hasTextHandles ? null : onMoveEnd,
         child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
           child: Transform.rotate(angle: layer.rotation,
             child: Transform.scale(scale: layer.scale, child: Transform.scale(
