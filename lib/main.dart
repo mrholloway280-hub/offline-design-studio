@@ -4101,6 +4101,7 @@ class DesignCanvasLayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget content;
+    Size? textContentSize;
     if (layer.kind == LayerKind.bezier) {
       content = SizedBox(width: 180, height: 180, child: CustomPaint(
         painter: _BezierPainter(points: layer.bezierPoints, color: layer.color,
@@ -4131,7 +4132,18 @@ class DesignCanvasLayer extends StatelessWidget {
         fontFamily: layer.fontFamily, letterSpacing: layer.letterSpacing,
         shadows: layer.shadowEnabled ? [Shadow(color: const Color(0x99000000),
           blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null);
-      content = FractionalTranslation(translation: Offset(-.5, -.5), child: Container(padding: const EdgeInsets.all(5),
+      final textPadding = 10.0 +
+          (layer.backgroundEnabled ? layer.backgroundPadding * 2 : 0);
+      final textPainter = TextPainter(
+        text: TextSpan(text: displayText, style: textStyle),
+        textAlign: layer.textAlign,
+        textDirection: Directionality.of(context),
+      )..layout(maxWidth: math.max(1.0, canvasSide - textPadding));
+      textContentSize = Size(
+        textPainter.width + textPadding,
+        textPainter.height + textPadding,
+      );
+      content = Container(padding: const EdgeInsets.all(5),
         decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 2), borderRadius: BorderRadius.circular(2)) : null,
         child: Container(
           padding: layer.backgroundEnabled ? EdgeInsets.all(layer.backgroundPadding) : EdgeInsets.zero,
@@ -4147,9 +4159,85 @@ class DesignCanvasLayer extends StatelessWidget {
                 child: Text(displayText, textAlign: layer.textAlign, style: textStyle.copyWith(color: Colors.white))),
             if (!layer.gradientEnabled) Text(displayText, textAlign: layer.textAlign, style: textStyle),
           ]),
-        )));
+        ));
     }
-    return Positioned(left: layer.x * canvasSide, top: layer.y * canvasHeight,
+
+    final isText = layer.kind == LayerKind.text;
+    final hasTextHandles = selected && isText;
+    final textSize = textContentSize;
+    final layerLeft = isText && textSize != null
+        ? layer.x * canvasSide - textSize.width / 2 - (hasTextHandles ? 12 : 0)
+        : layer.x * canvasSide;
+    final layerTop = isText && textSize != null
+        ? layer.y * canvasHeight - textSize.height / 2 - (hasTextHandles ? 32 : 0)
+        : layer.y * canvasHeight;
+
+    final Widget selectionContent;
+    if (hasTextHandles && textSize != null) {
+      selectionContent = Stack(
+        key: layer.selectionBoundsKey,
+        clipBehavior: Clip.none,
+        children: [
+          // Symmetric invisible padding keeps the artwork centred while
+          // reserving real hit-test space for the three selection controls.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 32, 12, 32),
+            child: SizedBox(
+              width: textSize.width,
+              height: textSize.height,
+              child: content,
+            ),
+          ),
+          // Lower-left node scales the text uniformly from the corner.
+          Positioned(left: -1.5, bottom: 18.5, child: GestureDetector(
+            key: ValueKey('text-handle-resize-left-${layer.id}'),
+            behavior: HitTestBehavior.opaque,
+            onPanStart: (_) => onMoveStart(),
+            onPanUpdate: (details) => onResize((-details.delta.dx + details.delta.dy) * .7071),
+            child: const _TextSelectionNode(),
+          )),
+          // Right-middle node scales the text from the side.
+          Positioned(right: -1.5, top: 32, bottom: 32, width: 27,
+            child: GestureDetector(
+              key: ValueKey('text-handle-resize-right-${layer.id}'),
+              behavior: HitTestBehavior.opaque,
+              onPanStart: (_) => onMoveStart(),
+              onPanUpdate: (details) => onResize(details.delta.dx),
+              child: const Center(child: _TextSelectionNode()),
+            )),
+          // Curved lower handle rotates around the text's actual centre.
+          Positioned(left: 12, right: 12, bottom: 0, height: 32,
+            child: _CanvasRotationHandle(
+              key: ValueKey('text-handle-rotate-${layer.id}'),
+              centerKey: layer.selectionBoundsKey,
+              onPanStart: onMoveStart,
+              onRotate: onRotate,
+            )),
+        ],
+      );
+    } else {
+      selectionContent = Stack(
+        key: isText ? layer.selectionBoundsKey : null,
+        clipBehavior: Clip.none,
+        children: [
+          content,
+          if (selected) ...[
+            Positioned(right: -7, bottom: -7, child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onPanStart: (_) => onMoveStart(),
+              onPanUpdate: (details) => onResize(details.delta.dy),
+              child: _TransformHandle(icon: Icons.open_in_full_rounded))),
+            Positioned(left: -7, top: -27, child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onPanStart: (_) => onMoveStart(),
+              onPanUpdate: (details) => onRotate(details.delta.dx * .012),
+              child: _TransformHandle(icon: Icons.rotate_right_rounded))),
+          ],
+        ],
+      );
+    }
+
+    return Positioned(left: layerLeft, top: layerTop,
       child: GestureDetector(
         key: ValueKey('canvas-layer-${layer.id}'),
         behavior: HitTestBehavior.opaque,
@@ -4166,58 +4254,12 @@ class DesignCanvasLayer extends StatelessWidget {
           child: Transform.rotate(angle: layer.rotation,
             child: Transform.scale(scale: layer.scale, child: Transform.scale(
               scaleX: layer.flipHorizontal ? -1 : 1,
-              child: Stack(clipBehavior: Clip.none, children: [
-                if (selected && layer.kind == LayerKind.text)
-                  // Invisible layout space keeps the overflow handles inside
-                  // Flutter's hit-test bounds without shifting the artwork.
-                  Padding(
-                    padding: const EdgeInsets.only(right: 12, bottom: 32),
-                    child: KeyedSubtree(
-                      key: layer.selectionBoundsKey,
-                      child: content,
-                    ),
-                  )
-                else
-                  KeyedSubtree(key: layer.selectionBoundsKey, child: content),
-                if (selected && layer.kind == LayerKind.text) ...[
-                  // Lower-left resize node.
-                  Positioned(left: -12, bottom: 18.5, child: GestureDetector(
-                    key: ValueKey('text-handle-resize-left-${layer.id}'),
-                    behavior: HitTestBehavior.opaque,
-                    onPanStart: (_) => onMoveStart(),
-                    onPanUpdate: (details) => onResize((-details.delta.dx + details.delta.dy) * .7071),
-                    child: const _TextSelectionNode(),
-                  )),
-                  // Right-middle resize node.
-                  Positioned(right: 0, top: 0, bottom: 32, width: 12,
-                    child: GestureDetector(
-                      key: ValueKey('text-handle-resize-right-${layer.id}'),
-                      behavior: HitTestBehavior.opaque,
-                      onPanStart: (_) => onMoveStart(),
-                      onPanUpdate: (details) => onResize(details.delta.dx),
-                      child: const Center(child: _TextSelectionNode()),
-                    )),
-                  // Curved lower handle rotates around the text's centre.
-                  Positioned(left: 0, right: 12, bottom: 0, height: 32,
-                    child: _CanvasRotationHandle(
-                      key: ValueKey('text-handle-rotate-${layer.id}'),
-                      centerKey: layer.selectionBoundsKey,
-                      onPanStart: onMoveStart,
-                      onRotate: onRotate,
-                    )),
-                ] else if (selected) ...[
-                  Positioned(right: -7, bottom: -7, child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onPanStart: (_) => onMoveStart(),
-                    onPanUpdate: (details) => onResize(details.delta.dy),
-                    child: _TransformHandle(icon: Icons.open_in_full_rounded))),
-                  Positioned(left: -7, top: -27, child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onPanStart: (_) => onMoveStart(),
-                    onPanUpdate: (details) => onRotate(details.delta.dx * .012),
-                    child: _TransformHandle(icon: Icons.rotate_right_rounded))),
-                ],
-              ])))))));
+              child: selectionContent,
+            )),
+          ),
+        ),
+      ),
+    );
   }
 }
 
