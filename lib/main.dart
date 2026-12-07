@@ -1985,7 +1985,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               Expanded(child: FilledButton(onPressed: () {
                 _recordHistory();
                 if (tab == 0) { onColor(HSVColor.fromAHSV(alpha, hue, saturation, brightness).toColor()); }
-                else { onGradient?.call([first, second]); onColor(first); }
+                else { onColor(first); onGradient?.call([first, second]); }
                 _toolPanelSetState?.call(() {});
                 Navigator.pop(sheetContext);
               }, child: const Text('APPLY'))),
