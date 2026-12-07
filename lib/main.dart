@@ -319,8 +319,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     if (index < 0 || layers[index].kind != LayerKind.text) return;
     final item = layers[index];
     _recordHistory();
-    _updateToolPanel(() => item.textAlign = TextAlign.center);
-    toast('Text aligned to centre.');
+    _updateToolPanel(() {
+      item.x = .5;
+      item.y = .5;
+      item.textAlign = TextAlign.center;
+    });
+    toast('Text centred on the canvas.');
   }
 
   void _initializeFonts() {
