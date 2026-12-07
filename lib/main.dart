@@ -3365,7 +3365,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     }
 
     if (inlineEditor == 'shape' && layer != null && layer.kind == LayerKind.shape) {
-      return Container(height: 142, color: studioPanel, padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      return Container(height: 168, color: studioPanel, padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const Expanded(child: Text('SHAPE', style: TextStyle(color: studioBlue, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2))),

@@ -513,6 +513,26 @@ void main() {
 
 
 
+  testWidgets('new shapes open the dedicated radius, fill and gradient controls', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('Shapes').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rectangle'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SHAPE'), findsOneWidget);
+    expect(find.text('Radius'), findsOneWidget);
+    expect(find.text('Fill color'), findsOneWidget);
+    expect(find.text('Gradient'), findsOneWidget);
+    expect(find.byTooltip('Edit shape details'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Color opens color and gradient studio; canvas size remains in More tools', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
@@ -523,9 +543,10 @@ void main() {
     await tester.tap(find.text('Color').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('VELTRIX COLOUR LAB'), findsOneWidget);
+    expect(find.text('BACKGROUND COLOUR STUDIO'), findsOneWidget);
     expect(find.text('COLOR'), findsOneWidget);
     expect(find.text('GRADIENT'), findsOneWidget);
+    expect(find.text('BACKGROUND COLOR · SIGNATURE PALETTE'), findsOneWidget);
     expect(find.byTooltip('Color Theory'), findsOneWidget);
     await tester.tap(find.text('CANCEL'));
     await tester.pumpAndSettle();
@@ -535,19 +556,20 @@ void main() {
     await tester.tap(find.text('Canvas size'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Canvas preset'), findsOneWidget);
-    expect(find.text('Apply'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
-    expect(find.text('1080:1080'), findsOneWidget);
+    expect(find.textContaining('ASPECT RATIO'), findsOneWidget);
+    expect(find.text('Preset'), findsOneWidget);
+    expect(find.text('CANCEL'), findsOneWidget);
+    expect(find.text('OK'), findsOneWidget);
+    expect(find.byTooltip('Unlock aspect ratio'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Unlock aspect ratio'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), '1280');
     await tester.enterText(find.byType(TextField).at(1), '720');
     await tester.pumpAndSettle();
-    expect(find.text('1280:720'), findsOneWidget);
+    expect(find.textContaining('1280:720'), findsOneWidget);
 
-    await tester.tap(find.text('Apply'));
+    await tester.tap(find.text('OK').last);
     await tester.pumpAndSettle();
     expect(find.text('Canvas resized to 1280 × 720 px.'), findsOneWidget);
   });
@@ -633,6 +655,7 @@ void main() {
     final restored = DesignLayer.fromJson(shape.toJson());
 
     expect(restored.shapeGradientEnabled, isTrue);
+    expect(restored.shapeRadius, 28);
     expect(restored.gradientStart, const Color(0xFF8B7CFF));
     expect(restored.gradientEnd, const Color(0xFF57C9B5));
     expect(restored.gradientStartOpacity, .85);
