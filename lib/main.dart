@@ -69,10 +69,10 @@ class DesignStudioApp extends StatelessWidget {
       cardColor: studioPanel,
       dividerColor: studioBorder,
       colorScheme: ColorScheme.fromSeed(seedColor: studioBlue, brightness: Brightness.dark).copyWith(
-        primary: studioBlue, onPrimary: Colors.white, secondary: studioAccent,
+        primary: studioBlue, onPrimary: studioDark, secondary: studioAccent,
         onSecondary: studioDark, surface: studioPanel, outline: studioBorder),
       filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
-        backgroundColor: studioBlue, foregroundColor: Colors.white,
+        backgroundColor: studioBlue, foregroundColor: studioDark,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))),
       chipTheme: ChipThemeData(
         backgroundColor: studioSurface, selectedColor: studioBlue.withValues(alpha: .24),
@@ -3415,7 +3415,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text('EDGE SMOOTH  ${selected!.bezierEdgeSmooth.round()}%',
                     style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: studioMuted)),
-                  SizedBox(height: 22, child: Slider(
+                  Expanded(child: Slider(
                     min: 0, max: 100, divisions: 20,
                     value: selected!.bezierEdgeSmooth.clamp(0, 100).toDouble(),
                     onChanged: (value) => _updateToolPanel(() => selected!.bezierEdgeSmooth = value),
