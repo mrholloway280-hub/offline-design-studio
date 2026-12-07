@@ -2179,22 +2179,22 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           ).toColor();
           final startColor = first.withValues(alpha: firstOpacity);
           final endColor = second.withValues(alpha: secondOpacity);
-          final previewTitle = forBackground
+          final sheetTitle = forBackground
               ? 'BACKGROUND COLOR STUDIO'
               : 'OBJECT COLOR STUDIO';
-          final colorSectionTitle = forBackground
+          final sectionTitle = forBackground
               ? 'BACKGROUND COLOR SECTION'
               : 'OBJECT FILL COLOR';
-          final gradientSectionTitle = forBackground
+          final gradientTitle = forBackground
               ? 'BACKGROUND GRADIENT SECTION'
               : 'OBJECT GRADIENT FILL';
 
-          Widget swatch(Color color, VoidCallback tap, {double size = 31, bool selected = false}) =>
+          Widget swatch(Color color, VoidCallback tap, {bool selected = false}) =>
             GestureDetector(
               onTap: tap,
               child: Container(
-                width: size,
-                height: size,
+                width: 31,
+                height: 31,
                 decoration: BoxDecoration(
                   color: color.alpha == 0 ? null : color,
                   gradient: color.alpha == 0
@@ -2215,7 +2215,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               ),
             );
 
-          void pickPaletteColor(Color color) {
+          void pickColor(Color color) {
             if (tab == 0) {
               final hsv = HSVColor.fromColor(color);
               refresh(() {
@@ -2237,12 +2237,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             }
           }
 
-          Widget stopSelector(String label, Color color, int stop) =>
+          Widget stopButton(String label, Color color, int stop) =>
             Expanded(
               child: OutlinedButton(
                 onPressed: () => refresh(() => activeStop = stop),
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
                   side: BorderSide(
                     color: activeStop == stop ? studioAccent : studioBorder,
                   ),
@@ -2254,15 +2254,15 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      width: 20,
-                      height: 20,
+                      width: 19,
+                      height: 19,
                       decoration: BoxDecoration(
                         color: color,
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white54),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 5),
                     Flexible(
                       child: Text(
                         label,
@@ -2270,338 +2270,381 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                         style: const TextStyle(fontSize: 9, color: Colors.white),
                       ),
                     ),
-                    if (activeStop == stop) ...[
-                      const SizedBox(width: 3),
+                    if (activeStop == stop)
                       const Icon(Icons.check, size: 13, color: studioAccent),
-                    ],
                   ],
                 ),
               ),
             );
 
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              16, 12, 16, 16 + MediaQuery.of(sheetContext).viewInsets.bottom,
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 38,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.white30,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              previewTitle,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1,
-                                fontSize: 13,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              forBackground
-                                  ? 'Change the canvas background color or gradient'
-                                  : 'Change the selected object fill',
-                              style: const TextStyle(
-                                color: studioMuted,
-                                fontSize: 10,
-                              ),
-                            ),
-                          ],
+          final sheetHeight = MediaQuery.of(sheetContext).size.height * .86;
+          return SafeArea(
+            child: SizedBox(
+              height: sheetHeight,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  16, 12, 16, 12 + MediaQuery.of(sheetContext).viewInsets.bottom,
+                ),
+                child: Column(
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 38,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.white30,
+                          borderRadius: BorderRadius.circular(8),
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'Color Theory',
-                        onPressed: () => refresh(() => showTheory = !showTheory),
-                        icon: const Icon(
-                          Icons.add_circle_outline,
-                          color: studioAccent,
-                          size: 27,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _colorModeButton(
-                          'COLOR',
-                          tab == 0,
-                          () => refresh(() => tab = 0),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _colorModeButton(
-                          'GRADIENT',
-                          tab == 1,
-                          () => refresh(() => tab = 1),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  if (tab == 0) ...[
-                    Text(
-                      colorSectionTitle,
-                      style: const TextStyle(
-                        color: studioMuted,
-                        fontSize: 9,
-                        letterSpacing: 1,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: solidColor.alpha == 0 ? Colors.transparent : solidColor,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white30),
-                      ),
-                      alignment: Alignment.center,
-                      child: solidColor.alpha == 0
-                          ? const Text(
-                              'TRANSPARENT',
-                              style: TextStyle(color: Colors.white, fontSize: 10),
-                            )
-                          : null,
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'VELTRIX SIGNATURE PALETTE',
-                      style: TextStyle(color: studioMuted, fontSize: 9, letterSpacing: .9),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                sheetTitle,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 1,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                forBackground
+                                    ? 'Change the canvas background color or gradient'
+                                    : 'Change the selected object fill',
+                                style: const TextStyle(
+                                  color: studioMuted,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Color Theory',
+                          onPressed: () => refresh(() => showTheory = !showTheory),
+                          icon: const Icon(
+                            Icons.add_circle_outline,
+                            color: studioAccent,
+                            size: 27,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 9),
-                    Wrap(
-                      spacing: 9,
-                      runSpacing: 9,
+                    Row(
                       children: [
-                        for (final color in uniqueColors)
-                          swatch(
-                            color,
-                            () => pickPaletteColor(color),
-                            selected: color.value == solidColor.value,
+                        Expanded(
+                          child: _colorModeButton(
+                            'COLOR', tab == 0, () => refresh(() => tab = 0),
                           ),
-                        swatch(
-                          const Color(0x00000000),
-                          () => refresh(() => alpha = 0),
-                          selected: alpha == 0,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _colorModeButton(
+                            'GRADIENT', tab == 1, () => refresh(() => tab = 1),
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 10),
-                    _colorSliderLabel('HUE', '${hue.round()}°'),
-                    Slider(
-                      min: 0,
-                      max: 360,
-                      value: hue.clamp(0, 360).toDouble(),
-                      onChanged: (value) => refresh(() => hue = value),
-                    ),
-                    _colorSliderLabel('SATURATION', '${(saturation * 100).round()}%'),
-                    Slider(
-                      value: saturation.clamp(0, 1).toDouble(),
-                      onChanged: (value) => refresh(() => saturation = value),
-                    ),
-                    _colorSliderLabel('OPACITY', '${(alpha * 100).round()}%'),
-                    Slider(
-                      value: alpha.clamp(0, 1).toDouble(),
-                      onChanged: (value) => refresh(() => alpha = value),
-                    ),
-                  ] else ...[
-                    Text(
-                      gradientSectionTitle,
-                      style: const TextStyle(
-                        color: studioMuted,
-                        fontSize: 9,
-                        letterSpacing: 1,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      height: 58,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [startColor, endColor]),
-                        borderRadius: BorderRadius.circular(11),
-                        border: Border.all(color: Colors.white30),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (tab == 0) ...[
+                              Text(
+                                sectionTitle,
+                                style: const TextStyle(
+                                  color: studioMuted,
+                                  fontSize: 9,
+                                  letterSpacing: 1,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Container(
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: solidColor.alpha == 0
+                                      ? Colors.transparent
+                                      : solidColor,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: Colors.white30),
+                                ),
+                                alignment: Alignment.center,
+                                child: solidColor.alpha == 0
+                                    ? const Text(
+                                        'TRANSPARENT',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(height: 10),
+                              const Text(
+                                'VELTRIX SIGNATURE PALETTE',
+                                style: TextStyle(
+                                  color: studioMuted,
+                                  fontSize: 9,
+                                  letterSpacing: .9,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 9,
+                                runSpacing: 9,
+                                children: [
+                                  for (final color in uniqueColors)
+                                    swatch(
+                                      color,
+                                      () => pickColor(color),
+                                      selected: color.value == solidColor.value,
+                                    ),
+                                  swatch(
+                                    const Color(0x00000000),
+                                    () => refresh(() => alpha = 0),
+                                    selected: alpha == 0,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              _colorSliderLabel('HUE', '${hue.round()}°'),
+                              Slider(
+                                min: 0,
+                                max: 360,
+                                value: hue.clamp(0, 360).toDouble(),
+                                onChanged: (value) => refresh(() => hue = value),
+                              ),
+                              _colorSliderLabel(
+                                'SATURATION',
+                                '${(saturation * 100).round()}%',
+                              ),
+                              Slider(
+                                value: saturation.clamp(0, 1).toDouble(),
+                                onChanged: (value) =>
+                                    refresh(() => saturation = value),
+                              ),
+                              _colorSliderLabel(
+                                'OPACITY',
+                                '${(alpha * 100).round()}%',
+                              ),
+                              Slider(
+                                value: alpha.clamp(0, 1).toDouble(),
+                                onChanged: (value) => refresh(() => alpha = value),
+                              ),
+                            ] else ...[
+                              Text(
+                                gradientTitle,
+                                style: const TextStyle(
+                                  color: studioMuted,
+                                  fontSize: 9,
+                                  letterSpacing: 1,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Container(
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [startColor, endColor],
+                                  ),
+                                  borderRadius: BorderRadius.circular(11),
+                                  border: Border.all(color: Colors.white30),
+                                ),
+                              ),
+                              const SizedBox(height: 9),
+                              Row(
+                                children: [
+                                  stopButton('START COLOR', startColor, 0),
+                                  const SizedBox(width: 7),
+                                  stopButton('END COLOR', endColor, 1),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                activeStop == 0
+                                    ? 'START COLOR PALETTE'
+                                    : 'END COLOR PALETTE',
+                                style: const TextStyle(
+                                  color: studioMuted,
+                                  fontSize: 9,
+                                  letterSpacing: .9,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 9,
+                                runSpacing: 9,
+                                children: [
+                                  for (final color in uniqueColors)
+                                    swatch(color, () => pickColor(color)),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              const Text(
+                                'GRADIENT PRESETS',
+                                style: TextStyle(
+                                  color: studioMuted,
+                                  fontSize: 9,
+                                  letterSpacing: .9,
+                                ),
+                              ),
+                              const SizedBox(height: 7),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (var index = 0;
+                                      index < gradientPresets.length;
+                                      index++)
+                                    GestureDetector(
+                                      key: ValueKey(
+                                        'veltrix-gradient-preset-$index',
+                                      ),
+                                      onTap: () => refresh(() {
+                                        first = gradientPresets[index][0];
+                                        second = gradientPresets[index][1];
+                                        firstOpacity = 1;
+                                        secondOpacity = 1;
+                                      }),
+                                      child: Container(
+                                        width: 62,
+                                        height: 30,
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            colors: gradientPresets[index],
+                                          ),
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(color: Colors.white30),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              _colorSliderLabel(
+                                'START OPACITY',
+                                '${(firstOpacity * 100).round()}%',
+                              ),
+                              Slider(
+                                value: firstOpacity.clamp(0, 1).toDouble(),
+                                onChanged: (value) =>
+                                    refresh(() => firstOpacity = value),
+                              ),
+                              _colorSliderLabel(
+                                'END OPACITY',
+                                '${(secondOpacity * 100).round()}%',
+                              ),
+                              Slider(
+                                value: secondOpacity.clamp(0, 1).toDouble(),
+                                onChanged: (value) =>
+                                    refresh(() => secondOpacity = value),
+                              ),
+                            ],
+                            if (showTheory) ...[
+                              const SizedBox(height: 12),
+                              const Text(
+                                'COLOR THEORY · HARMONIES',
+                                style: TextStyle(
+                                  color: studioAccent,
+                                  fontSize: 10,
+                                  letterSpacing: 1,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 9,
+                                runSpacing: 9,
+                                children: [
+                                  for (final angle in [
+                                    0.0, 30.0, 60.0, 120.0, 150.0, 180.0,
+                                    210.0, 240.0, 270.0, 300.0, 330.0,
+                                  ])
+                                    swatch(
+                                      HSVColor.fromAHSV(
+                                        1, (hue + angle) % 360, .78, .94,
+                                      ).toColor(),
+                                      () {
+                                        final chosen = HSVColor.fromAHSV(
+                                          1, (hue + angle) % 360, .78, .94,
+                                        ).toColor();
+                                        refresh(() {
+                                          if (tab == 0) {
+                                            hue = (hue + angle) % 360;
+                                            saturation = .78;
+                                            brightness = .94;
+                                            alpha = 1;
+                                          } else if (activeStop == 0) {
+                                            first = chosen;
+                                            firstOpacity = 1;
+                                          } else {
+                                            second = chosen;
+                                            secondOpacity = 1;
+                                          }
+                                        });
+                                      },
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 5),
+                              const Text(
+                                'Generated color harmonies for complementary, analogous and triadic palettes.',
+                                style: TextStyle(
+                                  color: studioMuted,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        stopSelector('START COLOR', startColor, 0),
-                        const SizedBox(width: 8),
-                        stopSelector('END COLOR', endColor, 1),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      activeStop == 0 ? 'START COLOR PALETTE' : 'END COLOR PALETTE',
-                      style: const TextStyle(
-                        color: studioMuted,
-                        fontSize: 9,
-                        letterSpacing: .9,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 9,
-                      runSpacing: 9,
-                      children: [
-                        for (final color in uniqueColors)
-                          swatch(color, () => pickPaletteColor(color)),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'GRADIENT PRESETS',
-                      style: TextStyle(color: studioMuted, fontSize: 9, letterSpacing: .9),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final pair in gradientPresets)
-                          GestureDetector(
-                            onTap: () => refresh(() {
-                              first = pair[0];
-                              second = pair[1];
-                              firstOpacity = 1;
-                              secondOpacity = 1;
-                            }),
-                            child: Container(
-                              width: 62,
-                              height: 30,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(colors: pair),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: Colors.white30),
-                              ),
-                            ),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(sheetContext),
+                            child: const Text('CANCEL'),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    _colorSliderLabel(
-                      'START OPACITY',
-                      '${(firstOpacity * 100).round()}%',
-                    ),
-                    Slider(
-                      value: firstOpacity.clamp(0, 1).toDouble(),
-                      onChanged: (value) => refresh(() => firstOpacity = value),
-                    ),
-                    _colorSliderLabel(
-                      'END OPACITY',
-                      '${(secondOpacity * 100).round()}%',
-                    ),
-                    Slider(
-                      value: secondOpacity.clamp(0, 1).toDouble(),
-                      onChanged: (value) => refresh(() => secondOpacity = value),
-                    ),
-                  ],
-                  if (showTheory) ...[
-                    const SizedBox(height: 12),
-                    const Text(
-                      'COLOR THEORY · HARMONIES',
-                      style: TextStyle(
-                        color: studioAccent,
-                        fontSize: 10,
-                        letterSpacing: 1,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 9,
-                      runSpacing: 9,
-                      children: [
-                        for (final angle in [
-                          0.0, 30.0, 60.0, 120.0, 150.0, 180.0,
-                          210.0, 240.0, 270.0, 300.0, 330.0,
-                        ])
-                          swatch(
-                            HSVColor.fromAHSV(1, (hue + angle) % 360, .78, .94).toColor(),
-                            () {
-                              final chosen = HSVColor.fromAHSV(
-                                1, (hue + angle) % 360, .78, .94,
-                              ).toColor();
-                              refresh(() {
-                                if (tab == 0) {
-                                  hue = (hue + angle) % 360;
-                                  saturation = .78;
-                                  brightness = .94;
-                                  alpha = 1;
-                                } else if (activeStop == 0) {
-                                  first = chosen;
-                                  firstOpacity = 1;
-                                } else {
-                                  second = chosen;
-                                  secondOpacity = 1;
-                                }
-                              });
-                            },
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    const Text(
-                      'Generated color harmonies for complementary, analogous and triadic palettes.',
-                      style: TextStyle(color: studioMuted, fontSize: 10),
-                    ),
-                  ],
-                  const SizedBox(height: 15),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(sheetContext),
-                          child: const Text('CANCEL'),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: () {
-                            _recordHistory();
-                            if (tab == 0) {
-                              onColor(solidColor);
-                            } else {
-                              final colors = [startColor, endColor];
-                              if (onGradient != null) {
-                                onGradient(colors);
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: () {
+                              _recordHistory();
+                              if (tab == 0) {
+                                onColor(solidColor);
                               } else {
-                                onColor(colors.first);
+                                final colors = [startColor, endColor];
+                                if (onGradient != null) {
+                                  onGradient(colors);
+                                } else {
+                                  onColor(colors.first);
+                                }
                               }
-                            }
-                            _toolPanelSetState?.call(() {});
-                            Navigator.pop(sheetContext);
-                          },
-                          child: const Text('APPLY'),
+                              _toolPanelSetState?.call(() {});
+                              Navigator.pop(sheetContext);
+                            },
+                            child: const Text('APPLY'),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -3786,7 +3829,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       }
 
       return Container(
-        height: 216,
+        height: 246,
         color: studioPanel,
         padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
         child: Column(
