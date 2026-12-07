@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:veltrix_studio/main.dart';
 
 void main() {
@@ -45,6 +46,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const DesignStudioApp());
     expect(find.text('My projects'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('bottom-nav-my-projects')));
