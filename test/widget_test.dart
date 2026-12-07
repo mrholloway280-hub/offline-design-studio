@@ -711,4 +711,68 @@ void main() {
     expect(restored.opacity, .9);
   });
 
+
+  testWidgets('selected text exposes three working resize and rotation handles', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final textLayer = DesignLayer(
+      40, 'Three nodes', LayerKind.text,
+      text: 'Three nodes', x: .5, y: .5,
+    );
+    var resizeDelta = 0.0;
+    var rotationDelta = 0.0;
+    var historyStarted = false;
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 320,
+            height: 320,
+            child: Stack(clipBehavior: Clip.none, children: [
+              DesignCanvasLayer(
+                layer: textLayer,
+                selected: true,
+                canvasSide: 280,
+                canvasHeight: 280,
+                onTap: () {},
+                onDragSelect: () {},
+                onMove: (_) {},
+                onMoveStart: () => historyStarted = true,
+                onMoveEnd: () {},
+                onResize: (delta) => resizeDelta += delta,
+                onRotate: (delta) => rotationDelta += delta,
+              ),
+            ]),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final leftResize = find.byKey(const ValueKey('text-handle-resize-left-40'));
+    final rightResize = find.byKey(const ValueKey('text-handle-resize-right-40'));
+    final rotation = find.byKey(const ValueKey('text-handle-rotate-40'));
+    expect(leftResize, findsOneWidget);
+    expect(rightResize, findsOneWidget);
+    expect(rotation, findsOneWidget);
+
+    await tester.drag(rightResize, const Offset(18, 0));
+    await tester.pumpAndSettle();
+    expect(resizeDelta, greaterThan(0));
+    expect(historyStarted, isTrue);
+
+    resizeDelta = 0;
+    await tester.drag(leftResize, const Offset(-14, 14));
+    await tester.pumpAndSettle();
+    expect(resizeDelta, greaterThan(0));
+
+    await tester.drag(rotation, const Offset(22, -8));
+    await tester.pumpAndSettle();
+    expect(rotationDelta.abs(), greaterThan(.05));
+  });
+
 }
