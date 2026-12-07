@@ -645,6 +645,7 @@ void main() {
 
   test('shape gradient transparency and blend settings survive project serialization', () {
     final shape = DesignLayer(41, 'Gradient shape', LayerKind.shape)
+      ..shapeRadius = 28
       ..shapeGradientEnabled = true
       ..gradientStart = const Color(0xFF8B7CFF)
       ..gradientEnd = const Color(0xFF57C9B5)
