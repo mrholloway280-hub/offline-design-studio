@@ -525,10 +525,13 @@ void main() {
     await tester.tap(find.text('Rectangle'));
     await tester.pumpAndSettle();
 
-    expect(find.text('SHAPE'), findsOneWidget);
+    expect(find.text('SHAPE TOOLS'), findsOneWidget);
     expect(find.text('Radius'), findsOneWidget);
     expect(find.text('Fill color'), findsOneWidget);
     expect(find.text('Gradient'), findsOneWidget);
+    expect(find.text('Outline'), findsOneWidget);
+    expect(find.text('Opacity'), findsOneWidget);
+    expect(find.text('Rectangle'), findsOneWidget);
     expect(find.byTooltip('Edit shape details'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -543,19 +546,32 @@ void main() {
     await tester.tap(find.text('Color').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('BACKGROUND COLOUR STUDIO'), findsOneWidget);
+    expect(find.text('BACKGROUND COLOR STUDIO'), findsOneWidget);
+    expect(find.text('Change the canvas background color or gradient'), findsOneWidget);
     expect(find.text('COLOR'), findsOneWidget);
     expect(find.text('GRADIENT'), findsOneWidget);
-    expect(find.text('BACKGROUND COLOR · SIGNATURE PALETTE'), findsOneWidget);
+    expect(find.text('BACKGROUND COLOR SECTION'), findsOneWidget);
+    await tester.tap(find.text('GRADIENT'));
+    await tester.pumpAndSettle();
+    expect(find.text('BACKGROUND GRADIENT SECTION'), findsOneWidget);
+    expect(find.text('START COLOR'), findsOneWidget);
+    expect(find.text('END COLOR'), findsOneWidget);
+    expect(find.text('GRADIENT PRESETS'), findsOneWidget);
+    await tester.tap(find.byTooltip('Color Theory'));
+    await tester.pumpAndSettle();
+    expect(find.text('COLOR THEORY · HARMONIES'), findsOneWidget);
+    await tester.tap(find.text('CANCEL'));
+    await tester.pumpAndSettle();
     expect(find.byTooltip('Color Theory'), findsOneWidget);
     await tester.tap(find.text('CANCEL'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Canvas size'));
+    await tester.tap(find.text('Image size'));
     await tester.pumpAndSettle();
 
+    expect(find.text('IMAGE SIZE'), findsOneWidget);
     expect(find.textContaining('ASPECT RATIO'), findsOneWidget);
     expect(find.text('Preset'), findsOneWidget);
     expect(find.text('CANCEL'), findsOneWidget);
@@ -571,7 +587,7 @@ void main() {
 
     await tester.tap(find.text('OK').last);
     await tester.pumpAndSettle();
-    expect(find.text('Canvas resized to 1280 × 720 px.'), findsOneWidget);
+    expect(find.text('Image resized to 1280 × 720 px.'), findsOneWidget);
   });
   testWidgets('canvas zoom starts at 100 percent and provides drag, pinch and reset controls', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
