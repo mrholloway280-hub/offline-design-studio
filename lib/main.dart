@@ -32,26 +32,26 @@ Future<Box<String>> _openFontAssetsBox() {
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Color(0xFF050414),
+    statusBarColor: Color(0xFF151A27),
     statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFF050414),
+    systemNavigationBarColor: Color(0xFF151A27),
     systemNavigationBarIconBrightness: Brightness.light,
   ));
   runApp(const DesignStudioApp());
 }
 
-// Balanced Quantum-inspired studio palette with restrained indigo and cool accents.
-const studioBlue = Color(0xFF8170E8);
-const studioAccent = Color(0xFF63CFC4);
-const studioSurface = Color(0xFF17152B);
-const studioBorder = Color(0xFF302D4A);
-const studioDark = Color(0xFF090817);
-const studioPanel = Color(0xFF111020);
-const studioMuted = Color(0xFFC8C5DA);
+// Official VELTRIX STUDIO identity: Quantum Opal, Quantum collection Gradient 27.
+const studioBlue = Color(0xFFA77E9C); // Dusty Opal
+const studioAccent = Color(0xFFC9CBAA); // Celadon Mist
+const studioSurface = Color(0xFF514D69); // Smoky Iris
+const studioBorder = Color(0xFF6D637B);
+const studioDark = Color(0xFF151A27); // Phantom Ink
+const studioPanel = Color(0xFF24283A);
+const studioMuted = Color(0xFFD8D4D2);
 const studioGradient = LinearGradient(
   begin: Alignment.centerLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF090817), Color(0xFF34305F), Color(0xFF8170E8), Color(0xFF63CFC4)],
+  colors: [Color(0xFF151A27), Color(0xFF514D69), Color(0xFFA77E9C), Color(0xFFC9CBAA)],
   stops: [0, .34, .72, 1],
 );
 
@@ -4748,7 +4748,8 @@ class _BezierPainter extends CustomPainter {
   bool shouldRepaint(covariant _BezierPainter oldDelegate) =>
     oldDelegate.points != points || oldDelegate.color != color ||
     oldDelegate.closed != closed || oldDelegate.autoRefine != autoRefine ||
-    oldDelegate.showNodes != showNodes || oldDelegate.strokeWidth != strokeWidth;
+    oldDelegate.showNodes != showNodes || oldDelegate.strokeWidth != strokeWidth ||
+    oldDelegate.edgeSmooth != edgeSmooth;
 }
 
 class _ShapePainter extends CustomPainter {
