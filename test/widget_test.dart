@@ -536,7 +536,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Color opens color and gradient studio; canvas size remains in More tools', (tester) async {
+  testWidgets('Color and Image Size open as inline editor controls', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -546,47 +546,79 @@ void main() {
     await tester.tap(find.text('Color').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('BACKGROUND COLOR STUDIO'), findsOneWidget);
-    expect(find.text('Change the canvas background color or gradient'), findsOneWidget);
+    expect(find.text('BACKGROUND COLOR'), findsOneWidget);
     expect(find.text('COLOR'), findsOneWidget);
     expect(find.text('GRADIENT'), findsOneWidget);
-    expect(find.text('BACKGROUND COLOR SECTION'), findsOneWidget);
+    expect(find.text('OPACITY'), findsOneWidget);
+    expect(find.byTooltip('Open Color Theory'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+
     await tester.tap(find.text('GRADIENT'));
     await tester.pumpAndSettle();
-    expect(find.text('BACKGROUND GRADIENT SECTION'), findsOneWidget);
-    expect(find.text('START COLOR'), findsOneWidget);
-    expect(find.text('END COLOR'), findsOneWidget);
-    expect(find.text('GRADIENT PRESETS'), findsOneWidget);
-    await tester.tap(find.byTooltip('Color Theory'));
+    expect(find.text('START STOP'), findsOneWidget);
+    expect(find.text('END STOP'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Open Color Theory'));
     await tester.pumpAndSettle();
-    expect(find.text('COLOR THEORY · HARMONIES'), findsOneWidget);
-    await tester.tap(find.text('CANCEL'));
+    expect(find.text('HUE'), findsOneWidget);
+    expect(find.text('SAT'), findsOneWidget);
+    expect(find.text('LIGHT'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close color studio'));
     await tester.pumpAndSettle();
-    expect(find.text('BACKGROUND COLOR STUDIO'), findsNothing);
+    expect(find.text('BACKGROUND COLOR'), findsNothing);
 
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Image size'));
     await tester.pumpAndSettle();
 
-    expect(find.text('IMAGE SIZE'), findsOneWidget);
-    expect(find.textContaining('ASPECT RATIO'), findsOneWidget);
-    expect(find.text('Preset'), findsOneWidget);
-    expect(find.text('CANCEL'), findsOneWidget);
-    expect(find.text('OK'), findsOneWidget);
+    expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+    expect(find.text('Width px'), findsOneWidget);
+    expect(find.text('Height px'), findsOneWidget);
     expect(find.byTooltip('Unlock aspect ratio'), findsOneWidget);
+    expect(find.text('Apply'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
 
     await tester.tap(find.byTooltip('Unlock aspect ratio'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), '1280');
     await tester.enterText(find.byType(TextField).at(1), '720');
     await tester.pumpAndSettle();
-    expect(find.textContaining('1280:720'), findsOneWidget);
+    expect(find.text('1280:720'), findsOneWidget);
 
-    await tester.tap(find.text('OK').last);
+    await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
     expect(find.text('Image resized to 1280 × 720 px.'), findsOneWidget);
   });
+
+  testWidgets('Shape fill color opens inline and returns to shape controls', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.text('Shapes').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rectangle'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fill color'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('OBJECT COLOR'), findsOneWidget);
+    expect(find.text('COLOR'), findsOneWidget);
+    expect(find.text('GRADIENT'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+
+    await tester.tap(find.byTooltip('Close color studio'));
+    await tester.pumpAndSettle();
+    expect(find.text('SHAPE TOOLS'), findsOneWidget);
+    expect(find.text('Fill color'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('canvas zoom starts at 100 percent and provides drag, pinch and reset controls', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
