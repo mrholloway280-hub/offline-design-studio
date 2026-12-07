@@ -8,6 +8,38 @@ void main() {
   const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
   pathProviderChannel.setMockMethodCallHandler((call) async => '/tmp/veltrix_font_storage_tests');
 
+  testWidgets('Save menu separates device save, project file and image export formats', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.byTooltip('Save project'));
+    await tester.pumpAndSettle();
+    expect(find.text('SAVE YOUR DESIGN'), findsOneWidget);
+    expect(find.text('Save As Project'), findsOneWidget);
+    expect(find.text('PNG'), findsOneWidget);
+    expect(find.text('JPG'), findsOneWidget);
+    expect(find.text('SVG'), findsOneWidget);
+    expect(find.text('Save this editable project on this device'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Share menu displays social platform logos and More apps', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.byTooltip('Share / export'));
+    await tester.pumpAndSettle();
+    expect(find.text('SHARE YOUR DESIGN'), findsOneWidget);
+    for (final platform in ['WhatsApp', 'Facebook', 'Instagram', 'Messenger', 'Telegram', 'TikTok', 'Pinterest', 'More apps']) {
+      expect(find.text(platform), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('opens the premium compact mobile editor workspace', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;

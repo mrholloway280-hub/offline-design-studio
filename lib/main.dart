@@ -6,6 +6,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart' as fw;
@@ -1045,6 +1047,191 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     'layers': layers.map((item) => item.toJson()).toList(),
   };
 
+  void showSaveMenu() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: studioPanel,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => SafeArea(child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Center(child: Container(width: 38, height: 4,
+            decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(8)))),
+          const SizedBox(height: 16),
+          const Text('SAVE YOUR DESIGN', style: TextStyle(
+            fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+          const SizedBox(height: 5),
+          const Text('Keep an editable project or export a finished design.',
+            style: TextStyle(color: studioMuted, fontSize: 12)),
+          const SizedBox(height: 14),
+          _saveMenuTile(sheetContext, Icons.save_outlined, 'Save',
+            'Save this editable project on this device', () => saveProject()),
+          _saveMenuTile(sheetContext, Icons.drive_file_rename_outline, 'Save As Project',
+            'Name and export an editable VELTRIX project file', () => saveAsProject()),
+          const Divider(color: studioBorder, height: 18),
+          const Text('EXPORT DESIGN', style: TextStyle(
+            color: studioMuted, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
+          const SizedBox(height: 8),
+          Wrap(spacing: 9, runSpacing: 9, children: [
+            _formatTile('PNG', Icons.image_outlined, () => exportPng()),
+            _formatTile('JPG', Icons.photo_outlined, () => exportJpg()),
+            _formatTile('SVG', Icons.code_rounded, () => exportSvg()),
+          ]),
+          const SizedBox(height: 8),
+        ]),
+      )),
+    );
+  }
+
+  Widget _saveMenuTile(BuildContext sheetContext, IconData icon, String title,
+      String subtitle, VoidCallback action) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: Container(width: 42, height: 42,
+      decoration: BoxDecoration(color: studioBlue.withValues(alpha: .16),
+        borderRadius: BorderRadius.circular(12)),
+      child: Icon(icon, color: studioBlue)),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+    subtitle: Text(subtitle, style: const TextStyle(color: studioMuted, fontSize: 11)),
+    trailing: const Icon(Icons.chevron_right_rounded, color: studioMuted),
+    onTap: () { Navigator.pop(sheetContext); action(); },
+  );
+
+  Widget _formatTile(String label, IconData icon, VoidCallback action) => InkWell(
+    onTap: () { Navigator.pop(context); action(); },
+    borderRadius: BorderRadius.circular(12),
+    child: Container(width: 92, padding: const EdgeInsets.symmetric(vertical: 13),
+      decoration: BoxDecoration(color: studioSurface,
+        border: Border.all(color: studioBorder),
+        borderRadius: BorderRadius.circular(12)),
+      child: Column(children: [
+        Icon(icon, color: studioBlue, size: 22),
+        const SizedBox(height: 6),
+        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
+      ]),
+    ),
+  );
+
+  Future<void> saveAsProject() async {
+    final controller = TextEditingController(text: projectTitle);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: studioPanel,
+        title: const Text('Save As Project'),
+        content: TextField(controller: controller, autofocus: true,
+          decoration: const InputDecoration(labelText: 'Project name')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('CANCEL')),
+          FilledButton(onPressed: () {
+            final value = controller.text.trim();
+            if (value.isNotEmpty) Navigator.pop(dialogContext, value);
+          }, child: const Text('CONTINUE')),
+        ],
+      ),
+    );
+    final safeName = name?.trim();
+    if (safeName == null || safeName.isEmpty || !mounted) {
+      controller.dispose();
+      return;
+    }
+    setState(() => projectTitle = safeName);
+    await saveProject();
+    await exportProjectFile();
+    controller.dispose();
+  }
+
+  Future<Uint8List> _captureCanvasBytes(ui.ImageByteFormat format) async {
+    if (mounted) setState(() => exportingCanvas = true);
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      final renderObject = canvasKey.currentContext?.findRenderObject();
+      if (renderObject is! RenderRepaintBoundary) {
+        throw Exception('Canvas is not ready to export yet.');
+      }
+      final logicalSide = renderObject.size.width;
+      if (logicalSide <= 0) throw Exception('Canvas has no exportable size.');
+      final image = await renderObject.toImage(pixelRatio: canvasWidth / logicalSide);
+      final byteData = await image.toByteData(
+        format: format,
+        quality: format == ui.ImageByteFormat.jpeg ? 92 : 100,
+      );
+      image.dispose();
+      if (byteData == null) throw Exception('Image encoding failed.');
+      return byteData.buffer.asUint8List();
+    } finally {
+      if (mounted) setState(() => exportingCanvas = false);
+    }
+  }
+
+  void showShareMenu() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: studioPanel,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetContext) => SafeArea(child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('SHARE YOUR DESIGN', style: TextStyle(
+            fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+          const SizedBox(height: 5),
+          const Text('Choose a platform. Your device will show apps that can receive the design.',
+            style: TextStyle(color: studioMuted, fontSize: 12)),
+          const SizedBox(height: 18),
+          Wrap(alignment: WrapAlignment.spaceBetween, runSpacing: 18, spacing: 8, children: [
+            _socialShareTile('WhatsApp', FontAwesomeIcons.whatsapp, const Color(0xFF25D366), sheetContext),
+            _socialShareTile('Facebook', FontAwesomeIcons.facebookF, const Color(0xFF1877F2), sheetContext),
+            _socialShareTile('Instagram', FontAwesomeIcons.instagram, const Color(0xFFE4405F), sheetContext),
+            _socialShareTile('Messenger', FontAwesomeIcons.facebookMessenger, const Color(0xFF168AFF), sheetContext),
+            _socialShareTile('Telegram', FontAwesomeIcons.telegram, const Color(0xFF2AABEE), sheetContext),
+            _socialShareTile('TikTok', FontAwesomeIcons.tiktok, Colors.white, sheetContext),
+            _socialShareTile('Pinterest', FontAwesomeIcons.pinterestP, const Color(0xFFE60023), sheetContext),
+            _socialShareTile('More apps', Icons.more_horiz_rounded, studioBlue, sheetContext),
+          ]),
+        ]),
+      )),
+    );
+  }
+
+  Widget _socialShareTile(String label, IconData icon, Color color, BuildContext sheetContext) =>
+    SizedBox(width: 76, child: InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        Navigator.pop(sheetContext);
+        shareDesign(preferredPlatform: label == 'More apps' ? null : label);
+      },
+      child: Column(children: [
+        Container(width: 48, height: 48,
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: .07),
+            border: Border.all(color: studioBorder),
+            borderRadius: BorderRadius.circular(15)),
+          child: Center(child: Icon(icon, color: color, size: 23))),
+        const SizedBox(height: 6),
+        Text(label, textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
+      ]),
+    ));
+
+  Future<void> shareDesign({String? preferredPlatform}) async {
+    try {
+      final bytes = await _captureCanvasBytes(ui.ImageByteFormat.png);
+      final safeTitle = projectTitle.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_');
+      await Share.shareXFiles(
+        [XFile.fromData(bytes, mimeType: 'image/png',
+          name: '${safeTitle.isEmpty ? 'veltrix_design' : safeTitle}.png')],
+        subject: projectTitle,
+        text: preferredPlatform == null
+          ? 'Created with VELTRIX STUDIO — Create Without Limits.'
+          : 'Share to $preferredPlatform — Created with VELTRIX STUDIO.',
+      );
+    } catch (error) {
+      if (mounted) toast('Could not share design: $error');
+    }
+  }
+
   Future<void> saveProject() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -1420,32 +1607,34 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   Future<void> exportPng() async {
-    setState(() => exportingCanvas = true);
     try {
-      await WidgetsBinding.instance.endOfFrame;
-      final renderObject = canvasKey.currentContext?.findRenderObject();
-      if (renderObject is! RenderRepaintBoundary) {
-        toast('Canvas is not ready to export yet.');
-        return;
-      }
-      final logicalSide = renderObject.size.width;
-      if (logicalSide <= 0) throw Exception('Canvas has no exportable size');
-      final image = await renderObject.toImage(pixelRatio: 1080 / logicalSide);
-      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      if (byteData == null) throw Exception('PNG encoding failed');
+      final bytes = await _captureCanvasBytes(ui.ImageByteFormat.png);
       final savedPath = await FilePicker.platform.saveFile(
         dialogTitle: 'Export design as PNG',
-        fileName: 'design_studio.png',
+        fileName: '${projectTitle.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')}.png',
         type: FileType.custom,
         allowedExtensions: ['png'],
-        bytes: byteData.buffer.asUint8List(),
+        bytes: bytes,
       );
-      if (savedPath != null) toast('1080 × 1080 PNG exported successfully.');
+      if (savedPath != null) toast('PNG exported successfully.');
     } catch (error) {
-      toast('Export failed: $error');
-    } finally {
-      if (mounted) setState(() => exportingCanvas = false);
+      toast('PNG export failed: $error');
+    }
+  }
+
+  Future<void> exportJpg() async {
+    try {
+      final bytes = await _captureCanvasBytes(ui.ImageByteFormat.jpeg);
+      final savedPath = await FilePicker.platform.saveFile(
+        dialogTitle: 'Export design as JPG',
+        fileName: '${projectTitle.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')}.jpg',
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg'],
+        bytes: bytes,
+      );
+      if (savedPath != null) toast('JPG exported successfully.');
+    } catch (error) {
+      toast('JPG export failed: $error');
     }
   }
 
@@ -3291,8 +3480,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return Scaffold(backgroundColor: studioDark, body: SafeArea(child: Column(children: [
       _TopToolbar(
         onAdd: showAddMenu,
-        onSave: saveProject,
-        onShare: exportPng,
+        onSave: showSaveMenu,
+        onShare: showShareMenu,
         onText: openTextTool,
         onQuotes: addQuoteText,
         onFonts: showFontLibrary,
