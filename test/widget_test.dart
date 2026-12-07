@@ -724,7 +724,6 @@ void main() {
     );
     var resizeDelta = 0.0;
     var rotationDelta = 0.0;
-    var historyStarted = false;
 
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -742,7 +741,7 @@ void main() {
                 onDragSelect: () {},
                 onCenterText: () => textLayer.textAlign = TextAlign.center,
                 onMove: (_) {},
-                onMoveStart: () => historyStarted = true,
+                onMoveStart: () {},
                 onMoveEnd: () {},
                 onResize: (delta) => resizeDelta += delta,
                 onRotate: (delta) => rotationDelta += delta,
