@@ -1519,7 +1519,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   );
 
   Future<List<Offset>> _traceSketch(Uint8List bytes) async {
-    final codec = await ui.instantiateImageCodec(bytes, targetWidth: 320, targetHeight: 320);
+    final codec = await ui.instantiateImageCodec(bytes, targetWidth: 512);
     final frame = await codec.getNextFrame();
     final image = frame.image;
     final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
@@ -1533,15 +1533,73 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     final bg = List<double>.generate(3, (c) =>
       corners.map((i) => rgba[i+c].toDouble()).reduce((a,b) => a+b) / corners.length);
     final backgroundAlpha = corners.map((i) => rgba[i+3].toDouble()).reduce((a,b) => a+b) / (corners.length * 255);
-    final mask = List<bool>.filled(w*h, false);
+    final distances = List<int>.filled(w*h, 0);
+    final histogram = List<int>.filled(256, 0);
+    var opaquePixels = 0;
     for (var y=0; y<h; y++) {
       for (var x=0; x<w; x++) {
         final i=pixelIndex(x,y);
         final alpha=rgba[i+3]/255;
         final distance=math.sqrt(math.pow(rgba[i]-bg[0],2)+math.pow(rgba[i+1]-bg[1],2)+math.pow(rgba[i+2]-bg[2],2));
-        mask[y*w+x] = alpha > .18 && (backgroundAlpha < .2 || distance > 52);
+        final value=distance.round().clamp(0,255);
+        distances[y*w+x]=value;
+        if (alpha > .12) { histogram[value]++; opaquePixels++; }
       }
     }
+    // Otsu thresholding adapts to faint ink, compressed edges and varied
+    // backgrounds instead of relying on one hard-coded contrast cutoff.
+    var totalWeighted = 0.0;
+    for (var i=0;i<256;i++) { totalWeighted += i * histogram[i]; }
+    var backgroundWeight = 0;
+    var backgroundSum = 0.0;
+    var bestVariance = -1.0;
+    var threshold = 24;
+    for (var i=0;i<256;i++) {
+      backgroundWeight += histogram[i];
+      if (backgroundWeight == 0) continue;
+      final foregroundWeight = opaquePixels - backgroundWeight;
+      if (foregroundWeight == 0) break;
+      backgroundSum += i * histogram[i];
+      final meanBackground = backgroundSum / backgroundWeight;
+      final meanForeground = (totalWeighted - backgroundSum) / foregroundWeight;
+      final variance = backgroundWeight * foregroundWeight *
+          math.pow(meanBackground - meanForeground, 2);
+      if (variance > bestVariance) { bestVariance = variance; threshold = i; }
+    }
+    // Lower the threshold slightly to retain soft anti-aliased/faint edges.
+    threshold = (threshold * .82).round().clamp(10, 110);
+    var mask = List<bool>.generate(w*h, (index) {
+      final alpha = rgba[index*4+3] / 255;
+      return alpha > .12 && (backgroundAlpha < .2 || distances[index] > threshold);
+    });
+    // A 3x3 morphological close bridges tiny gaps in blurred or JPEG logos.
+    final dilated = List<bool>.filled(w*h, false);
+    for (var y=0;y<h;y++) {
+      for (var x=0;x<w;x++) {
+        var hit=false;
+        for (var dy=-1;dy<=1 && !hit;dy++) {
+          for (var dx=-1;dx<=1;dx++) {
+            final nx=x+dx, ny=y+dy;
+            if(nx>=0 && ny>=0 && nx<w && ny<h && mask[ny*w+nx]) { hit=true; break; }
+          }
+        }
+        dilated[y*w+x]=hit;
+      }
+    }
+    final closedMask = List<bool>.filled(w*h, false);
+    for (var y=0;y<h;y++) {
+      for (var x=0;x<w;x++) {
+        var all=true;
+        for (var dy=-1;dy<=1 && all;dy++) {
+          for (var dx=-1;dx<=1;dx++) {
+            final nx=x+dx, ny=y+dy;
+            if(nx<0 || ny<0 || nx>=w || ny>=h || !dilated[ny*w+nx]) { all=false; break; }
+          }
+        }
+        closedMask[y*w+x]=all;
+      }
+    }
+    mask = closedMask;
     final start = mask.indexWhere((v) => v);
     if (start < 0) return const [];
     const dirs = <Offset>[Offset(0,-1),Offset(1,-1),Offset(1,0),Offset(1,1),Offset(0,1),Offset(-1,1),Offset(-1,0),Offset(-1,-1)];
