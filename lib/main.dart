@@ -2979,14 +2979,105 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     setState(() {
       activeTab = 0;
       inlineEditor = null;
-      quickTool = 'canvas';
-      showContextToolbar = true;
+      quickTool = null;
+      showContextToolbar = false;
       draftCanvasWidth = canvasWidth;
       draftCanvasHeight = canvasHeight;
       draftCanvasRatio = canvasHeight == 0 ? 1 : canvasWidth / canvasHeight;
       canvasWidthController.text = '$canvasWidth';
       canvasHeightController.text = '$canvasHeight';
     });
+    const presets = <String, Size>{
+      'Custom': Size(1080, 1080),
+      'Square 1:1': Size(1080, 1080),
+      'Portrait 4:5': Size(1080, 1350),
+      'Story 9:16': Size(1080, 1920),
+      'Landscape 16:9': Size(1920, 1080),
+      'A4 Portrait': Size(2480, 3508),
+      'A4 Landscape': Size(3508, 2480),
+    };
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(builder: (context, refresh) {
+        void setDimensions(int width, int height) {
+          refresh(() {
+            draftCanvasWidth = width;
+            draftCanvasHeight = height;
+            draftCanvasRatio = width / height;
+            canvasWidthController.text = '$width';
+            canvasHeightController.text = '$height';
+          });
+        }
+        Widget dimension(String label, TextEditingController controller, bool widthField) =>
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, style: const TextStyle(color: Color(0xFF777777), fontSize: 12)),
+            TextField(controller: controller, keyboardType: TextInputType.number,
+              style: const TextStyle(color: Color(0xFF202020), fontSize: 20),
+              decoration: const InputDecoration(isDense: true, enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF888888)))),
+              onChanged: (raw) {
+                final value = int.tryParse(raw);
+                if (value == null || value < 1 || value > 8192) return;
+                refresh(() {
+                  if (widthField) {
+                    draftCanvasWidth = value;
+                    if (lockCanvasRatio && draftCanvasRatio > 0) {
+                      draftCanvasHeight = (value / draftCanvasRatio).round().clamp(1, 8192);
+                      canvasHeightController.text = '$draftCanvasHeight';
+                    }
+                  } else {
+                    draftCanvasHeight = value;
+                    if (lockCanvasRatio && draftCanvasRatio > 0) {
+                      draftCanvasWidth = (value * draftCanvasRatio).round().clamp(1, 8192);
+                      canvasWidthController.text = '$draftCanvasWidth';
+                    }
+                  }
+                  if (!lockCanvasRatio) draftCanvasRatio = draftCanvasWidth / draftCanvasHeight;
+                });
+              }),
+          ]));
+        final presetName = presets.entries.firstWhere(
+          (entry) => entry.value.width.toInt() == draftCanvasWidth && entry.value.height.toInt() == draftCanvasHeight,
+          orElse: () => const MapEntry('Custom', Size(1080, 1080))).key;
+        return AlertDialog(
+          backgroundColor: const Color(0xFFFDFDFD),
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+          title: Column(children: [
+            Text('ASPECT RATIO  ${draftCanvasWidth / draftCanvasHeight == 1 ? '1:1' : '${draftCanvasWidth}:${draftCanvasHeight}'}',
+              style: const TextStyle(color: Color(0xFF777777), fontSize: 17, fontWeight: FontWeight.w400)),
+            const SizedBox(height: 14),
+            DropdownButtonFormField<String>(
+              value: presetName, isExpanded: true, dropdownColor: Colors.white,
+              style: const TextStyle(color: Color(0xFF202020), fontSize: 15),
+              decoration: const InputDecoration(labelText: 'Preset', labelStyle: TextStyle(color: Color(0xFF777777)), border: OutlineInputBorder()),
+              items: presets.keys.map((name) => DropdownMenuItem(value: name, child: Text(name))).toList(),
+              onChanged: (name) { if (name != null && presets.containsKey(name)) setDimensions(presets[name]!.width.toInt(), presets[name]!.height.toInt()); },
+            ),
+          ]),
+          content: Row(children: [
+            dimension('Width', canvasWidthController, true),
+            const SizedBox(width: 18),
+            dimension('Height', canvasHeightController, false),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('CANCEL', style: TextStyle(color: Color(0xFF6B6480)))),
+            IconButton(tooltip: lockCanvasRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio',
+              onPressed: () => refresh(() { lockCanvasRatio = !lockCanvasRatio; if (lockCanvasRatio) draftCanvasRatio = draftCanvasWidth / draftCanvasHeight; }),
+              icon: Icon(lockCanvasRatio ? Icons.link : Icons.link_off, color: studioBlue)),
+            TextButton(onPressed: () {
+              if (draftCanvasWidth < 1 || draftCanvasHeight < 1 || draftCanvasWidth > 8192 || draftCanvasHeight > 8192) {
+                toast('Canvas dimensions must be between 1 and 8192 pixels.');
+                return;
+              }
+              setState(() { canvasWidth = draftCanvasWidth; canvasHeight = draftCanvasHeight; preset = 'Custom'; });
+              Navigator.pop(dialogContext);
+              toast('Canvas resized to $canvasWidth × $canvasHeight px.');
+            }, child: const Text('OK', style: TextStyle(color: studioBlue, fontWeight: FontWeight.w800))),
+          ],
+        );
+      }),
+    );
   }
 
   void _openToolPanel(int index) {
