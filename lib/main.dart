@@ -192,6 +192,7 @@ class DesignLayer {
      ..bezierNeedsApproval = json['bezierNeedsApproval'] as bool? ?? false
      ..bezierReferenceLayerId = (json['bezierReferenceLayerId'] as num?)?.toInt()
      ..bezierStrokeWidth = (json['bezierStrokeWidth'] as num?)?.toDouble() ?? 5
+     ..bezierEdgeSmooth = (json['bezierEdgeSmooth'] as num?)?.toDouble() ?? 25
      ..shapeStrokeWidth = (json['shapeStrokeWidth'] as num?)?.toDouble() ?? 0
      ..shapeStrokeColor = Color((json['shapeStrokeColor'] as num?)?.toInt() ?? 0xFF050414)
      ..shapeGradientEnabled = json['shapeGradientEnabled'] as bool? ?? false
