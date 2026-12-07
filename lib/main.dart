@@ -284,7 +284,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   double? horizontalGuideY;
   double zoom = 1.0;
   bool zoomMode = false;
-  final TransformationController canvasTransformController = TransformationController();
   String preset = 'Default';
   String? canvasBackgroundImageData;
   List<Color> canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)];
@@ -293,18 +292,25 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   void initState() {
     super.initState();
     _initializeFonts();
-    canvasTransformController.addListener(_handleCanvasTransform);
-  }
-  void _handleCanvasTransform() {
-    final value = canvasTransformController.value.getMaxScaleOnAxis().clamp(1.0, 5.0).toDouble();
-    if (mounted && (value - zoom).abs() > .005) setState(() => zoom = value);
   }
   void resetCanvasZoom() {
-    canvasTransformController.value = Matrix4.identity();
     if (mounted) setState(() {
       zoom = 1.0;
       zoomMode = false;
     });
+  }
+
+  void _updateCanvasZoom(double value) {
+    if (!mounted) return;
+    setState(() => zoom = value.clamp(1.0, 5.0).toDouble());
+  }
+
+  void centerTextLayer(int id) {
+    final item = layers.where((layer) => layer.id == id).firstOrNull;
+    if (item == null || item.kind != LayerKind.text) return;
+    _recordHistory();
+    _updateToolPanel(() => item.textAlign = TextAlign.center);
+    toast('Text aligned to centre.');
   }
 
   void _initializeFonts() {
@@ -340,8 +346,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   void dispose() {
     canvasWidthController.dispose();
     canvasHeightController.dispose();
-    canvasTransformController.removeListener(_handleCanvasTransform);
-    canvasTransformController.dispose();
     super.dispose();
   }
 
@@ -3942,11 +3946,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: openTextTool, onShape: openShapeTool, onImage: openImageTool)),
-            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, transformController: canvasTransformController, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onCenterText: centerTextLayer, onZoomChanged: _updateCanvasZoom, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
         : Stack(fit: StackFit.expand, children: [
-            _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, transformController: canvasTransformController, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
+            _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onCenterText: centerTextLayer, onZoomChanged: _updateCanvasZoom, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer),
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
       if (!desktop && showContextToolbar) _buildContextToolbar(),
@@ -4090,13 +4094,13 @@ class _CanvasBackgroundImageState extends State<_CanvasBackgroundImage> {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.zoomMode, required this.transformController, required this.grid, required this.backgroundColors, required this.backgroundImageData, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
+  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.zoomMode, required this.onZoomChanged, required this.grid, required this.backgroundColors, required this.backgroundImageData, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onDragSelect, required this.onCenterText, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
   final GlobalKey repaintKey;
   final List<DesignLayer> layers;
   final int selectedId;
   final double zoom;
   final bool zoomMode;
-  final TransformationController transformController;
+  final ValueChanged<double> onZoomChanged;
   final bool grid;
   final List<Color> backgroundColors;
   final String? backgroundImageData;
@@ -4104,6 +4108,7 @@ class _CanvasArea extends StatelessWidget {
   final int canvasHeight;
   final ValueChanged<int> onSelect;
   final ValueChanged<int> onDragSelect;
+  final ValueChanged<int> onCenterText;
   final void Function(int, Offset, double) onMove;
   final VoidCallback onMoveStart;
   final VoidCallback onMoveEnd;
@@ -4119,8 +4124,8 @@ class _CanvasArea extends StatelessWidget {
     final side = math.min(availableWidth, availableHeight * aspect).toDouble();
     final canvasHeightOnScreen = side / aspect;
     final visible = layers.where((item) => item.visible).toList();
-    final canvasContent = SizedBox(width: constraints.maxWidth, height: constraints.maxHeight,
-         child: Center(child: RepaintBoundary(key: repaintKey, child: Container(
+    double zoomAtGestureStart = zoom;
+    final canvasArtwork = RepaintBoundary(key: repaintKey, child: Container(
            width: side, height: canvasHeightOnScreen, key: const ValueKey('veltrix-design-canvas'),
            clipBehavior: Clip.hardEdge,
            decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
@@ -4131,41 +4136,49 @@ class _CanvasArea extends StatelessWidget {
              if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
              IgnorePointer(ignoring: zoomMode, child: Stack(children: visible.reversed.map((layer) =>
                DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen,
-                 onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id),
+                 onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id), onCenterText: () => onCenterText(layer.id),
                  onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side),
                  onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta),
                  onRotate: (delta) => onRotate(layer.id, delta))).toList())),
              if (verticalGuideX != null || horizontalGuideY != null)
                Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
            ]),
-         ))));;
+         ));
     return Container(
       decoration: const BoxDecoration(gradient: LinearGradient(
         begin: Alignment.topCenter, end: Alignment.bottomCenter,
         colors: [Color(0xFF0D0920), Color(0xFF050414)],
       )),
-      // Keep the object-drag gesture arena completely free during normal
-      // editing. InteractiveViewer is mounted only while zoom mode is active.
-      child: zoomMode ? InteractiveViewer(
-        transformationController: transformController,
-        minScale: 1.0, maxScale: 5.0,
-        panEnabled: true, scaleEnabled: true,
-        boundaryMargin: const EdgeInsets.all(700),
-        clipBehavior: Clip.hardEdge,
-        child: canvasContent,
-      ) : canvasContent,
+      // The viewport stays fixed. Only the artboard scales around its centre;
+      // no pan or translation can move the editor while zooming.
+      child: zoomMode
+        ? GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onScaleStart: (_) => zoomAtGestureStart = zoom,
+            onScaleUpdate: (details) => onZoomChanged(zoomAtGestureStart * details.scale),
+            child: ClipRect(child: Stack(
+              alignment: Alignment.center,
+              children: [Transform.scale(
+                scale: zoom,
+                alignment: Alignment.center,
+                child: canvasArtwork,
+              )],
+            )),
+          )
+        : Center(child: canvasArtwork),
     );
   });
 }
 
 class DesignCanvasLayer extends StatelessWidget {
-  const DesignCanvasLayer({super.key, required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, required this.onTap, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate});
+  const DesignCanvasLayer({super.key, required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, required this.onTap, required this.onDragSelect, required this.onCenterText, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate});
   final DesignLayer layer;
   final bool selected;
   final double canvasSide;
   final double canvasHeight;
   final VoidCallback onTap;
   final VoidCallback onDragSelect;
+  final VoidCallback onCenterText;
   final ValueChanged<Offset> onMove;
   final VoidCallback onMoveStart;
   final VoidCallback onMoveEnd;
@@ -4290,14 +4303,13 @@ class DesignCanvasLayer extends StatelessWidget {
             onPanUpdate: (details) => onResize((-details.delta.dx + details.delta.dy) * .7071),
             child: const _TextSelectionNode(),
           )),
-          // Right-middle node scales the text from the side.
+          // Right-middle node quickly centres the selected text horizontally.
           Positioned(right: 0, top: 32, bottom: 32, width: 27,
             child: GestureDetector(
-              key: ValueKey('text-handle-resize-right-${layer.id}'),
+              key: ValueKey('text-handle-center-${layer.id}'),
               behavior: HitTestBehavior.opaque,
-              onPanStart: (_) => onMoveStart(),
-              onPanUpdate: (details) => onResize(details.delta.dx),
-              child: const Center(child: _TextSelectionNode()),
+              onTap: onCenterText,
+              child: const Center(child: _TextSelectionNode(icon: Icons.format_align_center_rounded)),
             )),
           // Curved lower handle rotates around the text's actual centre.
           Positioned(left: 27, right: 27, bottom: 0, height: 32,
@@ -4386,7 +4398,8 @@ class _SnapGuidePainter extends CustomPainter {
 }
 
 class _TextSelectionNode extends StatelessWidget {
-  const _TextSelectionNode();
+  const _TextSelectionNode({this.icon});
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -4398,6 +4411,7 @@ class _TextSelectionNode extends StatelessWidget {
       border: Border.all(color: const Color(0xFFD7D7D7), width: 1),
       boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 3)],
     ),
+    child: icon == null ? null : Icon(icon, size: 13, color: studioDark),
   );
 }
 
