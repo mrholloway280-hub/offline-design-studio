@@ -40,18 +40,19 @@ void main() {
   runApp(const DesignStudioApp());
 }
 
-const studioBlue = Color(0xFFB313F3);
-const studioAccent = Color(0xFFED21D3);
-const studioSurface = Color(0xFF0B0720);
-const studioBorder = Color(0xFF281044);
-const studioDark = Color(0xFF030316);
-const studioPanel = Color(0xFF08051B);
-const studioMuted = Color(0xFFD0C6E0);
+// Balanced Quantum-inspired studio palette with restrained indigo and cool accents.
+const studioBlue = Color(0xFF8170E8);
+const studioAccent = Color(0xFF63CFC4);
+const studioSurface = Color(0xFF17152B);
+const studioBorder = Color(0xFF302D4A);
+const studioDark = Color(0xFF090817);
+const studioPanel = Color(0xFF111020);
+const studioMuted = Color(0xFFC8C5DA);
 const studioGradient = LinearGradient(
   begin: Alignment.centerLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF050414), Color(0xFF6520A8), Color(0xFFB313F3), Color(0xFFED21D3)],
-  stops: [0, .32, .66, 1],
+  colors: [Color(0xFF090817), Color(0xFF34305F), Color(0xFF8170E8), Color(0xFF63CFC4)],
+  stops: [0, .34, .72, 1],
 );
 
 
@@ -122,6 +123,7 @@ class DesignLayer {
   bool bezierNeedsApproval = false;
   int? bezierReferenceLayerId;
   double bezierStrokeWidth = 5;
+  double bezierEdgeSmooth = 1.5;
   double shapeStrokeWidth = 0;
   Color shapeStrokeColor = const Color(0xFF050414);
   bool shapeGradientEnabled = false;
@@ -154,7 +156,7 @@ class DesignLayer {
     'bezierClosed': bezierClosed, 'bezierAutoRefine': bezierAutoRefine,
     'bezierShowNodes': bezierShowNodes, 'bezierNeedsApproval': bezierNeedsApproval,
     'bezierReferenceLayerId': bezierReferenceLayerId,
-    'bezierStrokeWidth': bezierStrokeWidth,
+    'bezierStrokeWidth': bezierStrokeWidth, 'bezierEdgeSmooth': bezierEdgeSmooth,
     'shapeStrokeWidth': shapeStrokeWidth, 'shapeStrokeColor': shapeStrokeColor.value,
     'shapeGradientEnabled': shapeGradientEnabled,
     'gradientStartOpacity': gradientStartOpacity, 'gradientEndOpacity': gradientEndOpacity,
@@ -3348,6 +3350,19 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 _recordHistory();
                 _updateToolPanel(() => path.bezierAutoRefine = !path.bezierAutoRefine);
               }),
+            if (selected != null && selected!.kind == LayerKind.bezier)
+              SizedBox(width: 190, child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text('EDGE SMOOTH  ${selected!.bezierEdgeSmooth.round()}%',
+                    style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: studioMuted)),
+                  SizedBox(height: 22, child: Slider(
+                    min: 0, max: 100, divisions: 20,
+                    value: selected!.bezierEdgeSmooth.clamp(0, 100),
+                    onChanged: (value) => _updateToolPanel(() => selected!.bezierEdgeSmooth = value),
+                  )),
+                ]),
+              )),
             _contextTool('Import sketch', Icons.image_search_rounded, importBezierSketch),
             _contextTool('Colour', Icons.palette_outlined, () {
               setState(() => inlineEditor = 'colour');
@@ -4107,7 +4122,7 @@ class DesignCanvasLayer extends StatelessWidget {
         painter: _BezierPainter(points: layer.bezierPoints, color: layer.color,
           closed: layer.bezierClosed, autoRefine: layer.bezierAutoRefine,
           showNodes: layer.bezierShowNodes,
-          strokeWidth: layer.bezierStrokeWidth)));
+          strokeWidth: layer.bezierStrokeWidth, edgeSmooth: layer.bezierEdgeSmooth)));
     } else if (layer.kind == LayerKind.shape) {
       content = SizedBox(width: 112, height: 112, child: CustomPaint(
         painter: _ShapePainter(type: layer.shapeType, color: layer.color, selected: selected,
@@ -4593,47 +4608,64 @@ ColorFilter _imageFilter(String name) {
 
 class _BezierPainter extends CustomPainter {
   const _BezierPainter({required this.points, required this.color,
-    required this.closed, required this.autoRefine, required this.showNodes, required this.strokeWidth});
+    required this.closed, required this.autoRefine, required this.showNodes, required this.strokeWidth, required this.edgeSmooth});
   final List<Offset> points;
   final Color color;
   final bool closed;
   final bool autoRefine;
   final bool showNodes;
   final double strokeWidth;
+  final double edgeSmooth;
 
   Path buildPath(Size size) {
     final path = Path();
     if (points.isEmpty) return path;
+    var curvePoints = List<Offset>.from(points);
+    final passes = (edgeSmooth / 25).round().clamp(0, 4);
+    for (var pass = 0; pass < passes && curvePoints.length >= 3; pass++) {
+      final next = <Offset>[];
+      final count = curvePoints.length;
+      final segments = closed ? count : count - 1;
+      if (!closed) next.add(curvePoints.first);
+      for (var i = 0; i < segments; i++) {
+        final a = curvePoints[i];
+        final b = curvePoints[(i + 1) % count];
+        next.add(Offset(a.dx * .75 + b.dx * .25, a.dy * .75 + b.dy * .25));
+        next.add(Offset(a.dx * .25 + b.dx * .75, a.dy * .25 + b.dy * .75));
+      }
+      if (!closed) next.add(curvePoints.last);
+      curvePoints = next;
+    }
     Offset scaled(Offset point) => Offset(point.dx * size.width, point.dy * size.height);
-    final first = scaled(points.first);
+    final first = scaled(curvePoints.first);
     path.moveTo(first.dx, first.dy);
-    if (points.length == 1) {
+    if (curvePoints.length == 1) {
       path.addOval(Rect.fromCircle(center: first, radius: 3));
       return path;
     }
-    if (autoRefine && points.length > 2) {
+    if (autoRefine && curvePoints.length > 2) {
       // Catmull-Rom to cubic Bezier conversion smooths hand-placed anchors.
-      final count = points.length;
+      final count = curvePoints.length;
       final segments = closed ? count : count - 1;
       for (var i = 0; i < segments; i++) {
-        final p0 = scaled(points[(i - 1 + count) % count]);
-        final p1 = scaled(points[i % count]);
-        final p2 = scaled(points[(i + 1) % count]);
-        final p3 = scaled(points[(i + 2) % count]);
+        final p0 = scaled(curvePoints[(i - 1 + count) % count]);
+        final p1 = scaled(curvePoints[i % count]);
+        final p2 = scaled(curvePoints[(i + 1) % count]);
+        final p3 = scaled(curvePoints[(i + 2) % count]);
         final c1 = p1 + (p2 - p0) / 6;
         final c2 = p2 - (p3 - p1) / 6;
         path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
       }
     } else {
-      for (var i = 1; i < points.length; i++) {
-        final previous = scaled(points[i - 1]);
-        final current = scaled(points[i]);
+      for (var i = 1; i < curvePoints.length; i++) {
+        final previous = scaled(curvePoints[i - 1]);
+        final current = scaled(curvePoints[i]);
         final midpoint = Offset((previous.dx + current.dx) / 2, (previous.dy + current.dy) / 2);
         path.quadraticBezierTo(previous.dx, previous.dy, midpoint.dx, midpoint.dy);
-        if (i == points.length - 1) path.quadraticBezierTo(midpoint.dx, midpoint.dy, current.dx, current.dy);
+        if (i == curvePoints.length - 1) path.quadraticBezierTo(midpoint.dx, midpoint.dy, current.dx, current.dy);
       }
     }
-    if (closed && points.length > 2) path.close();
+    if (closed && curvePoints.length > 2) path.close();
     return path;
   }
 
