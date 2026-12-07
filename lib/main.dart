@@ -123,7 +123,7 @@ class DesignLayer {
   bool bezierNeedsApproval = false;
   int? bezierReferenceLayerId;
   double bezierStrokeWidth = 5;
-  double bezierEdgeSmooth = 1.5;
+  double bezierEdgeSmooth = 25;
   double shapeStrokeWidth = 0;
   Color shapeStrokeColor = const Color(0xFF050414);
   bool shapeGradientEnabled = false;
@@ -1541,7 +1541,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         final i=pixelIndex(x,y);
         final alpha=rgba[i+3]/255;
         final distance=math.sqrt(math.pow(rgba[i]-bg[0],2)+math.pow(rgba[i+1]-bg[1],2)+math.pow(rgba[i+2]-bg[2],2));
-        final value=distance.round().clamp(0,255);
+        final value=distance.round().clamp(0,255).toInt();
         distances[y*w+x]=value;
         if (alpha > .12) { histogram[value]++; opaquePixels++; }
       }
@@ -1562,12 +1562,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       backgroundSum += i * histogram[i];
       final meanBackground = backgroundSum / backgroundWeight;
       final meanForeground = (totalWeighted - backgroundSum) / foregroundWeight;
-      final variance = backgroundWeight * foregroundWeight *
-          math.pow(meanBackground - meanForeground, 2);
+      final variance = (backgroundWeight * foregroundWeight *
+          math.pow(meanBackground - meanForeground, 2)).toDouble();
       if (variance > bestVariance) { bestVariance = variance; threshold = i; }
     }
     // Lower the threshold slightly to retain soft anti-aliased/faint edges.
-    threshold = (threshold * .82).round().clamp(10, 110);
+    threshold = (threshold * .82).round().clamp(10, 110).toInt();
     var mask = List<bool>.generate(w*h, (index) {
       final alpha = rgba[index*4+3] / 255;
       return alpha > .12 && (backgroundAlpha < .2 || distances[index] > threshold);
@@ -3416,7 +3416,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: studioMuted)),
                   SizedBox(height: 22, child: Slider(
                     min: 0, max: 100, divisions: 20,
-                    value: selected!.bezierEdgeSmooth.clamp(0, 100),
+                    value: selected!.bezierEdgeSmooth.clamp(0, 100).toDouble(),
                     onChanged: (value) => _updateToolPanel(() => selected!.bezierEdgeSmooth = value),
                   )),
                 ]),
