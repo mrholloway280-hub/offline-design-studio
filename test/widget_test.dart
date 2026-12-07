@@ -739,7 +739,11 @@ void main() {
                 canvasHeight: 280,
                 onTap: () {},
                 onDragSelect: () {},
-                onCenterText: () => textLayer.textAlign = TextAlign.center,
+                onCenterText: () {
+                  textLayer.x = .5;
+                  textLayer.y = .5;
+                  textLayer.textAlign = TextAlign.center;
+                },
                 onMove: (_) {},
                 onMoveStart: () {},
                 onMoveEnd: () {},
