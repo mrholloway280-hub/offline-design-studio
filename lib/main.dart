@@ -4138,16 +4138,18 @@ class DesignCanvasLayer extends StatelessWidget {
         text: TextSpan(text: displayText, style: textStyle),
         textAlign: layer.textAlign,
         textDirection: Directionality.of(context),
-      )..layout(maxWidth: math.max(1.0, canvasSide - textPadding));
-      // Use the natural longest-line width rather than the paragraph's
-      // available width. This keeps the selection frame tight around the text
-      // instead of stretching it across the whole canvas when centred.
-      final naturalTextWidth = math.min(
-        textPainter.maxIntrinsicWidth,
-        textPainter.width,
-      );
+      )..layout();
+      // Measure the text naturally first. Only wrap it when its actual width
+      // exceeds the available artboard width; centred text should not inherit
+      // the full canvas width just because it uses TextAlign.center.
+      final maxTextWidth = math.max(1.0, canvasSide - textPadding);
+      final naturalTextWidth = textPainter.width;
+      final constrainedTextWidth = math.min(naturalTextWidth, maxTextWidth);
+      if (naturalTextWidth > maxTextWidth) {
+        textPainter.layout(maxWidth: maxTextWidth);
+      }
       textContentSize = Size(
-        naturalTextWidth + textPadding,
+        constrainedTextWidth + textPadding,
         textPainter.height + textPadding,
       );
       content = Container(padding: const EdgeInsets.all(5),
