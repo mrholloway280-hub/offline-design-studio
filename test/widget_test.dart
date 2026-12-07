@@ -712,7 +712,7 @@ void main() {
   });
 
 
-  testWidgets('selected text exposes three working resize and rotation handles', (tester) async {
+  testWidgets('selected text exposes resize, centre-align and rotation handles', (tester) async {
     tester.view.physicalSize = const Size(900, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -740,6 +740,7 @@ void main() {
                 canvasHeight: 280,
                 onTap: () {},
                 onDragSelect: () {},
+                onCenterText: () => textLayer.textAlign = TextAlign.center,
                 onMove: (_) {},
                 onMoveStart: () => historyStarted = true,
                 onMoveEnd: () {},
@@ -754,16 +755,16 @@ void main() {
     await tester.pumpAndSettle();
 
     final leftResize = find.byKey(const ValueKey('text-handle-resize-left-40'));
-    final rightResize = find.byKey(const ValueKey('text-handle-resize-right-40'));
+    final centerNode = find.byKey(const ValueKey('text-handle-center-40'));
     final rotation = find.byKey(const ValueKey('text-handle-rotate-40'));
     expect(leftResize, findsOneWidget);
-    expect(rightResize, findsOneWidget);
+    expect(centerNode, findsOneWidget);
     expect(rotation, findsOneWidget);
 
-    await tester.drag(rightResize, const Offset(40, 0));
+    textLayer.textAlign = TextAlign.left;
+    await tester.tap(centerNode);
     await tester.pumpAndSettle();
-    expect(resizeDelta, greaterThan(0));
-    expect(historyStarted, isTrue);
+    expect(textLayer.textAlign, TextAlign.center);
 
     resizeDelta = 0;
     await tester.drag(leftResize, const Offset(-35, 35));
