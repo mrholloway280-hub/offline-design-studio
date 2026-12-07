@@ -2709,17 +2709,26 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
 
   void _openToolPanel(int index) {
+    if (index == 0) {
+      setState(() {
+        activeTab = 0;
+        inlineEditor = null;
+        quickTool = null;
+        showContextToolbar = false;
+      });
+      _showColorStudio(
+        initialColor: canvasBackgroundColors.isNotEmpty
+          ? canvasBackgroundColors.first : Colors.white,
+        onColor: (color) => setState(() => canvasBackgroundColors = [color, color]),
+        onGradient: (colors) => setState(() => canvasBackgroundColors = List<Color>.from(colors)),
+      );
+      return;
+    }
     setState(() {
       activeTab = index;
       inlineEditor = null;
+      quickTool = null;
       showContextToolbar = true;
-      if (index == 0) {
-        draftCanvasWidth = canvasWidth;
-        draftCanvasHeight = canvasHeight;
-        draftCanvasRatio = canvasHeight == 0 ? 1 : canvasWidth / canvasHeight;
-        canvasWidthController.text = '$canvasWidth';
-        canvasHeightController.text = '$canvasHeight';
-      }
     });
   }
 
@@ -2741,7 +2750,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   Widget _buildContextToolbar() {
     final layer = selected;
-    if (activeTab == 0) {
+    if (quickTool == 'canvas') {
       const presets = <String, Size>{
         'Custom': Size(1080, 1080),
         'Square 1:1': Size(1080, 1080),
