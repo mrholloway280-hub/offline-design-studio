@@ -3110,16 +3110,16 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   Widget _contextTool(String label, IconData icon, VoidCallback onTap) => SizedBox(
-    width: 76, height: 66,
+    width: 68, height: 60,
     child: Material(color: Colors.transparent, child: InkWell(
       onTap: onTap, borderRadius: BorderRadius.circular(12),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icon, size: 24, color: studioBlue),
+        Icon(icon, size: 21, color: studioBlue),
         const SizedBox(height: 5),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 9, color: Color(0xFFD8D0E5),
+            style: const TextStyle(fontSize: 8, color: Color(0xFFD8D0E5),
               fontWeight: FontWeight.w600, letterSpacing: .1))),
       ]),
     )),
@@ -3191,7 +3191,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           },
         ));
       return Container(
-        height: 82,
+        height: 76,
         color: const Color(0xFF100B26),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         child: Row(children: [
@@ -3427,10 +3427,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       }
 
       return Container(
-        height: 246,
+        height: (MediaQuery.sizeOf(context).height * .30).clamp(174.0, 205.0),
         color: studioPanel,
-        padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
-        child: Column(
+        padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
+        child: SingleChildScrollView(child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -3595,7 +3595,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               ],
             ),
           ],
-        ),
+        )),
       );
     }
 
@@ -3821,13 +3821,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       _ => 'DESIGN TOOLS',
     };
     return Container(
-      height: 94,
+      height: MediaQuery.sizeOf(context).width < 360 ? 78 : 84,
       decoration: const BoxDecoration(
         color: Color(0xFF08051B),
         border: Border(top: BorderSide(color: Color(0xFF281044)), bottom: BorderSide(color: Color(0xFF281044))),
       ),
       child: Column(children: [
-        SizedBox(height: 25, child: Padding(
+        SizedBox(height: 21, child: Padding(
           padding: const EdgeInsets.only(left: 13, right: 4),
           child: Row(children: [
             Expanded(child: Text(toolTitle, style: const TextStyle(
@@ -3895,17 +3895,17 @@ class _TopToolbar extends StatelessWidget {
   Widget _iconAction(String tooltip, IconData icon, VoidCallback action, {Color? color}) =>
     Expanded(child: Tooltip(message: tooltip, child: InkWell(
       onTap: action, child: SizedBox.expand(child: Center(
-        child: Icon(icon, size: 30, color: color ?? studioBlue))))));
+        child: Icon(icon, size: 24, color: color ?? studioBlue))))));
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 111,
+    height: MediaQuery.sizeOf(context).width < 360 ? 88 : 96,
     decoration: const BoxDecoration(
       color: Color(0xFF050414),
       border: Border(bottom: BorderSide(color: Color(0xFF281044), width: 1)),
     ),
     child: Column(children: [
-      SizedBox(height: 54.5, child: Row(children: [
+      SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 43 : 47, child: Row(children: [
         _iconAction('Add', Icons.add_rounded, onAdd),
         _iconAction('Save project', Icons.save_outlined, onSave),
         _iconAction('Share / export', Icons.share_outlined, onShare),
@@ -3914,17 +3914,17 @@ class _TopToolbar extends StatelessWidget {
         _iconAction('More tools', Icons.more_vert_rounded, onMore),
       ])),
       Container(height: 1, color: const Color(0xFF281044)),
-      SizedBox(height: 54.5, child: Row(children: [
+      SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 43 : 47, child: Row(children: [
         const SizedBox(width: 12),
         Container(
-          width: 145, height: 42,
+          width: MediaQuery.sizeOf(context).width < 360 ? 104 : 118, height: 38,
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: [Color(0xFF160B2E), Color(0xFF24103E)]),
             borderRadius: BorderRadius.circular(25),
           ),
           alignment: Alignment.center,
           child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text('VELTRIX', style: TextStyle(color: Color(0xFFB313F3), fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: .5)),
+            Text('VELTRIX', style: TextStyle(color: Color(0xFFB313F3), fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: .5)),
             Text('S T U D I O', style: TextStyle(color: Color(0xFFC8BDD8), fontSize: 8, letterSpacing: 2.2, height: 1.05)),
           ]),
         ),
@@ -4451,13 +4451,13 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 116,
+    height: MediaQuery.sizeOf(context).width < 360 ? 78 : 86,
     decoration: const BoxDecoration(
       color: Color(0xFF030316),
       border: Border(top: BorderSide(color: Color(0xFF281044), width: 1)),
     ),
     child: SafeArea(top: false, child: Row(children: [
-      SizedBox(width: 72, child: InkWell(
+      SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 56 : 62, child: InkWell(
         key: const ValueKey('bottom-nav-my-projects'),
         onTap: onProjects,
         child: Column(children: const [
@@ -4480,7 +4480,7 @@ class _BottomBar extends StatelessWidget {
                 borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)),
                 boxShadow: selected ? const [BoxShadow(color: Color(0x885B13FF), blurRadius: 9)] : null)),
             const Spacer(),
-            Icon(icons[i], size: 34, color: selected
+            Icon(icons[i], size: 26, color: selected
               ? (i.isEven ? studioBlue : studioAccent) : const Color(0xFFB8AFC9)),
             const SizedBox(height: 7),
             Text(labels[i], style: TextStyle(fontSize: 9,
