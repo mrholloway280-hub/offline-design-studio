@@ -3180,6 +3180,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         }
         break;
       case 5:
+        // Put Canvas size first so it is reachable without horizontal scrolling.
+        addTool('Canvas size', Icons.aspect_ratio, _openCanvasSizeTool);
         addTool('Font Studio', Icons.folder_open_rounded, () {
           showFontLibrary();
         });
@@ -3193,7 +3195,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         addTool('Delete selected object', Icons.delete_outline, () {
           if (selected != null) deleteLayer(selectedId);
         });
-        addTool('Canvas size', Icons.aspect_ratio, _openCanvasSizeTool);
         addTool('Layers', Icons.layers_outlined, () { _openToolPanel(4); });
         addTool('Undo', Icons.undo_rounded, undo);
         addTool('Redo', Icons.redo_rounded, redo);
