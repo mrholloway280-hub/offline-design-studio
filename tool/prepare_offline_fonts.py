@@ -61,8 +61,16 @@ def prepare_one(item: dict) -> dict | None:
     safe_slug = re.sub(r"[^a-z0-9]+", "_", slug.lower()).strip("_")
     output_name = f"vx_{safe_slug}.ttf"
     (FONT_DIR / output_name).write_bytes(raw)
+    licence_text = ""
+    for licence_file in ("OFL.txt", "LICENSE.txt"):
+        try:
+            licence_text = fetch(f"{base}/{licence_file}").decode("utf-8", "replace")
+            break
+        except Exception:
+            continue
     return {"family": family, "asset": f"assets/fonts/{output_name}",
-            "source": f"google/fonts/{collection}/{slug}", "bytes": len(raw)}
+            "source": f"google/fonts/{collection}/{slug}", "bytes": len(raw),
+            "licence_text": licence_text}
 
 def main() -> None:
     FONT_DIR.mkdir(parents=True, exist_ok=True)
@@ -99,16 +107,23 @@ def main() -> None:
     results.sort(key=lambda item: item["family"].casefold())
     if len(results) < TARGET:
         raise SystemExit(f"Only {len(results)} fonts downloaded; {TARGET} are required.")
+    # Aggregate each distinct upstream licence text once and keep provenance
+    # beside every font entry in the manifest.
+    unique_licences = {}
+    for item in results:
+        licence = item.pop("licence_text", "")
+        if licence:
+            unique_licences.setdefault(hashlib.sha256(licence.encode("utf-8")).hexdigest(), licence)
     MANIFEST.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
-    # Preserve the upstream open-source licence notice and provenance.
-    LICENSES.write_text(
-        "VELTRIX STUDIO bundled font library\n"
-        "The bundled typefaces are sourced from the official Google Fonts repository.\n"
-        "Each family is distributed under its own upstream OFL or Apache licence.\n"
-        "Family provenance is listed in offline_font_catalog.json.\n"
-        "Repository: https://github.com/google/fonts\n",
-        encoding="utf-8")
-    print(f"Prepared {len(results)} fonts ({sum(x['bytes'] for x in results):,} bytes).")
+    licence_parts = [
+        "VELTRIX STUDIO bundled font library",
+        "Fonts are sourced from https://github.com/google/fonts.",
+        "Each font is distributed under its upstream licence; the distinct licence texts follow.",
+    ]
+    licence_parts.extend(unique_licences.values())
+    LICENSES.write_text("\\n\\n".join(licence_parts) + "\\n", encoding="utf-8")
+    print(f"Prepared {len(results)} fonts ({sum(x['bytes'] for x in results):,} bytes); "
+          f"preserved {len(unique_licences)} distinct licences.")
 
 if __name__ == "__main__":
     main()
