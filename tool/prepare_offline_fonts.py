@@ -125,7 +125,7 @@ def main() -> None:
         "Each font is distributed under its upstream licence; the distinct licence texts follow.",
     ]
     licence_parts.extend(unique_licences.values())
-    LICENSES.write_text("\\n\\n".join(licence_parts) + "\\n", encoding="utf-8")
+    LICENSES.write_text("\n\n".join(licence_parts) + "\n", encoding="utf-8")
     print(f"Prepared {len(results)} fonts ({sum(x['bytes'] for x in results):,} bytes); "
           f"preserved {len(unique_licences)} distinct licences.")
 
