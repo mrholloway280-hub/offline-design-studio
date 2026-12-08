@@ -4686,6 +4686,18 @@
     "bytes": 32444
   },
   {
+    "family": "jsMath cmmi10",
+    "asset": "assets/fonts/vx_apache_jsmathcmmi10.ttf",
+    "source": "google/fonts/apache/jsmathcmmi10",
+    "bytes": 44436
+  },
+  {
+    "family": "jsMath cmsy10",
+    "asset": "assets/fonts/vx_apache_jsmathcmsy10.ttf",
+    "source": "google/fonts/apache/jsmathcmsy10",
+    "bytes": 41732
+  },
+  {
     "family": "Jua",
     "asset": "assets/fonts/vx_ofl_jua.ttf",
     "source": "google/fonts/ofl/jua",
@@ -5008,12 +5020,6 @@
     "asset": "assets/fonts/vx_apache_kosugi.ttf",
     "source": "google/fonts/apache/kosugi",
     "bytes": 24824
-  },
-  {
-    "family": "Kosugi Maru",
-    "asset": "assets/fonts/vx_apache_kosugimaru.ttf",
-    "source": "google/fonts/apache/kosugimaru",
-    "bytes": 34280
   },
   {
     "family": "Kotta One",
@@ -5542,12 +5548,6 @@
     "asset": "assets/fonts/vx_ofl_loversquarrel.ttf",
     "source": "google/fonts/ofl/loversquarrel",
     "bytes": 101716
-  },
-  {
-    "family": "Luckiest Guy",
-    "asset": "assets/fonts/vx_apache_luckiestguy.ttf",
-    "source": "google/fonts/apache/luckiestguy",
-    "bytes": 55748
   },
   {
     "family": "Lugrasimo",
