@@ -942,6 +942,34 @@ void main() {
   });
 
 
+  testWidgets('tapping a selected right-side handle preserves object position and selection', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpAndSettle();
+
+    final text = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final handle = find.byKey(const ValueKey('layer-handle-resize-right-1'));
+    expect(text, findsOneWidget);
+    expect(handle, findsOneWidget);
+    final before = tester.getRect(text);
+
+    await tester.tap(handle);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('layer-handle-resize-right-1')), findsOneWidget,
+      reason: 'A tap on the resize node must not dismiss the selection handles.');
+    final after = tester.getRect(text);
+    expect(after.left, closeTo(before.left, 0.1));
+    expect(after.top, closeTo(before.top, 0.1));
+    expect(after.width, closeTo(before.width, 0.1));
+    expect(after.height, closeTo(before.height, 0.1));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('right stretch handle is available on shapes, images and Bezier layers', (tester) async {
     final kinds = <LayerKind>[LayerKind.shape, LayerKind.image, LayerKind.bezier];
     for (var i = 0; i < kinds.length; i++) {
