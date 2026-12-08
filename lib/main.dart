@@ -668,11 +668,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               ),
               Expanded(child: TabBarView(children: [
                 Column(children: [
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 10, 16, 4),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
                     child: Align(alignment: Alignment.centerLeft,
                       child: Text('${appFontCatalog.length} typefaces are included in VELTRIX STUDIO and ready to use offline.',
-                        style: TextStyle(color: studioMuted, fontSize: 11))),
+                        style: const TextStyle(color: studioMuted, fontSize: 11))),
                   ),
                   Expanded(child: ListView.builder(
                     itemCount: appFontCatalog.length,
