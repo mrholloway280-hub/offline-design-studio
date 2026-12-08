@@ -813,6 +813,49 @@ void main() {
   });
 
 
+  testWidgets('right stretch handle is available on shapes, images and Bezier layers', (tester) async {
+    final kinds = <LayerKind>[LayerKind.shape, LayerKind.image, LayerKind.bezier];
+    for (var i = 0; i < kinds.length; i++) {
+      final layer = DesignLayer(50 + i, 'Resizable ${kinds[i].name}', kinds[i])
+        ..x = .1
+        ..y = .1;
+      var resizeDelta = 0.0;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 500,
+              height: 500,
+              child: Stack(clipBehavior: Clip.none, children: [
+                DesignCanvasLayer(
+                  layer: layer,
+                  selected: true,
+                  canvasSide: 280,
+                  canvasHeight: 280,
+                  onTap: () {},
+                  onDragSelect: () {},
+                  onCenterText: () {},
+                  onMove: (_) {},
+                  onMoveStart: () {},
+                  onMoveEnd: () {},
+                  onResize: (delta) => resizeDelta += delta,
+                  onRotate: (_) {},
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      final handle = find.byKey(ValueKey('layer-handle-resize-right-${layer.id}'));
+      expect(handle, findsOneWidget, reason: '${kinds[i]} must have a right-side resize handle');
+      await tester.drag(handle, const Offset(24, 0));
+      await tester.pumpAndSettle();
+      expect(resizeDelta, greaterThan(0), reason: '${kinds[i]} must respond to horizontal stretching');
+    }
+  });
+
   testWidgets('real editor right node stretches selected text without moving its anchor', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
