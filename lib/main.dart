@@ -4410,13 +4410,15 @@ class DesignCanvasLayer extends StatelessWidget {
             onPanUpdate: (details) => onResize((-details.delta.dx + details.delta.dy) * .7071),
             child: const _TextSelectionNode(),
           )),
-          // Right-middle node quickly centres the selected text horizontally.
+          // The right-middle node is a universal stretch/compress control.
+          // It uses horizontal drag distance to resize every selected object.
           Positioned(right: 27, top: 32, bottom: 32, width: 27,
             child: GestureDetector(
-              key: ValueKey('text-handle-center-${layer.id}'),
+              key: ValueKey('layer-handle-resize-right-${layer.id}'),
               behavior: HitTestBehavior.opaque,
-              onTap: onCenterText,
-              child: const Center(child: _TextSelectionNode(icon: Icons.format_align_center_rounded)),
+              onPanStart: (_) => onMoveStart(),
+              onPanUpdate: (details) => onResize(details.delta.dx),
+              child: const Center(child: _TextSelectionNode(icon: Icons.open_in_full_rounded)),
             )),
           // Curved lower handle rotates around the text's actual centre.
           Positioned(left: 27, right: 27, bottom: 0, height: 32,
@@ -4435,7 +4437,18 @@ class DesignCanvasLayer extends StatelessWidget {
         children: [
           content,
           if (selected) ...[
+            // Same right-middle stretch/compress control for images, shapes
+            // and Bezier artwork; it deliberately matches the text handle.
+            Positioned(right: -7, top: 0, bottom: 0, width: 27,
+              child: GestureDetector(
+                key: ValueKey('layer-handle-resize-right-${layer.id}'),
+                behavior: HitTestBehavior.opaque,
+                onPanStart: (_) => onMoveStart(),
+                onPanUpdate: (details) => onResize(details.delta.dx),
+                child: const Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
+              )),
             Positioned(right: -7, bottom: -7, child: GestureDetector(
+              key: ValueKey('layer-handle-resize-corner-${layer.id}'),
               behavior: HitTestBehavior.opaque,
               onPanStart: (_) => onMoveStart(),
               onPanUpdate: (details) => onResize(details.delta.dy),
