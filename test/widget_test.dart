@@ -689,6 +689,38 @@ void main() {
 
 
 
+  testWidgets('canvas zoom stays applied after leaving zoom mode for editing', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpAndSettle();
+
+    final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
+    final initialWidth = tester.getRect(canvas).width;
+    await tester.tap(find.byTooltip('Drag or pinch canvas to zoom'));
+    await tester.pumpAndSettle();
+    await tester.drag(canvas, const Offset(0, -180));
+    await tester.pumpAndSettle();
+
+    final zoomedWidth = tester.getRect(canvas).width;
+    expect(zoomedWidth, greaterThan(initialWidth));
+
+    await tester.tap(find.byTooltip('Exit canvas zoom mode'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Drag or pinch canvas to zoom'), findsOneWidget);
+    expect(tester.getRect(canvas).width, greaterThan(initialWidth),
+      reason: 'The artboard should stay enlarged while normal editing resumes');
+
+    final text = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final centerBefore = tester.getRect(text).center;
+    await tester.drag(text, const Offset(32, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(text).center.dx, greaterThan(centerBefore.dx + 8));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('canvas zoom is capped at 400 percent and never drops below 100 percent', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
