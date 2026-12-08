@@ -149,6 +149,8 @@ class DesignLayer {
   bool flipHorizontal = false;
   double rotation = 0;
   double scale = 1;
+  // Independent horizontal stretch controlled by the right-middle node.
+  double widthScale = 1;
   // Stable render key used by the text rotation handle to measure the layer centre.
   final GlobalKey selectionBoundsKey = GlobalKey();
 
@@ -178,7 +180,7 @@ class DesignLayer {
     'shapeBlendMode': shapeBlendMode,
     'imageFilter': imageFilter, 'brightness': brightness, 'contrast': contrast,
     'saturation': saturation, 'blur': blur, 'flipHorizontal': flipHorizontal,
-    'rotation': rotation, 'scale': scale,
+    'rotation': rotation, 'scale': scale, 'widthScale': widthScale,
   };
 
   factory DesignLayer.fromJson(Map<String, dynamic> json) {
@@ -222,6 +224,7 @@ class DesignLayer {
      ..flipHorizontal = json['flipHorizontal'] as bool? ?? false
      ..rotation = (json['rotation'] as num?)?.toDouble() ?? 0
      ..scale = (json['scale'] as num?)?.toDouble() ?? 1
+      ..widthScale = (json['widthScale'] as num?)?.toDouble() ?? 1
      ..bold = json['bold'] as bool? ?? true
      ..italic = json['italic'] as bool? ?? false
      ..fontFamily = json['fontFamily'] as String? ?? 'Roboto'
@@ -1072,7 +1075,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             : const Size(160, 160);
       }
 
-      final scaledWidth = contentSize.width * item.scale;
+      final scaledWidth = contentSize.width * item.scale * item.widthScale;
       final scaledHeight = contentSize.height * item.scale;
       final cosine = math.cos(item.rotation).abs();
       final sine = math.sin(item.rotation).abs();
@@ -1152,6 +1155,14 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     if (matches.isEmpty || matches.first.locked) return;
     setState(() => matches.first.scale =
       (matches.first.scale + delta * .008).clamp(.25, 4.0));
+  }
+
+  void stretchLayerWidth(int id, double delta) {
+    final matches = layers.where((layer) => layer.id == id);
+    if (matches.isEmpty || matches.first.locked) return;
+    final layer = matches.first;
+    setState(() => layer.widthScale =
+        (layer.widthScale + delta * .008).clamp(.25, 4.0).toDouble());
   }
 
   void rotateLayer(int id, double angleDeltaRadians) {
@@ -4191,7 +4202,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: openTextTool, onShape: openShapeTool, onImage: openImageTool)),
-            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onClearSelection: clearCanvasSelection, onDragSelect: selectLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onClearSelection: clearCanvasSelection, onDragSelect: selectLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onWidthResize: stretchLayerWidth, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
         : Stack(fit: StackFit.expand, children: [
@@ -4339,7 +4350,7 @@ class _CanvasBackgroundImageState extends State<_CanvasBackgroundImage> {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.zoomMode, required this.onZoomStart, required this.onZoomScaleUpdate, required this.grid, required this.backgroundColors, required this.backgroundImageData, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onClearSelection, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
+  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.zoomMode, required this.onZoomStart, required this.onZoomScaleUpdate, required this.grid, required this.backgroundColors, required this.backgroundImageData, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onClearSelection, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onWidthResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
   final GlobalKey repaintKey;
   final List<DesignLayer> layers;
   final int selectedId;
@@ -4361,6 +4372,7 @@ class _CanvasArea extends StatelessWidget {
   final double? verticalGuideX;
   final double? horizontalGuideY;
   final void Function(int, double) onResize;
+  final void Function(int, double) onWidthResize;
   final void Function(int, double) onRotate;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
@@ -4384,6 +4396,7 @@ class _CanvasArea extends StatelessWidget {
                  onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id),
                  onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side),
                  onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta),
+                 onWidthResize: (delta) => onWidthResize(layer.id, delta),
                  onRotate: (delta) => onRotate(layer.id, delta))).toList())),
              if (verticalGuideX != null || horizontalGuideY != null)
                Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
@@ -4436,6 +4449,7 @@ class DesignCanvasLayer extends StatelessWidget {
   final VoidCallback onMoveStart;
   final VoidCallback onMoveEnd;
   final ValueChanged<double> onResize;
+  final ValueChanged<double> onWidthResize;
   final ValueChanged<double> onRotate;
 
   @override
@@ -4587,7 +4601,7 @@ class DesignCanvasLayer extends StatelessWidget {
               key: ValueKey('layer-handle-resize-right-${layer.id}'),
               behavior: HitTestBehavior.opaque,
               onPanStart: (_) => onMoveStart(),
-              onPanUpdate: (details) => onResize(details.delta.dx),
+              onPanUpdate: (details) => onWidthResize(details.delta.dx),
               child: const Center(child: _TextSelectionNode(icon: Icons.open_in_full_rounded)),
             )),
           // Curved lower handle rotates around the text's actual centre.
@@ -4662,7 +4676,7 @@ class DesignCanvasLayer extends StatelessWidget {
         child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
           child: Transform.rotate(angle: layer.rotation,
             child: Transform.scale(scale: layer.scale, child: Transform.scale(
-              scaleX: layer.flipHorizontal ? -1 : 1,
+              scaleX: layer.widthScale * (layer.flipHorizontal ? -1 : 1),
               child: selectionContent,
             )),
           ),
