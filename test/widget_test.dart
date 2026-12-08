@@ -713,7 +713,7 @@ void main() {
     expect(tester.getRect(canvas).width, greaterThan(initialWidth),
       reason: 'The artboard should stay enlarged while normal editing resumes');
 
-    final text = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final text = find.text('YOUR DESIGN\nSTARTS HERE');
     final centerBefore = tester.getRect(text).center;
     await tester.drag(text, const Offset(32, 0));
     await tester.pumpAndSettle();
