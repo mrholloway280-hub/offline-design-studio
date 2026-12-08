@@ -105,6 +105,10 @@ def main() -> None:
                 item = futures[future]
                 print(f"Skipped {item['name']}: {exc}", file=sys.stderr)
     results.sort(key=lambda item: item["family"].casefold())
+    unique_families = {}
+    for item in results:
+        unique_families.setdefault(item["family"].casefold(), item)
+    results = list(unique_families.values())
     if len(results) < TARGET:
         raise SystemExit(f"Only {len(results)} fonts downloaded; {TARGET} are required.")
     # Aggregate each distinct upstream licence text once and keep provenance
