@@ -1871,7 +1871,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             elements.add('<g transform="$transform" opacity="$opacity"><path d="$pathData" fill="$fill" fill-opacity=".22" stroke="#${layer.color.value.toRadixString(16).substring(2)}" stroke-width="${layer.bezierStrokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></g>');
           }
         } else if (layer.kind == LayerKind.shape) {
-          final fill = '#${layer.color.value.toRadixString(16).substring(2)}';
+          String fill = '#${layer.color.value.toRadixString(16).substring(2)}';
+          if (layer.shapeGradientEnabled) {
+            final gradientId = 'shape-gradient-${layer.id}';
+            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${layer.gradientStart.value.toRadixString(16).substring(2)}"/><stop offset="1" stop-color="#${layer.gradientEnd.value.toRadixString(16).substring(2)}"/></linearGradient>');
+            fill = 'url(#$gradientId)';
+          }
           final stroke = layer.shapeStrokeWidth > 0
               ? '#${layer.shapeStrokeColor.value.toRadixString(16).substring(2)}' : 'none';
           String shape;
@@ -1896,7 +1901,15 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       }
       final background = '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${canvasBackgroundColors.first.value.toRadixString(16).substring(2)}"/><stop offset="1" stop-color="#${canvasBackgroundColors.last.value.toRadixString(16).substring(2)}"/></linearGradient>';
       final defs = '<defs>$background${definitions.join()}</defs>';
-      final svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="$canvasWidth" height="$canvasHeight" viewBox="0 0 $canvasWidth $canvasHeight">$defs<rect width="$canvasWidth" height="$canvasHeight" fill="url(#bg)"/> ${elements.join()}</svg>';
+      String backgroundImage = '';
+      if (canvasBackgroundImageData != null) {
+        final bytes = base64Decode(canvasBackgroundImageData!);
+        final isJpeg = bytes.length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF;
+        final isWebp = bytes.length >= 12 && String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF' && String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP';
+        final mime = isJpeg ? 'image/jpeg' : isWebp ? 'image/webp' : 'image/png';
+        backgroundImage = '<image x="0" y="0" width="$canvasWidth" height="$canvasHeight" preserveAspectRatio="xMidYMid slice" href="data:$mime;base64,$canvasBackgroundImageData"/>';
+      }
+      final svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="$canvasWidth" height="$canvasHeight" viewBox="0 0 $canvasWidth $canvasHeight">$defs<rect width="$canvasWidth" height="$canvasHeight" fill="url(#bg)"/>$backgroundImage ${elements.join()}</svg>';
       final path = await FilePicker.platform.saveFile(
         dialogTitle: 'Export editable SVG',
         fileName: 'design_studio.svg',
