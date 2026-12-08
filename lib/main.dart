@@ -1768,8 +1768,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final elements = <String>[];
       final definitions = <String>[];
       for (final layer in layers.where((item) => item.visible)) {
-        final x = (layer.x * 1080).round();
-        final y = (layer.y * 1080).round();
+        final x = (layer.x * canvasWidth).round();
+        final y = (layer.y * canvasHeight).round();
         final angle = layer.rotation * 180 / math.pi;
         final transform = 'translate($x $y) rotate($angle) scale(${layer.scale})';
         final opacity = layer.opacity.clamp(0.0, 1.0).toStringAsFixed(2);
@@ -1864,7 +1864,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       }
       final background = '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${canvasBackgroundColors.first.value.toRadixString(16).substring(2)}"/><stop offset="1" stop-color="#${canvasBackgroundColors.last.value.toRadixString(16).substring(2)}"/></linearGradient>';
       final defs = '<defs>$background${definitions.join()}</defs>';
-      final svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1080" viewBox="0 0 1080 1080">$defs<rect width="1080" height="1080" fill="url(#bg)"/> ${elements.join()}</svg>';
+      final svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="$canvasWidth" height="$canvasHeight" viewBox="0 0 $canvasWidth $canvasHeight">$defs<rect width="$canvasWidth" height="$canvasHeight" fill="url(#bg)"/> ${elements.join()}</svg>';
       final path = await FilePicker.platform.saveFile(
         dialogTitle: 'Export editable SVG',
         fileName: 'design_studio.svg',
