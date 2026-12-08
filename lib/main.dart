@@ -331,19 +331,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     setState(() => zoom = value.clamp(1.0, 5.0).toDouble());
   }
 
-  void centerTextLayer(int id) {
-    final index = layers.indexWhere((layer) => layer.id == id);
-    if (index < 0 || layers[index].kind != LayerKind.text) return;
-    final item = layers[index];
-    _recordHistory();
-    _updateToolPanel(() {
-      item.x = .5;
-      item.y = .5;
-      item.textAlign = TextAlign.center;
-    });
-    toast('Text centred on the canvas.');
-  }
-
   void _initializeFonts() {
     _loadFontCatalog();
     _restoreInstalledFonts();
@@ -4053,7 +4040,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: openTextTool, onShape: openShapeTool, onImage: openImageTool)),
-            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onCenterText: centerTextLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
+            Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onDragSelect: selectLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
         : Stack(fit: StackFit.expand, children: [
@@ -4201,7 +4188,7 @@ class _CanvasBackgroundImageState extends State<_CanvasBackgroundImage> {
 }
 
 class _CanvasArea extends StatelessWidget {
-  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.zoomMode, required this.onZoomStart, required this.onZoomScaleUpdate, required this.grid, required this.backgroundColors, required this.backgroundImageData, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onDragSelect, required this.onCenterText, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
+  const _CanvasArea({required this.repaintKey, required this.layers, required this.selectedId, required this.zoom, required this.zoomMode, required this.onZoomStart, required this.onZoomScaleUpdate, required this.grid, required this.backgroundColors, required this.backgroundImageData, required this.canvasWidth, required this.canvasHeight, required this.onSelect, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate, this.verticalGuideX, this.horizontalGuideY});
   final GlobalKey repaintKey;
   final List<DesignLayer> layers;
   final int selectedId;
@@ -4216,7 +4203,6 @@ class _CanvasArea extends StatelessWidget {
   final int canvasHeight;
   final ValueChanged<int> onSelect;
   final ValueChanged<int> onDragSelect;
-  final ValueChanged<int> onCenterText;
   final void Function(int, Offset, double) onMove;
   final VoidCallback onMoveStart;
   final VoidCallback onMoveEnd;
@@ -4243,7 +4229,7 @@ class _CanvasArea extends StatelessWidget {
              if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
              IgnorePointer(ignoring: zoomMode, child: Stack(children: visible.reversed.map((layer) =>
                DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen,
-                 onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id), onCenterText: () => onCenterText(layer.id),
+                 onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id),
                  onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side),
                  onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta),
                  onRotate: (delta) => onRotate(layer.id, delta))).toList())),
@@ -4278,14 +4264,13 @@ class _CanvasArea extends StatelessWidget {
 }
 
 class DesignCanvasLayer extends StatelessWidget {
-  const DesignCanvasLayer({super.key, required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, required this.onTap, required this.onDragSelect, required this.onCenterText, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate});
+  const DesignCanvasLayer({super.key, required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, required this.onTap, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate});
   final DesignLayer layer;
   final bool selected;
   final double canvasSide;
   final double canvasHeight;
   final VoidCallback onTap;
   final VoidCallback onDragSelect;
-  final VoidCallback onCenterText;
   final ValueChanged<Offset> onMove;
   final VoidCallback onMoveStart;
   final VoidCallback onMoveEnd;
