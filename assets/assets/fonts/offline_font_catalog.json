@@ -5880,6 +5880,12 @@
     "bytes": 123920
   },
   {
+    "family": "Menbere",
+    "asset": "assets/fonts/vx_ofl_menbere.ttf",
+    "source": "google/fonts/ofl/menbere",
+    "bytes": 500680
+  },
+  {
     "family": "Meow Script",
     "asset": "assets/fonts/vx_ofl_meowscript.ttf",
     "source": "google/fonts/ofl/meowscript",
@@ -5992,11 +5998,5 @@
     "asset": "assets/fonts/vx_ofl_miniver.ttf",
     "source": "google/fonts/ofl/miniver",
     "bytes": 42572
-  },
-  {
-    "family": "Montez",
-    "asset": "assets/fonts/vx_apache_montez.ttf",
-    "source": "google/fonts/apache/montez",
-    "bytes": 58384
   }
 ]
