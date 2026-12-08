@@ -688,13 +688,27 @@ void main() {
     await tester.pumpAndSettle();
 
     final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
-    await tester.pinch(canvas, 8);
+    final canvasRect = tester.getRect(canvas);
+    final center = canvasRect.center;
+    final firstFinger = await tester.startGesture(
+      center - const Offset(40, 0),
+      pointer: 1,
+    );
+    final secondFinger = await tester.startGesture(
+      center + const Offset(40, 0),
+      pointer: 2,
+    );
+    await firstFinger.moveTo(center - const Offset(200, 0));
+    await secondFinger.moveTo(center + const Offset(200, 0));
     await tester.pumpAndSettle();
     expect(find.text('400%'), findsOneWidget);
 
-    await tester.pinch(canvas, .01);
+    await firstFinger.moveTo(center - const Offset(5, 0));
+    await secondFinger.moveTo(center + const Offset(5, 0));
     await tester.pumpAndSettle();
     expect(find.text('100%'), findsWidgets);
+    await firstFinger.up();
+    await secondFinger.up();
     expect(tester.takeException(), isNull);
   });
 
