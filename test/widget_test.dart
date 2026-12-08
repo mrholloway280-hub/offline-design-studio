@@ -677,6 +677,41 @@ void main() {
 
 
 
+
+  testWidgets('canvas zoom is capped at 400 percent and never drops below 100 percent', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.byTooltip('Drag or pinch canvas to zoom'));
+    await tester.pumpAndSettle();
+
+    final canvas = tester.getRect(find.byKey(const ValueKey('veltrix-design-canvas')));
+    final center = canvas.center;
+    final left = await tester.startGesture(center.translate(-40, 0), pointer: 1);
+    final right = await tester.startGesture(center.translate(40, 0), pointer: 2);
+    await tester.pump();
+    await left.moveTo(center.translate(-240, 0));
+    await right.moveTo(center.translate(240, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('400%'), findsOneWidget);
+    await left.up();
+    await right.up();
+    await tester.pumpAndSettle();
+
+    final leftAgain = await tester.startGesture(center.translate(-240, 0), pointer: 3);
+    final rightAgain = await tester.startGesture(center.translate(240, 0), pointer: 4);
+    await tester.pump();
+    await leftAgain.moveTo(center.translate(-2, 0));
+    await rightAgain.moveTo(center.translate(2, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('100%'), findsWidgets);
+    await leftAgain.up();
+    await rightAgain.up();
+    expect(tester.takeException(), isNull);
+  });
+
   test('universal image and text effects survive project and history serialization', () {
     for (final kind in [LayerKind.text, LayerKind.image]) {
       final layer = DesignLayer(77, 'Styled object', kind)
@@ -719,7 +754,7 @@ void main() {
     expect(find.text('THICKNESS'), findsOneWidget);
     expect(find.text('OPACITY'), findsOneWidget);
 
-    await tester.tap(find.text('Background stroke'));
+    await tester.tap(find.text('Text background stroke'));
     await tester.pumpAndSettle();
     expect(find.text('THICKNESS'), findsOneWidget);
     expect(find.text('OPACITY'), findsOneWidget);
