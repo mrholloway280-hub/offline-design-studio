@@ -666,7 +666,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Drag or pinch canvas to zoom'));
     await tester.pumpAndSettle();
-    expect(find.text('Zooming'), findsOneWidget);
+    expect(find.text('100%'), findsWidgets,
+      reason: 'The live zoom percentage stays visible while zoom mode is active');
     expect(find.byTooltip('Exit canvas zoom mode'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Return canvas to 100%'));
