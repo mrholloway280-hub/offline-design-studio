@@ -11,6 +11,7 @@ import concurrent.futures
 import io
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -30,6 +31,8 @@ TARGET = 1000
 BASE = "https://raw.githubusercontent.com/google/fonts/main"
 API = "https://api.github.com/repos/google/fonts/contents"
 HEADERS = {"User-Agent": "VELTRIX-STUDIO-offline-font-builder/1.0"}
+if os.environ.get("GITHUB_TOKEN"):
+    HEADERS["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
 
 def fetch(url: str, attempts: int = 4) -> bytes:
     for attempt in range(attempts):
