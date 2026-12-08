@@ -1177,13 +1177,30 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     setState(() {
       switch (alignment) {
         case 'Left': selected!.x = .04; break;
-        case 'Center': selected!.x = .42; break;
-        case 'Right': selected!.x = .80; break;
+        case 'Center': selected!.x = .50; break;
+        case 'Right': selected!.x = .96; break;
         case 'Top': selected!.y = .04; break;
-        case 'Middle': selected!.y = .42; break;
-        case 'Bottom': selected!.y = .80; break;
+        case 'Middle': selected!.y = .50; break;
+        case 'Bottom': selected!.y = .96; break;
       }
     });
+    _toolPanelSetState?.call(() {});
+  }
+
+  void bringSelectedToFront() => _moveLayerToEdge(selectedId, 0);
+  void sendSelectedToBack() => _moveLayerToEdge(selectedId, layers.length - 1);
+
+  void _moveLayerToEdge(int id, int destination) {
+    if (selected == null || selected!.locked) return;
+    final index = layers.indexWhere((item) => item.id == id);
+    if (index < 0 || index == destination) return;
+    _recordHistory();
+    setState(() {
+      final item = layers.removeAt(index);
+      final target = destination.clamp(0, layers.length);
+      layers.insert(target, item);
+    });
+    _toolPanelSetState?.call(() {});
   }
 
   void changeTextStyle({double? fontSize, Color? color}) {
@@ -3245,12 +3262,16 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             if (selectedIds.length > 1) actionChip('Delete selected', Icons.delete_outline, () { for (final id in selectedIds.toList()) { deleteLayer(id); } }),
           ])),
           if (layer != null) ...[
-            heading('ALIGN & TRANSFORM', 'Position and resize the selected object'),
+            heading('POSITION', 'Arrange the selected object on the canvas'),
             fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 7, children: [
-              for (final item in [
-                ('Left', Icons.align_horizontal_left), ('Center', Icons.align_horizontal_center), ('Right', Icons.align_horizontal_right),
-                ('Top', Icons.vertical_align_top), ('Middle', Icons.vertical_align_center), ('Bottom', Icons.vertical_align_bottom),
-              ]) actionChip(item.$1, item.$2, () => alignSelected(item.$1)),
+              actionChip('Front', Icons.flip_to_front, bringSelectedToFront),
+              actionChip('Back', Icons.flip_to_back, sendSelectedToBack),
+              actionChip('Left', Icons.align_horizontal_left, () => alignSelected('Left')),
+              actionChip('Center', Icons.align_horizontal_center, () => alignSelected('Center')),
+              actionChip('Right', Icons.align_horizontal_right, () => alignSelected('Right')),
+              actionChip('Top', Icons.vertical_align_top, () => alignSelected('Top')),
+              actionChip('Middle', Icons.vertical_align_center, () => alignSelected('Middle')),
+              actionChip('Bottom', Icons.vertical_align_bottom, () => alignSelected('Bottom')),
             ])),
             fw.Padding(padding: const EdgeInsets.fromLTRB(16, 5, 16, 2), child: Row(children: [
               const Text('SIZE', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
@@ -4575,6 +4596,7 @@ class DesignCanvasLayer extends StatelessWidget {
               child: GestureDetector(
                 key: ValueKey('canvas-layer-body-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
+                onTap: () {},
                 onPanStart: (_) {
                   onDragSelect();
                   onMoveStart();
@@ -4590,6 +4612,7 @@ class DesignCanvasLayer extends StatelessWidget {
           Positioned(left: 0, bottom: 18.5, width: 27, height: 27, child: GestureDetector(
             key: ValueKey('text-handle-resize-left-${layer.id}'),
             behavior: HitTestBehavior.opaque,
+            onTap: () {},
             onPanStart: (_) => onMoveStart(),
             onPanUpdate: (details) => onResize((-details.delta.dx + details.delta.dy) * .7071),
             child: const _TextSelectionNode(),
@@ -4600,6 +4623,7 @@ class DesignCanvasLayer extends StatelessWidget {
             child: GestureDetector(
               key: ValueKey('layer-handle-resize-right-${layer.id}'),
               behavior: HitTestBehavior.opaque,
+              onTap: () {},
               onPanStart: (_) => onMoveStart(),
               onPanUpdate: (details) => onWidthResize(details.delta.dx),
               child: const Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
@@ -4623,6 +4647,7 @@ class DesignCanvasLayer extends StatelessWidget {
             GestureDetector(
               key: ValueKey('canvas-layer-body-${layer.id}'),
               behavior: HitTestBehavior.opaque,
+              onTap: () {},
               onPanStart: (_) {
                 onDragSelect();
                 onMoveStart();
@@ -4641,6 +4666,7 @@ class DesignCanvasLayer extends StatelessWidget {
               child: GestureDetector(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
+                onTap: () {},
                 onPanStart: (_) => onMoveStart(),
                 onPanUpdate: (details) => onWidthResize(details.delta.dx),
                 child: const Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
@@ -4648,11 +4674,13 @@ class DesignCanvasLayer extends StatelessWidget {
             Positioned(right: -7, bottom: -7, child: GestureDetector(
               key: ValueKey('layer-handle-resize-corner-${layer.id}'),
               behavior: HitTestBehavior.opaque,
+              onTap: () {},
               onPanStart: (_) => onMoveStart(),
               onPanUpdate: (details) => onResize(details.delta.dy),
               child: _TransformHandle(icon: Icons.open_in_full_rounded))),
             Positioned(left: -7, top: -27, child: GestureDetector(
               behavior: HitTestBehavior.opaque,
+              onTap: () {},
               onPanStart: (_) => onMoveStart(),
               onPanUpdate: (details) => onRotate(details.delta.dx * .012),
               child: _TransformHandle(icon: Icons.rotate_right_rounded))),
