@@ -15,6 +15,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,16 +47,16 @@ def prepare_one(item: dict) -> dict | None:
     collection, slug = item["collection"], item["name"]
     base = f"{BASE}/{collection}/{slug}"
     metadata = fetch(f"{base}/METADATA.pb").decode("utf-8", "replace")
-    candidates = re.findall(r'filename:\\s*"([^"]+\\.ttf)"', metadata, re.I)
+    candidates = re.findall(r'filename:\s*"([^"]+\.ttf)"', metadata, re.I)
     if not candidates:
         return None
     # Prefer a regular/static face when available; variable font is a valid
     # fallback and preserves the family axes.
     filename = sorted(candidates, key=lambda name: ("[" in name, "Regular" not in name, len(name)))[0]
     raw = fetch(f"{base}/{urllib.parse.quote(filename)}")
-    if len(raw) < 2048 or not raw[:4] in (b"\\x00\\x01\\x00\\x00", b"OTTO", b"true", b"ttcf"):
+    if len(raw) < 2048 or not raw[:4] in (b"\x00\x01\x00\x00", b"OTTO", b"true", b"ttcf"):
         return None
-    family_match = re.search(r'name:\\s*"([^"]+)"', metadata)
+    family_match = re.search(r'name:\s*"([^"]+)"', metadata)
     family = family_match.group(1) if family_match else slug.replace("-", " ").title()
     safe_slug = re.sub(r"[^a-z0-9]+", "_", slug.lower()).strip("_")
     output_name = f"vx_{safe_slug}.ttf"
@@ -110,5 +111,4 @@ def main() -> None:
     print(f"Prepared {len(results)} fonts ({sum(x['bytes'] for x in results):,} bytes).")
 
 if __name__ == "__main__":
-    import urllib.parse
     main()
