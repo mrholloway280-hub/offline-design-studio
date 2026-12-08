@@ -301,7 +301,7 @@ void main() {
         child: Stack(clipBehavior: Clip.none, children: [
           DesignCanvasLayer(
             layer: imageLayer, selected: true, canvasSide: 280, canvasHeight: 280,
-            onTap: () {}, onDragSelect: () {}, onCenterText: () {}, onMoveStart: () => dragStarted = true,
+            onTap: () {}, onDragSelect: () {}, onMoveStart: () => dragStarted = true,
             onMoveEnd: () {}, onMove: (delta) => movedBy += delta,
             onResize: (_) {}, onRotate: (_) {},
           ),
