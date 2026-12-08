@@ -792,7 +792,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
-    final text = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final text = find.text('YOUR DESIGN\nSTARTS HERE');
     expect(canvas, findsOneWidget);
     expect(text, findsOneWidget);
 
