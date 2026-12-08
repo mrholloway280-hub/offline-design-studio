@@ -676,6 +676,56 @@ void main() {
   });
 
 
+
+  test('universal image and text effects survive project and history serialization', () {
+    for (final kind in [LayerKind.text, LayerKind.image]) {
+      final layer = DesignLayer(77, 'Styled object', kind)
+        ..shadowEnabled = true
+        ..shadowBlur = 22
+        ..shadowOpacity = .35
+        ..outlineWidth = 5
+        ..outlineOpacity = .7
+        ..backgroundStrokeWidth = 3
+        ..backgroundStrokeColor = const Color(0xFF12ABCD)
+        ..backgroundStrokeOpacity = .45;
+      final restored = DesignLayer.fromJson(layer.toJson());
+      expect(restored.shadowBlur, 22);
+      expect(restored.shadowOpacity, .35);
+      expect(restored.outlineWidth, 5);
+      expect(restored.outlineOpacity, .7);
+      expect(restored.backgroundStrokeWidth, 3);
+      expect(restored.backgroundStrokeColor, const Color(0xFF12ABCD));
+      expect(restored.backgroundStrokeOpacity, .45);
+    }
+  });
+
+  testWidgets('Effects tab exposes two adjustment rows for shadow, stroke and background stroke', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const DesignStudioApp());
+
+    await tester.tap(find.text('Effects').last);
+    await tester.pumpAndSettle();
+    expect(find.text('OBJECT EFFECTS'), findsOneWidget);
+    await tester.tap(find.text('Shadow'));
+    await tester.pumpAndSettle();
+    expect(find.text('BLUR / SIZE'), findsOneWidget);
+    expect(find.text('INTENSITY'), findsOneWidget);
+
+    await tester.tap(find.text('Stroke'));
+    await tester.pumpAndSettle();
+    expect(find.text('THICKNESS'), findsOneWidget);
+    expect(find.text('OPACITY'), findsOneWidget);
+
+    await tester.tap(find.text('Background stroke'));
+    await tester.pumpAndSettle();
+    expect(find.text('THICKNESS'), findsOneWidget);
+    expect(find.text('OPACITY'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Font Studio separates App Fonts from My Fonts', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
