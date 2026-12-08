@@ -692,8 +692,8 @@ void main() {
     final left = await tester.startGesture(center.translate(-40, 0), pointer: 1);
     final right = await tester.startGesture(center.translate(40, 0), pointer: 2);
     await tester.pump();
-    await left.moveTo(center.translate(-240, 0));
-    await right.moveTo(center.translate(240, 0));
+    await left.moveTo(center.translate(-180, 0));
+    await right.moveTo(center.translate(180, 0));
     await tester.pumpAndSettle();
     expect(find.text('400%'), findsOneWidget);
     await left.up();
