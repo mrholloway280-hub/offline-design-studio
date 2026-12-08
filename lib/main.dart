@@ -4432,7 +4432,8 @@ class DesignCanvasLayer extends StatelessWidget {
         shadows: layer.shadowEnabled ? [Shadow(color: Colors.black.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
           blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null);
       final textPadding = 10.0 +
-          (layer.backgroundEnabled ? layer.backgroundPadding * 2 : 0);
+          (layer.backgroundEnabled ? layer.backgroundPadding * 2 : 0) +
+          layer.backgroundStrokeWidth * 2;
       final textPainter = TextPainter(
         text: TextSpan(text: displayText, style: textStyle),
         textAlign: layer.textAlign,
