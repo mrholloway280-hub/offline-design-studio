@@ -224,7 +224,7 @@ void main() {
 
     await tester.tap(find.text('Effects').last);
     await tester.pumpAndSettle();
-    expect(find.text('Import image'), findsOneWidget);
+    expect(find.text('OBJECT EFFECTS'), findsOneWidget);
 
     await tester.tap(find.text('Layers').last);
     await tester.pumpAndSettle();
