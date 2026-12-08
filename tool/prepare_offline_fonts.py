@@ -11,7 +11,6 @@ import concurrent.futures
 import io
 import hashlib
 import json
-import os
 import re
 import sys
 import time
@@ -29,10 +28,7 @@ MANIFEST = FONT_DIR / "offline_font_catalog.json"
 LICENSES = FONT_DIR / "VELTRIX_FONT_LICENSES.txt"
 TARGET = 1000
 BASE = "https://raw.githubusercontent.com/google/fonts/main"
-API = "https://api.github.com/repos/google/fonts/contents"
 HEADERS = {"User-Agent": "VELTRIX-STUDIO-offline-font-builder/1.0"}
-if os.environ.get("GITHUB_TOKEN"):
-    HEADERS["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
 
 def fetch(url: str, attempts: int = 4) -> bytes:
     for attempt in range(attempts):
@@ -47,8 +43,11 @@ def fetch(url: str, attempts: int = 4) -> bytes:
     raise RuntimeError("unreachable")
 
 def families_in(collection: str) -> list[dict]:
-    payload = json.loads(fetch(f"{API}/{collection}?per_page=1000"))
-    return [item for item in payload if item.get("type") == "dir"]
+    # The pinned index avoids GitHub API rate limits and makes builds repeatable.
+    index_path = ROOT / "tool" / "google_fonts_families.json"
+    payload = json.loads(index_path.read_text(encoding="utf-8"))
+    return [{"name": item["slug"], "collection": item["collection"]}
+            for item in payload if item["collection"] == collection]
 
 def prepare_one(item: dict) -> dict | None:
     collection, slug = item["collection"], item["name"]
