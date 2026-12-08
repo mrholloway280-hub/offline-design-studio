@@ -4438,7 +4438,7 @@ class DesignCanvasLayer extends StatelessWidget {
           if (selected) ...[
             // Same right-middle stretch/compress control for images, shapes
             // and Bezier artwork; it deliberately matches the text handle.
-            Positioned(right: -7, top: 0, bottom: 0, width: 27,
+            Positioned(right: 0, top: 0, bottom: 0, width: 27,
               child: GestureDetector(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
