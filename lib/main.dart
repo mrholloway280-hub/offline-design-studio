@@ -316,6 +316,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   double? horizontalGuideY;
   double zoom = 1.0;
   double _zoomGestureStart = 1.0;
+  bool _zoomGestureUsesPinch = false;
   bool zoomMode = false;
   String preset = 'Default';
   String? canvasBackgroundImageData;
@@ -333,12 +334,23 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     });
   }
 
-  void _beginCanvasZoom() {
+  void _beginCanvasZoom(ScaleStartDetails details) {
     _zoomGestureStart = zoom;
+    _zoomGestureUsesPinch = details.pointerCount > 1;
   }
 
-  void _applyCanvasZoomScale(double scaleFactor) {
-    _updateCanvasZoom(_zoomGestureStart * scaleFactor);
+  void _applyCanvasZoomScale(ScaleUpdateDetails details) {
+    if (details.pointerCount > 1) _zoomGestureUsesPinch = true;
+    if (_zoomGestureUsesPinch) {
+      _updateCanvasZoom(_zoomGestureStart * details.scale);
+      return;
+    }
+    // One-finger vertical movement zooms without moving the editor viewport.
+    // Upward increases magnification; downward moves toward the 100% floor.
+    final verticalDrag = details.focalPointDelta.dy;
+    if (verticalDrag != 0) {
+      _updateCanvasZoom(zoom * math.exp(-verticalDrag / 240));
+    }
   }
 
   void _updateCanvasZoom(double value) {
@@ -4321,8 +4333,8 @@ class _CanvasArea extends StatelessWidget {
   final int selectedId;
   final double zoom;
   final bool zoomMode;
-  final VoidCallback onZoomStart;
-  final ValueChanged<double> onZoomScaleUpdate;
+  final ValueChanged<ScaleStartDetails> onZoomStart;
+  final ValueChanged<ScaleUpdateDetails> onZoomScaleUpdate;
   final bool grid;
   final List<Color> backgroundColors;
   final String? backgroundImageData;
@@ -4375,8 +4387,8 @@ class _CanvasArea extends StatelessWidget {
       child: zoomMode
         ? GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onScaleStart: (_) => onZoomStart(),
-            onScaleUpdate: (details) => onZoomScaleUpdate(details.scale),
+            onScaleStart: onZoomStart,
+            onScaleUpdate: onZoomScaleUpdate,
             child: ClipRect(child: Stack(
               alignment: Alignment.center,
               children: [Transform.scale(
