@@ -84,7 +84,7 @@ def prepare_one(item: dict) -> dict | None:
     family_match = re.search(r'name:\s*"([^"]+)"', metadata)
     family = family_match.group(1) if family_match else slug.replace("-", " ").title()
     safe_slug = re.sub(r"[^a-z0-9]+", "_", slug.lower()).strip("_")
-    output_name = f"vx_{safe_slug}.ttf"
+    output_name = f"vx_{collection}_{safe_slug}.ttf"
     (FONT_DIR / output_name).write_bytes(raw)
     licence_text = ""
     for licence_file in ("OFL.txt", "LICENSE.txt"):
