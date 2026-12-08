@@ -4420,7 +4420,21 @@ class DesignCanvasLayer extends StatelessWidget {
         key: isText ? layer.selectionBoundsKey : null,
         clipBehavior: Clip.none,
         children: [
-          content,
+          if (selected)
+            GestureDetector(
+              key: ValueKey('canvas-layer-body-${layer.id}'),
+              behavior: HitTestBehavior.opaque,
+              onPanStart: (_) {
+                onDragSelect();
+                onMoveStart();
+              },
+              onPanUpdate: (details) => onMove(details.delta),
+              onPanEnd: (_) => onMoveEnd(),
+              onPanCancel: onMoveEnd,
+              child: content,
+            )
+          else
+            content,
           if (selected) ...[
             // Same right-middle stretch/compress control for images, shapes
             // and Bezier artwork; it deliberately matches the text handle.
@@ -4453,15 +4467,13 @@ class DesignCanvasLayer extends StatelessWidget {
         key: ValueKey('canvas-layer-${layer.id}'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        onPanStart: hasTextHandles ? null : (_) {
-          // Selected text uses a separate body-only pan recognizer so its
-          // resize and rotation controls never compete with object dragging.
+        onPanStart: selected ? null : (_) {
           onDragSelect();
           onMoveStart();
         },
-        onPanUpdate: hasTextHandles ? null : (details) => onMove(details.delta),
-        onPanEnd: hasTextHandles ? null : (_) => onMoveEnd(),
-        onPanCancel: hasTextHandles ? null : onMoveEnd,
+        onPanUpdate: selected ? null : (details) => onMove(details.delta),
+        onPanEnd: selected ? null : (_) => onMoveEnd(),
+        onPanCancel: selected ? null : onMoveEnd,
         child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
           child: Transform.rotate(angle: layer.rotation,
             child: Transform.scale(scale: layer.scale, child: Transform.scale(
