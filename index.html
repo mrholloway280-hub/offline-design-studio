@@ -80,6 +80,7 @@
       const detail = document.getElementById('studio-boot-detail');
       const reload = document.getElementById('studio-reload');
       let failed = false;
+      const startedAt = performance.now();
       const fail = reason => {
         if (failed || !status) return;
         failed = true;
@@ -87,7 +88,14 @@
         detail.textContent = String(reason || 'A startup issue occurred. Please reload and try again.').slice(0, 220);
         reload.style.display = 'inline-flex';
       };
-      window.addEventListener('flutter-first-frame', () => status && status.remove(), { once: true });
+      window.addEventListener('flutter-first-frame', () => {
+        if (!status || failed) return;
+        const remaining = Math.max(0, 5000 - (performance.now() - startedAt));
+        window.setTimeout(() => {
+          const bootScreen = document.getElementById('studio-boot-status');
+          if (bootScreen && !failed) bootScreen.remove();
+        }, remaining);
+      }, { once: true });
       window.addEventListener('error', event => fail(event.message || 'A browser script failed.'));
       window.addEventListener('unhandledrejection', event => fail(event.reason || 'A startup task failed.'));
       window.setTimeout(() => {

@@ -4698,6 +4698,12 @@
     "bytes": 48596
   },
   {
+    "family": "jsMath cmsy10",
+    "asset": "assets/fonts/vx_apache_jsmathcmsy10.ttf",
+    "source": "google/fonts/apache/jsmathcmsy10",
+    "bytes": 41732
+  },
+  {
     "family": "Jua",
     "asset": "assets/fonts/vx_ofl_jua.ttf",
     "source": "google/fonts/ofl/jua",
@@ -5032,12 +5038,6 @@
     "asset": "assets/fonts/vx_ofl_koulen.ttf",
     "source": "google/fonts/ofl/koulen",
     "bytes": 21632
-  },
-  {
-    "family": "Kranky",
-    "asset": "assets/fonts/vx_apache_kranky.ttf",
-    "source": "google/fonts/apache/kranky",
-    "bytes": 192344
   },
   {
     "family": "Kreon",
