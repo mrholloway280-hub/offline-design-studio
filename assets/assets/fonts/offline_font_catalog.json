@@ -4674,16 +4674,28 @@
     "bytes": 50152
   },
   {
+    "family": "jsMath cmbx10",
+    "asset": "assets/fonts/vx_apache_jsmathcmbx10.ttf",
+    "source": "google/fonts/apache/jsmathcmbx10",
+    "bytes": 50120
+  },
+  {
+    "family": "jsMath cmex10",
+    "asset": "assets/fonts/vx_apache_jsmathcmex10.ttf",
+    "source": "google/fonts/apache/jsmathcmex10",
+    "bytes": 32444
+  },
+  {
+    "family": "jsMath cmmi10",
+    "asset": "assets/fonts/vx_apache_jsmathcmmi10.ttf",
+    "source": "google/fonts/apache/jsmathcmmi10",
+    "bytes": 44436
+  },
+  {
     "family": "jsMath cmr10",
     "asset": "assets/fonts/vx_apache_jsmathcmr10.ttf",
     "source": "google/fonts/apache/jsmathcmr10",
     "bytes": 48596
-  },
-  {
-    "family": "jsMath cmsy10",
-    "asset": "assets/fonts/vx_apache_jsmathcmsy10.ttf",
-    "source": "google/fonts/apache/jsmathcmsy10",
-    "bytes": 41732
   },
   {
     "family": "Jua",
@@ -5008,12 +5020,6 @@
     "asset": "assets/fonts/vx_apache_kosugi.ttf",
     "source": "google/fonts/apache/kosugi",
     "bytes": 24824
-  },
-  {
-    "family": "Kosugi Maru",
-    "asset": "assets/fonts/vx_apache_kosugimaru.ttf",
-    "source": "google/fonts/apache/kosugimaru",
-    "bytes": 34280
   },
   {
     "family": "Kotta One",
@@ -5896,12 +5902,6 @@
     "asset": "assets/fonts/vx_ofl_merienda.ttf",
     "source": "google/fonts/ofl/merienda",
     "bytes": 212052
-  },
-  {
-    "family": "Merriweather",
-    "asset": "assets/fonts/vx_ofl_merriweather.ttf",
-    "source": "google/fonts/ofl/merriweather",
-    "bytes": 2643352
   },
   {
     "family": "Merriweather Sans",
