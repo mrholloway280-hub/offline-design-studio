@@ -4714,8 +4714,7 @@ class _SnapGuidePainter extends CustomPainter {
 }
 
 class _TextSelectionNode extends StatelessWidget {
-  const _TextSelectionNode({this.icon, this.color = Colors.white});
-  final IconData? icon;
+  const _TextSelectionNode({this.color = Colors.white});
   final Color color;
 
   @override
@@ -4728,7 +4727,7 @@ class _TextSelectionNode extends StatelessWidget {
       border: Border.all(color: const Color(0xFFD7D7D7), width: 1),
       boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 3)],
     ),
-    child: icon == null ? null : Icon(icon, size: 13, color: studioDark),
+    child: null,
   );
 }
 
