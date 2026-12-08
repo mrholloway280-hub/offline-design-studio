@@ -5550,12 +5550,6 @@
     "bytes": 101716
   },
   {
-    "family": "Luckiest Guy",
-    "asset": "assets/fonts/vx_apache_luckiestguy.ttf",
-    "source": "google/fonts/apache/luckiestguy",
-    "bytes": 55748
-  },
-  {
     "family": "Lugrasimo",
     "asset": "assets/fonts/vx_ofl_lugrasimo.ttf",
     "source": "google/fonts/ofl/lugrasimo",
@@ -5902,6 +5896,12 @@
     "asset": "assets/fonts/vx_ofl_merienda.ttf",
     "source": "google/fonts/ofl/merienda",
     "bytes": 212052
+  },
+  {
+    "family": "Merriweather",
+    "asset": "assets/fonts/vx_ofl_merriweather.ttf",
+    "source": "google/fonts/ofl/merriweather",
+    "bytes": 2643352
   },
   {
     "family": "Merriweather Sans",
