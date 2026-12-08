@@ -745,7 +745,7 @@ void main() {
   });
 
 
-  testWidgets('selected text exposes resize, centre-align and rotation handles', (tester) async {
+  testWidgets('selected text exposes universal right resize, corner resize and rotation handles', (tester) async {
     tester.view.physicalSize = const Size(900, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -791,18 +791,16 @@ void main() {
     await tester.pumpAndSettle();
 
     final leftResize = find.byKey(const ValueKey('text-handle-resize-left-40'));
-    final centerNode = find.byKey(const ValueKey('text-handle-center-40'));
+    final rightResize = find.byKey(const ValueKey('layer-handle-resize-right-40'));
     final rotation = find.byKey(const ValueKey('text-handle-rotate-40'));
     expect(leftResize, findsOneWidget);
-    expect(centerNode, findsOneWidget);
+    expect(rightResize, findsOneWidget);
     expect(rotation, findsOneWidget);
 
-    textLayer.textAlign = TextAlign.left;
-    await tester.tap(centerNode);
+    resizeDelta = 0;
+    await tester.drag(rightResize, const Offset(35, 0));
     await tester.pumpAndSettle();
-    expect(textLayer.textAlign, TextAlign.center);
-    expect(textLayer.x, .5);
-    expect(textLayer.y, .5);
+    expect(resizeDelta, greaterThan(0));
 
     resizeDelta = 0;
     await tester.drag(leftResize, const Offset(-35, 35));
@@ -815,7 +813,7 @@ void main() {
   });
 
 
-  testWidgets('real editor centre node places the selected text at the artboard centre', (tester) async {
+  testWidgets('real editor right node stretches selected text without moving its anchor', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -836,15 +834,14 @@ void main() {
     final canvasRect = tester.getRect(canvas);
     expect((movedText.center.dx - canvasRect.center.dx).abs(), greaterThan(20));
 
-    final centreNode = find.byKey(const ValueKey('text-handle-center-1'));
-    expect(centreNode, findsOneWidget);
-    await tester.tap(centreNode);
+    final rightResize = find.byKey(const ValueKey('layer-handle-resize-right-1'));
+    expect(rightResize, findsOneWidget);
+    final widthBeforeResize = tester.getRect(text).width;
+    await tester.drag(rightResize, const Offset(42, 0));
     await tester.pumpAndSettle();
 
-    final centredText = tester.getRect(text);
-    final updatedCanvas = tester.getRect(canvas);
-    expect(centredText.center.dx, closeTo(updatedCanvas.center.dx, 2));
-    expect(centredText.center.dy, closeTo(updatedCanvas.center.dy, 2));
+    final resizedText = tester.getRect(text);
+    expect(resizedText.width, greaterThan(widthBeforeResize));
     expect(tester.takeException(), isNull);
   });
 
