@@ -4602,7 +4602,7 @@ class DesignCanvasLayer extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               onPanStart: (_) => onMoveStart(),
               onPanUpdate: (details) => onWidthResize(details.delta.dx),
-              child: const Center(child: _TextSelectionNode(icon: Icons.open_in_full_rounded)),
+              child: const Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
             )),
           // Curved lower handle rotates around the text's actual centre.
           Positioned(left: 27, right: 27, bottom: 0, height: 32,
@@ -4714,15 +4714,16 @@ class _SnapGuidePainter extends CustomPainter {
 }
 
 class _TextSelectionNode extends StatelessWidget {
-  const _TextSelectionNode({this.icon});
+  const _TextSelectionNode({this.icon, this.color = Colors.white});
   final IconData? icon;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => Container(
     width: 27,
     height: 27,
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: color,
       shape: BoxShape.circle,
       border: Border.all(color: const Color(0xFFD7D7D7), width: 1),
       boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 3)],
