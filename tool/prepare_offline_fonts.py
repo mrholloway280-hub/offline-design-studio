@@ -122,7 +122,7 @@ def main() -> None:
                     results.append(result)
                     if len(results) % 50 == 0:
                         print(f"Prepared {len(results)} offline font families...")
-                    if len(results) >= TARGET:
+                    if len({item['family'].casefold() for item in results}) >= TARGET:
                         for pending in futures:
                             pending.cancel()
                         break
