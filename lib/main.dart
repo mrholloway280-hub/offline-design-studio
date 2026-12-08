@@ -228,6 +228,16 @@ class DesignLayer {
   }
 }
 
+class _EditorHistorySnapshot {
+  _EditorHistorySnapshot({required this.layers, required this.groupedIds, required this.canvasWidth, required this.canvasHeight, required this.backgroundColors, required this.backgroundImageData, required this.preset});
+  final List<DesignLayer> layers;
+  final Set<int> groupedIds;
+  final int canvasWidth;
+  final int canvasHeight;
+  final List<Color> backgroundColors;
+  final String? backgroundImageData;
+  final String preset;
+}
 class StudioHomePage extends StatefulWidget {
   const StudioHomePage({super.key});
   @override
@@ -242,11 +252,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   final Set<int> selectedIds = {1};
   final Set<int> groupedIds = {};
   int nextId = 2;
-  final List<List<DesignLayer>> undoStack = [];
-  final List<List<DesignLayer>> redoStack = [];
-  // Keep transient multi-selection grouping in lockstep with layer history.
-  final List<Set<int>> undoGroupedStack = [];
-  final List<Set<int>> redoGroupedStack = [];
+  final List<_EditorHistorySnapshot> undoStack = [];
+  final List<_EditorHistorySnapshot> redoStack = [];
   final GlobalKey canvasKey = GlobalKey();
   String projectTitle = 'Untitled design';
   int activeTab = 0;
@@ -733,45 +740,52 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     _toolPanelSetState?.call(() {});
   }
 
+  _EditorHistorySnapshot _captureEditorState() => _EditorHistorySnapshot(
+    layers: _copyLayers(),
+    groupedIds: Set<int>.from(groupedIds),
+    canvasWidth: canvasWidth,
+    canvasHeight: canvasHeight,
+    backgroundColors: List<Color>.from(canvasBackgroundColors),
+    backgroundImageData: canvasBackgroundImageData,
+    preset: preset,
+  );
+
+  void _applyEditorState(_EditorHistorySnapshot snapshot) {
+    layers..clear()..addAll(snapshot.layers);
+    groupedIds..clear()..addAll(snapshot.groupedIds);
+    groupedIds.removeWhere((id) => !layers.any((layer) => layer.id == id));
+    canvasWidth = snapshot.canvasWidth;
+    canvasHeight = snapshot.canvasHeight;
+    canvasBackgroundColors = List<Color>.from(snapshot.backgroundColors);
+    canvasBackgroundImageData = snapshot.backgroundImageData;
+    preset = snapshot.preset;
+    selectedId = layers.isEmpty ? -1 : layers.first.id;
+    selectedIds..clear();
+    if (selectedId >= 0) selectedIds.add(selectedId);
+    nextId = layers.fold<int>(0, (value, item) => item.id > value ? item.id : value) + 1;
+  }
+
   void _recordHistory() {
-    undoStack.add(_copyLayers());
-    undoGroupedStack.add(Set<int>.from(groupedIds));
-    if (undoStack.length > 60) {
-      undoStack.removeAt(0);
-      undoGroupedStack.removeAt(0);
-    }
+    undoStack.add(_captureEditorState());
+    if (undoStack.length > 60) undoStack.removeAt(0);
     redoStack.clear();
-    redoGroupedStack.clear();
   }
 
   void undo() {
     if (undoStack.isEmpty) { toast('Nothing to undo yet.'); return; }
     setState(() {
-      redoStack.add(_copyLayers());
-      redoGroupedStack.add(Set<int>.from(groupedIds));
-      layers..clear()..addAll(undoStack.removeLast());
-      groupedIds..clear()..addAll(undoGroupedStack.removeLast());
-      groupedIds.removeWhere((id) => !layers.any((layer) => layer.id == id));
-      selectedId = layers.isEmpty ? -1 : layers.first.id;
-      selectedIds..clear();
-      if (selectedId >= 0) selectedIds.add(selectedId);
+      redoStack.add(_captureEditorState());
+      _applyEditorState(undoStack.removeLast());
     });
   }
 
   void redo() {
     if (redoStack.isEmpty) { toast('Nothing to redo yet.'); return; }
     setState(() {
-      undoStack.add(_copyLayers());
-      undoGroupedStack.add(Set<int>.from(groupedIds));
-      layers..clear()..addAll(redoStack.removeLast());
-      groupedIds..clear()..addAll(redoGroupedStack.removeLast());
-      groupedIds.removeWhere((id) => !layers.any((layer) => layer.id == id));
-      selectedId = layers.isEmpty ? -1 : layers.first.id;
-      selectedIds..clear();
-      if (selectedId >= 0) selectedIds.add(selectedId);
+      undoStack.add(_captureEditorState());
+      _applyEditorState(redoStack.removeLast());
     });
   }
-
   void toast(String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(message), behavior: SnackBarBehavior.floating));
@@ -3336,6 +3350,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 toast('Canvas dimensions must be between 1 and 8192 pixels.');
                 return;
               }
+              _recordHistory();
               setState(() {
                 canvasWidth = draftCanvasWidth;
                 canvasHeight = draftCanvasHeight;
