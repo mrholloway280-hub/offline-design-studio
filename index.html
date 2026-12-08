@@ -1,64 +1,77 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
-  <base href="$FLUTTER_BASE_HREF">
-
+  <base href="/offline-design-studio/">
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="An offline-first graphic design studio for your phone, tablet and computer.">
-
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
-
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-
-  <!-- iOS meta tags & icons -->
+  <meta name="description" content="VELTRIX STUDIO — Create Without Limits. A professional offline-first creative studio.">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Design Studio">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VELTRIX STUDIO">
+  <meta name="theme-color" content="#101521">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <meta name="theme-color" content="#3478DF">
-  <title>Offline Design Studio</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <title>VELTRIX STUDIO — Create Without Limits</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-width: 100%; min-height: 100%; background: #101521; }
+    #studio-boot-status {
+      position: fixed; inset: 0; z-index: 99999; min-height: 100vh; min-height: 100svh;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      padding: max(28px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+      color: #F4F5FA; text-align: center;
+      background:
+        radial-gradient(ellipse at 18% 18%, rgba(0, 205, 224, .12), transparent 38%),
+        radial-gradient(ellipse at 84% 76%, rgba(191, 34, 216, .13), transparent 42%),
+        linear-gradient(145deg, #101521 0%, #151A2A 52%, #101521 100%);
+    }
+    .boot-content { width: min(100%, 420px); display: flex; flex-direction: column; align-items: center; }
+    .brand-mark { width: min(68vw, 270px); height: auto; display: block; margin: 0 auto 24px; filter: drop-shadow(0 12px 30px rgba(71, 72, 220, .22)); }
+    .brand-name { margin: 0; font-size: clamp(25px, 6vw, 34px); line-height: 1.1; letter-spacing: .16em; font-weight: 750; }
+    .brand-tagline { margin: 12px 0 0; color: #B6C0D2; font-size: 11px; letter-spacing: .27em; font-weight: 600; }
+    .boot-divider { width: 42px; height: 2px; margin: 30px 0 18px; border-radius: 2px; background: linear-gradient(90deg,#00D5E5,#7454F5,#F12A91); }
+    #studio-boot-message { margin: 0; color: #E5E8F1; font-size: 14px; letter-spacing: .015em; }
+    .progress-track { width: min(220px, 72%); height: 3px; margin-top: 22px; overflow: hidden; border-radius: 10px; background: rgba(255,255,255,.12); }
+    .progress-bar { width: 38%; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#00D5E5,#7655F6,#EF2D91); animation: boot-progress 1.65s ease-in-out infinite; }
+    @keyframes boot-progress { 0% { transform: translateX(-110%); } 100% { transform: translateX(290%); } }
+    #studio-boot-detail { max-width: 330px; margin-top: 12px; color: #AAB4C6; font-size: 12px; line-height: 1.6; }
+    #studio-reload { display: none; margin-top: 20px; padding: 12px 24px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; color: #101521; background: linear-gradient(100deg,#16D4E3,#9B6AF6 58%,#EF459B); font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+    @media (prefers-reduced-motion: reduce) { .progress-bar { animation: none; width: 70%; } }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
-  <div id="studio-boot-status" role="status" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#202020;color:#fff;font:14px system-ui;text-align:center;padding:24px">
-    <div style="font-size:22px;font-weight:700;color:#75a7ff">OFFLINE DESIGN STUDIO</div>
-    <div id="studio-boot-message">Starting your design workspace…</div>
-    <div id="studio-boot-detail" style="max-width:320px;color:#b9c0cc;font-size:12px"></div>
-    <button id="studio-reload" style="display:none;padding:12px 20px;border:0;border-radius:8px;background:#3478DF;color:white;font-weight:600" onclick="location.reload()">Reload app</button>
+  <div id="studio-boot-status" role="status" aria-live="polite">
+    <main class="boot-content">
+      <svg class="brand-mark" viewBox="0 0 520 470" role="img" aria-label="VELTRIX STUDIO infinity V logo" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="veltrix-loop" x1="8%" y1="20%" x2="96%" y2="82%">
+            <stop offset="0" stop-color="#08DCE8"/><stop offset=".34" stop-color="#3189F6"/>
+            <stop offset=".64" stop-color="#7139E8"/><stop offset="1" stop-color="#F01891"/>
+          </linearGradient>
+          <linearGradient id="veltrix-v" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#00D8E8"/><stop offset=".52" stop-color="#5148ED"/><stop offset="1" stop-color="#A20BE0"/>
+          </linearGradient>
+          <linearGradient id="veltrix-highlight" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#A5FFFF"/><stop offset="1" stop-color="#F9A6E5"/>
+          </linearGradient>
+        </defs>
+        <path d="M72 42 H190 Q210 42 224 62 L260 124 L214 98 H132 L260 405 L390 98 H308 L260 124 L296 62 Q310 42 332 42 H448 L260 438 Z" fill="url(#veltrix-v)" opacity=".92"/>
+        <path d="M110 82 H183 L260 242 L337 82 H410 L260 388 Z" fill="none" stroke="url(#veltrix-highlight)" stroke-width="5" opacity=".8"/>
+        <path d="M58 240 C58 143 158 128 254 236 C350 344 462 328 462 230 C462 132 359 139 260 238 C160 338 58 336 58 240" fill="none" stroke="url(#veltrix-loop)" stroke-width="43" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M58 240 C58 143 158 128 254 236 C350 344 462 328 462 230 C462 132 359 139 260 238 C160 338 58 336 58 240" fill="none" stroke="url(#veltrix-highlight)" stroke-width="4" stroke-linecap="round" opacity=".62"/>
+      </svg>
+      <h1 class="brand-name">VELTRIX STUDIO</h1>
+      <p class="brand-tagline">CREATE WITHOUT LIMITS</p>
+      <div class="boot-divider" aria-hidden="true"></div>
+      <p id="studio-boot-message">Preparing your creative workspace</p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-bar"></div></div>
+      <div id="studio-boot-detail"></div>
+      <button id="studio-reload" type="button" onclick="location.reload()">Reload workspace</button>
+    </main>
   </div>
   <script>
     (() => {
@@ -66,21 +79,22 @@
       const message = document.getElementById('studio-boot-message');
       const detail = document.getElementById('studio-boot-detail');
       const reload = document.getElementById('studio-reload');
-      const fail = (reason) => {
-        message.textContent = 'The editor could not start.';
-        detail.textContent = String(reason || 'Unknown startup error').slice(0, 240);
-        reload.style.display = 'inline-block';
+      let failed = false;
+      const fail = reason => {
+        if (failed || !status) return;
+        failed = true;
+        message.textContent = 'Your workspace could not start.';
+        detail.textContent = String(reason || 'A startup issue occurred. Please reload and try again.').slice(0, 220);
+        reload.style.display = 'inline-flex';
       };
       window.addEventListener('flutter-first-frame', () => status && status.remove(), { once: true });
       window.addEventListener('error', event => fail(event.message || 'A browser script failed.'));
       window.addEventListener('unhandledrejection', event => fail(event.reason || 'A startup task failed.'));
-      setTimeout(() => {
-        if (document.getElementById('studio-boot-status')) {
-          message.textContent = 'The editor is taking longer than expected to start.';
-          detail.textContent = 'Check your internet connection, then reload. If this continues, send us a screenshot of this message.';
-          reload.style.display = 'inline-block';
+      window.setTimeout(() => {
+        if (document.getElementById('studio-boot-status') && !failed) {
+          fail('The workspace is taking longer than expected. Check your connection and reload. If this keeps happening, send us a screenshot.');
         }
-      }, 18000);
+      }, 25000);
     })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
