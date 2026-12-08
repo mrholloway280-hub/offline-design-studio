@@ -6,6 +6,11 @@ import 'package:veltrix_studio/main.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('SVG colour encoding preserves alpha in SVG RGBA order', () {
+    expect(svgColorHex(const Color(0x80112233)), '11223380');
+    expect(svgColorHex(const Color(0xFFABCDEF)), 'abcdefff');
+  });
   const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
   pathProviderChannel.setMockMethodCallHandler((call) async => '/tmp/veltrix_font_storage_tests');
 
