@@ -3252,18 +3252,27 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           ] else ...[
             Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Wrap(spacing: 7, runSpacing: 7, children: [
-                actionChip('Shadow', Icons.blur_on, () => _updateToolPanel(() {
-                  _activeUniversalEffect = _activeUniversalEffect == 'shadow' ? null : 'shadow';
-                  if (_activeUniversalEffect == 'shadow') layer.shadowEnabled = true;
-                })),
-                actionChip('Stroke', Icons.border_color, () => _updateToolPanel(() {
-                  _activeUniversalEffect = _activeUniversalEffect == 'stroke' ? null : 'stroke';
-                  if (_activeUniversalEffect == 'stroke' && layer.outlineWidth == 0) layer.outlineWidth = 2;
-                })),
-                actionChip('Text background stroke', Icons.border_outer, () => _updateToolPanel(() {
-                  _activeUniversalEffect = _activeUniversalEffect == 'background' ? null : 'background';
-                  if (_activeUniversalEffect == 'background' && layer.backgroundStrokeWidth == 0) layer.backgroundStrokeWidth = 2;
-                })),
+                actionChip('Shadow', Icons.blur_on, () {
+                  _recordHistory();
+                  _updateToolPanel(() {
+                    _activeUniversalEffect = _activeUniversalEffect == 'shadow' ? null : 'shadow';
+                    if (_activeUniversalEffect == 'shadow') layer.shadowEnabled = true;
+                  });
+                }),
+                actionChip('Stroke', Icons.border_color, () {
+                  _recordHistory();
+                  _updateToolPanel(() {
+                    _activeUniversalEffect = _activeUniversalEffect == 'stroke' ? null : 'stroke';
+                    if (_activeUniversalEffect == 'stroke' && layer.outlineWidth == 0) layer.outlineWidth = 2;
+                  });
+                }),
+                actionChip('Text background stroke', Icons.border_outer, () {
+                  _recordHistory();
+                  _updateToolPanel(() {
+                    _activeUniversalEffect = _activeUniversalEffect == 'background' ? null : 'background';
+                    if (_activeUniversalEffect == 'background' && layer.backgroundStrokeWidth == 0) layer.backgroundStrokeWidth = 2;
+                  });
+                }),
               ])),
             if (_activeUniversalEffect == 'shadow') ...[
               Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Row(children: [
