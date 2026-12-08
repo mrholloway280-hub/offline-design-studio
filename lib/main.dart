@@ -4377,6 +4377,11 @@ class _CanvasArea extends StatelessWidget {
                Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
            ]),
          ));
+    final scaledCanvasArtwork = Transform.scale(
+      scale: zoom,
+      alignment: Alignment.center,
+      child: canvasArtwork,
+    );
     return Container(
       decoration: const BoxDecoration(gradient: LinearGradient(
         begin: Alignment.topCenter, end: Alignment.bottomCenter,
@@ -4391,17 +4396,17 @@ class _CanvasArea extends StatelessWidget {
             onScaleUpdate: onZoomScaleUpdate,
             child: ClipRect(child: Stack(
               alignment: Alignment.center,
-              children: [Transform.scale(
-                scale: zoom,
-                alignment: Alignment.center,
-                child: canvasArtwork,
-              )],
+              children: [scaledCanvasArtwork],
             )),
           )
         : GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: onClearSelection,
-            child: Center(child: canvasArtwork),
+            // Preserve the zoomed artboard when returning to object editing.
+            child: ClipRect(child: Stack(
+              alignment: Alignment.center,
+              children: [scaledCanvasArtwork],
+            )),
           ),
     );
   });
