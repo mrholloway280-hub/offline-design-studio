@@ -343,9 +343,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     _restoreInstalledFonts();
   }
 
-  List<String> get availableFonts => [
-    'Roboto', 'Serif', 'Monospace', 'Cursive', ...installedFonts.keys,
-  ];
+  List<String> get availableFonts => {
+    'Roboto', 'Serif', 'Monospace', 'Cursive',
+    ...layers.where((layer) => layer.kind == LayerKind.text).map((layer) => layer.fontFamily),
+  }.toList();
 
   Future<void> _loadFontCatalog() async {
     // Bundled families are declared in pubspec.yaml. Flutter registers them
