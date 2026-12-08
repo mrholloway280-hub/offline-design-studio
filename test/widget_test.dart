@@ -781,4 +781,38 @@ void main() {
     expect(rotationDelta.abs(), greaterThan(.05));
   });
 
+
+  testWidgets('real editor centre node places the selected text at the artboard centre', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpAndSettle();
+
+    final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
+    final text = find.text('YOUR DESIGN\\nSTARTS HERE');
+    expect(canvas, findsOneWidget);
+    expect(text, findsOneWidget);
+
+    await tester.drag(text, const Offset(72, 38));
+    await tester.pumpAndSettle();
+
+    final movedText = tester.getRect(text);
+    final canvasRect = tester.getRect(canvas);
+    expect((movedText.center.dx - canvasRect.center.dx).abs(), greaterThan(20));
+
+    final centreNode = find.byKey(const ValueKey('text-handle-center-1'));
+    expect(centreNode, findsOneWidget);
+    await tester.tap(centreNode);
+    await tester.pumpAndSettle();
+
+    final centredText = tester.getRect(text);
+    final updatedCanvas = tester.getRect(canvas);
+    expect(centredText.center.dx, closeTo(updatedCanvas.center.dx, 2));
+    expect(centredText.center.dy, closeTo(updatedCanvas.center.dy, 2));
+    expect(tester.takeException(), isNull);
+  });
+
 }
