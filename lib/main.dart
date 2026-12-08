@@ -4411,7 +4411,7 @@ class DesignCanvasLayer extends StatelessWidget {
             child: const _TextSelectionNode(),
           )),
           // Right-middle node quickly centres the selected text horizontally.
-          Positioned(right: 0, top: 32, bottom: 32, width: 27,
+          Positioned(right: 27, top: 32, bottom: 32, width: 27,
             child: GestureDetector(
               key: ValueKey('text-handle-center-${layer.id}'),
               behavior: HitTestBehavior.opaque,
