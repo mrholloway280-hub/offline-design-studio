@@ -1795,6 +1795,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;');
 
+  String _svgColorHex(Color color) {
+    String channel(int value) => value.toRadixString(16).padLeft(2, '0');
+    // SVG/CSS 8-digit hex is RRGGBBAA; Flutter Color.value is AARRGGBB.
+    return '${channel(color.red)}${channel(color.green)}${channel(color.blue)}${channel(color.alpha)}';
+  }
+
   Future<void> exportSvg() async {
     try {
       final elements = <String>[];
@@ -1818,16 +1824,16 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               anchor == 'middle' ? -estimatedWidth / 2 - layer.backgroundPadding :
               -estimatedWidth - layer.backgroundPadding;
           final textBackground = layer.backgroundEnabled
-              ? '<rect x="$backgroundX" y="${-layer.fontSize * .88 - layer.backgroundPadding}" width="${estimatedWidth + layer.backgroundPadding * 2}" height="${lines.length * layer.fontSize * 1.2 + layer.backgroundPadding * 2}" rx="${layer.backgroundRadius}" fill="#${layer.textBackgroundColor.value.toRadixString(16).substring(2)}"/>'
+              ? '<rect x="$backgroundX" y="${-layer.fontSize * .88 - layer.backgroundPadding}" width="${estimatedWidth + layer.backgroundPadding * 2}" height="${lines.length * layer.fontSize * 1.2 + layer.backgroundPadding * 2}" rx="${layer.backgroundRadius}" fill="#${_svgColorHex(layer.textBackgroundColor)}"/>'
               : '';
-          String fill = '#${layer.color.value.toRadixString(16).substring(2)}';
+          String fill = '#${_svgColorHex(layer.color)}';
           if (layer.gradientEnabled) {
             final gradientId = 'text-gradient-${layer.id}';
-            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#${layer.gradientStart.value.toRadixString(16).substring(2)}" stop-opacity="${layer.gradientStartOpacity.clamp(0.0, 1.0)}"/><stop offset="1" stop-color="#${layer.gradientEnd.value.toRadixString(16).substring(2)}" stop-opacity="${layer.gradientEndOpacity.clamp(0.0, 1.0)}"/></linearGradient>');
+            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#${_svgColorHex(layer.gradientStart)}" stop-opacity="${layer.gradientStartOpacity.clamp(0.0, 1.0)}"/><stop offset="1" stop-color="#${_svgColorHex(layer.gradientEnd)}" stop-opacity="${layer.gradientEndOpacity.clamp(0.0, 1.0)}"/></linearGradient>');
             fill = 'url(#$gradientId)';
           }
           final stroke = layer.outlineWidth > 0
-              ? '#${layer.outlineColor.value.toRadixString(16).substring(2)}' : 'none';
+              ? '#${_svgColorHex(layer.outlineColor)}' : 'none';
           final shadowId = 'text-shadow-${layer.id}';
           final filter = layer.shadowEnabled
               ? ' filter="url(#$shadowId)"' : '';
@@ -1866,19 +1872,19 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               }
             }
             if (layer.bezierClosed && points.length > 2) commands.add('Z');
-            final fill = layer.bezierClosed ? '#${layer.color.value.toRadixString(16).substring(2)}' : 'none';
+            final fill = layer.bezierClosed ? '#${_svgColorHex(layer.color)}' : 'none';
             final pathData = commands.join(' ');
-            elements.add('<g transform="$transform" opacity="$opacity"><path d="$pathData" fill="$fill" fill-opacity=".22" stroke="#${layer.color.value.toRadixString(16).substring(2)}" stroke-width="${layer.bezierStrokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></g>');
+            elements.add('<g transform="$transform" opacity="$opacity"><path d="$pathData" fill="$fill" fill-opacity=".22" stroke="#${_svgColorHex(layer.color)}" stroke-width="${layer.bezierStrokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></g>');
           }
         } else if (layer.kind == LayerKind.shape) {
-          String fill = '#${layer.color.value.toRadixString(16).substring(2)}';
+          String fill = '#${_svgColorHex(layer.color)}';
           if (layer.shapeGradientEnabled) {
             final gradientId = 'shape-gradient-${layer.id}';
-            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${layer.gradientStart.value.toRadixString(16).substring(2)}" stop-opacity="${layer.gradientStartOpacity.clamp(0.0, 1.0)}"/><stop offset="1" stop-color="#${layer.gradientEnd.value.toRadixString(16).substring(2)}" stop-opacity="${layer.gradientEndOpacity.clamp(0.0, 1.0)}"/></linearGradient>');
+            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${_svgColorHex(layer.gradientStart)}" stop-opacity="${layer.gradientStartOpacity.clamp(0.0, 1.0)}"/><stop offset="1" stop-color="#${_svgColorHex(layer.gradientEnd)}" stop-opacity="${layer.gradientEndOpacity.clamp(0.0, 1.0)}"/></linearGradient>');
             fill = 'url(#$gradientId)';
           }
           final stroke = layer.shapeStrokeWidth > 0
-              ? '#${layer.shapeStrokeColor.value.toRadixString(16).substring(2)}' : 'none';
+              ? '#${_svgColorHex(layer.shapeStrokeColor)}' : 'none';
           String shape;
           switch (layer.shapeType) {
             case 'Circle':
@@ -1899,7 +1905,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           elements.add('<g transform="$transform" opacity="$opacity">$shape</g>');
         }
       }
-      final background = '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${canvasBackgroundColors.first.value.toRadixString(16).substring(2)}"/><stop offset="1" stop-color="#${canvasBackgroundColors.last.value.toRadixString(16).substring(2)}"/></linearGradient>';
+      final background = '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${_svgColorHex(canvasBackgroundColors.first)}"/><stop offset="1" stop-color="#${_svgColorHex(canvasBackgroundColors.last)}"/></linearGradient>';
       final defs = '<defs>$background${definitions.join()}</defs>';
       String backgroundImage = '';
       if (canvasBackgroundImageData != null) {
