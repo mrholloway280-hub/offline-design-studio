@@ -3006,7 +3006,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       ),
     );
     Widget content;
-    switch (activeTab) {
+    switch (activeTab == 6 ? 5 : activeTab) {
       case 1:
         content = layer == null || layer.kind != LayerKind.text
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -3581,6 +3581,18 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       onPressed: () => setState(() { inlineEditor = null; showContextToolbar = false; }),
       icon: const Icon(Icons.close, color: Colors.white70, size: 18),
     );
+
+    if (activeTab == 6) {
+      // The Effects destination reuses the complete universal-effects inspector.
+      // Keep it scrollable and inline so it never covers the artboard.
+      return Container(
+        height: 190,
+        color: studioPanel,
+        child: SingleChildScrollView(
+          child: _buildToolPanel(),
+        ),
+      );
+    }
 
     if (inlineEditor == 'font' && layer != null && layer.kind == LayerKind.text) {
       return Container(
@@ -4825,7 +4837,7 @@ class _BottomBar extends StatelessWidget {
     Icons.layers_outlined, Icons.auto_awesome_outlined,
   ];
   static const labels = ['Color', 'Style', 'Shapes', 'Layers', 'Effects'];
-  static const tabIndices = [0, 1, 2, 4, 5];
+  static const tabIndices = [0, 1, 2, 4, 6];
 
   @override
   Widget build(BuildContext context) => Container(
