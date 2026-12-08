@@ -3241,7 +3241,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   _activeUniversalEffect = _activeUniversalEffect == 'stroke' ? null : 'stroke';
                   if (_activeUniversalEffect == 'stroke' && layer.outlineWidth == 0) layer.outlineWidth = 2;
                 })),
-                actionChip('Background stroke', Icons.border_outer, () => _updateToolPanel(() {
+                actionChip('Text background stroke', Icons.border_outer, () => _updateToolPanel(() {
                   _activeUniversalEffect = _activeUniversalEffect == 'background' ? null : 'background';
                   if (_activeUniversalEffect == 'background' && layer.backgroundStrokeWidth == 0) layer.backgroundStrokeWidth = 2;
                 })),
