@@ -399,6 +399,34 @@ void main() {
     expect(find.text('Select multiple fonts or ZIP files'), findsOneWidget);
   });
 
+  testWidgets('bundled offline font can be loaded when the release font pack is present', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.tap(find.byTooltip('Font Library'));
+    await tester.pumpAndSettle();
+
+    final family = find.text('ABeeZee');
+    if (family.evaluate().isEmpty) {
+      // Plain local source checkouts may not have the CI-generated font pack.
+      expect(tester.takeException(), isNull);
+      return;
+    }
+
+    await tester.tap(family);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use selected font'));
+    await tester.pumpAndSettle();
+
+    final canvasText = find.text('YOUR DESIGN\\nSTARTS HERE');
+    expect(canvasText, findsOneWidget);
+    expect(tester.widget<Text>(canvasText).style?.fontFamily, 'ABeeZee');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('top toolbar Font Library button opens the font library directly', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
