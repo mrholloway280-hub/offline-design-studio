@@ -1705,6 +1705,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         toast('Background images must be 20 MB or smaller.');
         return;
       }
+      _recordHistory();
       setState(() => canvasBackgroundImageData = base64Encode(bytes));
       toast('Canvas background uploaded.');
     } catch (error) {
@@ -1714,6 +1715,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void removeCanvasBackground() {
     if (canvasBackgroundImageData == null) return;
+    _recordHistory();
     setState(() => canvasBackgroundImageData = null);
     toast('Canvas background removed.');
   }
@@ -3151,27 +3153,27 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           heading('CANVAS & BACKGROUND', 'Choose a colour or gradient for your artboard'),
           fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 7, runSpacing: 6, children: [
-            actionChip('Ivory', Icons.circle, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)])),
-            actionChip('Midnight', Icons.dark_mode, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF111827), const Color(0xFF273449)])),
-            actionChip('Sunset', Icons.wb_twilight, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFFFF8066), const Color(0xFFFFC857)])),
-            actionChip('Ocean', Icons.water, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF123C69), const Color(0xFF2A9D8F)])),
-            actionChip('Violet', Icons.gradient, () => _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF42275A), const Color(0xFF734B6D)])),
-            actionChip('Reset', Icons.restart_alt_rounded, () => _updateToolPanel(() { canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)]; canvasBackgroundImageData = null; })),
-            actionChip('Clear image', Icons.hide_image_outlined, () => _updateToolPanel(() => canvasBackgroundImageData = null)),
+            actionChip('Ivory', Icons.circle, () { _recordHistory(); _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)]); }),
+            actionChip('Midnight', Icons.dark_mode, () { _recordHistory(); _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF111827), const Color(0xFF273449)]); }),
+            actionChip('Sunset', Icons.wb_twilight, () { _recordHistory(); _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFFFF8066), const Color(0xFFFFC857)]); }),
+            actionChip('Ocean', Icons.water, () { _recordHistory(); _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF123C69), const Color(0xFF2A9D8F)]); }),
+            actionChip('Violet', Icons.gradient, () { _recordHistory(); _updateToolPanel(() => canvasBackgroundColors = [const Color(0xFF42275A), const Color(0xFF734B6D)]); }),
+            actionChip('Reset', Icons.restart_alt_rounded, () { _recordHistory(); _updateToolPanel(() { canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)]; canvasBackgroundImageData = null; }); }),
+            actionChip('Clear image', Icons.hide_image_outlined, () { _recordHistory(); _updateToolPanel(() => canvasBackgroundImageData = null); }),
           ])),
           fw.Padding(padding: const EdgeInsets.fromLTRB(16, 5, 16, 0), child: Text('BACKGROUND COLOURS', style: const TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted))),
           fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
             active: canvasBackgroundColors.first,
-            onPick: (color) => _updateToolPanel(() => canvasBackgroundColors = [color, canvasBackgroundColors.last]))),
+            onPick: (color) { _recordHistory(); _updateToolPanel(() => canvasBackgroundColors = [color, canvasBackgroundColors.last]); })),
           fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 0), child: swatches(
             active: canvasBackgroundColors.last,
-            onPick: (color) => _updateToolPanel(() => canvasBackgroundColors = [canvasBackgroundColors.first, color]))),
+            onPick: (color) { _recordHistory(); _updateToolPanel(() => canvasBackgroundColors = [canvasBackgroundColors.first, color]); })),
           fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: actionChip('Export editable SVG', Icons.code, exportSvg)),
           heading('DESIGN PRESETS', 'Choose a starting look for your artwork'),
           SizedBox(height: 78, child: ListView(
             scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
             children: ['Default', 'Editorial', 'Minimal', 'Bold', 'Neon'].map((name) => GestureDetector(
-              onTap: () => _updateToolPanel(() => preset = name),
+              onTap: () { _recordHistory(); _updateToolPanel(() => preset = name); },
               child: Container(width: 94, margin: const EdgeInsets.only(right: 9), alignment: Alignment.center,
                 decoration: BoxDecoration(gradient: LinearGradient(colors: _colors(name)), borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: preset == name ? studioBlue : Colors.black12, width: preset == name ? 2 : 1)),
