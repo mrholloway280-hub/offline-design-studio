@@ -8,6 +8,7 @@ runtime font loading never requires a network connection.
 from __future__ import annotations
 
 import concurrent.futures
+import io
 import hashlib
 import json
 import re
@@ -17,6 +18,9 @@ import urllib.error
 import urllib.request
 import urllib.parse
 from pathlib import Path
+
+from fontTools.subset import Options, Subsetter
+from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
 FONT_DIR = ROOT / "assets" / "fonts"
@@ -56,6 +60,27 @@ def prepare_one(item: dict) -> dict | None:
     raw = fetch(f"{base}/{urllib.parse.quote(filename)}")
     if len(raw) < 2048 or not raw[:4] in (b"\x00\x01\x00\x00", b"OTTO", b"true", b"ttcf"):
         return None
+    # Keep broad Latin coverage while stripping unused scripts/glyphs. This
+    # makes the 1,000-font offline pack practical on phones and in web builds.
+    font = TTFont(io.BytesIO(raw))
+    options = Options()
+    options.layout_features = ["*"]
+    subsetter = Subsetter(options=options)
+    subsetter.populate(unicodes=(
+        set(range(0x0020, 0x0250))
+        | set(range(0x0300, 0x0370))
+        | set(range(0x1E00, 0x1F00))
+        | set(range(0x2000, 0x2070))
+        | set(range(0x20A0, 0x20D0))
+        | set(range(0x2100, 0x2150))
+        | set(range(0x2190, 0x2200))
+        | set(range(0x25A0, 0x2600))
+    ))
+    subsetter.subset(font)
+    font.flavor = None
+    compact = io.BytesIO()
+    font.save(compact)
+    raw = compact.getvalue()
     family_match = re.search(r'name:\s*"([^"]+)"', metadata)
     family = family_match.group(1) if family_match else slug.replace("-", " ").title()
     safe_slug = re.sub(r"[^a-z0-9]+", "_", slug.lower()).strip("_")
