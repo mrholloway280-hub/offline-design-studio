@@ -20,11 +20,10 @@ on:
 permissions:
   contents: write
 
-# Keep each verification run independent so a stalled runner cannot block
-# the latest commit from being tested and deployed.
+# Cancel stale builds when a newer source revision is pushed.
 concurrency:
-  group: flutter-checks-${{ github.workflow }}-${{ github.run_id }}
-  cancel-in-progress: false
+  group: flutter-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   prepare-offline-fonts:
