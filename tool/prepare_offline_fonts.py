@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Prepare a genuinely offline Google Fonts library for VELTRIX release builds.
+
+Downloads one regular/static or variable TTF per family from the official
+google/fonts repository. The resulting TTFs are packaged inside the app;
+runtime font loading never requires a network connection.
+"""
+from __future__ import annotations
+
+import concurrent.futures
+import hashlib
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FONT_DIR = ROOT / "assets" / "fonts"
+MANIFEST = FONT_DIR / "offline_font_catalog.json"
+LICENSES = FONT_DIR / "VELTRIX_FONT_LICENSES.txt"
+TARGET = 1000
+BASE = "https://raw.githubusercontent.com/google/fonts/main"
+API = "https://api.github.com/repos/google/fonts/contents"
+HEADERS = {"User-Agent": "VELTRIX-STUDIO-offline-font-builder/1.0"}
+
+def fetch(url: str, attempts: int = 4) -> bytes:
+    for attempt in range(attempts):
+        try:
+            request = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(request, timeout=45) as response:
+                return response.read()
+        except Exception:
+            if attempt + 1 == attempts:
+                raise
+            time.sleep(1.5 * (attempt + 1))
+    raise RuntimeError("unreachable")
+
+def families_in(collection: str) -> list[dict]:
+    payload = json.loads(fetch(f"{API}/{collection}?per_page=1000"))
+    return [item for item in payload if item.get("type") == "dir"]
+
+def prepare_one(item: dict) -> dict | None:
+    collection, slug = item["collection"], item["name"]
+    base = f"{BASE}/{collection}/{slug}"
+    metadata = fetch(f"{base}/METADATA.pb").decode("utf-8", "replace")
+    candidates = re.findall(r'filename:\\s*"([^"]+\\.ttf)"', metadata, re.I)
+    if not candidates:
+        return None
+    # Prefer a regular/static face when available; variable font is a valid
+    # fallback and preserves the family axes.
+    filename = sorted(candidates, key=lambda name: ("[" in name, "Regular" not in name, len(name)))[0]
+    raw = fetch(f"{base}/{urllib.parse.quote(filename)}")
+    if len(raw) < 2048 or not raw[:4] in (b"\\x00\\x01\\x00\\x00", b"OTTO", b"true", b"ttcf"):
+        return None
+    family_match = re.search(r'name:\\s*"([^"]+)"', metadata)
+    family = family_match.group(1) if family_match else slug.replace("-", " ").title()
+    safe_slug = re.sub(r"[^a-z0-9]+", "_", slug.lower()).strip("_")
+    output_name = f"vx_{safe_slug}.ttf"
+    (FONT_DIR / output_name).write_bytes(raw)
+    return {"family": family, "asset": f"assets/fonts/{output_name}",
+            "source": f"google/fonts/{collection}/{slug}", "bytes": len(raw)}
+
+def main() -> None:
+    FONT_DIR.mkdir(parents=True, exist_ok=True)
+    entries = []
+    seen = set()
+    for collection in ("ofl", "apache"):
+        try:
+            for item in families_in(collection):
+                key = (collection, item["name"])
+                if key not in seen:
+                    item["collection"] = collection
+                    entries.append(item)
+                    seen.add(key)
+        except Exception as exc:
+            print(f"Could not list {collection}: {exc}", file=sys.stderr)
+    entries = entries[:]
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
+        futures = {pool.submit(prepare_one, item): item for item in entries}
+        for future in concurrent.futures.as_completed(futures):
+            try:
+                result = future.result()
+                if result:
+                    results.append(result)
+                    if len(results) % 50 == 0:
+                        print(f"Prepared {len(results)} offline font families...")
+                    if len(results) >= TARGET:
+                        for pending in futures:
+                            pending.cancel()
+                        break
+            except Exception as exc:
+                item = futures[future]
+                print(f"Skipped {item['name']}: {exc}", file=sys.stderr)
+    results.sort(key=lambda item: item["family"].casefold())
+    if len(results) < TARGET:
+        raise SystemExit(f"Only {len(results)} fonts downloaded; {TARGET} are required.")
+    MANIFEST.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Preserve the upstream open-source licence notice and provenance.
+    LICENSES.write_text(
+        "VELTRIX STUDIO bundled font library\n"
+        "The bundled typefaces are sourced from the official Google Fonts repository.\n"
+        "Each family is distributed under its own upstream OFL or Apache licence.\n"
+        "Family provenance is listed in offline_font_catalog.json.\n"
+        "Repository: https://github.com/google/fonts\n",
+        encoding="utf-8")
+    print(f"Prepared {len(results)} fonts ({sum(x['bytes'] for x in results):,} bytes).")
+
+if __name__ == "__main__":
+    import urllib.parse
+    main()
