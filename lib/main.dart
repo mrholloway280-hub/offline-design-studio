@@ -4642,7 +4642,7 @@ class DesignCanvasLayer extends StatelessWidget {
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
                 onPanStart: (_) => onMoveStart(),
-                onPanUpdate: (details) => onResize(details.delta.dx),
+                onPanUpdate: (details) => onWidthResize(details.delta.dx),
                 child: const Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
               )),
             Positioned(right: -7, bottom: -7, child: GestureDetector(
