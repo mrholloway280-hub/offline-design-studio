@@ -46,14 +46,9 @@ jobs:
           if-no-files-found: error
 
   analyze-and-test:
-    needs: prepare-offline-fonts
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: veltrix-offline-font-library
-          path: assets/fonts
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
