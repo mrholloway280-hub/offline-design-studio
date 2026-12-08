@@ -951,7 +951,7 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp());
     await tester.pumpAndSettle();
 
-    final text = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final text = find.text('YOUR DESIGN\nSTARTS HERE');
     final handle = find.byKey(const ValueKey('layer-handle-resize-right-1'));
     expect(text, findsOneWidget);
     expect(handle, findsOneWidget);
