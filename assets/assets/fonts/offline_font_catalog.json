@@ -1,0 +1,6002 @@
+[
+  {
+    "family": "42dot Sans",
+    "asset": "assets/fonts/vx_ofl_42dotsans.ttf",
+    "source": "google/fonts/ofl/42dotsans",
+    "bytes": 84712
+  },
+  {
+    "family": "ABeeZee",
+    "asset": "assets/fonts/vx_ofl_abeezee.ttf",
+    "source": "google/fonts/ofl/abeezee",
+    "bytes": 44032
+  },
+  {
+    "family": "Abel",
+    "asset": "assets/fonts/vx_ofl_abel.ttf",
+    "source": "google/fonts/ofl/abel",
+    "bytes": 31756
+  },
+  {
+    "family": "Abhaya Libre",
+    "asset": "assets/fonts/vx_ofl_abhayalibre.ttf",
+    "source": "google/fonts/ofl/abhayalibre",
+    "bytes": 82340
+  },
+  {
+    "family": "Aboreto",
+    "asset": "assets/fonts/vx_ofl_aboreto.ttf",
+    "source": "google/fonts/ofl/aboreto",
+    "bytes": 43540
+  },
+  {
+    "family": "Abril Fatface",
+    "asset": "assets/fonts/vx_ofl_abrilfatface.ttf",
+    "source": "google/fonts/ofl/abrilfatface",
+    "bytes": 54224
+  },
+  {
+    "family": "Abyssinica SIL",
+    "asset": "assets/fonts/vx_ofl_abyssinicasil.ttf",
+    "source": "google/fonts/ofl/abyssinicasil",
+    "bytes": 46224
+  },
+  {
+    "family": "Aclonica",
+    "asset": "assets/fonts/vx_apache_aclonica.ttf",
+    "source": "google/fonts/apache/aclonica",
+    "bytes": 51348
+  },
+  {
+    "family": "Acme",
+    "asset": "assets/fonts/vx_ofl_acme.ttf",
+    "source": "google/fonts/ofl/acme",
+    "bytes": 20960
+  },
+  {
+    "family": "Actor",
+    "asset": "assets/fonts/vx_ofl_actor.ttf",
+    "source": "google/fonts/ofl/actor",
+    "bytes": 60384
+  },
+  {
+    "family": "Adamina",
+    "asset": "assets/fonts/vx_ofl_adamina.ttf",
+    "source": "google/fonts/ofl/adamina",
+    "bytes": 71004
+  },
+  {
+    "family": "ADLaM Display",
+    "asset": "assets/fonts/vx_ofl_adlamdisplay.ttf",
+    "source": "google/fonts/ofl/adlamdisplay",
+    "bytes": 56756
+  },
+  {
+    "family": "Adobe Blank",
+    "asset": "assets/fonts/vx_ofl_adobeblank.ttf",
+    "source": "google/fonts/ofl/adobeblank",
+    "bytes": 23292
+  },
+  {
+    "family": "Advent Pro",
+    "asset": "assets/fonts/vx_ofl_adventpro.ttf",
+    "source": "google/fonts/ofl/adventpro",
+    "bytes": 133720
+  },
+  {
+    "family": "Afacad",
+    "asset": "assets/fonts/vx_ofl_afacad.ttf",
+    "source": "google/fonts/ofl/afacad",
+    "bytes": 101296
+  },
+  {
+    "family": "Afacad Flux",
+    "asset": "assets/fonts/vx_ofl_afacadflux.ttf",
+    "source": "google/fonts/ofl/afacadflux",
+    "bytes": 397548
+  },
+  {
+    "family": "Agbalumo",
+    "asset": "assets/fonts/vx_ofl_agbalumo.ttf",
+    "source": "google/fonts/ofl/agbalumo",
+    "bytes": 388480
+  },
+  {
+    "family": "Agdasima",
+    "asset": "assets/fonts/vx_ofl_agdasima.ttf",
+    "source": "google/fonts/ofl/agdasima",
+    "bytes": 20368
+  },
+  {
+    "family": "Agrave Pro",
+    "asset": "assets/fonts/vx_ofl_agravepro.ttf",
+    "source": "google/fonts/ofl/agravepro",
+    "bytes": 292020
+  },
+  {
+    "family": "Agu Display",
+    "asset": "assets/fonts/vx_ofl_agudisplay.ttf",
+    "source": "google/fonts/ofl/agudisplay",
+    "bytes": 573688
+  },
+  {
+    "family": "Aguafina Script",
+    "asset": "assets/fonts/vx_ofl_aguafinascript.ttf",
+    "source": "google/fonts/ofl/aguafinascript",
+    "bytes": 43020
+  },
+  {
+    "family": "Akatab",
+    "asset": "assets/fonts/vx_ofl_akatab.ttf",
+    "source": "google/fonts/ofl/akatab",
+    "bytes": 32128
+  },
+  {
+    "family": "Akaya Kanadaka",
+    "asset": "assets/fonts/vx_ofl_akayakanadaka.ttf",
+    "source": "google/fonts/ofl/akayakanadaka",
+    "bytes": 82168
+  },
+  {
+    "family": "Akaya Telivigala",
+    "asset": "assets/fonts/vx_ofl_akayatelivigala.ttf",
+    "source": "google/fonts/ofl/akayatelivigala",
+    "bytes": 125768
+  },
+  {
+    "family": "Akronim",
+    "asset": "assets/fonts/vx_ofl_akronim.ttf",
+    "source": "google/fonts/ofl/akronim",
+    "bytes": 106412
+  },
+  {
+    "family": "Akshar",
+    "asset": "assets/fonts/vx_ofl_akshar.ttf",
+    "source": "google/fonts/ofl/akshar",
+    "bytes": 107592
+  },
+  {
+    "family": "Akt",
+    "asset": "assets/fonts/vx_ofl_akt.ttf",
+    "source": "google/fonts/ofl/akt",
+    "bytes": 190200
+  },
+  {
+    "family": "Aladin",
+    "asset": "assets/fonts/vx_ofl_aladin.ttf",
+    "source": "google/fonts/ofl/aladin",
+    "bytes": 38144
+  },
+  {
+    "family": "Alan Sans",
+    "asset": "assets/fonts/vx_ofl_alansans.ttf",
+    "source": "google/fonts/ofl/alansans",
+    "bytes": 130896
+  },
+  {
+    "family": "Alata",
+    "asset": "assets/fonts/vx_ofl_alata.ttf",
+    "source": "google/fonts/ofl/alata",
+    "bytes": 296068
+  },
+  {
+    "family": "Alatsi",
+    "asset": "assets/fonts/vx_ofl_alatsi.ttf",
+    "source": "google/fonts/ofl/alatsi",
+    "bytes": 379512
+  },
+  {
+    "family": "Albert Sans",
+    "asset": "assets/fonts/vx_ofl_albertsans.ttf",
+    "source": "google/fonts/ofl/albertsans",
+    "bytes": 120628
+  },
+  {
+    "family": "Aldrich",
+    "asset": "assets/fonts/vx_ofl_aldrich.ttf",
+    "source": "google/fonts/ofl/aldrich",
+    "bytes": 51012
+  },
+  {
+    "family": "Alef",
+    "asset": "assets/fonts/vx_ofl_alef.ttf",
+    "source": "google/fonts/ofl/alef",
+    "bytes": 67648
+  },
+  {
+    "family": "Alegreya",
+    "asset": "assets/fonts/vx_ofl_alegreya.ttf",
+    "source": "google/fonts/ofl/alegreya",
+    "bytes": 205364
+  },
+  {
+    "family": "Alegreya Sans",
+    "asset": "assets/fonts/vx_ofl_alegreyasans.ttf",
+    "source": "google/fonts/ofl/alegreyasans",
+    "bytes": 123444
+  },
+  {
+    "family": "Alegreya Sans SC",
+    "asset": "assets/fonts/vx_ofl_alegreyasanssc.ttf",
+    "source": "google/fonts/ofl/alegreyasanssc",
+    "bytes": 131352
+  },
+  {
+    "family": "Alegreya SC",
+    "asset": "assets/fonts/vx_ofl_alegreyasc.ttf",
+    "source": "google/fonts/ofl/alegreyasc",
+    "bytes": 170812
+  },
+  {
+    "family": "Aleo",
+    "asset": "assets/fonts/vx_ofl_aleo.ttf",
+    "source": "google/fonts/ofl/aleo",
+    "bytes": 123780
+  },
+  {
+    "family": "Alex Brush",
+    "asset": "assets/fonts/vx_ofl_alexbrush.ttf",
+    "source": "google/fonts/ofl/alexbrush",
+    "bytes": 106092
+  },
+  {
+    "family": "Alexandria",
+    "asset": "assets/fonts/vx_ofl_alexandria.ttf",
+    "source": "google/fonts/ofl/alexandria",
+    "bytes": 225424
+  },
+  {
+    "family": "Alfa Slab One",
+    "asset": "assets/fonts/vx_ofl_alfaslabone.ttf",
+    "source": "google/fonts/ofl/alfaslabone",
+    "bytes": 83036
+  },
+  {
+    "family": "Alice",
+    "asset": "assets/fonts/vx_ofl_alice.ttf",
+    "source": "google/fonts/ofl/alice",
+    "bytes": 68224
+  },
+  {
+    "family": "Alien Block",
+    "asset": "assets/fonts/vx_ofl_alienblock.ttf",
+    "source": "google/fonts/ofl/alienblock",
+    "bytes": 32228
+  },
+  {
+    "family": "Alike",
+    "asset": "assets/fonts/vx_ofl_alike.ttf",
+    "source": "google/fonts/ofl/alike",
+    "bytes": 64088
+  },
+  {
+    "family": "Alike Angular",
+    "asset": "assets/fonts/vx_ofl_alikeangular.ttf",
+    "source": "google/fonts/ofl/alikeangular",
+    "bytes": 56996
+  },
+  {
+    "family": "Alkalami",
+    "asset": "assets/fonts/vx_ofl_alkalami.ttf",
+    "source": "google/fonts/ofl/alkalami",
+    "bytes": 38968
+  },
+  {
+    "family": "Alkatra",
+    "asset": "assets/fonts/vx_ofl_alkatra.ttf",
+    "source": "google/fonts/ofl/alkatra",
+    "bytes": 102932
+  },
+  {
+    "family": "Allan",
+    "asset": "assets/fonts/vx_ofl_allan.ttf",
+    "source": "google/fonts/ofl/allan",
+    "bytes": 43532
+  },
+  {
+    "family": "Allerta",
+    "asset": "assets/fonts/vx_ofl_allerta.ttf",
+    "source": "google/fonts/ofl/allerta",
+    "bytes": 15568
+  },
+  {
+    "family": "Allerta Stencil",
+    "asset": "assets/fonts/vx_ofl_allertastencil.ttf",
+    "source": "google/fonts/ofl/allertastencil",
+    "bytes": 16136
+  },
+  {
+    "family": "Allison",
+    "asset": "assets/fonts/vx_ofl_allison.ttf",
+    "source": "google/fonts/ofl/allison",
+    "bytes": 129816
+  },
+  {
+    "family": "Allkin",
+    "asset": "assets/fonts/vx_ofl_allkin.ttf",
+    "source": "google/fonts/ofl/allkin",
+    "bytes": 1808
+  },
+  {
+    "family": "Allura",
+    "asset": "assets/fonts/vx_ofl_allura.ttf",
+    "source": "google/fonts/ofl/allura",
+    "bytes": 216456
+  },
+  {
+    "family": "Almarai",
+    "asset": "assets/fonts/vx_ofl_almarai.ttf",
+    "source": "google/fonts/ofl/almarai",
+    "bytes": 42964
+  },
+  {
+    "family": "Almendra",
+    "asset": "assets/fonts/vx_ofl_almendra.ttf",
+    "source": "google/fonts/ofl/almendra",
+    "bytes": 53200
+  },
+  {
+    "family": "Almendra Display",
+    "asset": "assets/fonts/vx_ofl_almendradisplay.ttf",
+    "source": "google/fonts/ofl/almendradisplay",
+    "bytes": 36352
+  },
+  {
+    "family": "Almendra SC",
+    "asset": "assets/fonts/vx_ofl_almendrasc.ttf",
+    "source": "google/fonts/ofl/almendrasc",
+    "bytes": 33392
+  },
+  {
+    "family": "Alumni Sans",
+    "asset": "assets/fonts/vx_ofl_alumnisans.ttf",
+    "source": "google/fonts/ofl/alumnisans",
+    "bytes": 107592
+  },
+  {
+    "family": "Alumni Sans Collegiate One",
+    "asset": "assets/fonts/vx_ofl_alumnisanscollegiateone.ttf",
+    "source": "google/fonts/ofl/alumnisanscollegiateone",
+    "bytes": 130888
+  },
+  {
+    "family": "Alumni Sans Collegiate One SC",
+    "asset": "assets/fonts/vx_ofl_alumnisanscollegiateonesc.ttf",
+    "source": "google/fonts/ofl/alumnisanscollegiateonesc",
+    "bytes": 113948
+  },
+  {
+    "family": "Alumni Sans Inline One",
+    "asset": "assets/fonts/vx_ofl_alumnisansinlineone.ttf",
+    "source": "google/fonts/ofl/alumnisansinlineone",
+    "bytes": 114732
+  },
+  {
+    "family": "Alumni Sans Pinstripe",
+    "asset": "assets/fonts/vx_ofl_alumnisanspinstripe.ttf",
+    "source": "google/fonts/ofl/alumnisanspinstripe",
+    "bytes": 77896
+  },
+  {
+    "family": "Alumni Sans SC",
+    "asset": "assets/fonts/vx_ofl_alumnisanssc.ttf",
+    "source": "google/fonts/ofl/alumnisanssc",
+    "bytes": 98364
+  },
+  {
+    "family": "Alyamama",
+    "asset": "assets/fonts/vx_ofl_alyamama.ttf",
+    "source": "google/fonts/ofl/alyamama",
+    "bytes": 106200
+  },
+  {
+    "family": "Amarante",
+    "asset": "assets/fonts/vx_ofl_amarante.ttf",
+    "source": "google/fonts/ofl/amarante",
+    "bytes": 135308
+  },
+  {
+    "family": "Amaranth",
+    "asset": "assets/fonts/vx_ofl_amaranth.ttf",
+    "source": "google/fonts/ofl/amaranth",
+    "bytes": 60764
+  },
+  {
+    "family": "Amarna",
+    "asset": "assets/fonts/vx_ofl_amarna.ttf",
+    "source": "google/fonts/ofl/amarna",
+    "bytes": 59896
+  },
+  {
+    "family": "Amatic SC",
+    "asset": "assets/fonts/vx_ofl_amaticsc.ttf",
+    "source": "google/fonts/ofl/amaticsc",
+    "bytes": 92132
+  },
+  {
+    "family": "Amethysta",
+    "asset": "assets/fonts/vx_ofl_amethysta.ttf",
+    "source": "google/fonts/ofl/amethysta",
+    "bytes": 61260
+  },
+  {
+    "family": "Amiko",
+    "asset": "assets/fonts/vx_ofl_amiko.ttf",
+    "source": "google/fonts/ofl/amiko",
+    "bytes": 57992
+  },
+  {
+    "family": "Amiri",
+    "asset": "assets/fonts/vx_ofl_amiri.ttf",
+    "source": "google/fonts/ofl/amiri",
+    "bytes": 64880
+  },
+  {
+    "family": "Amiri Quran",
+    "asset": "assets/fonts/vx_ofl_amiriquran.ttf",
+    "source": "google/fonts/ofl/amiriquran",
+    "bytes": 30880
+  },
+  {
+    "family": "Amita",
+    "asset": "assets/fonts/vx_ofl_amita.ttf",
+    "source": "google/fonts/ofl/amita",
+    "bytes": 66092
+  },
+  {
+    "family": "Anaheim",
+    "asset": "assets/fonts/vx_ofl_anaheim.ttf",
+    "source": "google/fonts/ofl/anaheim",
+    "bytes": 104444
+  },
+  {
+    "family": "Ancizar Sans",
+    "asset": "assets/fonts/vx_ofl_ancizarsans.ttf",
+    "source": "google/fonts/ofl/ancizarsans",
+    "bytes": 116436
+  },
+  {
+    "family": "Ancizar Serif",
+    "asset": "assets/fonts/vx_ofl_ancizarserif.ttf",
+    "source": "google/fonts/ofl/ancizarserif",
+    "bytes": 130244
+  },
+  {
+    "family": "Andada Pro",
+    "asset": "assets/fonts/vx_ofl_andadapro.ttf",
+    "source": "google/fonts/ofl/andadapro",
+    "bytes": 235644
+  },
+  {
+    "family": "Andika",
+    "asset": "assets/fonts/vx_ofl_andika.ttf",
+    "source": "google/fonts/ofl/andika",
+    "bytes": 221472
+  },
+  {
+    "family": "Anek Bangla",
+    "asset": "assets/fonts/vx_ofl_anekbangla.ttf",
+    "source": "google/fonts/ofl/anekbangla",
+    "bytes": 193532
+  },
+  {
+    "family": "Anek Devanagari",
+    "asset": "assets/fonts/vx_ofl_anekdevanagari.ttf",
+    "source": "google/fonts/ofl/anekdevanagari",
+    "bytes": 267500
+  },
+  {
+    "family": "Anek Gujarati",
+    "asset": "assets/fonts/vx_ofl_anekgujarati.ttf",
+    "source": "google/fonts/ofl/anekgujarati",
+    "bytes": 181768
+  },
+  {
+    "family": "Anek Gurmukhi",
+    "asset": "assets/fonts/vx_ofl_anekgurmukhi.ttf",
+    "source": "google/fonts/ofl/anekgurmukhi",
+    "bytes": 191564
+  },
+  {
+    "family": "Anek Kannada",
+    "asset": "assets/fonts/vx_ofl_anekkannada.ttf",
+    "source": "google/fonts/ofl/anekkannada",
+    "bytes": 179548
+  },
+  {
+    "family": "Anek Latin",
+    "asset": "assets/fonts/vx_ofl_aneklatin.ttf",
+    "source": "google/fonts/ofl/aneklatin",
+    "bytes": 374836
+  },
+  {
+    "family": "Anek Malayalam",
+    "asset": "assets/fonts/vx_ofl_anekmalayalam.ttf",
+    "source": "google/fonts/ofl/anekmalayalam",
+    "bytes": 177692
+  },
+  {
+    "family": "Anek Odia",
+    "asset": "assets/fonts/vx_ofl_anekodia.ttf",
+    "source": "google/fonts/ofl/anekodia",
+    "bytes": 192504
+  },
+  {
+    "family": "Anek Tamil",
+    "asset": "assets/fonts/vx_ofl_anektamil.ttf",
+    "source": "google/fonts/ofl/anektamil",
+    "bytes": 191324
+  },
+  {
+    "family": "Anek Telugu",
+    "asset": "assets/fonts/vx_ofl_anektelugu.ttf",
+    "source": "google/fonts/ofl/anektelugu",
+    "bytes": 193200
+  },
+  {
+    "family": "Angkor",
+    "asset": "assets/fonts/vx_ofl_angkor.ttf",
+    "source": "google/fonts/ofl/angkor",
+    "bytes": 26608
+  },
+  {
+    "family": "Annapurna SIL",
+    "asset": "assets/fonts/vx_ofl_annapurnasil.ttf",
+    "source": "google/fonts/ofl/annapurnasil",
+    "bytes": 68224
+  },
+  {
+    "family": "Annie Use Your Telescope",
+    "asset": "assets/fonts/vx_ofl_annieuseyourtelescope.ttf",
+    "source": "google/fonts/ofl/annieuseyourtelescope",
+    "bytes": 42888
+  },
+  {
+    "family": "Anonymous Pro",
+    "asset": "assets/fonts/vx_ofl_anonymouspro.ttf",
+    "source": "google/fonts/ofl/anonymouspro",
+    "bytes": 66508
+  },
+  {
+    "family": "Anta",
+    "asset": "assets/fonts/vx_ofl_anta.ttf",
+    "source": "google/fonts/ofl/anta",
+    "bytes": 69984
+  },
+  {
+    "family": "Antic",
+    "asset": "assets/fonts/vx_ofl_antic.ttf",
+    "source": "google/fonts/ofl/antic",
+    "bytes": 37320
+  },
+  {
+    "family": "Antic Didone",
+    "asset": "assets/fonts/vx_ofl_anticdidone.ttf",
+    "source": "google/fonts/ofl/anticdidone",
+    "bytes": 33724
+  },
+  {
+    "family": "Antic Slab",
+    "asset": "assets/fonts/vx_ofl_anticslab.ttf",
+    "source": "google/fonts/ofl/anticslab",
+    "bytes": 30980
+  },
+  {
+    "family": "Anton",
+    "asset": "assets/fonts/vx_ofl_anton.ttf",
+    "source": "google/fonts/ofl/anton",
+    "bytes": 131580
+  },
+  {
+    "family": "Anton SC",
+    "asset": "assets/fonts/vx_ofl_antonsc.ttf",
+    "source": "google/fonts/ofl/antonsc",
+    "bytes": 123524
+  },
+  {
+    "family": "Antonio",
+    "asset": "assets/fonts/vx_ofl_antonio.ttf",
+    "source": "google/fonts/ofl/antonio",
+    "bytes": 67932
+  },
+  {
+    "family": "Anuphan",
+    "asset": "assets/fonts/vx_ofl_anuphan.ttf",
+    "source": "google/fonts/ofl/anuphan",
+    "bytes": 165548
+  },
+  {
+    "family": "Anybody",
+    "asset": "assets/fonts/vx_ofl_anybody.ttf",
+    "source": "google/fonts/ofl/anybody",
+    "bytes": 189788
+  },
+  {
+    "family": "Aoboshi One",
+    "asset": "assets/fonts/vx_ofl_aoboshione.ttf",
+    "source": "google/fonts/ofl/aoboshione",
+    "bytes": 57328
+  },
+  {
+    "family": "AR One Sans",
+    "asset": "assets/fonts/vx_ofl_aronesans.ttf",
+    "source": "google/fonts/ofl/aronesans",
+    "bytes": 178432
+  },
+  {
+    "family": "Arapey",
+    "asset": "assets/fonts/vx_ofl_arapey.ttf",
+    "source": "google/fonts/ofl/arapey",
+    "bytes": 23116
+  },
+  {
+    "family": "Arbutus",
+    "asset": "assets/fonts/vx_ofl_arbutus.ttf",
+    "source": "google/fonts/ofl/arbutus",
+    "bytes": 71252
+  },
+  {
+    "family": "Arbutus Slab",
+    "asset": "assets/fonts/vx_ofl_arbutusslab.ttf",
+    "source": "google/fonts/ofl/arbutusslab",
+    "bytes": 61676
+  },
+  {
+    "family": "Architects Daughter",
+    "asset": "assets/fonts/vx_ofl_architectsdaughter.ttf",
+    "source": "google/fonts/ofl/architectsdaughter",
+    "bytes": 35796
+  },
+  {
+    "family": "Archivo",
+    "asset": "assets/fonts/vx_ofl_archivo.ttf",
+    "source": "google/fonts/ofl/archivo",
+    "bytes": 621944
+  },
+  {
+    "family": "Archivo Black",
+    "asset": "assets/fonts/vx_ofl_archivoblack.ttf",
+    "source": "google/fonts/ofl/archivoblack",
+    "bytes": 82464
+  },
+  {
+    "family": "Archivo Narrow",
+    "asset": "assets/fonts/vx_ofl_archivonarrow.ttf",
+    "source": "google/fonts/ofl/archivonarrow",
+    "bytes": 81892
+  },
+  {
+    "family": "Are You Serious",
+    "asset": "assets/fonts/vx_ofl_areyouserious.ttf",
+    "source": "google/fonts/ofl/areyouserious",
+    "bytes": 134900
+  },
+  {
+    "family": "Aref Ruqaa",
+    "asset": "assets/fonts/vx_ofl_arefruqaa.ttf",
+    "source": "google/fonts/ofl/arefruqaa",
+    "bytes": 29048
+  },
+  {
+    "family": "Arima",
+    "asset": "assets/fonts/vx_ofl_arima.ttf",
+    "source": "google/fonts/ofl/arima",
+    "bytes": 120036
+  },
+  {
+    "family": "Arimo",
+    "asset": "assets/fonts/vx_ofl_arimo.ttf",
+    "source": "google/fonts/ofl/arimo",
+    "bytes": 157088
+  },
+  {
+    "family": "Arizonia",
+    "asset": "assets/fonts/vx_ofl_arizonia.ttf",
+    "source": "google/fonts/ofl/arizonia",
+    "bytes": 114392
+  },
+  {
+    "family": "Armata",
+    "asset": "assets/fonts/vx_ofl_armata.ttf",
+    "source": "google/fonts/ofl/armata",
+    "bytes": 80628
+  },
+  {
+    "family": "Arsenal",
+    "asset": "assets/fonts/vx_ofl_arsenal.ttf",
+    "source": "google/fonts/ofl/arsenal",
+    "bytes": 101044
+  },
+  {
+    "family": "Arsenal SC",
+    "asset": "assets/fonts/vx_ofl_arsenalsc.ttf",
+    "source": "google/fonts/ofl/arsenalsc",
+    "bytes": 103368
+  },
+  {
+    "family": "Artifika",
+    "asset": "assets/fonts/vx_ofl_artifika.ttf",
+    "source": "google/fonts/ofl/artifika",
+    "bytes": 51176
+  },
+  {
+    "family": "Arvo",
+    "asset": "assets/fonts/vx_ofl_arvo.ttf",
+    "source": "google/fonts/ofl/arvo",
+    "bytes": 37068
+  },
+  {
+    "family": "Arya",
+    "asset": "assets/fonts/vx_ofl_arya.ttf",
+    "source": "google/fonts/ofl/arya",
+    "bytes": 48096
+  },
+  {
+    "family": "Asap",
+    "asset": "assets/fonts/vx_ofl_asap.ttf",
+    "source": "google/fonts/ofl/asap",
+    "bytes": 352252
+  },
+  {
+    "family": "Asap Condensed",
+    "asset": "assets/fonts/vx_ofl_asapcondensed.ttf",
+    "source": "google/fonts/ofl/asapcondensed",
+    "bytes": 97212
+  },
+  {
+    "family": "Asap Sharp",
+    "asset": "assets/fonts/vx_ofl_asapsharp.ttf",
+    "source": "google/fonts/ofl/asapsharp",
+    "bytes": 205008
+  },
+  {
+    "family": "Asar",
+    "asset": "assets/fonts/vx_ofl_asar.ttf",
+    "source": "google/fonts/ofl/asar",
+    "bytes": 77868
+  },
+  {
+    "family": "Asimovian",
+    "asset": "assets/fonts/vx_ofl_asimovian.ttf",
+    "source": "google/fonts/ofl/asimovian",
+    "bytes": 57088
+  },
+  {
+    "family": "Asset",
+    "asset": "assets/fonts/vx_ofl_asset.ttf",
+    "source": "google/fonts/ofl/asset",
+    "bytes": 175920
+  },
+  {
+    "family": "Assistant",
+    "asset": "assets/fonts/vx_ofl_assistant.ttf",
+    "source": "google/fonts/ofl/assistant",
+    "bytes": 57860
+  },
+  {
+    "family": "Asta Sans",
+    "asset": "assets/fonts/vx_ofl_astasans.ttf",
+    "source": "google/fonts/ofl/astasans",
+    "bytes": 84916
+  },
+  {
+    "family": "Astloch",
+    "asset": "assets/fonts/vx_ofl_astloch.ttf",
+    "source": "google/fonts/ofl/astloch",
+    "bytes": 49584
+  },
+  {
+    "family": "Asul",
+    "asset": "assets/fonts/vx_ofl_asul.ttf",
+    "source": "google/fonts/ofl/asul",
+    "bytes": 30572
+  },
+  {
+    "family": "Athiti",
+    "asset": "assets/fonts/vx_ofl_athiti.ttf",
+    "source": "google/fonts/ofl/athiti",
+    "bytes": 141652
+  },
+  {
+    "family": "Atkinson Hyperlegible",
+    "asset": "assets/fonts/vx_ofl_atkinsonhyperlegible.ttf",
+    "source": "google/fonts/ofl/atkinsonhyperlegible",
+    "bytes": 48892
+  },
+  {
+    "family": "Atkinson Hyperlegible Mono",
+    "asset": "assets/fonts/vx_ofl_atkinsonhyperlegiblemono.ttf",
+    "source": "google/fonts/ofl/atkinsonhyperlegiblemono",
+    "bytes": 48348
+  },
+  {
+    "family": "Atkinson Hyperlegible Next",
+    "asset": "assets/fonts/vx_ofl_atkinsonhyperlegiblenext.ttf",
+    "source": "google/fonts/ofl/atkinsonhyperlegiblenext",
+    "bytes": 105404
+  },
+  {
+    "family": "Atma",
+    "asset": "assets/fonts/vx_ofl_atma.ttf",
+    "source": "google/fonts/ofl/atma",
+    "bytes": 61644
+  },
+  {
+    "family": "Atomic Age",
+    "asset": "assets/fonts/vx_ofl_atomicage.ttf",
+    "source": "google/fonts/ofl/atomicage",
+    "bytes": 52532
+  },
+  {
+    "family": "Aubrey",
+    "asset": "assets/fonts/vx_ofl_aubrey.ttf",
+    "source": "google/fonts/ofl/aubrey",
+    "bytes": 44320
+  },
+  {
+    "family": "Audiowide",
+    "asset": "assets/fonts/vx_ofl_audiowide.ttf",
+    "source": "google/fonts/ofl/audiowide",
+    "bytes": 45236
+  },
+  {
+    "family": "Autour One",
+    "asset": "assets/fonts/vx_ofl_autourone.ttf",
+    "source": "google/fonts/ofl/autourone",
+    "bytes": 78708
+  },
+  {
+    "family": "Average",
+    "asset": "assets/fonts/vx_ofl_average.ttf",
+    "source": "google/fonts/ofl/average",
+    "bytes": 66404
+  },
+  {
+    "family": "Average Sans",
+    "asset": "assets/fonts/vx_ofl_averagesans.ttf",
+    "source": "google/fonts/ofl/averagesans",
+    "bytes": 35736
+  },
+  {
+    "family": "Averia Gruesa Libre",
+    "asset": "assets/fonts/vx_ofl_averiagruesalibre.ttf",
+    "source": "google/fonts/ofl/averiagruesalibre",
+    "bytes": 109284
+  },
+  {
+    "family": "Averia Libre",
+    "asset": "assets/fonts/vx_ofl_averialibre.ttf",
+    "source": "google/fonts/ofl/averialibre",
+    "bytes": 106136
+  },
+  {
+    "family": "Averia Sans Libre",
+    "asset": "assets/fonts/vx_ofl_averiasanslibre.ttf",
+    "source": "google/fonts/ofl/averiasanslibre",
+    "bytes": 105996
+  },
+  {
+    "family": "Averia Serif Libre",
+    "asset": "assets/fonts/vx_ofl_averiaseriflibre.ttf",
+    "source": "google/fonts/ofl/averiaseriflibre",
+    "bytes": 107656
+  },
+  {
+    "family": "Azeret Mono",
+    "asset": "assets/fonts/vx_ofl_azeretmono.ttf",
+    "source": "google/fonts/ofl/azeretmono",
+    "bytes": 94516
+  },
+  {
+    "family": "B612",
+    "asset": "assets/fonts/vx_ofl_b612.ttf",
+    "source": "google/fonts/ofl/b612",
+    "bytes": 71364
+  },
+  {
+    "family": "B612 Mono",
+    "asset": "assets/fonts/vx_ofl_b612mono.ttf",
+    "source": "google/fonts/ofl/b612mono",
+    "bytes": 68320
+  },
+  {
+    "family": "Babylonica",
+    "asset": "assets/fonts/vx_ofl_babylonica.ttf",
+    "source": "google/fonts/ofl/babylonica",
+    "bytes": 473916
+  },
+  {
+    "family": "Bacasime Antique",
+    "asset": "assets/fonts/vx_ofl_bacasimeantique.ttf",
+    "source": "google/fonts/ofl/bacasimeantique",
+    "bytes": 26244
+  },
+  {
+    "family": "Bad Script",
+    "asset": "assets/fonts/vx_ofl_badscript.ttf",
+    "source": "google/fonts/ofl/badscript",
+    "bytes": 102904
+  },
+  {
+    "family": "Badeen Display",
+    "asset": "assets/fonts/vx_ofl_badeendisplay.ttf",
+    "source": "google/fonts/ofl/badeendisplay",
+    "bytes": 45092
+  },
+  {
+    "family": "Bagel Fat One",
+    "asset": "assets/fonts/vx_ofl_bagelfatone.ttf",
+    "source": "google/fonts/ofl/bagelfatone",
+    "bytes": 58056
+  },
+  {
+    "family": "Bahiana",
+    "asset": "assets/fonts/vx_ofl_bahiana.ttf",
+    "source": "google/fonts/ofl/bahiana",
+    "bytes": 76844
+  },
+  {
+    "family": "Bahianita",
+    "asset": "assets/fonts/vx_ofl_bahianita.ttf",
+    "source": "google/fonts/ofl/bahianita",
+    "bytes": 118912
+  },
+  {
+    "family": "Bai Jamjuree",
+    "asset": "assets/fonts/vx_ofl_baijamjuree.ttf",
+    "source": "google/fonts/ofl/baijamjuree",
+    "bytes": 49532
+  },
+  {
+    "family": "Bakbak One",
+    "asset": "assets/fonts/vx_ofl_bakbakone.ttf",
+    "source": "google/fonts/ofl/bakbakone",
+    "bytes": 43548
+  },
+  {
+    "family": "Ballet",
+    "asset": "assets/fonts/vx_ofl_ballet.ttf",
+    "source": "google/fonts/ofl/ballet",
+    "bytes": 120928
+  },
+  {
+    "family": "Baloo 2",
+    "asset": "assets/fonts/vx_ofl_baloo2.ttf",
+    "source": "google/fonts/ofl/baloo2",
+    "bytes": 164016
+  },
+  {
+    "family": "Baloo Bhai 2",
+    "asset": "assets/fonts/vx_ofl_baloobhai2.ttf",
+    "source": "google/fonts/ofl/baloobhai2",
+    "bytes": 161380
+  },
+  {
+    "family": "Baloo Bhaijaan 2",
+    "asset": "assets/fonts/vx_ofl_baloobhaijaan2.ttf",
+    "source": "google/fonts/ofl/baloobhaijaan2",
+    "bytes": 166680
+  },
+  {
+    "family": "Baloo Bhaina 2",
+    "asset": "assets/fonts/vx_ofl_baloobhaina2.ttf",
+    "source": "google/fonts/ofl/baloobhaina2",
+    "bytes": 184656
+  },
+  {
+    "family": "Baloo Chettan 2",
+    "asset": "assets/fonts/vx_ofl_baloochettan2.ttf",
+    "source": "google/fonts/ofl/baloochettan2",
+    "bytes": 161384
+  },
+  {
+    "family": "Baloo Da 2",
+    "asset": "assets/fonts/vx_ofl_balooda2.ttf",
+    "source": "google/fonts/ofl/balooda2",
+    "bytes": 159336
+  },
+  {
+    "family": "Baloo Paaji 2",
+    "asset": "assets/fonts/vx_ofl_baloopaaji2.ttf",
+    "source": "google/fonts/ofl/baloopaaji2",
+    "bytes": 161144
+  },
+  {
+    "family": "Baloo Tamma 2",
+    "asset": "assets/fonts/vx_ofl_balootamma2.ttf",
+    "source": "google/fonts/ofl/balootamma2",
+    "bytes": 161944
+  },
+  {
+    "family": "Baloo Tammudu 2",
+    "asset": "assets/fonts/vx_ofl_balootammudu2.ttf",
+    "source": "google/fonts/ofl/balootammudu2",
+    "bytes": 158948
+  },
+  {
+    "family": "Baloo Thambi 2",
+    "asset": "assets/fonts/vx_ofl_baloothambi2.ttf",
+    "source": "google/fonts/ofl/baloothambi2",
+    "bytes": 156936
+  },
+  {
+    "family": "Balsamiq Sans",
+    "asset": "assets/fonts/vx_ofl_balsamiqsans.ttf",
+    "source": "google/fonts/ofl/balsamiqsans",
+    "bytes": 134868
+  },
+  {
+    "family": "Balthazar",
+    "asset": "assets/fonts/vx_ofl_balthazar.ttf",
+    "source": "google/fonts/ofl/balthazar",
+    "bytes": 24128
+  },
+  {
+    "family": "Bangers",
+    "asset": "assets/fonts/vx_ofl_bangers.ttf",
+    "source": "google/fonts/ofl/bangers",
+    "bytes": 85116
+  },
+  {
+    "family": "Barlow",
+    "asset": "assets/fonts/vx_ofl_barlow.ttf",
+    "source": "google/fonts/ofl/barlow",
+    "bytes": 88672
+  },
+  {
+    "family": "Barlow Condensed",
+    "asset": "assets/fonts/vx_ofl_barlowcondensed.ttf",
+    "source": "google/fonts/ofl/barlowcondensed",
+    "bytes": 87208
+  },
+  {
+    "family": "Barlow Semi Condensed",
+    "asset": "assets/fonts/vx_ofl_barlowsemicondensed.ttf",
+    "source": "google/fonts/ofl/barlowsemicondensed",
+    "bytes": 89960
+  },
+  {
+    "family": "Barriecito",
+    "asset": "assets/fonts/vx_ofl_barriecito.ttf",
+    "source": "google/fonts/ofl/barriecito",
+    "bytes": 244816
+  },
+  {
+    "family": "Barrio",
+    "asset": "assets/fonts/vx_ofl_barrio.ttf",
+    "source": "google/fonts/ofl/barrio",
+    "bytes": 211688
+  },
+  {
+    "family": "Basic",
+    "asset": "assets/fonts/vx_ofl_basic.ttf",
+    "source": "google/fonts/ofl/basic",
+    "bytes": 50740
+  },
+  {
+    "family": "Baskervville",
+    "asset": "assets/fonts/vx_ofl_baskervville.ttf",
+    "source": "google/fonts/ofl/baskervville",
+    "bytes": 131792
+  },
+  {
+    "family": "Baskervville SC",
+    "asset": "assets/fonts/vx_ofl_baskervvillesc.ttf",
+    "source": "google/fonts/ofl/baskervvillesc",
+    "bytes": 131856
+  },
+  {
+    "family": "Batang",
+    "asset": "assets/fonts/vx_ofl_batang.ttf",
+    "source": "google/fonts/ofl/batang",
+    "bytes": 82096
+  },
+  {
+    "family": "BatangChe",
+    "asset": "assets/fonts/vx_ofl_batangche.ttf",
+    "source": "google/fonts/ofl/batangche",
+    "bytes": 81520
+  },
+  {
+    "family": "Battambang",
+    "asset": "assets/fonts/vx_ofl_battambang.ttf",
+    "source": "google/fonts/ofl/battambang",
+    "bytes": 22856
+  },
+  {
+    "family": "Baumans",
+    "asset": "assets/fonts/vx_ofl_baumans.ttf",
+    "source": "google/fonts/ofl/baumans",
+    "bytes": 47988
+  },
+  {
+    "family": "Bayon",
+    "asset": "assets/fonts/vx_ofl_bayon.ttf",
+    "source": "google/fonts/ofl/bayon",
+    "bytes": 21584
+  },
+  {
+    "family": "BBH Bartle",
+    "asset": "assets/fonts/vx_ofl_bbhbartle.ttf",
+    "source": "google/fonts/ofl/bbhbartle",
+    "bytes": 17344
+  },
+  {
+    "family": "BBH Bogle",
+    "asset": "assets/fonts/vx_ofl_bbhbogle.ttf",
+    "source": "google/fonts/ofl/bbhbogle",
+    "bytes": 15116
+  },
+  {
+    "family": "BBH Hegarty",
+    "asset": "assets/fonts/vx_ofl_bbhhegarty.ttf",
+    "source": "google/fonts/ofl/bbhhegarty",
+    "bytes": 28028
+  },
+  {
+    "family": "Be Vietnam Pro",
+    "asset": "assets/fonts/vx_ofl_bevietnampro.ttf",
+    "source": "google/fonts/ofl/bevietnampro",
+    "bytes": 123768
+  },
+  {
+    "family": "Beau Rivage",
+    "asset": "assets/fonts/vx_ofl_beaurivage.ttf",
+    "source": "google/fonts/ofl/beaurivage",
+    "bytes": 214684
+  },
+  {
+    "family": "Bebas Neue",
+    "asset": "assets/fonts/vx_ofl_bebasneue.ttf",
+    "source": "google/fonts/ofl/bebasneue",
+    "bytes": 50708
+  },
+  {
+    "family": "Beiruti",
+    "asset": "assets/fonts/vx_ofl_beiruti.ttf",
+    "source": "google/fonts/ofl/beiruti",
+    "bytes": 372952
+  },
+  {
+    "family": "Belanosima",
+    "asset": "assets/fonts/vx_ofl_belanosima.ttf",
+    "source": "google/fonts/ofl/belanosima",
+    "bytes": 33432
+  },
+  {
+    "family": "Belgrano",
+    "asset": "assets/fonts/vx_ofl_belgrano.ttf",
+    "source": "google/fonts/ofl/belgrano",
+    "bytes": 26212
+  },
+  {
+    "family": "Bellefair",
+    "asset": "assets/fonts/vx_ofl_bellefair.ttf",
+    "source": "google/fonts/ofl/bellefair",
+    "bytes": 47364
+  },
+  {
+    "family": "Belleza",
+    "asset": "assets/fonts/vx_ofl_belleza.ttf",
+    "source": "google/fonts/ofl/belleza",
+    "bytes": 48840
+  },
+  {
+    "family": "Bellota",
+    "asset": "assets/fonts/vx_ofl_bellota.ttf",
+    "source": "google/fonts/ofl/bellota",
+    "bytes": 134844
+  },
+  {
+    "family": "Bellota Text",
+    "asset": "assets/fonts/vx_ofl_bellotatext.ttf",
+    "source": "google/fonts/ofl/bellotatext",
+    "bytes": 132716
+  },
+  {
+    "family": "BenchNine",
+    "asset": "assets/fonts/vx_ofl_benchnine.ttf",
+    "source": "google/fonts/ofl/benchnine",
+    "bytes": 53932
+  },
+  {
+    "family": "Benne",
+    "asset": "assets/fonts/vx_ofl_benne.ttf",
+    "source": "google/fonts/ofl/benne",
+    "bytes": 80652
+  },
+  {
+    "family": "Bentham",
+    "asset": "assets/fonts/vx_ofl_bentham.ttf",
+    "source": "google/fonts/ofl/bentham",
+    "bytes": 46924
+  },
+  {
+    "family": "Berkshire Swash",
+    "asset": "assets/fonts/vx_ofl_berkshireswash.ttf",
+    "source": "google/fonts/ofl/berkshireswash",
+    "bytes": 50072
+  },
+  {
+    "family": "Besley",
+    "asset": "assets/fonts/vx_ofl_besley.ttf",
+    "source": "google/fonts/ofl/besley",
+    "bytes": 97720
+  },
+  {
+    "family": "Betania Patmos",
+    "asset": "assets/fonts/vx_ofl_betaniapatmos.ttf",
+    "source": "google/fonts/ofl/betaniapatmos",
+    "bytes": 172112
+  },
+  {
+    "family": "Betania Patmos GDL",
+    "asset": "assets/fonts/vx_ofl_betaniapatmosgdl.ttf",
+    "source": "google/fonts/ofl/betaniapatmosgdl",
+    "bytes": 274264
+  },
+  {
+    "family": "Betania Patmos Guide Line",
+    "asset": "assets/fonts/vx_ofl_betaniapatmosguideline.ttf",
+    "source": "google/fonts/ofl/betaniapatmosguideline",
+    "bytes": 98940
+  },
+  {
+    "family": "Betania Patmos In",
+    "asset": "assets/fonts/vx_ofl_betaniapatmosin.ttf",
+    "source": "google/fonts/ofl/betaniapatmosin",
+    "bytes": 172756
+  },
+  {
+    "family": "Betania Patmos In GDL",
+    "asset": "assets/fonts/vx_ofl_betaniapatmosingdl.ttf",
+    "source": "google/fonts/ofl/betaniapatmosingdl",
+    "bytes": 274844
+  },
+  {
+    "family": "Beth Ellen",
+    "asset": "assets/fonts/vx_ofl_bethellen.ttf",
+    "source": "google/fonts/ofl/bethellen",
+    "bytes": 113776
+  },
+  {
+    "family": "Bevan",
+    "asset": "assets/fonts/vx_ofl_bevan.ttf",
+    "source": "google/fonts/ofl/bevan",
+    "bytes": 105620
+  },
+  {
+    "family": "Bhavuka",
+    "asset": "assets/fonts/vx_ofl_bhavuka.ttf",
+    "source": "google/fonts/ofl/bhavuka",
+    "bytes": 116144
+  },
+  {
+    "family": "BhuTuka Expanded One",
+    "asset": "assets/fonts/vx_ofl_bhutukaexpandedone.ttf",
+    "source": "google/fonts/ofl/bhutukaexpandedone",
+    "bytes": 105932
+  },
+  {
+    "family": "Big Shoulders",
+    "asset": "assets/fonts/vx_ofl_bigshoulders.ttf",
+    "source": "google/fonts/ofl/bigshoulders",
+    "bytes": 296792
+  },
+  {
+    "family": "Big Shoulders Display",
+    "asset": "assets/fonts/vx_ofl_bigshouldersdisplay.ttf",
+    "source": "google/fonts/ofl/bigshouldersdisplay",
+    "bytes": 201096
+  },
+  {
+    "family": "Big Shoulders Display SC",
+    "asset": "assets/fonts/vx_ofl_bigshouldersdisplaysc.ttf",
+    "source": "google/fonts/ofl/bigshouldersdisplaysc",
+    "bytes": 182208
+  },
+  {
+    "family": "Big Shoulders Inline",
+    "asset": "assets/fonts/vx_ofl_bigshouldersinline.ttf",
+    "source": "google/fonts/ofl/bigshouldersinline",
+    "bytes": 602496
+  },
+  {
+    "family": "Big Shoulders Inline Display",
+    "asset": "assets/fonts/vx_ofl_bigshouldersinlinedisplay.ttf",
+    "source": "google/fonts/ofl/bigshouldersinlinedisplay",
+    "bytes": 392420
+  },
+  {
+    "family": "Big Shoulders Inline Display SC",
+    "asset": "assets/fonts/vx_ofl_bigshouldersinlinedisplaysc.ttf",
+    "source": "google/fonts/ofl/bigshouldersinlinedisplaysc",
+    "bytes": 357316
+  },
+  {
+    "family": "Big Shoulders Inline Text",
+    "asset": "assets/fonts/vx_ofl_bigshouldersinlinetext.ttf",
+    "source": "google/fonts/ofl/bigshouldersinlinetext",
+    "bytes": 387632
+  },
+  {
+    "family": "Big Shoulders Inline Text SC",
+    "asset": "assets/fonts/vx_ofl_bigshouldersinlinetextsc.ttf",
+    "source": "google/fonts/ofl/bigshouldersinlinetextsc",
+    "bytes": 352952
+  },
+  {
+    "family": "Big Shoulders Stencil",
+    "asset": "assets/fonts/vx_ofl_bigshouldersstencil.ttf",
+    "source": "google/fonts/ofl/bigshouldersstencil",
+    "bytes": 305284
+  },
+  {
+    "family": "Big Shoulders Stencil Display",
+    "asset": "assets/fonts/vx_ofl_bigshouldersstencildisplay.ttf",
+    "source": "google/fonts/ofl/bigshouldersstencildisplay",
+    "bytes": 207660
+  },
+  {
+    "family": "Big Shoulders Stencil Display SC",
+    "asset": "assets/fonts/vx_ofl_bigshouldersstencildisplaysc.ttf",
+    "source": "google/fonts/ofl/bigshouldersstencildisplaysc",
+    "bytes": 188332
+  },
+  {
+    "family": "Big Shoulders Stencil Text",
+    "asset": "assets/fonts/vx_ofl_bigshouldersstenciltext.ttf",
+    "source": "google/fonts/ofl/bigshouldersstenciltext",
+    "bytes": 206444
+  },
+  {
+    "family": "Big Shoulders Stencil Text SC",
+    "asset": "assets/fonts/vx_ofl_bigshouldersstenciltextsc.ttf",
+    "source": "google/fonts/ofl/bigshouldersstenciltextsc",
+    "bytes": 187284
+  },
+  {
+    "family": "Big Shoulders Text",
+    "asset": "assets/fonts/vx_ofl_bigshoulderstext.ttf",
+    "source": "google/fonts/ofl/bigshoulderstext",
+    "bytes": 200100
+  },
+  {
+    "family": "Big Shoulders Text SC",
+    "asset": "assets/fonts/vx_ofl_bigshoulderstextsc.ttf",
+    "source": "google/fonts/ofl/bigshoulderstextsc",
+    "bytes": 181376
+  },
+  {
+    "family": "Bigelow Rules",
+    "asset": "assets/fonts/vx_ofl_bigelowrules.ttf",
+    "source": "google/fonts/ofl/bigelowrules",
+    "bytes": 54928
+  },
+  {
+    "family": "Bigshot One",
+    "asset": "assets/fonts/vx_ofl_bigshotone.ttf",
+    "source": "google/fonts/ofl/bigshotone",
+    "bytes": 42484
+  },
+  {
+    "family": "Bilbo",
+    "asset": "assets/fonts/vx_ofl_bilbo.ttf",
+    "source": "google/fonts/ofl/bilbo",
+    "bytes": 89848
+  },
+  {
+    "family": "Bilbo Swash Caps",
+    "asset": "assets/fonts/vx_ofl_bilboswashcaps.ttf",
+    "source": "google/fonts/ofl/bilboswashcaps",
+    "bytes": 52500
+  },
+  {
+    "family": "BioRhyme",
+    "asset": "assets/fonts/vx_ofl_biorhyme.ttf",
+    "source": "google/fonts/ofl/biorhyme",
+    "bytes": 172532
+  },
+  {
+    "family": "BioRhyme Expanded",
+    "asset": "assets/fonts/vx_ofl_biorhymeexpanded.ttf",
+    "source": "google/fonts/ofl/biorhymeexpanded",
+    "bytes": 84880
+  },
+  {
+    "family": "Birthstone",
+    "asset": "assets/fonts/vx_ofl_birthstone.ttf",
+    "source": "google/fonts/ofl/birthstone",
+    "bytes": 345292
+  },
+  {
+    "family": "Birthstone Bounce",
+    "asset": "assets/fonts/vx_ofl_birthstonebounce.ttf",
+    "source": "google/fonts/ofl/birthstonebounce",
+    "bytes": 297068
+  },
+  {
+    "family": "Biryani",
+    "asset": "assets/fonts/vx_ofl_biryani.ttf",
+    "source": "google/fonts/ofl/biryani",
+    "bytes": 47084
+  },
+  {
+    "family": "Bitcount",
+    "asset": "assets/fonts/vx_ofl_bitcount.ttf",
+    "source": "google/fonts/ofl/bitcount",
+    "bytes": 227604
+  },
+  {
+    "family": "Bitcount Grid Double",
+    "asset": "assets/fonts/vx_ofl_bitcountgriddouble.ttf",
+    "source": "google/fonts/ofl/bitcountgriddouble",
+    "bytes": 153360
+  },
+  {
+    "family": "Bitcount Grid Double Ink",
+    "asset": "assets/fonts/vx_ofl_bitcountgriddoubleink.ttf",
+    "source": "google/fonts/ofl/bitcountgriddoubleink",
+    "bytes": 194608
+  },
+  {
+    "family": "Bitcount Grid Single",
+    "asset": "assets/fonts/vx_ofl_bitcountgridsingle.ttf",
+    "source": "google/fonts/ofl/bitcountgridsingle",
+    "bytes": 203624
+  },
+  {
+    "family": "Bitcount Grid Single Ink",
+    "asset": "assets/fonts/vx_ofl_bitcountgridsingleink.ttf",
+    "source": "google/fonts/ofl/bitcountgridsingleink",
+    "bytes": 254736
+  },
+  {
+    "family": "Bitcount Ink",
+    "asset": "assets/fonts/vx_ofl_bitcountink.ttf",
+    "source": "google/fonts/ofl/bitcountink",
+    "bytes": 286120
+  },
+  {
+    "family": "Bitcount Prop Double",
+    "asset": "assets/fonts/vx_ofl_bitcountpropdouble.ttf",
+    "source": "google/fonts/ofl/bitcountpropdouble",
+    "bytes": 254348
+  },
+  {
+    "family": "Bitcount Prop Double Ink",
+    "asset": "assets/fonts/vx_ofl_bitcountpropdoubleink.ttf",
+    "source": "google/fonts/ofl/bitcountpropdoubleink",
+    "bytes": 315340
+  },
+  {
+    "family": "Bitcount Prop Single",
+    "asset": "assets/fonts/vx_ofl_bitcountpropsingle.ttf",
+    "source": "google/fonts/ofl/bitcountpropsingle",
+    "bytes": 390124
+  },
+  {
+    "family": "Bitcount Prop Single Ink",
+    "asset": "assets/fonts/vx_ofl_bitcountpropsingleink.ttf",
+    "source": "google/fonts/ofl/bitcountpropsingleink",
+    "bytes": 473120
+  },
+  {
+    "family": "Bitcount Single",
+    "asset": "assets/fonts/vx_ofl_bitcountsingle.ttf",
+    "source": "google/fonts/ofl/bitcountsingle",
+    "bytes": 318768
+  },
+  {
+    "family": "Bitcount Single Ink",
+    "asset": "assets/fonts/vx_ofl_bitcountsingleink.ttf",
+    "source": "google/fonts/ofl/bitcountsingleink",
+    "bytes": 396844
+  },
+  {
+    "family": "Bitter",
+    "asset": "assets/fonts/vx_ofl_bitter.ttf",
+    "source": "google/fonts/ofl/bitter",
+    "bytes": 204872
+  },
+  {
+    "family": "BIZ UDGothic",
+    "asset": "assets/fonts/vx_ofl_bizudgothic.ttf",
+    "source": "google/fonts/ofl/bizudgothic",
+    "bytes": 167728
+  },
+  {
+    "family": "BIZ UDMincho",
+    "asset": "assets/fonts/vx_ofl_bizudmincho.ttf",
+    "source": "google/fonts/ofl/bizudmincho",
+    "bytes": 213396
+  },
+  {
+    "family": "BIZ UDPGothic",
+    "asset": "assets/fonts/vx_ofl_bizudpgothic.ttf",
+    "source": "google/fonts/ofl/bizudpgothic",
+    "bytes": 190932
+  },
+  {
+    "family": "BIZ UDPMincho",
+    "asset": "assets/fonts/vx_ofl_bizudpmincho.ttf",
+    "source": "google/fonts/ofl/bizudpmincho",
+    "bytes": 243748
+  },
+  {
+    "family": "BJCree",
+    "asset": "assets/fonts/vx_ofl_bjcree.ttf",
+    "source": "google/fonts/ofl/bjcree",
+    "bytes": 45004
+  },
+  {
+    "family": "Black And White Picture",
+    "asset": "assets/fonts/vx_ofl_blackandwhitepicture.ttf",
+    "source": "google/fonts/ofl/blackandwhitepicture",
+    "bytes": 119652
+  },
+  {
+    "family": "Black Han Sans",
+    "asset": "assets/fonts/vx_ofl_blackhansans.ttf",
+    "source": "google/fonts/ofl/blackhansans",
+    "bytes": 24000
+  },
+  {
+    "family": "Black Ops One",
+    "asset": "assets/fonts/vx_ofl_blackopsone.ttf",
+    "source": "google/fonts/ofl/blackopsone",
+    "bytes": 145620
+  },
+  {
+    "family": "Blaka",
+    "asset": "assets/fonts/vx_ofl_blaka.ttf",
+    "source": "google/fonts/ofl/blaka",
+    "bytes": 32624
+  },
+  {
+    "family": "Blaka Hollow",
+    "asset": "assets/fonts/vx_ofl_blakahollow.ttf",
+    "source": "google/fonts/ofl/blakahollow",
+    "bytes": 42628
+  },
+  {
+    "family": "Blinker",
+    "asset": "assets/fonts/vx_ofl_blinker.ttf",
+    "source": "google/fonts/ofl/blinker",
+    "bytes": 67260
+  },
+  {
+    "family": "Bodoni Moda",
+    "asset": "assets/fonts/vx_ofl_bodonimoda.ttf",
+    "source": "google/fonts/ofl/bodonimoda",
+    "bytes": 148760
+  },
+  {
+    "family": "Bodoni Moda SC",
+    "asset": "assets/fonts/vx_ofl_bodonimodasc.ttf",
+    "source": "google/fonts/ofl/bodonimodasc",
+    "bytes": 148576
+  },
+  {
+    "family": "Bokor",
+    "asset": "assets/fonts/vx_ofl_bokor.ttf",
+    "source": "google/fonts/ofl/bokor",
+    "bytes": 25944
+  },
+  {
+    "family": "Boldonse",
+    "asset": "assets/fonts/vx_ofl_boldonse.ttf",
+    "source": "google/fonts/ofl/boldonse",
+    "bytes": 68448
+  },
+  {
+    "family": "Bona Nova",
+    "asset": "assets/fonts/vx_ofl_bonanova.ttf",
+    "source": "google/fonts/ofl/bonanova",
+    "bytes": 183352
+  },
+  {
+    "family": "Bona Nova SC",
+    "asset": "assets/fonts/vx_ofl_bonanovasc.ttf",
+    "source": "google/fonts/ofl/bonanovasc",
+    "bytes": 186340
+  },
+  {
+    "family": "Bonbon",
+    "asset": "assets/fonts/vx_ofl_bonbon.ttf",
+    "source": "google/fonts/ofl/bonbon",
+    "bytes": 65664
+  },
+  {
+    "family": "Bonheur Royale",
+    "asset": "assets/fonts/vx_ofl_bonheurroyale.ttf",
+    "source": "google/fonts/ofl/bonheurroyale",
+    "bytes": 120504
+  },
+  {
+    "family": "Boogaloo",
+    "asset": "assets/fonts/vx_ofl_boogaloo.ttf",
+    "source": "google/fonts/ofl/boogaloo",
+    "bytes": 28808
+  },
+  {
+    "family": "Borel",
+    "asset": "assets/fonts/vx_ofl_borel.ttf",
+    "source": "google/fonts/ofl/borel",
+    "bytes": 196696
+  },
+  {
+    "family": "Bowlby One",
+    "asset": "assets/fonts/vx_ofl_bowlbyone.ttf",
+    "source": "google/fonts/ofl/bowlbyone",
+    "bytes": 50844
+  },
+  {
+    "family": "Bowlby One SC",
+    "asset": "assets/fonts/vx_ofl_bowlbyonesc.ttf",
+    "source": "google/fonts/ofl/bowlbyonesc",
+    "bytes": 46496
+  },
+  {
+    "family": "Bpmf Huninn",
+    "asset": "assets/fonts/vx_ofl_bpmfhuninn.ttf",
+    "source": "google/fonts/ofl/bpmfhuninn",
+    "bytes": 52468
+  },
+  {
+    "family": "Bpmf Iansui",
+    "asset": "assets/fonts/vx_ofl_bpmfiansui.ttf",
+    "source": "google/fonts/ofl/bpmfiansui",
+    "bytes": 67936
+  },
+  {
+    "family": "Bpmf Zihi Kai Std",
+    "asset": "assets/fonts/vx_ofl_bpmfzihikaistd.ttf",
+    "source": "google/fonts/ofl/bpmfzihikaistd",
+    "bytes": 45520
+  },
+  {
+    "family": "Braah One",
+    "asset": "assets/fonts/vx_ofl_braahone.ttf",
+    "source": "google/fonts/ofl/braahone",
+    "bytes": 65628
+  },
+  {
+    "family": "Brawler",
+    "asset": "assets/fonts/vx_ofl_brawler.ttf",
+    "source": "google/fonts/ofl/brawler",
+    "bytes": 55024
+  },
+  {
+    "family": "Bree Serif",
+    "asset": "assets/fonts/vx_ofl_breeserif.ttf",
+    "source": "google/fonts/ofl/breeserif",
+    "bytes": 39008
+  },
+  {
+    "family": "Bricolage Grotesque",
+    "asset": "assets/fonts/vx_ofl_bricolagegrotesque.ttf",
+    "source": "google/fonts/ofl/bricolagegrotesque",
+    "bytes": 388816
+  },
+  {
+    "family": "Briem Hand",
+    "asset": "assets/fonts/vx_ofl_briemhand.ttf",
+    "source": "google/fonts/ofl/briemhand",
+    "bytes": 449820
+  },
+  {
+    "family": "Bruno Ace",
+    "asset": "assets/fonts/vx_ofl_brunoace.ttf",
+    "source": "google/fonts/ofl/brunoace",
+    "bytes": 53320
+  },
+  {
+    "family": "Bruno Ace SC",
+    "asset": "assets/fonts/vx_ofl_brunoacesc.ttf",
+    "source": "google/fonts/ofl/brunoacesc",
+    "bytes": 52092
+  },
+  {
+    "family": "Brygada 1918",
+    "asset": "assets/fonts/vx_ofl_brygada1918.ttf",
+    "source": "google/fonts/ofl/brygada1918",
+    "bytes": 135552
+  },
+  {
+    "family": "Bubblegum Sans",
+    "asset": "assets/fonts/vx_ofl_bubblegumsans.ttf",
+    "source": "google/fonts/ofl/bubblegumsans",
+    "bytes": 34916
+  },
+  {
+    "family": "Bubbler One",
+    "asset": "assets/fonts/vx_ofl_bubblerone.ttf",
+    "source": "google/fonts/ofl/bubblerone",
+    "bytes": 29228
+  },
+  {
+    "family": "Buda",
+    "asset": "assets/fonts/vx_ofl_buda.ttf",
+    "source": "google/fonts/ofl/buda",
+    "bytes": 47524
+  },
+  {
+    "family": "Buenard",
+    "asset": "assets/fonts/vx_ofl_buenard.ttf",
+    "source": "google/fonts/ofl/buenard",
+    "bytes": 63512
+  },
+  {
+    "family": "Bungee",
+    "asset": "assets/fonts/vx_ofl_bungee.ttf",
+    "source": "google/fonts/ofl/bungee",
+    "bytes": 101076
+  },
+  {
+    "family": "Bungee Color",
+    "asset": "assets/fonts/vx_ofl_bungeecolor.ttf",
+    "source": "google/fonts/ofl/bungeecolor",
+    "bytes": 59896
+  },
+  {
+    "family": "Bungee Hairline",
+    "asset": "assets/fonts/vx_ofl_bungeehairline.ttf",
+    "source": "google/fonts/ofl/bungeehairline",
+    "bytes": 87420
+  },
+  {
+    "family": "Bungee Inline",
+    "asset": "assets/fonts/vx_ofl_bungeeinline.ttf",
+    "source": "google/fonts/ofl/bungeeinline",
+    "bytes": 131972
+  },
+  {
+    "family": "Bungee Outline",
+    "asset": "assets/fonts/vx_ofl_bungeeoutline.ttf",
+    "source": "google/fonts/ofl/bungeeoutline",
+    "bytes": 178500
+  },
+  {
+    "family": "Bungee Shade",
+    "asset": "assets/fonts/vx_ofl_bungeeshade.ttf",
+    "source": "google/fonts/ofl/bungeeshade",
+    "bytes": 270372
+  },
+  {
+    "family": "Bungee Tint",
+    "asset": "assets/fonts/vx_ofl_bungeetint.ttf",
+    "source": "google/fonts/ofl/bungeetint",
+    "bytes": 174828
+  },
+  {
+    "family": "Butcherman",
+    "asset": "assets/fonts/vx_ofl_butcherman.ttf",
+    "source": "google/fonts/ofl/butcherman",
+    "bytes": 61564
+  },
+  {
+    "family": "Butterfly Kids",
+    "asset": "assets/fonts/vx_ofl_butterflykids.ttf",
+    "source": "google/fonts/ofl/butterflykids",
+    "bytes": 193512
+  },
+  {
+    "family": "Bytesized",
+    "asset": "assets/fonts/vx_ofl_bytesized.ttf",
+    "source": "google/fonts/ofl/bytesized",
+    "bytes": 18544
+  },
+  {
+    "family": "Caacupe One",
+    "asset": "assets/fonts/vx_ofl_caacupeone.ttf",
+    "source": "google/fonts/ofl/caacupeone",
+    "bytes": 57348
+  },
+  {
+    "family": "Cabin",
+    "asset": "assets/fonts/vx_ofl_cabin.ttf",
+    "source": "google/fonts/ofl/cabin",
+    "bytes": 143352
+  },
+  {
+    "family": "Cabin Condensed",
+    "asset": "assets/fonts/vx_ofl_cabincondensed.ttf",
+    "source": "google/fonts/ofl/cabincondensed",
+    "bytes": 84108
+  },
+  {
+    "family": "Cabin Sketch",
+    "asset": "assets/fonts/vx_ofl_cabinsketch.ttf",
+    "source": "google/fonts/ofl/cabinsketch",
+    "bytes": 153740
+  },
+  {
+    "family": "Cactus Classical Serif",
+    "asset": "assets/fonts/vx_ofl_cactusclassicalserif.ttf",
+    "source": "google/fonts/ofl/cactusclassicalserif",
+    "bytes": 201640
+  },
+  {
+    "family": "Caesar Dressing",
+    "asset": "assets/fonts/vx_ofl_caesardressing.ttf",
+    "source": "google/fonts/ofl/caesardressing",
+    "bytes": 84892
+  },
+  {
+    "family": "Cagliostro",
+    "asset": "assets/fonts/vx_ofl_cagliostro.ttf",
+    "source": "google/fonts/ofl/cagliostro",
+    "bytes": 33824
+  },
+  {
+    "family": "Cairo",
+    "asset": "assets/fonts/vx_ofl_cairo.ttf",
+    "source": "google/fonts/ofl/cairo",
+    "bytes": 171408
+  },
+  {
+    "family": "Cairo Play",
+    "asset": "assets/fonts/vx_ofl_cairoplay.ttf",
+    "source": "google/fonts/ofl/cairoplay",
+    "bytes": 288788
+  },
+  {
+    "family": "Cal Sans",
+    "asset": "assets/fonts/vx_ofl_calsans.ttf",
+    "source": "google/fonts/ofl/calsans",
+    "bytes": 640824
+  },
+  {
+    "family": "Cal Sans Text UI",
+    "asset": "assets/fonts/vx_ofl_calsanstextui.ttf",
+    "source": "google/fonts/ofl/calsanstextui",
+    "bytes": 236780
+  },
+  {
+    "family": "Caladea",
+    "asset": "assets/fonts/vx_ofl_caladea.ttf",
+    "source": "google/fonts/ofl/caladea",
+    "bytes": 70732
+  },
+  {
+    "family": "Calistoga",
+    "asset": "assets/fonts/vx_ofl_calistoga.ttf",
+    "source": "google/fonts/ofl/calistoga",
+    "bytes": 242544
+  },
+  {
+    "family": "Calligraffitti",
+    "asset": "assets/fonts/vx_apache_calligraffitti.ttf",
+    "source": "google/fonts/apache/calligraffitti",
+    "bytes": 56756
+  },
+  {
+    "family": "Cambay",
+    "asset": "assets/fonts/vx_ofl_cambay.ttf",
+    "source": "google/fonts/ofl/cambay",
+    "bytes": 104284
+  },
+  {
+    "family": "Cambo",
+    "asset": "assets/fonts/vx_ofl_cambo.ttf",
+    "source": "google/fonts/ofl/cambo",
+    "bytes": 26264
+  },
+  {
+    "family": "Candal",
+    "asset": "assets/fonts/vx_ofl_candal.ttf",
+    "source": "google/fonts/ofl/candal",
+    "bytes": 27448
+  },
+  {
+    "family": "Cantarell",
+    "asset": "assets/fonts/vx_ofl_cantarell.ttf",
+    "source": "google/fonts/ofl/cantarell",
+    "bytes": 39624
+  },
+  {
+    "family": "Cantata One",
+    "asset": "assets/fonts/vx_ofl_cantataone.ttf",
+    "source": "google/fonts/ofl/cantataone",
+    "bytes": 87744
+  },
+  {
+    "family": "Cantora One",
+    "asset": "assets/fonts/vx_ofl_cantoraone.ttf",
+    "source": "google/fonts/ofl/cantoraone",
+    "bytes": 140632
+  },
+  {
+    "family": "Caprasimo",
+    "asset": "assets/fonts/vx_ofl_caprasimo.ttf",
+    "source": "google/fonts/ofl/caprasimo",
+    "bytes": 38248
+  },
+  {
+    "family": "Capriola",
+    "asset": "assets/fonts/vx_ofl_capriola.ttf",
+    "source": "google/fonts/ofl/capriola",
+    "bytes": 486484
+  },
+  {
+    "family": "Caramel",
+    "asset": "assets/fonts/vx_ofl_caramel.ttf",
+    "source": "google/fonts/ofl/caramel",
+    "bytes": 179504
+  },
+  {
+    "family": "Carattere",
+    "asset": "assets/fonts/vx_ofl_carattere.ttf",
+    "source": "google/fonts/ofl/carattere",
+    "bytes": 109660
+  },
+  {
+    "family": "Cardo",
+    "asset": "assets/fonts/vx_ofl_cardo.ttf",
+    "source": "google/fonts/ofl/cardo",
+    "bytes": 88328
+  },
+  {
+    "family": "Carlito",
+    "asset": "assets/fonts/vx_ofl_carlito.ttf",
+    "source": "google/fonts/ofl/carlito",
+    "bytes": 295316
+  },
+  {
+    "family": "Carme",
+    "asset": "assets/fonts/vx_ofl_carme.ttf",
+    "source": "google/fonts/ofl/carme",
+    "bytes": 74204
+  },
+  {
+    "family": "Carrois Gothic",
+    "asset": "assets/fonts/vx_ofl_carroisgothic.ttf",
+    "source": "google/fonts/ofl/carroisgothic",
+    "bytes": 38044
+  },
+  {
+    "family": "Carrois Gothic SC",
+    "asset": "assets/fonts/vx_ofl_carroisgothicsc.ttf",
+    "source": "google/fonts/ofl/carroisgothicsc",
+    "bytes": 36656
+  },
+  {
+    "family": "Carter One",
+    "asset": "assets/fonts/vx_ofl_carterone.ttf",
+    "source": "google/fonts/ofl/carterone",
+    "bytes": 62376
+  },
+  {
+    "family": "Cascadia Code",
+    "asset": "assets/fonts/vx_ofl_cascadiacode.ttf",
+    "source": "google/fonts/ofl/cascadiacode",
+    "bytes": 174916
+  },
+  {
+    "family": "Cascadia Mono",
+    "asset": "assets/fonts/vx_ofl_cascadiamono.ttf",
+    "source": "google/fonts/ofl/cascadiamono",
+    "bytes": 124604
+  },
+  {
+    "family": "Castoro",
+    "asset": "assets/fonts/vx_ofl_castoro.ttf",
+    "source": "google/fonts/ofl/castoro",
+    "bytes": 141824
+  },
+  {
+    "family": "Castoro Titling",
+    "asset": "assets/fonts/vx_ofl_castorotitling.ttf",
+    "source": "google/fonts/ofl/castorotitling",
+    "bytes": 51676
+  },
+  {
+    "family": "Catamaran",
+    "asset": "assets/fonts/vx_ofl_catamaran.ttf",
+    "source": "google/fonts/ofl/catamaran",
+    "bytes": 86440
+  },
+  {
+    "family": "Caudex",
+    "asset": "assets/fonts/vx_ofl_caudex.ttf",
+    "source": "google/fonts/ofl/caudex",
+    "bytes": 147624
+  },
+  {
+    "family": "Cause",
+    "asset": "assets/fonts/vx_ofl_cause.ttf",
+    "source": "google/fonts/ofl/cause",
+    "bytes": 102740
+  },
+  {
+    "family": "Caveat",
+    "asset": "assets/fonts/vx_ofl_caveat.ttf",
+    "source": "google/fonts/ofl/caveat",
+    "bytes": 214824
+  },
+  {
+    "family": "Caveat Brush",
+    "asset": "assets/fonts/vx_ofl_caveatbrush.ttf",
+    "source": "google/fonts/ofl/caveatbrush",
+    "bytes": 287044
+  },
+  {
+    "family": "Cedarville Cursive",
+    "asset": "assets/fonts/vx_ofl_cedarvillecursive.ttf",
+    "source": "google/fonts/ofl/cedarvillecursive",
+    "bytes": 60864
+  },
+  {
+    "family": "Ceviche One",
+    "asset": "assets/fonts/vx_ofl_cevicheone.ttf",
+    "source": "google/fonts/ofl/cevicheone",
+    "bytes": 32444
+  },
+  {
+    "family": "Chakra Petch",
+    "asset": "assets/fonts/vx_ofl_chakrapetch.ttf",
+    "source": "google/fonts/ofl/chakrapetch",
+    "bytes": 46692
+  },
+  {
+    "family": "Changa",
+    "asset": "assets/fonts/vx_ofl_changa.ttf",
+    "source": "google/fonts/ofl/changa",
+    "bytes": 63376
+  },
+  {
+    "family": "Changa One",
+    "asset": "assets/fonts/vx_ofl_changaone.ttf",
+    "source": "google/fonts/ofl/changaone",
+    "bytes": 19488
+  },
+  {
+    "family": "Chango",
+    "asset": "assets/fonts/vx_ofl_chango.ttf",
+    "source": "google/fonts/ofl/chango",
+    "bytes": 35140
+  },
+  {
+    "family": "Charis SIL",
+    "asset": "assets/fonts/vx_ofl_charissil.ttf",
+    "source": "google/fonts/ofl/charissil",
+    "bytes": 238704
+  },
+  {
+    "family": "Charm",
+    "asset": "assets/fonts/vx_ofl_charm.ttf",
+    "source": "google/fonts/ofl/charm",
+    "bytes": 88008
+  },
+  {
+    "family": "Charmonman",
+    "asset": "assets/fonts/vx_ofl_charmonman.ttf",
+    "source": "google/fonts/ofl/charmonman",
+    "bytes": 68212
+  },
+  {
+    "family": "Chathura",
+    "asset": "assets/fonts/vx_ofl_chathura.ttf",
+    "source": "google/fonts/ofl/chathura",
+    "bytes": 16640
+  },
+  {
+    "family": "Chau Philomene One",
+    "asset": "assets/fonts/vx_ofl_chauphilomeneone.ttf",
+    "source": "google/fonts/ofl/chauphilomeneone",
+    "bytes": 36568
+  },
+  {
+    "family": "Chela One",
+    "asset": "assets/fonts/vx_ofl_chelaone.ttf",
+    "source": "google/fonts/ofl/chelaone",
+    "bytes": 30844
+  },
+  {
+    "family": "Chelsea Market",
+    "asset": "assets/fonts/vx_ofl_chelseamarket.ttf",
+    "source": "google/fonts/ofl/chelseamarket",
+    "bytes": 166996
+  },
+  {
+    "family": "Chenla",
+    "asset": "assets/fonts/vx_ofl_chenla.ttf",
+    "source": "google/fonts/ofl/chenla",
+    "bytes": 5368
+  },
+  {
+    "family": "Cherish",
+    "asset": "assets/fonts/vx_ofl_cherish.ttf",
+    "source": "google/fonts/ofl/cherish",
+    "bytes": 177000
+  },
+  {
+    "family": "Cherry Bomb One",
+    "asset": "assets/fonts/vx_ofl_cherrybombone.ttf",
+    "source": "google/fonts/ofl/cherrybombone",
+    "bytes": 102616
+  },
+  {
+    "family": "Cherry Cream Soda",
+    "asset": "assets/fonts/vx_apache_cherrycreamsoda.ttf",
+    "source": "google/fonts/apache/cherrycreamsoda",
+    "bytes": 47420
+  },
+  {
+    "family": "Cherry Swash",
+    "asset": "assets/fonts/vx_ofl_cherryswash.ttf",
+    "source": "google/fonts/ofl/cherryswash",
+    "bytes": 27812
+  },
+  {
+    "family": "Chewy",
+    "asset": "assets/fonts/vx_apache_chewy.ttf",
+    "source": "google/fonts/apache/chewy",
+    "bytes": 38484
+  },
+  {
+    "family": "Chicle",
+    "asset": "assets/fonts/vx_ofl_chicle.ttf",
+    "source": "google/fonts/ofl/chicle",
+    "bytes": 36860
+  },
+  {
+    "family": "Chilanka",
+    "asset": "assets/fonts/vx_ofl_chilanka.ttf",
+    "source": "google/fonts/ofl/chilanka",
+    "bytes": 42536
+  },
+  {
+    "family": "Chiron GoRound TC",
+    "asset": "assets/fonts/vx_ofl_chirongoroundtc.ttf",
+    "source": "google/fonts/ofl/chirongoroundtc",
+    "bytes": 483820
+  },
+  {
+    "family": "Chiron Hei HK",
+    "asset": "assets/fonts/vx_ofl_chironheihk.ttf",
+    "source": "google/fonts/ofl/chironheihk",
+    "bytes": 543848
+  },
+  {
+    "family": "Chiron Sung HK",
+    "asset": "assets/fonts/vx_ofl_chironsunghk.ttf",
+    "source": "google/fonts/ofl/chironsunghk",
+    "bytes": 778552
+  },
+  {
+    "family": "Chivo",
+    "asset": "assets/fonts/vx_ofl_chivo.ttf",
+    "source": "google/fonts/ofl/chivo",
+    "bytes": 139652
+  },
+  {
+    "family": "Chivo Mono",
+    "asset": "assets/fonts/vx_ofl_chivomono.ttf",
+    "source": "google/fonts/ofl/chivomono",
+    "bytes": 105240
+  },
+  {
+    "family": "Chocolate Classical Sans",
+    "asset": "assets/fonts/vx_ofl_chocolateclassicalsans.ttf",
+    "source": "google/fonts/ofl/chocolateclassicalsans",
+    "bytes": 258372
+  },
+  {
+    "family": "Chokokutai",
+    "asset": "assets/fonts/vx_ofl_chokokutai.ttf",
+    "source": "google/fonts/ofl/chokokutai",
+    "bytes": 114948
+  },
+  {
+    "family": "Chonburi",
+    "asset": "assets/fonts/vx_ofl_chonburi.ttf",
+    "source": "google/fonts/ofl/chonburi",
+    "bytes": 136944
+  },
+  {
+    "family": "Cinzel",
+    "asset": "assets/fonts/vx_ofl_cinzel.ttf",
+    "source": "google/fonts/ofl/cinzel",
+    "bytes": 116896
+  },
+  {
+    "family": "Cinzel Decorative",
+    "asset": "assets/fonts/vx_ofl_cinzeldecorative.ttf",
+    "source": "google/fonts/ofl/cinzeldecorative",
+    "bytes": 54580
+  },
+  {
+    "family": "Clarity City",
+    "asset": "assets/fonts/vx_ofl_claritycity.ttf",
+    "source": "google/fonts/ofl/claritycity",
+    "bytes": 54884
+  },
+  {
+    "family": "Clicker Script",
+    "asset": "assets/fonts/vx_ofl_clickerscript.ttf",
+    "source": "google/fonts/ofl/clickerscript",
+    "bytes": 57824
+  },
+  {
+    "family": "Climate Crisis",
+    "asset": "assets/fonts/vx_ofl_climatecrisis.ttf",
+    "source": "google/fonts/ofl/climatecrisis",
+    "bytes": 171464
+  },
+  {
+    "family": "Coda",
+    "asset": "assets/fonts/vx_ofl_coda.ttf",
+    "source": "google/fonts/ofl/coda",
+    "bytes": 81856
+  },
+  {
+    "family": "Codystar",
+    "asset": "assets/fonts/vx_ofl_codystar.ttf",
+    "source": "google/fonts/ofl/codystar",
+    "bytes": 101876
+  },
+  {
+    "family": "Coiny",
+    "asset": "assets/fonts/vx_ofl_coiny.ttf",
+    "source": "google/fonts/ofl/coiny",
+    "bytes": 103904
+  },
+  {
+    "family": "Combo",
+    "asset": "assets/fonts/vx_ofl_combo.ttf",
+    "source": "google/fonts/ofl/combo",
+    "bytes": 122192
+  },
+  {
+    "family": "Comfortaa",
+    "asset": "assets/fonts/vx_ofl_comfortaa.ttf",
+    "source": "google/fonts/ofl/comfortaa",
+    "bytes": 115156
+  },
+  {
+    "family": "Comforter",
+    "asset": "assets/fonts/vx_ofl_comforter.ttf",
+    "source": "google/fonts/ofl/comforter",
+    "bytes": 221524
+  },
+  {
+    "family": "Comforter Brush",
+    "asset": "assets/fonts/vx_ofl_comforterbrush.ttf",
+    "source": "google/fonts/ofl/comforterbrush",
+    "bytes": 634968
+  },
+  {
+    "family": "Comic Neue",
+    "asset": "assets/fonts/vx_ofl_comicneue.ttf",
+    "source": "google/fonts/ofl/comicneue",
+    "bytes": 52904
+  },
+  {
+    "family": "Comic Relief",
+    "asset": "assets/fonts/vx_ofl_comicrelief.ttf",
+    "source": "google/fonts/ofl/comicrelief",
+    "bytes": 50648
+  },
+  {
+    "family": "Coming Soon",
+    "asset": "assets/fonts/vx_apache_comingsoon.ttf",
+    "source": "google/fonts/apache/comingsoon",
+    "bytes": 45220
+  },
+  {
+    "family": "Comme",
+    "asset": "assets/fonts/vx_ofl_comme.ttf",
+    "source": "google/fonts/ofl/comme",
+    "bytes": 82164
+  },
+  {
+    "family": "Commissioner",
+    "asset": "assets/fonts/vx_ofl_commissioner.ttf",
+    "source": "google/fonts/ofl/commissioner",
+    "bytes": 349652
+  },
+  {
+    "family": "Concert One",
+    "asset": "assets/fonts/vx_ofl_concertone.ttf",
+    "source": "google/fonts/ofl/concertone",
+    "bytes": 66852
+  },
+  {
+    "family": "Condiment",
+    "asset": "assets/fonts/vx_ofl_condiment.ttf",
+    "source": "google/fonts/ofl/condiment",
+    "bytes": 39612
+  },
+  {
+    "family": "Content",
+    "asset": "assets/fonts/vx_ofl_content.ttf",
+    "source": "google/fonts/ofl/content",
+    "bytes": 5692
+  },
+  {
+    "family": "Contrail One",
+    "asset": "assets/fonts/vx_ofl_contrailone.ttf",
+    "source": "google/fonts/ofl/contrailone",
+    "bytes": 28616
+  },
+  {
+    "family": "Convergence",
+    "asset": "assets/fonts/vx_ofl_convergence.ttf",
+    "source": "google/fonts/ofl/convergence",
+    "bytes": 24880
+  },
+  {
+    "family": "Cookie",
+    "asset": "assets/fonts/vx_ofl_cookie.ttf",
+    "source": "google/fonts/ofl/cookie",
+    "bytes": 40432
+  },
+  {
+    "family": "Copse",
+    "asset": "assets/fonts/vx_ofl_copse.ttf",
+    "source": "google/fonts/ofl/copse",
+    "bytes": 62092
+  },
+  {
+    "family": "Coral Pixels",
+    "asset": "assets/fonts/vx_ofl_coralpixels.ttf",
+    "source": "google/fonts/ofl/coralpixels",
+    "bytes": 531936
+  },
+  {
+    "family": "Corben",
+    "asset": "assets/fonts/vx_ofl_corben.ttf",
+    "source": "google/fonts/ofl/corben",
+    "bytes": 32708
+  },
+  {
+    "family": "Corinthia",
+    "asset": "assets/fonts/vx_ofl_corinthia.ttf",
+    "source": "google/fonts/ofl/corinthia",
+    "bytes": 192892
+  },
+  {
+    "family": "Cormorant",
+    "asset": "assets/fonts/vx_ofl_cormorant.ttf",
+    "source": "google/fonts/ofl/cormorant",
+    "bytes": 353096
+  },
+  {
+    "family": "Cormorant Garamond",
+    "asset": "assets/fonts/vx_ofl_cormorantgaramond.ttf",
+    "source": "google/fonts/ofl/cormorantgaramond",
+    "bytes": 785640
+  },
+  {
+    "family": "Cormorant Infant",
+    "asset": "assets/fonts/vx_ofl_cormorantinfant.ttf",
+    "source": "google/fonts/ofl/cormorantinfant",
+    "bytes": 722012
+  },
+  {
+    "family": "Cormorant SC",
+    "asset": "assets/fonts/vx_ofl_cormorantsc.ttf",
+    "source": "google/fonts/ofl/cormorantsc",
+    "bytes": 356224
+  },
+  {
+    "family": "Cormorant Unicase",
+    "asset": "assets/fonts/vx_ofl_cormorantunicase.ttf",
+    "source": "google/fonts/ofl/cormorantunicase",
+    "bytes": 362060
+  },
+  {
+    "family": "Cormorant Upright",
+    "asset": "assets/fonts/vx_ofl_cormorantupright.ttf",
+    "source": "google/fonts/ofl/cormorantupright",
+    "bytes": 187264
+  },
+  {
+    "family": "Cossette Texte",
+    "asset": "assets/fonts/vx_ofl_cossettetexte.ttf",
+    "source": "google/fonts/ofl/cossettetexte",
+    "bytes": 51060
+  },
+  {
+    "family": "Cossette Titre",
+    "asset": "assets/fonts/vx_ofl_cossettetitre.ttf",
+    "source": "google/fonts/ofl/cossettetitre",
+    "bytes": 50072
+  },
+  {
+    "family": "Courgette",
+    "asset": "assets/fonts/vx_ofl_courgette.ttf",
+    "source": "google/fonts/ofl/courgette",
+    "bytes": 111724
+  },
+  {
+    "family": "Courier Prime",
+    "asset": "assets/fonts/vx_ofl_courierprime.ttf",
+    "source": "google/fonts/ofl/courierprime",
+    "bytes": 61480
+  },
+  {
+    "family": "Cousine",
+    "asset": "assets/fonts/vx_ofl_cousine.ttf",
+    "source": "google/fonts/ofl/cousine",
+    "bytes": 106316
+  },
+  {
+    "family": "Coustard",
+    "asset": "assets/fonts/vx_ofl_coustard.ttf",
+    "source": "google/fonts/ofl/coustard",
+    "bytes": 72696
+  },
+  {
+    "family": "Covered By Your Grace",
+    "asset": "assets/fonts/vx_ofl_coveredbyyourgrace.ttf",
+    "source": "google/fonts/ofl/coveredbyyourgrace",
+    "bytes": 47940
+  },
+  {
+    "family": "Crafty Girls",
+    "asset": "assets/fonts/vx_apache_craftygirls.ttf",
+    "source": "google/fonts/apache/craftygirls",
+    "bytes": 71336
+  },
+  {
+    "family": "Creepster",
+    "asset": "assets/fonts/vx_ofl_creepster.ttf",
+    "source": "google/fonts/ofl/creepster",
+    "bytes": 59040
+  },
+  {
+    "family": "Creepster Caps",
+    "asset": "assets/fonts/vx_apache_creepstercaps.ttf",
+    "source": "google/fonts/apache/creepstercaps",
+    "bytes": 54468
+  },
+  {
+    "family": "Crete Round",
+    "asset": "assets/fonts/vx_ofl_creteround.ttf",
+    "source": "google/fonts/ofl/creteround",
+    "bytes": 50344
+  },
+  {
+    "family": "Crimson Pro",
+    "asset": "assets/fonts/vx_ofl_crimsonpro.ttf",
+    "source": "google/fonts/ofl/crimsonpro",
+    "bytes": 220352
+  },
+  {
+    "family": "Crimson Text",
+    "asset": "assets/fonts/vx_ofl_crimsontext.ttf",
+    "source": "google/fonts/ofl/crimsontext",
+    "bytes": 96212
+  },
+  {
+    "family": "Croissant One",
+    "asset": "assets/fonts/vx_ofl_croissantone.ttf",
+    "source": "google/fonts/ofl/croissantone",
+    "bytes": 45484
+  },
+  {
+    "family": "Crushed",
+    "asset": "assets/fonts/vx_apache_crushed.ttf",
+    "source": "google/fonts/apache/crushed",
+    "bytes": 40160
+  },
+  {
+    "family": "Cuprum",
+    "asset": "assets/fonts/vx_ofl_cuprum.ttf",
+    "source": "google/fonts/ofl/cuprum",
+    "bytes": 49896
+  },
+  {
+    "family": "Cute Font",
+    "asset": "assets/fonts/vx_ofl_cutefont.ttf",
+    "source": "google/fonts/ofl/cutefont",
+    "bytes": 23924
+  },
+  {
+    "family": "Cutive",
+    "asset": "assets/fonts/vx_ofl_cutive.ttf",
+    "source": "google/fonts/ofl/cutive",
+    "bytes": 70552
+  },
+  {
+    "family": "Cutive Mono",
+    "asset": "assets/fonts/vx_ofl_cutivemono.ttf",
+    "source": "google/fonts/ofl/cutivemono",
+    "bytes": 74356
+  },
+  {
+    "family": "Dai Banna SIL",
+    "asset": "assets/fonts/vx_ofl_daibannasil.ttf",
+    "source": "google/fonts/ofl/daibannasil",
+    "bytes": 35872
+  },
+  {
+    "family": "Damion",
+    "asset": "assets/fonts/vx_ofl_damion.ttf",
+    "source": "google/fonts/ofl/damion",
+    "bytes": 71068
+  },
+  {
+    "family": "Dancing Script",
+    "asset": "assets/fonts/vx_ofl_dancingscript.ttf",
+    "source": "google/fonts/ofl/dancingscript",
+    "bytes": 123860
+  },
+  {
+    "family": "Danfo",
+    "asset": "assets/fonts/vx_ofl_danfo.ttf",
+    "source": "google/fonts/ofl/danfo",
+    "bytes": 117796
+  },
+  {
+    "family": "Dangrek",
+    "asset": "assets/fonts/vx_ofl_dangrek.ttf",
+    "source": "google/fonts/ofl/dangrek",
+    "bytes": 26336
+  },
+  {
+    "family": "Darker Grotesque",
+    "asset": "assets/fonts/vx_ofl_darkergrotesque.ttf",
+    "source": "google/fonts/ofl/darkergrotesque",
+    "bytes": 84880
+  },
+  {
+    "family": "Darumadrop One",
+    "asset": "assets/fonts/vx_ofl_darumadropone.ttf",
+    "source": "google/fonts/ofl/darumadropone",
+    "bytes": 167580
+  },
+  {
+    "family": "Datatype",
+    "asset": "assets/fonts/vx_ofl_datatype.ttf",
+    "source": "google/fonts/ofl/datatype",
+    "bytes": 4022324
+  },
+  {
+    "family": "David Libre",
+    "asset": "assets/fonts/vx_ofl_davidlibre.ttf",
+    "source": "google/fonts/ofl/davidlibre",
+    "bytes": 85568
+  },
+  {
+    "family": "Dawning of a New Day",
+    "asset": "assets/fonts/vx_ofl_dawningofanewday.ttf",
+    "source": "google/fonts/ofl/dawningofanewday",
+    "bytes": 57072
+  },
+  {
+    "family": "Days One",
+    "asset": "assets/fonts/vx_ofl_daysone.ttf",
+    "source": "google/fonts/ofl/daysone",
+    "bytes": 44324
+  },
+  {
+    "family": "Dekko",
+    "asset": "assets/fonts/vx_ofl_dekko.ttf",
+    "source": "google/fonts/ofl/dekko",
+    "bytes": 86764
+  },
+  {
+    "family": "Dela Gothic One",
+    "asset": "assets/fonts/vx_ofl_delagothicone.ttf",
+    "source": "google/fonts/ofl/delagothicone",
+    "bytes": 63256
+  },
+  {
+    "family": "Delicious Handrawn",
+    "asset": "assets/fonts/vx_ofl_delicioushandrawn.ttf",
+    "source": "google/fonts/ofl/delicioushandrawn",
+    "bytes": 70144
+  },
+  {
+    "family": "Delius",
+    "asset": "assets/fonts/vx_ofl_delius.ttf",
+    "source": "google/fonts/ofl/delius",
+    "bytes": 52036
+  },
+  {
+    "family": "Delius Swash Caps",
+    "asset": "assets/fonts/vx_ofl_deliusswashcaps.ttf",
+    "source": "google/fonts/ofl/deliusswashcaps",
+    "bytes": 53616
+  },
+  {
+    "family": "Delius Unicase",
+    "asset": "assets/fonts/vx_ofl_deliusunicase.ttf",
+    "source": "google/fonts/ofl/deliusunicase",
+    "bytes": 29604
+  },
+  {
+    "family": "Della Respira",
+    "asset": "assets/fonts/vx_ofl_dellarespira.ttf",
+    "source": "google/fonts/ofl/dellarespira",
+    "bytes": 42504
+  },
+  {
+    "family": "Denk One",
+    "asset": "assets/fonts/vx_ofl_denkone.ttf",
+    "source": "google/fonts/ofl/denkone",
+    "bytes": 275968
+  },
+  {
+    "family": "Devonshire",
+    "asset": "assets/fonts/vx_ofl_devonshire.ttf",
+    "source": "google/fonts/ofl/devonshire",
+    "bytes": 61800
+  },
+  {
+    "family": "Dhurjati",
+    "asset": "assets/fonts/vx_ofl_dhurjati.ttf",
+    "source": "google/fonts/ofl/dhurjati",
+    "bytes": 27236
+  },
+  {
+    "family": "Dhyana",
+    "asset": "assets/fonts/vx_ofl_dhyana.ttf",
+    "source": "google/fonts/ofl/dhyana",
+    "bytes": 53840
+  },
+  {
+    "family": "Didact Gothic",
+    "asset": "assets/fonts/vx_ofl_didactgothic.ttf",
+    "source": "google/fonts/ofl/didactgothic",
+    "bytes": 85968
+  },
+  {
+    "family": "Digital Numbers",
+    "asset": "assets/fonts/vx_ofl_digitalnumbers.ttf",
+    "source": "google/fonts/ofl/digitalnumbers",
+    "bytes": 19076
+  },
+  {
+    "family": "Diphylleia",
+    "asset": "assets/fonts/vx_ofl_diphylleia.ttf",
+    "source": "google/fonts/ofl/diphylleia",
+    "bytes": 62520
+  },
+  {
+    "family": "Diplomata",
+    "asset": "assets/fonts/vx_ofl_diplomata.ttf",
+    "source": "google/fonts/ofl/diplomata",
+    "bytes": 80036
+  },
+  {
+    "family": "Diplomata SC",
+    "asset": "assets/fonts/vx_ofl_diplomatasc.ttf",
+    "source": "google/fonts/ofl/diplomatasc",
+    "bytes": 78040
+  },
+  {
+    "family": "DM Mono",
+    "asset": "assets/fonts/vx_ofl_dmmono.ttf",
+    "source": "google/fonts/ofl/dmmono",
+    "bytes": 44236
+  },
+  {
+    "family": "DM Sans",
+    "asset": "assets/fonts/vx_ofl_dmsans.ttf",
+    "source": "google/fonts/ofl/dmsans",
+    "bytes": 227356
+  },
+  {
+    "family": "DM Serif Display",
+    "asset": "assets/fonts/vx_ofl_dmserifdisplay.ttf",
+    "source": "google/fonts/ofl/dmserifdisplay",
+    "bytes": 69448
+  },
+  {
+    "family": "DM Serif Text",
+    "asset": "assets/fonts/vx_ofl_dmseriftext.ttf",
+    "source": "google/fonts/ofl/dmseriftext",
+    "bytes": 71216
+  },
+  {
+    "family": "Do Hyeon",
+    "asset": "assets/fonts/vx_ofl_dohyeon.ttf",
+    "source": "google/fonts/ofl/dohyeon",
+    "bytes": 51424
+  },
+  {
+    "family": "Dokdo",
+    "asset": "assets/fonts/vx_ofl_dokdo.ttf",
+    "source": "google/fonts/ofl/dokdo",
+    "bytes": 61352
+  },
+  {
+    "family": "Domine",
+    "asset": "assets/fonts/vx_ofl_domine.ttf",
+    "source": "google/fonts/ofl/domine",
+    "bytes": 96400
+  },
+  {
+    "family": "Donegal One",
+    "asset": "assets/fonts/vx_ofl_donegalone.ttf",
+    "source": "google/fonts/ofl/donegalone",
+    "bytes": 50228
+  },
+  {
+    "family": "Dongle",
+    "asset": "assets/fonts/vx_ofl_dongle.ttf",
+    "source": "google/fonts/ofl/dongle",
+    "bytes": 64668
+  },
+  {
+    "family": "Doppio One",
+    "asset": "assets/fonts/vx_ofl_doppioone.ttf",
+    "source": "google/fonts/ofl/doppioone",
+    "bytes": 49060
+  },
+  {
+    "family": "Dorsa",
+    "asset": "assets/fonts/vx_ofl_dorsa.ttf",
+    "source": "google/fonts/ofl/dorsa",
+    "bytes": 18968
+  },
+  {
+    "family": "Dosis",
+    "asset": "assets/fonts/vx_ofl_dosis.ttf",
+    "source": "google/fonts/ofl/dosis",
+    "bytes": 105140
+  },
+  {
+    "family": "DotGothic16",
+    "asset": "assets/fonts/vx_ofl_dotgothic16.ttf",
+    "source": "google/fonts/ofl/dotgothic16",
+    "bytes": 100332
+  },
+  {
+    "family": "Doto",
+    "asset": "assets/fonts/vx_ofl_doto.ttf",
+    "source": "google/fonts/ofl/doto",
+    "bytes": 451336
+  },
+  {
+    "family": "Dotum",
+    "asset": "assets/fonts/vx_ofl_dotum.ttf",
+    "source": "google/fonts/ofl/dotum",
+    "bytes": 61536
+  },
+  {
+    "family": "DotumChe",
+    "asset": "assets/fonts/vx_ofl_dotumche.ttf",
+    "source": "google/fonts/ofl/dotumche",
+    "bytes": 59604
+  },
+  {
+    "family": "Dr Sugiyama",
+    "asset": "assets/fonts/vx_ofl_drsugiyama.ttf",
+    "source": "google/fonts/ofl/drsugiyama",
+    "bytes": 36416
+  },
+  {
+    "family": "Duru Sans",
+    "asset": "assets/fonts/vx_ofl_durusans.ttf",
+    "source": "google/fonts/ofl/durusans",
+    "bytes": 79224
+  },
+  {
+    "family": "Dynalight",
+    "asset": "assets/fonts/vx_ofl_dynalight.ttf",
+    "source": "google/fonts/ofl/dynalight",
+    "bytes": 47984
+  },
+  {
+    "family": "DynaPuff",
+    "asset": "assets/fonts/vx_ofl_dynapuff.ttf",
+    "source": "google/fonts/ofl/dynapuff",
+    "bytes": 188100
+  },
+  {
+    "family": "Eagle Lake",
+    "asset": "assets/fonts/vx_ofl_eaglelake.ttf",
+    "source": "google/fonts/ofl/eaglelake",
+    "bytes": 73576
+  },
+  {
+    "family": "East Sea Dokdo",
+    "asset": "assets/fonts/vx_ofl_eastseadokdo.ttf",
+    "source": "google/fonts/ofl/eastseadokdo",
+    "bytes": 150616
+  },
+  {
+    "family": "Eater",
+    "asset": "assets/fonts/vx_ofl_eater.ttf",
+    "source": "google/fonts/ofl/eater",
+    "bytes": 78796
+  },
+  {
+    "family": "EB Garamond",
+    "asset": "assets/fonts/vx_ofl_ebgaramond.ttf",
+    "source": "google/fonts/ofl/ebgaramond",
+    "bytes": 436560
+  },
+  {
+    "family": "Economica",
+    "asset": "assets/fonts/vx_ofl_economica.ttf",
+    "source": "google/fonts/ofl/economica",
+    "bytes": 24396
+  },
+  {
+    "family": "Eczar",
+    "asset": "assets/fonts/vx_ofl_eczar.ttf",
+    "source": "google/fonts/ofl/eczar",
+    "bytes": 70872
+  },
+  {
+    "family": "Edu AU VIC WA NT Arrows",
+    "asset": "assets/fonts/vx_ofl_eduauvicwantarrows.ttf",
+    "source": "google/fonts/ofl/eduauvicwantarrows",
+    "bytes": 67340
+  },
+  {
+    "family": "Edu AU VIC WA NT Dots",
+    "asset": "assets/fonts/vx_ofl_eduauvicwantdots.ttf",
+    "source": "google/fonts/ofl/eduauvicwantdots",
+    "bytes": 140344
+  },
+  {
+    "family": "Edu AU VIC WA NT Guides",
+    "asset": "assets/fonts/vx_ofl_eduauvicwantguides.ttf",
+    "source": "google/fonts/ofl/eduauvicwantguides",
+    "bytes": 1551744
+  },
+  {
+    "family": "Edu AU VIC WA NT Hand",
+    "asset": "assets/fonts/vx_ofl_eduauvicwanthand.ttf",
+    "source": "google/fonts/ofl/eduauvicwanthand",
+    "bytes": 1264656
+  },
+  {
+    "family": "Edu AU VIC WA NT Pre",
+    "asset": "assets/fonts/vx_ofl_eduauvicwantpre.ttf",
+    "source": "google/fonts/ofl/eduauvicwantpre",
+    "bytes": 1276728
+  },
+  {
+    "family": "Edu NSW ACT Foundation",
+    "asset": "assets/fonts/vx_ofl_edunswactfoundation.ttf",
+    "source": "google/fonts/ofl/edunswactfoundation",
+    "bytes": 51964
+  },
+  {
+    "family": "Edu QLD Beginner",
+    "asset": "assets/fonts/vx_ofl_eduqldbeginner.ttf",
+    "source": "google/fonts/ofl/eduqldbeginner",
+    "bytes": 44076
+  },
+  {
+    "family": "Edu SA Beginner",
+    "asset": "assets/fonts/vx_ofl_edusabeginner.ttf",
+    "source": "google/fonts/ofl/edusabeginner",
+    "bytes": 31384
+  },
+  {
+    "family": "Edu TAS Beginner",
+    "asset": "assets/fonts/vx_ofl_edutasbeginner.ttf",
+    "source": "google/fonts/ofl/edutasbeginner",
+    "bytes": 31704
+  },
+  {
+    "family": "Edu VIC WA NT Beginner",
+    "asset": "assets/fonts/vx_ofl_eduvicwantbeginner.ttf",
+    "source": "google/fonts/ofl/eduvicwantbeginner",
+    "bytes": 32172
+  },
+  {
+    "family": "Ek Mukta",
+    "asset": "assets/fonts/vx_ofl_ekmukta.ttf",
+    "source": "google/fonts/ofl/ekmukta",
+    "bytes": 104160
+  },
+  {
+    "family": "El Messiri",
+    "asset": "assets/fonts/vx_ofl_elmessiri.ttf",
+    "source": "google/fonts/ofl/elmessiri",
+    "bytes": 54480
+  },
+  {
+    "family": "Electrolize",
+    "asset": "assets/fonts/vx_ofl_electrolize.ttf",
+    "source": "google/fonts/ofl/electrolize",
+    "bytes": 45672
+  },
+  {
+    "family": "Elms Sans",
+    "asset": "assets/fonts/vx_ofl_elmssans.ttf",
+    "source": "google/fonts/ofl/elmssans",
+    "bytes": 150836
+  },
+  {
+    "family": "Elsie",
+    "asset": "assets/fonts/vx_ofl_elsie.ttf",
+    "source": "google/fonts/ofl/elsie",
+    "bytes": 37044
+  },
+  {
+    "family": "Elsie Swash Caps",
+    "asset": "assets/fonts/vx_ofl_elsieswashcaps.ttf",
+    "source": "google/fonts/ofl/elsieswashcaps",
+    "bytes": 34724
+  },
+  {
+    "family": "Emblema One",
+    "asset": "assets/fonts/vx_ofl_emblemaone.ttf",
+    "source": "google/fonts/ofl/emblemaone",
+    "bytes": 54620
+  },
+  {
+    "family": "Emilys Candy",
+    "asset": "assets/fonts/vx_ofl_emilyscandy.ttf",
+    "source": "google/fonts/ofl/emilyscandy",
+    "bytes": 227180
+  },
+  {
+    "family": "Encode Sans",
+    "asset": "assets/fonts/vx_ofl_encodesans.ttf",
+    "source": "google/fonts/ofl/encodesans",
+    "bytes": 249880
+  },
+  {
+    "family": "Encode Sans Condensed",
+    "asset": "assets/fonts/vx_ofl_encodesanscondensed.ttf",
+    "source": "google/fonts/ofl/encodesanscondensed",
+    "bytes": 139528
+  },
+  {
+    "family": "Encode Sans Expanded",
+    "asset": "assets/fonts/vx_ofl_encodesansexpanded.ttf",
+    "source": "google/fonts/ofl/encodesansexpanded",
+    "bytes": 139348
+  },
+  {
+    "family": "Encode Sans SC",
+    "asset": "assets/fonts/vx_ofl_encodesanssc.ttf",
+    "source": "google/fonts/ofl/encodesanssc",
+    "bytes": 148952
+  },
+  {
+    "family": "Encode Sans Semi Condensed",
+    "asset": "assets/fonts/vx_ofl_encodesanssemicondensed.ttf",
+    "source": "google/fonts/ofl/encodesanssemicondensed",
+    "bytes": 141756
+  },
+  {
+    "family": "Encode Sans Semi Expanded",
+    "asset": "assets/fonts/vx_ofl_encodesanssemiexpanded.ttf",
+    "source": "google/fonts/ofl/encodesanssemiexpanded",
+    "bytes": 140472
+  },
+  {
+    "family": "Engagement",
+    "asset": "assets/fonts/vx_ofl_engagement.ttf",
+    "source": "google/fonts/ofl/engagement",
+    "bytes": 69376
+  },
+  {
+    "family": "Englebert",
+    "asset": "assets/fonts/vx_ofl_englebert.ttf",
+    "source": "google/fonts/ofl/englebert",
+    "bytes": 48312
+  },
+  {
+    "family": "Enriqueta",
+    "asset": "assets/fonts/vx_ofl_enriqueta.ttf",
+    "source": "google/fonts/ofl/enriqueta",
+    "bytes": 64956
+  },
+  {
+    "family": "Ephesis",
+    "asset": "assets/fonts/vx_ofl_ephesis.ttf",
+    "source": "google/fonts/ofl/ephesis",
+    "bytes": 128032
+  },
+  {
+    "family": "Epilogue",
+    "asset": "assets/fonts/vx_ofl_epilogue.ttf",
+    "source": "google/fonts/ofl/epilogue",
+    "bytes": 186976
+  },
+  {
+    "family": "Epunda Sans",
+    "asset": "assets/fonts/vx_ofl_epundasans.ttf",
+    "source": "google/fonts/ofl/epundasans",
+    "bytes": 140976
+  },
+  {
+    "family": "Epunda Slab",
+    "asset": "assets/fonts/vx_ofl_epundaslab.ttf",
+    "source": "google/fonts/ofl/epundaslab",
+    "bytes": 80732
+  },
+  {
+    "family": "Erica One",
+    "asset": "assets/fonts/vx_ofl_ericaone.ttf",
+    "source": "google/fonts/ofl/ericaone",
+    "bytes": 21776
+  },
+  {
+    "family": "Esteban",
+    "asset": "assets/fonts/vx_ofl_esteban.ttf",
+    "source": "google/fonts/ofl/esteban",
+    "bytes": 38976
+  },
+  {
+    "family": "Estedad",
+    "asset": "assets/fonts/vx_ofl_estedad.ttf",
+    "source": "google/fonts/ofl/estedad",
+    "bytes": 130116
+  },
+  {
+    "family": "Estonia",
+    "asset": "assets/fonts/vx_ofl_estonia.ttf",
+    "source": "google/fonts/ofl/estonia",
+    "bytes": 1387548
+  },
+  {
+    "family": "Euphoria Script",
+    "asset": "assets/fonts/vx_ofl_euphoriascript.ttf",
+    "source": "google/fonts/ofl/euphoriascript",
+    "bytes": 36424
+  },
+  {
+    "family": "Ewert",
+    "asset": "assets/fonts/vx_ofl_ewert.ttf",
+    "source": "google/fonts/ofl/ewert",
+    "bytes": 66640
+  },
+  {
+    "family": "Exile",
+    "asset": "assets/fonts/vx_ofl_exile.ttf",
+    "source": "google/fonts/ofl/exile",
+    "bytes": 92228
+  },
+  {
+    "family": "Exo",
+    "asset": "assets/fonts/vx_ofl_exo.ttf",
+    "source": "google/fonts/ofl/exo",
+    "bytes": 131644
+  },
+  {
+    "family": "Exo 2",
+    "asset": "assets/fonts/vx_ofl_exo2.ttf",
+    "source": "google/fonts/ofl/exo2",
+    "bytes": 168620
+  },
+  {
+    "family": "Expletus Sans",
+    "asset": "assets/fonts/vx_ofl_expletussans.ttf",
+    "source": "google/fonts/ofl/expletussans",
+    "bytes": 36980
+  },
+  {
+    "family": "Explora",
+    "asset": "assets/fonts/vx_ofl_explora.ttf",
+    "source": "google/fonts/ofl/explora",
+    "bytes": 127404
+  },
+  {
+    "family": "Faculty Glyphic",
+    "asset": "assets/fonts/vx_ofl_facultyglyphic.ttf",
+    "source": "google/fonts/ofl/facultyglyphic",
+    "bytes": 58944
+  },
+  {
+    "family": "Fahkwang",
+    "asset": "assets/fonts/vx_ofl_fahkwang.ttf",
+    "source": "google/fonts/ofl/fahkwang",
+    "bytes": 50624
+  },
+  {
+    "family": "Familjen Grotesk",
+    "asset": "assets/fonts/vx_ofl_familjengrotesk.ttf",
+    "source": "google/fonts/ofl/familjengrotesk",
+    "bytes": 80308
+  },
+  {
+    "family": "Fanwood Text",
+    "asset": "assets/fonts/vx_ofl_fanwoodtext.ttf",
+    "source": "google/fonts/ofl/fanwoodtext",
+    "bytes": 105784
+  },
+  {
+    "family": "Farro",
+    "asset": "assets/fonts/vx_ofl_farro.ttf",
+    "source": "google/fonts/ofl/farro",
+    "bytes": 58792
+  },
+  {
+    "family": "Farsan",
+    "asset": "assets/fonts/vx_ofl_farsan.ttf",
+    "source": "google/fonts/ofl/farsan",
+    "bytes": 77500
+  },
+  {
+    "family": "Fascinate",
+    "asset": "assets/fonts/vx_ofl_fascinate.ttf",
+    "source": "google/fonts/ofl/fascinate",
+    "bytes": 46164
+  },
+  {
+    "family": "Fascinate Inline",
+    "asset": "assets/fonts/vx_ofl_fascinateinline.ttf",
+    "source": "google/fonts/ofl/fascinateinline",
+    "bytes": 53720
+  },
+  {
+    "family": "Faster One",
+    "asset": "assets/fonts/vx_ofl_fasterone.ttf",
+    "source": "google/fonts/ofl/fasterone",
+    "bytes": 85252
+  },
+  {
+    "family": "Fasthand",
+    "asset": "assets/fonts/vx_ofl_fasthand.ttf",
+    "source": "google/fonts/ofl/fasthand",
+    "bytes": 104020
+  },
+  {
+    "family": "Fauna One",
+    "asset": "assets/fonts/vx_ofl_faunaone.ttf",
+    "source": "google/fonts/ofl/faunaone",
+    "bytes": 48596
+  },
+  {
+    "family": "Faustina",
+    "asset": "assets/fonts/vx_ofl_faustina.ttf",
+    "source": "google/fonts/ofl/faustina",
+    "bytes": 106964
+  },
+  {
+    "family": "Federant",
+    "asset": "assets/fonts/vx_ofl_federant.ttf",
+    "source": "google/fonts/ofl/federant",
+    "bytes": 42808
+  },
+  {
+    "family": "Federo",
+    "asset": "assets/fonts/vx_ofl_federo.ttf",
+    "source": "google/fonts/ofl/federo",
+    "bytes": 72320
+  },
+  {
+    "family": "Felipa",
+    "asset": "assets/fonts/vx_ofl_felipa.ttf",
+    "source": "google/fonts/ofl/felipa",
+    "bytes": 33988
+  },
+  {
+    "family": "Fenix",
+    "asset": "assets/fonts/vx_ofl_fenix.ttf",
+    "source": "google/fonts/ofl/fenix",
+    "bytes": 40264
+  },
+  {
+    "family": "Festive",
+    "asset": "assets/fonts/vx_ofl_festive.ttf",
+    "source": "google/fonts/ofl/festive",
+    "bytes": 597324
+  },
+  {
+    "family": "Figtree",
+    "asset": "assets/fonts/vx_ofl_figtree.ttf",
+    "source": "google/fonts/ofl/figtree",
+    "bytes": 58104
+  },
+  {
+    "family": "Finger Paint",
+    "asset": "assets/fonts/vx_ofl_fingerpaint.ttf",
+    "source": "google/fonts/ofl/fingerpaint",
+    "bytes": 103112
+  },
+  {
+    "family": "Finlandica",
+    "asset": "assets/fonts/vx_ofl_finlandica.ttf",
+    "source": "google/fonts/ofl/finlandica",
+    "bytes": 69816
+  },
+  {
+    "family": "Finlandica Headline",
+    "asset": "assets/fonts/vx_ofl_finlandicaheadline.ttf",
+    "source": "google/fonts/ofl/finlandicaheadline",
+    "bytes": 193752
+  },
+  {
+    "family": "Finlandica Text",
+    "asset": "assets/fonts/vx_ofl_finlandicatext.ttf",
+    "source": "google/fonts/ofl/finlandicatext",
+    "bytes": 177540
+  },
+  {
+    "family": "Fira Code",
+    "asset": "assets/fonts/vx_ofl_firacode.ttf",
+    "source": "google/fonts/ofl/firacode",
+    "bytes": 109268
+  },
+  {
+    "family": "Fira Mono",
+    "asset": "assets/fonts/vx_ofl_firamono.ttf",
+    "source": "google/fonts/ofl/firamono",
+    "bytes": 60596
+  },
+  {
+    "family": "Fira Sans",
+    "asset": "assets/fonts/vx_ofl_firasans.ttf",
+    "source": "google/fonts/ofl/firasans",
+    "bytes": 214712
+  },
+  {
+    "family": "Fira Sans Condensed",
+    "asset": "assets/fonts/vx_ofl_firasanscondensed.ttf",
+    "source": "google/fonts/ofl/firasanscondensed",
+    "bytes": 215384
+  },
+  {
+    "family": "Fira Sans Extra Condensed",
+    "asset": "assets/fonts/vx_ofl_firasansextracondensed.ttf",
+    "source": "google/fonts/ofl/firasansextracondensed",
+    "bytes": 213628
+  },
+  {
+    "family": "Firjar",
+    "asset": "assets/fonts/vx_ofl_firjar.ttf",
+    "source": "google/fonts/ofl/firjar",
+    "bytes": 81880
+  },
+  {
+    "family": "Fjalla One",
+    "asset": "assets/fonts/vx_ofl_fjallaone.ttf",
+    "source": "google/fonts/ofl/fjallaone",
+    "bytes": 183572
+  },
+  {
+    "family": "Fjord One",
+    "asset": "assets/fonts/vx_ofl_fjordone.ttf",
+    "source": "google/fonts/ofl/fjordone",
+    "bytes": 48176
+  },
+  {
+    "family": "Flamenco",
+    "asset": "assets/fonts/vx_ofl_flamenco.ttf",
+    "source": "google/fonts/ofl/flamenco",
+    "bytes": 33512
+  },
+  {
+    "family": "Flavors",
+    "asset": "assets/fonts/vx_ofl_flavors.ttf",
+    "source": "google/fonts/ofl/flavors",
+    "bytes": 179364
+  },
+  {
+    "family": "Fleur De Leah",
+    "asset": "assets/fonts/vx_ofl_fleurdeleah.ttf",
+    "source": "google/fonts/ofl/fleurdeleah",
+    "bytes": 216836
+  },
+  {
+    "family": "Flow Block",
+    "asset": "assets/fonts/vx_ofl_flowblock.ttf",
+    "source": "google/fonts/ofl/flowblock",
+    "bytes": 25732
+  },
+  {
+    "family": "Flow Circular",
+    "asset": "assets/fonts/vx_ofl_flowcircular.ttf",
+    "source": "google/fonts/ofl/flowcircular",
+    "bytes": 31488
+  },
+  {
+    "family": "Flow Rounded",
+    "asset": "assets/fonts/vx_ofl_flowrounded.ttf",
+    "source": "google/fonts/ofl/flowrounded",
+    "bytes": 29716
+  },
+  {
+    "family": "Foldit",
+    "asset": "assets/fonts/vx_ofl_foldit.ttf",
+    "source": "google/fonts/ofl/foldit",
+    "bytes": 447404
+  },
+  {
+    "family": "Fondamento",
+    "asset": "assets/fonts/vx_ofl_fondamento.ttf",
+    "source": "google/fonts/ofl/fondamento",
+    "bytes": 81152
+  },
+  {
+    "family": "Fontdiner Swanky",
+    "asset": "assets/fonts/vx_apache_fontdinerswanky.ttf",
+    "source": "google/fonts/apache/fontdinerswanky",
+    "bytes": 43048
+  },
+  {
+    "family": "Forum",
+    "asset": "assets/fonts/vx_ofl_forum.ttf",
+    "source": "google/fonts/ofl/forum",
+    "bytes": 150304
+  },
+  {
+    "family": "Fragment Mono",
+    "asset": "assets/fonts/vx_ofl_fragmentmono.ttf",
+    "source": "google/fonts/ofl/fragmentmono",
+    "bytes": 107640
+  },
+  {
+    "family": "Fragment Mono SC",
+    "asset": "assets/fonts/vx_ofl_fragmentmonosc.ttf",
+    "source": "google/fonts/ofl/fragmentmonosc",
+    "bytes": 100136
+  },
+  {
+    "family": "Francois One",
+    "asset": "assets/fonts/vx_ofl_francoisone.ttf",
+    "source": "google/fonts/ofl/francoisone",
+    "bytes": 67936
+  },
+  {
+    "family": "Frank Ruhl Libre",
+    "asset": "assets/fonts/vx_ofl_frankruhllibre.ttf",
+    "source": "google/fonts/ofl/frankruhllibre",
+    "bytes": 128564
+  },
+  {
+    "family": "Fraunces",
+    "asset": "assets/fonts/vx_ofl_fraunces.ttf",
+    "source": "google/fonts/ofl/fraunces",
+    "bytes": 344400
+  },
+  {
+    "family": "Freckle Face",
+    "asset": "assets/fonts/vx_ofl_freckleface.ttf",
+    "source": "google/fonts/ofl/freckleface",
+    "bytes": 104012
+  },
+  {
+    "family": "Fredericka the Great",
+    "asset": "assets/fonts/vx_ofl_frederickathegreat.ttf",
+    "source": "google/fonts/ofl/frederickathegreat",
+    "bytes": 472000
+  },
+  {
+    "family": "Fredoka",
+    "asset": "assets/fonts/vx_ofl_fredoka.ttf",
+    "source": "google/fonts/ofl/fredoka",
+    "bytes": 128016
+  },
+  {
+    "family": "Freehand",
+    "asset": "assets/fonts/vx_ofl_freehand.ttf",
+    "source": "google/fonts/ofl/freehand",
+    "bytes": 104020
+  },
+  {
+    "family": "Freeman",
+    "asset": "assets/fonts/vx_ofl_freeman.ttf",
+    "source": "google/fonts/ofl/freeman",
+    "bytes": 184140
+  },
+  {
+    "family": "Fresca",
+    "asset": "assets/fonts/vx_ofl_fresca.ttf",
+    "source": "google/fonts/ofl/fresca",
+    "bytes": 23280
+  },
+  {
+    "family": "Frijole",
+    "asset": "assets/fonts/vx_ofl_frijole.ttf",
+    "source": "google/fonts/ofl/frijole",
+    "bytes": 224040
+  },
+  {
+    "family": "Fruktur",
+    "asset": "assets/fonts/vx_ofl_fruktur.ttf",
+    "source": "google/fonts/ofl/fruktur",
+    "bytes": 189136
+  },
+  {
+    "family": "Fugaz One",
+    "asset": "assets/fonts/vx_ofl_fugazone.ttf",
+    "source": "google/fonts/ofl/fugazone",
+    "bytes": 24888
+  },
+  {
+    "family": "Fuggles",
+    "asset": "assets/fonts/vx_ofl_fuggles.ttf",
+    "source": "google/fonts/ofl/fuggles",
+    "bytes": 684288
+  },
+  {
+    "family": "Funnel Display",
+    "asset": "assets/fonts/vx_ofl_funneldisplay.ttf",
+    "source": "google/fonts/ofl/funneldisplay",
+    "bytes": 50336
+  },
+  {
+    "family": "Funnel Sans",
+    "asset": "assets/fonts/vx_ofl_funnelsans.ttf",
+    "source": "google/fonts/ofl/funnelsans",
+    "bytes": 50128
+  },
+  {
+    "family": "Fustat",
+    "asset": "assets/fonts/vx_ofl_fustat.ttf",
+    "source": "google/fonts/ofl/fustat",
+    "bytes": 77972
+  },
+  {
+    "family": "Fuzzy Bubbles",
+    "asset": "assets/fonts/vx_ofl_fuzzybubbles.ttf",
+    "source": "google/fonts/ofl/fuzzybubbles",
+    "bytes": 133108
+  },
+  {
+    "family": "Ga Maamli",
+    "asset": "assets/fonts/vx_ofl_gamaamli.ttf",
+    "source": "google/fonts/ofl/gamaamli",
+    "bytes": 283924
+  },
+  {
+    "family": "Gabarito",
+    "asset": "assets/fonts/vx_ofl_gabarito.ttf",
+    "source": "google/fonts/ofl/gabarito",
+    "bytes": 134632
+  },
+  {
+    "family": "Gabriela",
+    "asset": "assets/fonts/vx_ofl_gabriela.ttf",
+    "source": "google/fonts/ofl/gabriela",
+    "bytes": 39968
+  },
+  {
+    "family": "Gaegu",
+    "asset": "assets/fonts/vx_ofl_gaegu.ttf",
+    "source": "google/fonts/ofl/gaegu",
+    "bytes": 40200
+  },
+  {
+    "family": "Gafata",
+    "asset": "assets/fonts/vx_ofl_gafata.ttf",
+    "source": "google/fonts/ofl/gafata",
+    "bytes": 48944
+  },
+  {
+    "family": "Gajraj One",
+    "asset": "assets/fonts/vx_ofl_gajrajone.ttf",
+    "source": "google/fonts/ofl/gajrajone",
+    "bytes": 28252
+  },
+  {
+    "family": "Galada",
+    "asset": "assets/fonts/vx_ofl_galada.ttf",
+    "source": "google/fonts/ofl/galada",
+    "bytes": 63348
+  },
+  {
+    "family": "Galdeano",
+    "asset": "assets/fonts/vx_ofl_galdeano.ttf",
+    "source": "google/fonts/ofl/galdeano",
+    "bytes": 20956
+  },
+  {
+    "family": "Galindo",
+    "asset": "assets/fonts/vx_ofl_galindo.ttf",
+    "source": "google/fonts/ofl/galindo",
+    "bytes": 53772
+  },
+  {
+    "family": "Gamja Flower",
+    "asset": "assets/fonts/vx_ofl_gamjaflower.ttf",
+    "source": "google/fonts/ofl/gamjaflower",
+    "bytes": 100820
+  },
+  {
+    "family": "Gantari",
+    "asset": "assets/fonts/vx_ofl_gantari.ttf",
+    "source": "google/fonts/ofl/gantari",
+    "bytes": 115632
+  },
+  {
+    "family": "Gasoek One",
+    "asset": "assets/fonts/vx_ofl_gasoekone.ttf",
+    "source": "google/fonts/ofl/gasoekone",
+    "bytes": 56956
+  },
+  {
+    "family": "Gayathri",
+    "asset": "assets/fonts/vx_ofl_gayathri.ttf",
+    "source": "google/fonts/ofl/gayathri",
+    "bytes": 21076
+  },
+  {
+    "family": "Geist",
+    "asset": "assets/fonts/vx_ofl_geist.ttf",
+    "source": "google/fonts/ofl/geist",
+    "bytes": 121956
+  },
+  {
+    "family": "Geist Mono",
+    "asset": "assets/fonts/vx_ofl_geistmono.ttf",
+    "source": "google/fonts/ofl/geistmono",
+    "bytes": 111336
+  },
+  {
+    "family": "Geist Pixel",
+    "asset": "assets/fonts/vx_ofl_geistpixel.ttf",
+    "source": "google/fonts/ofl/geistpixel",
+    "bytes": 3258572
+  },
+  {
+    "family": "Geist Serif",
+    "asset": "assets/fonts/vx_ofl_geistserif.ttf",
+    "source": "google/fonts/ofl/geistserif",
+    "bytes": 158564
+  },
+  {
+    "family": "Gelasio",
+    "asset": "assets/fonts/vx_ofl_gelasio.ttf",
+    "source": "google/fonts/ofl/gelasio",
+    "bytes": 143784
+  },
+  {
+    "family": "Gemunu Libre",
+    "asset": "assets/fonts/vx_ofl_gemunulibre.ttf",
+    "source": "google/fonts/ofl/gemunulibre",
+    "bytes": 43992
+  },
+  {
+    "family": "Genos",
+    "asset": "assets/fonts/vx_ofl_genos.ttf",
+    "source": "google/fonts/ofl/genos",
+    "bytes": 111268
+  },
+  {
+    "family": "Gentium Book Plus",
+    "asset": "assets/fonts/vx_ofl_gentiumbookplus.ttf",
+    "source": "google/fonts/ofl/gentiumbookplus",
+    "bytes": 254140
+  },
+  {
+    "family": "Gentium Plus",
+    "asset": "assets/fonts/vx_ofl_gentiumplus.ttf",
+    "source": "google/fonts/ofl/gentiumplus",
+    "bytes": 252180
+  },
+  {
+    "family": "Geo",
+    "asset": "assets/fonts/vx_ofl_geo.ttf",
+    "source": "google/fonts/ofl/geo",
+    "bytes": 31816
+  },
+  {
+    "family": "Geologica",
+    "asset": "assets/fonts/vx_ofl_geologica.ttf",
+    "source": "google/fonts/ofl/geologica",
+    "bytes": 210844
+  },
+  {
+    "family": "Geom",
+    "asset": "assets/fonts/vx_ofl_geom.ttf",
+    "source": "google/fonts/ofl/geom",
+    "bytes": 81624
+  },
+  {
+    "family": "Geomini",
+    "asset": "assets/fonts/vx_ofl_geomini.ttf",
+    "source": "google/fonts/ofl/geomini",
+    "bytes": 161264
+  },
+  {
+    "family": "Georama",
+    "asset": "assets/fonts/vx_ofl_georama.ttf",
+    "source": "google/fonts/ofl/georama",
+    "bytes": 393732
+  },
+  {
+    "family": "Geostar",
+    "asset": "assets/fonts/vx_ofl_geostar.ttf",
+    "source": "google/fonts/ofl/geostar",
+    "bytes": 38808
+  },
+  {
+    "family": "Geostar Fill",
+    "asset": "assets/fonts/vx_ofl_geostarfill.ttf",
+    "source": "google/fonts/ofl/geostarfill",
+    "bytes": 36372
+  },
+  {
+    "family": "Germania One",
+    "asset": "assets/fonts/vx_ofl_germaniaone.ttf",
+    "source": "google/fonts/ofl/germaniaone",
+    "bytes": 27684
+  },
+  {
+    "family": "GFS Didot",
+    "asset": "assets/fonts/vx_ofl_gfsdidot.ttf",
+    "source": "google/fonts/ofl/gfsdidot",
+    "bytes": 101716
+  },
+  {
+    "family": "GFS Neohellenic",
+    "asset": "assets/fonts/vx_ofl_gfsneohellenic.ttf",
+    "source": "google/fonts/ofl/gfsneohellenic",
+    "bytes": 256956
+  },
+  {
+    "family": "Gideon Roman",
+    "asset": "assets/fonts/vx_ofl_gideonroman.ttf",
+    "source": "google/fonts/ofl/gideonroman",
+    "bytes": 96544
+  },
+  {
+    "family": "Gidole",
+    "asset": "assets/fonts/vx_ofl_gidole.ttf",
+    "source": "google/fonts/ofl/gidole",
+    "bytes": 86616
+  },
+  {
+    "family": "Gidugu",
+    "asset": "assets/fonts/vx_ofl_gidugu.ttf",
+    "source": "google/fonts/ofl/gidugu",
+    "bytes": 64300
+  },
+  {
+    "family": "Gilda Display",
+    "asset": "assets/fonts/vx_ofl_gildadisplay.ttf",
+    "source": "google/fonts/ofl/gildadisplay",
+    "bytes": 59616
+  },
+  {
+    "family": "Girassol",
+    "asset": "assets/fonts/vx_ofl_girassol.ttf",
+    "source": "google/fonts/ofl/girassol",
+    "bytes": 31024
+  },
+  {
+    "family": "Give You Glory",
+    "asset": "assets/fonts/vx_ofl_giveyouglory.ttf",
+    "source": "google/fonts/ofl/giveyouglory",
+    "bytes": 37944
+  },
+  {
+    "family": "Glass Antiqua",
+    "asset": "assets/fonts/vx_ofl_glassantiqua.ttf",
+    "source": "google/fonts/ofl/glassantiqua",
+    "bytes": 58028
+  },
+  {
+    "family": "Glegoo",
+    "asset": "assets/fonts/vx_ofl_glegoo.ttf",
+    "source": "google/fonts/ofl/glegoo",
+    "bytes": 83092
+  },
+  {
+    "family": "Gloock",
+    "asset": "assets/fonts/vx_ofl_gloock.ttf",
+    "source": "google/fonts/ofl/gloock",
+    "bytes": 86948
+  },
+  {
+    "family": "Gloria Hallelujah",
+    "asset": "assets/fonts/vx_ofl_gloriahallelujah.ttf",
+    "source": "google/fonts/ofl/gloriahallelujah",
+    "bytes": 51568
+  },
+  {
+    "family": "Glory",
+    "asset": "assets/fonts/vx_ofl_glory.ttf",
+    "source": "google/fonts/ofl/glory",
+    "bytes": 78788
+  },
+  {
+    "family": "Gluten",
+    "asset": "assets/fonts/vx_ofl_gluten.ttf",
+    "source": "google/fonts/ofl/gluten",
+    "bytes": 330608
+  },
+  {
+    "family": "Goblin One",
+    "asset": "assets/fonts/vx_ofl_goblinone.ttf",
+    "source": "google/fonts/ofl/goblinone",
+    "bytes": 32984
+  },
+  {
+    "family": "Gochi Hand",
+    "asset": "assets/fonts/vx_ofl_gochihand.ttf",
+    "source": "google/fonts/ofl/gochihand",
+    "bytes": 35040
+  },
+  {
+    "family": "Goldman",
+    "asset": "assets/fonts/vx_ofl_goldman.ttf",
+    "source": "google/fonts/ofl/goldman",
+    "bytes": 64408
+  },
+  {
+    "family": "Golos Text",
+    "asset": "assets/fonts/vx_ofl_golostext.ttf",
+    "source": "google/fonts/ofl/golostext",
+    "bytes": 117016
+  },
+  {
+    "family": "Google Sans",
+    "asset": "assets/fonts/vx_ofl_googlesans.ttf",
+    "source": "google/fonts/ofl/googlesans",
+    "bytes": 309124
+  },
+  {
+    "family": "Google Sans Code",
+    "asset": "assets/fonts/vx_ofl_googlesanscode.ttf",
+    "source": "google/fonts/ofl/googlesanscode",
+    "bytes": 96316
+  },
+  {
+    "family": "Google Sans Flex",
+    "asset": "assets/fonts/vx_ofl_googlesansflex.ttf",
+    "source": "google/fonts/ofl/googlesansflex",
+    "bytes": 3666076
+  },
+  {
+    "family": "Gorditas",
+    "asset": "assets/fonts/vx_ofl_gorditas.ttf",
+    "source": "google/fonts/ofl/gorditas",
+    "bytes": 96712
+  },
+  {
+    "family": "Gothic A1",
+    "asset": "assets/fonts/vx_ofl_gothica1.ttf",
+    "source": "google/fonts/ofl/gothica1",
+    "bytes": 207336
+  },
+  {
+    "family": "Gotu",
+    "asset": "assets/fonts/vx_ofl_gotu.ttf",
+    "source": "google/fonts/ofl/gotu",
+    "bytes": 246932
+  },
+  {
+    "family": "Goudy Bookletter 1911",
+    "asset": "assets/fonts/vx_ofl_goudybookletter1911.ttf",
+    "source": "google/fonts/ofl/goudybookletter1911",
+    "bytes": 62384
+  },
+  {
+    "family": "Gowun Batang",
+    "asset": "assets/fonts/vx_ofl_gowunbatang.ttf",
+    "source": "google/fonts/ofl/gowunbatang",
+    "bytes": 97948
+  },
+  {
+    "family": "Gowun Dodum",
+    "asset": "assets/fonts/vx_ofl_gowundodum.ttf",
+    "source": "google/fonts/ofl/gowundodum",
+    "bytes": 78308
+  },
+  {
+    "family": "Graduate",
+    "asset": "assets/fonts/vx_ofl_graduate.ttf",
+    "source": "google/fonts/ofl/graduate",
+    "bytes": 53312
+  },
+  {
+    "family": "Grand Hotel",
+    "asset": "assets/fonts/vx_ofl_grandhotel.ttf",
+    "source": "google/fonts/ofl/grandhotel",
+    "bytes": 58604
+  },
+  {
+    "family": "Grandiflora One",
+    "asset": "assets/fonts/vx_ofl_grandifloraone.ttf",
+    "source": "google/fonts/ofl/grandifloraone",
+    "bytes": 124468
+  },
+  {
+    "family": "Grandstander",
+    "asset": "assets/fonts/vx_ofl_grandstander.ttf",
+    "source": "google/fonts/ofl/grandstander",
+    "bytes": 171808
+  },
+  {
+    "family": "Grape Nuts",
+    "asset": "assets/fonts/vx_ofl_grapenuts.ttf",
+    "source": "google/fonts/ofl/grapenuts",
+    "bytes": 104520
+  },
+  {
+    "family": "Gravitas One",
+    "asset": "assets/fonts/vx_ofl_gravitasone.ttf",
+    "source": "google/fonts/ofl/gravitasone",
+    "bytes": 37648
+  },
+  {
+    "family": "Great Vibes",
+    "asset": "assets/fonts/vx_ofl_greatvibes.ttf",
+    "source": "google/fonts/ofl/greatvibes",
+    "bytes": 241128
+  },
+  {
+    "family": "Grechen Fuemen",
+    "asset": "assets/fonts/vx_ofl_grechenfuemen.ttf",
+    "source": "google/fonts/ofl/grechenfuemen",
+    "bytes": 123724
+  },
+  {
+    "family": "Grenze",
+    "asset": "assets/fonts/vx_ofl_grenze.ttf",
+    "source": "google/fonts/ofl/grenze",
+    "bytes": 125008
+  },
+  {
+    "family": "Grenze Gotisch",
+    "asset": "assets/fonts/vx_ofl_grenzegotisch.ttf",
+    "source": "google/fonts/ofl/grenzegotisch",
+    "bytes": 173484
+  },
+  {
+    "family": "Grey Qo",
+    "asset": "assets/fonts/vx_ofl_greyqo.ttf",
+    "source": "google/fonts/ofl/greyqo",
+    "bytes": 100004
+  },
+  {
+    "family": "Griffy",
+    "asset": "assets/fonts/vx_ofl_griffy.ttf",
+    "source": "google/fonts/ofl/griffy",
+    "bytes": 197972
+  },
+  {
+    "family": "Gruppo",
+    "asset": "assets/fonts/vx_ofl_gruppo.ttf",
+    "source": "google/fonts/ofl/gruppo",
+    "bytes": 72032
+  },
+  {
+    "family": "Gudea",
+    "asset": "assets/fonts/vx_ofl_gudea.ttf",
+    "source": "google/fonts/ofl/gudea",
+    "bytes": 19028
+  },
+  {
+    "family": "Gugi",
+    "asset": "assets/fonts/vx_ofl_gugi.ttf",
+    "source": "google/fonts/ofl/gugi",
+    "bytes": 23272
+  },
+  {
+    "family": "Gulim",
+    "asset": "assets/fonts/vx_ofl_gulim.ttf",
+    "source": "google/fonts/ofl/gulim",
+    "bytes": 78720
+  },
+  {
+    "family": "GulimChe",
+    "asset": "assets/fonts/vx_ofl_gulimche.ttf",
+    "source": "google/fonts/ofl/gulimche",
+    "bytes": 76972
+  },
+  {
+    "family": "Gulzar",
+    "asset": "assets/fonts/vx_ofl_gulzar.ttf",
+    "source": "google/fonts/ofl/gulzar",
+    "bytes": 68996
+  },
+  {
+    "family": "Gungsuh",
+    "asset": "assets/fonts/vx_ofl_gungsuh.ttf",
+    "source": "google/fonts/ofl/gungsuh",
+    "bytes": 108128
+  },
+  {
+    "family": "GungsuhChe",
+    "asset": "assets/fonts/vx_ofl_gungsuhche.ttf",
+    "source": "google/fonts/ofl/gungsuhche",
+    "bytes": 107808
+  },
+  {
+    "family": "Gupter",
+    "asset": "assets/fonts/vx_ofl_gupter.ttf",
+    "source": "google/fonts/ofl/gupter",
+    "bytes": 48524
+  },
+  {
+    "family": "Gurajada",
+    "asset": "assets/fonts/vx_ofl_gurajada.ttf",
+    "source": "google/fonts/ofl/gurajada",
+    "bytes": 56292
+  },
+  {
+    "family": "Gveret Levin",
+    "asset": "assets/fonts/vx_ofl_gveretlevin.ttf",
+    "source": "google/fonts/ofl/gveretlevin",
+    "bytes": 37284
+  },
+  {
+    "family": "Gwendolyn",
+    "asset": "assets/fonts/vx_ofl_gwendolyn.ttf",
+    "source": "google/fonts/ofl/gwendolyn",
+    "bytes": 144652
+  },
+  {
+    "family": "Habibi",
+    "asset": "assets/fonts/vx_ofl_habibi.ttf",
+    "source": "google/fonts/ofl/habibi",
+    "bytes": 30160
+  },
+  {
+    "family": "Hachi Maru Pop",
+    "asset": "assets/fonts/vx_ofl_hachimarupop.ttf",
+    "source": "google/fonts/ofl/hachimarupop",
+    "bytes": 47532
+  },
+  {
+    "family": "Hahmlet",
+    "asset": "assets/fonts/vx_ofl_hahmlet.ttf",
+    "source": "google/fonts/ofl/hahmlet",
+    "bytes": 321000
+  },
+  {
+    "family": "Halant",
+    "asset": "assets/fonts/vx_ofl_halant.ttf",
+    "source": "google/fonts/ofl/halant",
+    "bytes": 45484
+  },
+  {
+    "family": "Hammersmith One",
+    "asset": "assets/fonts/vx_ofl_hammersmithone.ttf",
+    "source": "google/fonts/ofl/hammersmithone",
+    "bytes": 94296
+  },
+  {
+    "family": "Hanalei",
+    "asset": "assets/fonts/vx_ofl_hanalei.ttf",
+    "source": "google/fonts/ofl/hanalei",
+    "bytes": 179664
+  },
+  {
+    "family": "Hanalei Fill",
+    "asset": "assets/fonts/vx_ofl_hanaleifill.ttf",
+    "source": "google/fonts/ofl/hanaleifill",
+    "bytes": 88408
+  },
+  {
+    "family": "Handjet",
+    "asset": "assets/fonts/vx_ofl_handjet.ttf",
+    "source": "google/fonts/ofl/handjet",
+    "bytes": 147448
+  },
+  {
+    "family": "Handlee",
+    "asset": "assets/fonts/vx_ofl_handlee.ttf",
+    "source": "google/fonts/ofl/handlee",
+    "bytes": 36060
+  },
+  {
+    "family": "Hanken Grotesk",
+    "asset": "assets/fonts/vx_ofl_hankengrotesk.ttf",
+    "source": "google/fonts/ofl/hankengrotesk",
+    "bytes": 116912
+  },
+  {
+    "family": "Hanuman",
+    "asset": "assets/fonts/vx_ofl_hanuman.ttf",
+    "source": "google/fonts/ofl/hanuman",
+    "bytes": 26540
+  },
+  {
+    "family": "Happy Monkey",
+    "asset": "assets/fonts/vx_ofl_happymonkey.ttf",
+    "source": "google/fonts/ofl/happymonkey",
+    "bytes": 66672
+  },
+  {
+    "family": "Harmattan",
+    "asset": "assets/fonts/vx_ofl_harmattan.ttf",
+    "source": "google/fonts/ofl/harmattan",
+    "bytes": 31472
+  },
+  {
+    "family": "Headland One",
+    "asset": "assets/fonts/vx_ofl_headlandone.ttf",
+    "source": "google/fonts/ofl/headlandone",
+    "bytes": 137992
+  },
+  {
+    "family": "Hedvig Letters Sans",
+    "asset": "assets/fonts/vx_ofl_hedvigletterssans.ttf",
+    "source": "google/fonts/ofl/hedvigletterssans",
+    "bytes": 74760
+  },
+  {
+    "family": "Hedvig Letters Serif",
+    "asset": "assets/fonts/vx_ofl_hedviglettersserif.ttf",
+    "source": "google/fonts/ofl/hedviglettersserif",
+    "bytes": 116156
+  },
+  {
+    "family": "Heebo",
+    "asset": "assets/fonts/vx_ofl_heebo.ttf",
+    "source": "google/fonts/ofl/heebo",
+    "bytes": 92144
+  },
+  {
+    "family": "Henny Penny",
+    "asset": "assets/fonts/vx_ofl_hennypenny.ttf",
+    "source": "google/fonts/ofl/hennypenny",
+    "bytes": 79544
+  },
+  {
+    "family": "Hepta Slab",
+    "asset": "assets/fonts/vx_ofl_heptaslab.ttf",
+    "source": "google/fonts/ofl/heptaslab",
+    "bytes": 505304
+  },
+  {
+    "family": "Hermeneus One",
+    "asset": "assets/fonts/vx_ofl_hermeneusone.ttf",
+    "source": "google/fonts/ofl/hermeneusone",
+    "bytes": 117360
+  },
+  {
+    "family": "Herr Von Muellerhoff",
+    "asset": "assets/fonts/vx_ofl_herrvonmuellerhoff.ttf",
+    "source": "google/fonts/ofl/herrvonmuellerhoff",
+    "bytes": 42892
+  },
+  {
+    "family": "Hi Melody",
+    "asset": "assets/fonts/vx_ofl_himelody.ttf",
+    "source": "google/fonts/ofl/himelody",
+    "bytes": 106936
+  },
+  {
+    "family": "Hibur Mono",
+    "asset": "assets/fonts/vx_ofl_hiburmono.ttf",
+    "source": "google/fonts/ofl/hiburmono",
+    "bytes": 46268
+  },
+  {
+    "family": "Hina Mincho",
+    "asset": "assets/fonts/vx_ofl_hinamincho.ttf",
+    "source": "google/fonts/ofl/hinamincho",
+    "bytes": 211488
+  },
+  {
+    "family": "Hind",
+    "asset": "assets/fonts/vx_ofl_hind.ttf",
+    "source": "google/fonts/ofl/hind",
+    "bytes": 54808
+  },
+  {
+    "family": "Hind Colombo",
+    "asset": "assets/fonts/vx_ofl_hindcolombo.ttf",
+    "source": "google/fonts/ofl/hindcolombo",
+    "bytes": 46152
+  },
+  {
+    "family": "Hind Guntur",
+    "asset": "assets/fonts/vx_ofl_hindguntur.ttf",
+    "source": "google/fonts/ofl/hindguntur",
+    "bytes": 51868
+  },
+  {
+    "family": "Hind Jalandhar",
+    "asset": "assets/fonts/vx_ofl_hindjalandhar.ttf",
+    "source": "google/fonts/ofl/hindjalandhar",
+    "bytes": 26432
+  },
+  {
+    "family": "Hind Kochi",
+    "asset": "assets/fonts/vx_ofl_hindkochi.ttf",
+    "source": "google/fonts/ofl/hindkochi",
+    "bytes": 26400
+  },
+  {
+    "family": "Hind Madurai",
+    "asset": "assets/fonts/vx_ofl_hindmadurai.ttf",
+    "source": "google/fonts/ofl/hindmadurai",
+    "bytes": 51492
+  },
+  {
+    "family": "Hind Mysuru",
+    "asset": "assets/fonts/vx_ofl_hindmysuru.ttf",
+    "source": "google/fonts/ofl/hindmysuru",
+    "bytes": 26328
+  },
+  {
+    "family": "Hind Siliguri",
+    "asset": "assets/fonts/vx_ofl_hindsiliguri.ttf",
+    "source": "google/fonts/ofl/hindsiliguri",
+    "bytes": 51612
+  },
+  {
+    "family": "Hind Vadodara",
+    "asset": "assets/fonts/vx_ofl_hindvadodara.ttf",
+    "source": "google/fonts/ofl/hindvadodara",
+    "bytes": 51504
+  },
+  {
+    "family": "Holtwood One SC",
+    "asset": "assets/fonts/vx_ofl_holtwoodonesc.ttf",
+    "source": "google/fonts/ofl/holtwoodonesc",
+    "bytes": 55132
+  },
+  {
+    "family": "Homemade Apple",
+    "asset": "assets/fonts/vx_apache_homemadeapple.ttf",
+    "source": "google/fonts/apache/homemadeapple",
+    "bytes": 103616
+  },
+  {
+    "family": "Homenaje",
+    "asset": "assets/fonts/vx_ofl_homenaje.ttf",
+    "source": "google/fonts/ofl/homenaje",
+    "bytes": 33720
+  },
+  {
+    "family": "Honk",
+    "asset": "assets/fonts/vx_ofl_honk.ttf",
+    "source": "google/fonts/ofl/honk",
+    "bytes": 3343732
+  },
+  {
+    "family": "Host Grotesk",
+    "asset": "assets/fonts/vx_ofl_hostgrotesk.ttf",
+    "source": "google/fonts/ofl/hostgrotesk",
+    "bytes": 75312
+  },
+  {
+    "family": "Hubballi",
+    "asset": "assets/fonts/vx_ofl_hubballi.ttf",
+    "source": "google/fonts/ofl/hubballi",
+    "bytes": 63920
+  },
+  {
+    "family": "Hubot Sans",
+    "asset": "assets/fonts/vx_ofl_hubotsans.ttf",
+    "source": "google/fonts/ofl/hubotsans",
+    "bytes": 336764
+  },
+  {
+    "family": "Huninn",
+    "asset": "assets/fonts/vx_ofl_huninn.ttf",
+    "source": "google/fonts/ofl/huninn",
+    "bytes": 186808
+  },
+  {
+    "family": "Hurricane",
+    "asset": "assets/fonts/vx_ofl_hurricane.ttf",
+    "source": "google/fonts/ofl/hurricane",
+    "bytes": 342832
+  },
+  {
+    "family": "Iansui",
+    "asset": "assets/fonts/vx_ofl_iansui.ttf",
+    "source": "google/fonts/ofl/iansui",
+    "bytes": 398404
+  },
+  {
+    "family": "Ibarra Real Nova",
+    "asset": "assets/fonts/vx_ofl_ibarrarealnova.ttf",
+    "source": "google/fonts/ofl/ibarrarealnova",
+    "bytes": 102508
+  },
+  {
+    "family": "IBM Plex Mono",
+    "asset": "assets/fonts/vx_ofl_ibmplexmono.ttf",
+    "source": "google/fonts/ofl/ibmplexmono",
+    "bytes": 78144
+  },
+  {
+    "family": "IBM Plex Sans",
+    "asset": "assets/fonts/vx_ofl_ibmplexsans.ttf",
+    "source": "google/fonts/ofl/ibmplexsans",
+    "bytes": 279244
+  },
+  {
+    "family": "IBM Plex Sans Arabic",
+    "asset": "assets/fonts/vx_ofl_ibmplexsansarabic.ttf",
+    "source": "google/fonts/ofl/ibmplexsansarabic",
+    "bytes": 73028
+  },
+  {
+    "family": "IBM Plex Sans Condensed",
+    "asset": "assets/fonts/vx_ofl_ibmplexsanscondensed.ttf",
+    "source": "google/fonts/ofl/ibmplexsanscondensed",
+    "bytes": 96920
+  },
+  {
+    "family": "IBM Plex Sans Devanagari",
+    "asset": "assets/fonts/vx_ofl_ibmplexsansdevanagari.ttf",
+    "source": "google/fonts/ofl/ibmplexsansdevanagari",
+    "bytes": 69060
+  },
+  {
+    "family": "IBM Plex Sans Hebrew",
+    "asset": "assets/fonts/vx_ofl_ibmplexsanshebrew.ttf",
+    "source": "google/fonts/ofl/ibmplexsanshebrew",
+    "bytes": 72792
+  },
+  {
+    "family": "IBM Plex Sans JP",
+    "asset": "assets/fonts/vx_ofl_ibmplexsansjp.ttf",
+    "source": "google/fonts/ofl/ibmplexsansjp",
+    "bytes": 129500
+  },
+  {
+    "family": "IBM Plex Sans KR",
+    "asset": "assets/fonts/vx_ofl_ibmplexsanskr.ttf",
+    "source": "google/fonts/ofl/ibmplexsanskr",
+    "bytes": 81440
+  },
+  {
+    "family": "IBM Plex Sans Thai",
+    "asset": "assets/fonts/vx_ofl_ibmplexsansthai.ttf",
+    "source": "google/fonts/ofl/ibmplexsansthai",
+    "bytes": 67876
+  },
+  {
+    "family": "IBM Plex Sans Thai Looped",
+    "asset": "assets/fonts/vx_ofl_ibmplexsansthailooped.ttf",
+    "source": "google/fonts/ofl/ibmplexsansthailooped",
+    "bytes": 67892
+  },
+  {
+    "family": "IBM Plex Serif",
+    "asset": "assets/fonts/vx_ofl_ibmplexserif.ttf",
+    "source": "google/fonts/ofl/ibmplexserif",
+    "bytes": 96368
+  },
+  {
+    "family": "Iceberg",
+    "asset": "assets/fonts/vx_ofl_iceberg.ttf",
+    "source": "google/fonts/ofl/iceberg",
+    "bytes": 30832
+  },
+  {
+    "family": "Iceland",
+    "asset": "assets/fonts/vx_ofl_iceland.ttf",
+    "source": "google/fonts/ofl/iceland",
+    "bytes": 32752
+  },
+  {
+    "family": "Idiqlat",
+    "asset": "assets/fonts/vx_ofl_idiqlat.ttf",
+    "source": "google/fonts/ofl/idiqlat",
+    "bytes": 37808
+  },
+  {
+    "family": "IM Fell Double Pica",
+    "asset": "assets/fonts/vx_ofl_imfelldoublepica.ttf",
+    "source": "google/fonts/ofl/imfelldoublepica",
+    "bytes": 162236
+  },
+  {
+    "family": "IM Fell Double Pica SC",
+    "asset": "assets/fonts/vx_ofl_imfelldoublepicasc.ttf",
+    "source": "google/fonts/ofl/imfelldoublepicasc",
+    "bytes": 148520
+  },
+  {
+    "family": "IM Fell DW Pica",
+    "asset": "assets/fonts/vx_ofl_imfelldwpica.ttf",
+    "source": "google/fonts/ofl/imfelldwpica",
+    "bytes": 168068
+  },
+  {
+    "family": "IM Fell DW Pica SC",
+    "asset": "assets/fonts/vx_ofl_imfelldwpicasc.ttf",
+    "source": "google/fonts/ofl/imfelldwpicasc",
+    "bytes": 149368
+  },
+  {
+    "family": "IM Fell English",
+    "asset": "assets/fonts/vx_ofl_imfellenglish.ttf",
+    "source": "google/fonts/ofl/imfellenglish",
+    "bytes": 147148
+  },
+  {
+    "family": "IM Fell English SC",
+    "asset": "assets/fonts/vx_ofl_imfellenglishsc.ttf",
+    "source": "google/fonts/ofl/imfellenglishsc",
+    "bytes": 136280
+  },
+  {
+    "family": "IM Fell French Canon",
+    "asset": "assets/fonts/vx_ofl_imfellfrenchcanon.ttf",
+    "source": "google/fonts/ofl/imfellfrenchcanon",
+    "bytes": 99924
+  },
+  {
+    "family": "IM Fell French Canon SC",
+    "asset": "assets/fonts/vx_ofl_imfellfrenchcanonsc.ttf",
+    "source": "google/fonts/ofl/imfellfrenchcanonsc",
+    "bytes": 90736
+  },
+  {
+    "family": "IM Fell Great Primer",
+    "asset": "assets/fonts/vx_ofl_imfellgreatprimer.ttf",
+    "source": "google/fonts/ofl/imfellgreatprimer",
+    "bytes": 167408
+  },
+  {
+    "family": "IM Fell Great Primer SC",
+    "asset": "assets/fonts/vx_ofl_imfellgreatprimersc.ttf",
+    "source": "google/fonts/ofl/imfellgreatprimersc",
+    "bytes": 154804
+  },
+  {
+    "family": "Imbue",
+    "asset": "assets/fonts/vx_ofl_imbue.ttf",
+    "source": "google/fonts/ofl/imbue",
+    "bytes": 205672
+  },
+  {
+    "family": "Imperial Script",
+    "asset": "assets/fonts/vx_ofl_imperialscript.ttf",
+    "source": "google/fonts/ofl/imperialscript",
+    "bytes": 141040
+  },
+  {
+    "family": "Imprima",
+    "asset": "assets/fonts/vx_ofl_imprima.ttf",
+    "source": "google/fonts/ofl/imprima",
+    "bytes": 47944
+  },
+  {
+    "family": "Inclusive Sans",
+    "asset": "assets/fonts/vx_ofl_inclusivesans.ttf",
+    "source": "google/fonts/ofl/inclusivesans",
+    "bytes": 104024
+  },
+  {
+    "family": "Inconsolata",
+    "asset": "assets/fonts/vx_ofl_inconsolata.ttf",
+    "source": "google/fonts/ofl/inconsolata",
+    "bytes": 260504
+  },
+  {
+    "family": "Inder",
+    "asset": "assets/fonts/vx_ofl_inder.ttf",
+    "source": "google/fonts/ofl/inder",
+    "bytes": 27796
+  },
+  {
+    "family": "Indie Flower",
+    "asset": "assets/fonts/vx_ofl_indieflower.ttf",
+    "source": "google/fonts/ofl/indieflower",
+    "bytes": 98168
+  },
+  {
+    "family": "Ingrid Darling",
+    "asset": "assets/fonts/vx_ofl_ingriddarling.ttf",
+    "source": "google/fonts/ofl/ingriddarling",
+    "bytes": 137624
+  },
+  {
+    "family": "Inika",
+    "asset": "assets/fonts/vx_ofl_inika.ttf",
+    "source": "google/fonts/ofl/inika",
+    "bytes": 33108
+  },
+  {
+    "family": "Inknut Antiqua",
+    "asset": "assets/fonts/vx_ofl_inknutantiqua.ttf",
+    "source": "google/fonts/ofl/inknutantiqua",
+    "bytes": 82852
+  },
+  {
+    "family": "Inria Sans",
+    "asset": "assets/fonts/vx_ofl_inriasans.ttf",
+    "source": "google/fonts/ofl/inriasans",
+    "bytes": 75236
+  },
+  {
+    "family": "Inria Serif",
+    "asset": "assets/fonts/vx_ofl_inriaserif.ttf",
+    "source": "google/fonts/ofl/inriaserif",
+    "bytes": 90944
+  },
+  {
+    "family": "Inspiration",
+    "asset": "assets/fonts/vx_ofl_inspiration.ttf",
+    "source": "google/fonts/ofl/inspiration",
+    "bytes": 140684
+  },
+  {
+    "family": "Instrument Sans",
+    "asset": "assets/fonts/vx_ofl_instrumentsans.ttf",
+    "source": "google/fonts/ofl/instrumentsans",
+    "bytes": 188448
+  },
+  {
+    "family": "Instrument Serif",
+    "asset": "assets/fonts/vx_ofl_instrumentserif.ttf",
+    "source": "google/fonts/ofl/instrumentserif",
+    "bytes": 66404
+  },
+  {
+    "family": "Intel One Mono",
+    "asset": "assets/fonts/vx_ofl_intelonemono.ttf",
+    "source": "google/fonts/ofl/intelonemono",
+    "bytes": 96268
+  },
+  {
+    "family": "Inter",
+    "asset": "assets/fonts/vx_ofl_inter.ttf",
+    "source": "google/fonts/ofl/inter",
+    "bytes": 508284
+  },
+  {
+    "family": "Inter Tight",
+    "asset": "assets/fonts/vx_ofl_intertight.ttf",
+    "source": "google/fonts/ofl/intertight",
+    "bytes": 305512
+  },
+  {
+    "family": "Iosevka Charon",
+    "asset": "assets/fonts/vx_ofl_iosevkacharon.ttf",
+    "source": "google/fonts/ofl/iosevkacharon",
+    "bytes": 186880
+  },
+  {
+    "family": "Iosevka Charon Mono",
+    "asset": "assets/fonts/vx_ofl_iosevkacharonmono.ttf",
+    "source": "google/fonts/ofl/iosevkacharonmono",
+    "bytes": 214464
+  },
+  {
+    "family": "Irish Grover",
+    "asset": "assets/fonts/vx_apache_irishgrover.ttf",
+    "source": "google/fonts/apache/irishgrover",
+    "bytes": 49736
+  },
+  {
+    "family": "Island Moments",
+    "asset": "assets/fonts/vx_ofl_islandmoments.ttf",
+    "source": "google/fonts/ofl/islandmoments",
+    "bytes": 585660
+  },
+  {
+    "family": "Isometra",
+    "asset": "assets/fonts/vx_ofl_isometra.ttf",
+    "source": "google/fonts/ofl/isometra",
+    "bytes": 41832
+  },
+  {
+    "family": "Istok Web",
+    "asset": "assets/fonts/vx_ofl_istokweb.ttf",
+    "source": "google/fonts/ofl/istokweb",
+    "bytes": 173172
+  },
+  {
+    "family": "Italiana",
+    "asset": "assets/fonts/vx_ofl_italiana.ttf",
+    "source": "google/fonts/ofl/italiana",
+    "bytes": 26472
+  },
+  {
+    "family": "Italianno",
+    "asset": "assets/fonts/vx_ofl_italianno.ttf",
+    "source": "google/fonts/ofl/italianno",
+    "bytes": 190016
+  },
+  {
+    "family": "Itim",
+    "asset": "assets/fonts/vx_ofl_itim.ttf",
+    "source": "google/fonts/ofl/itim",
+    "bytes": 315672
+  },
+  {
+    "family": "Jacquard 12",
+    "asset": "assets/fonts/vx_ofl_jacquard12.ttf",
+    "source": "google/fonts/ofl/jacquard12",
+    "bytes": 111188
+  },
+  {
+    "family": "Jacquard 12 Charted",
+    "asset": "assets/fonts/vx_ofl_jacquard12charted.ttf",
+    "source": "google/fonts/ofl/jacquard12charted",
+    "bytes": 575196
+  },
+  {
+    "family": "Jacquard 24",
+    "asset": "assets/fonts/vx_ofl_jacquard24.ttf",
+    "source": "google/fonts/ofl/jacquard24",
+    "bytes": 304032
+  },
+  {
+    "family": "Jacquard 24 Charted",
+    "asset": "assets/fonts/vx_ofl_jacquard24charted.ttf",
+    "source": "google/fonts/ofl/jacquard24charted",
+    "bytes": 2223532
+  },
+  {
+    "family": "Jacquarda Bastarda 9",
+    "asset": "assets/fonts/vx_ofl_jacquardabastarda9.ttf",
+    "source": "google/fonts/ofl/jacquardabastarda9",
+    "bytes": 97524
+  },
+  {
+    "family": "Jacquarda Bastarda 9 Charted",
+    "asset": "assets/fonts/vx_ofl_jacquardabastarda9charted.ttf",
+    "source": "google/fonts/ofl/jacquardabastarda9charted",
+    "bytes": 2226796
+  },
+  {
+    "family": "Jacques Francois",
+    "asset": "assets/fonts/vx_ofl_jacquesfrancois.ttf",
+    "source": "google/fonts/ofl/jacquesfrancois",
+    "bytes": 55804
+  },
+  {
+    "family": "Jacques Francois Shadow",
+    "asset": "assets/fonts/vx_ofl_jacquesfrancoisshadow.ttf",
+    "source": "google/fonts/ofl/jacquesfrancoisshadow",
+    "bytes": 77468
+  },
+  {
+    "family": "Jaini",
+    "asset": "assets/fonts/vx_ofl_jaini.ttf",
+    "source": "google/fonts/ofl/jaini",
+    "bytes": 82136
+  },
+  {
+    "family": "Jaini Purva",
+    "asset": "assets/fonts/vx_ofl_jainipurva.ttf",
+    "source": "google/fonts/ofl/jainipurva",
+    "bytes": 81256
+  },
+  {
+    "family": "Jaldi",
+    "asset": "assets/fonts/vx_ofl_jaldi.ttf",
+    "source": "google/fonts/ofl/jaldi",
+    "bytes": 117668
+  },
+  {
+    "family": "Jaro",
+    "asset": "assets/fonts/vx_ofl_jaro.ttf",
+    "source": "google/fonts/ofl/jaro",
+    "bytes": 113992
+  },
+  {
+    "family": "Jersey 10",
+    "asset": "assets/fonts/vx_ofl_jersey10.ttf",
+    "source": "google/fonts/ofl/jersey10",
+    "bytes": 73180
+  },
+  {
+    "family": "Jersey 10 Charted",
+    "asset": "assets/fonts/vx_ofl_jersey10charted.ttf",
+    "source": "google/fonts/ofl/jersey10charted",
+    "bytes": 1227472
+  },
+  {
+    "family": "Jersey 15",
+    "asset": "assets/fonts/vx_ofl_jersey15.ttf",
+    "source": "google/fonts/ofl/jersey15",
+    "bytes": 99588
+  },
+  {
+    "family": "Jersey 15 Charted",
+    "asset": "assets/fonts/vx_ofl_jersey15charted.ttf",
+    "source": "google/fonts/ofl/jersey15charted",
+    "bytes": 781108
+  },
+  {
+    "family": "Jersey 20",
+    "asset": "assets/fonts/vx_ofl_jersey20.ttf",
+    "source": "google/fonts/ofl/jersey20",
+    "bytes": 123860
+  },
+  {
+    "family": "Jersey 20 Charted",
+    "asset": "assets/fonts/vx_ofl_jersey20charted.ttf",
+    "source": "google/fonts/ofl/jersey20charted",
+    "bytes": 1331200
+  },
+  {
+    "family": "Jersey 25",
+    "asset": "assets/fonts/vx_ofl_jersey25.ttf",
+    "source": "google/fonts/ofl/jersey25",
+    "bytes": 137392
+  },
+  {
+    "family": "Jersey 25 Charted",
+    "asset": "assets/fonts/vx_ofl_jersey25charted.ttf",
+    "source": "google/fonts/ofl/jersey25charted",
+    "bytes": 1314040
+  },
+  {
+    "family": "JetBrains Mono",
+    "asset": "assets/fonts/vx_ofl_jetbrainsmono.ttf",
+    "source": "google/fonts/ofl/jetbrainsmono",
+    "bytes": 129052
+  },
+  {
+    "family": "Jim Nightshade",
+    "asset": "assets/fonts/vx_ofl_jimnightshade.ttf",
+    "source": "google/fonts/ofl/jimnightshade",
+    "bytes": 145352
+  },
+  {
+    "family": "Joan",
+    "asset": "assets/fonts/vx_ofl_joan.ttf",
+    "source": "google/fonts/ofl/joan",
+    "bytes": 343200
+  },
+  {
+    "family": "Jockey One",
+    "asset": "assets/fonts/vx_ofl_jockeyone.ttf",
+    "source": "google/fonts/ofl/jockeyone",
+    "bytes": 39008
+  },
+  {
+    "family": "Jolly Lodger",
+    "asset": "assets/fonts/vx_ofl_jollylodger.ttf",
+    "source": "google/fonts/ofl/jollylodger",
+    "bytes": 36136
+  },
+  {
+    "family": "Jomhuria",
+    "asset": "assets/fonts/vx_ofl_jomhuria.ttf",
+    "source": "google/fonts/ofl/jomhuria",
+    "bytes": 36308
+  },
+  {
+    "family": "Jomolhari",
+    "asset": "assets/fonts/vx_ofl_jomolhari.ttf",
+    "source": "google/fonts/ofl/jomolhari",
+    "bytes": 82780
+  },
+  {
+    "family": "Josefin Sans",
+    "asset": "assets/fonts/vx_ofl_josefinsans.ttf",
+    "source": "google/fonts/ofl/josefinsans",
+    "bytes": 109644
+  },
+  {
+    "family": "Josefin Slab",
+    "asset": "assets/fonts/vx_ofl_josefinslab.ttf",
+    "source": "google/fonts/ofl/josefinslab",
+    "bytes": 47536
+  },
+  {
+    "family": "Jost",
+    "asset": "assets/fonts/vx_ofl_jost.ttf",
+    "source": "google/fonts/ofl/jost",
+    "bytes": 99156
+  },
+  {
+    "family": "Joti One",
+    "asset": "assets/fonts/vx_ofl_jotione.ttf",
+    "source": "google/fonts/ofl/jotione",
+    "bytes": 50152
+  },
+  {
+    "family": "jsMath cmbx10",
+    "asset": "assets/fonts/vx_apache_jsmathcmbx10.ttf",
+    "source": "google/fonts/apache/jsmathcmbx10",
+    "bytes": 50120
+  },
+  {
+    "family": "jsMath cmex10",
+    "asset": "assets/fonts/vx_apache_jsmathcmex10.ttf",
+    "source": "google/fonts/apache/jsmathcmex10",
+    "bytes": 32444
+  },
+  {
+    "family": "jsMath cmmi10",
+    "asset": "assets/fonts/vx_apache_jsmathcmmi10.ttf",
+    "source": "google/fonts/apache/jsmathcmmi10",
+    "bytes": 44436
+  },
+  {
+    "family": "jsMath cmr10",
+    "asset": "assets/fonts/vx_apache_jsmathcmr10.ttf",
+    "source": "google/fonts/apache/jsmathcmr10",
+    "bytes": 48596
+  },
+  {
+    "family": "jsMath cmsy10",
+    "asset": "assets/fonts/vx_apache_jsmathcmsy10.ttf",
+    "source": "google/fonts/apache/jsmathcmsy10",
+    "bytes": 41732
+  },
+  {
+    "family": "Jua",
+    "asset": "assets/fonts/vx_ofl_jua.ttf",
+    "source": "google/fonts/ofl/jua",
+    "bytes": 34728
+  },
+  {
+    "family": "Judson",
+    "asset": "assets/fonts/vx_ofl_judson.ttf",
+    "source": "google/fonts/ofl/judson",
+    "bytes": 172432
+  },
+  {
+    "family": "Julee",
+    "asset": "assets/fonts/vx_ofl_julee.ttf",
+    "source": "google/fonts/ofl/julee",
+    "bytes": 59488
+  },
+  {
+    "family": "Julius Sans One",
+    "asset": "assets/fonts/vx_ofl_juliussansone.ttf",
+    "source": "google/fonts/ofl/juliussansone",
+    "bytes": 40400
+  },
+  {
+    "family": "Junge",
+    "asset": "assets/fonts/vx_ofl_junge.ttf",
+    "source": "google/fonts/ofl/junge",
+    "bytes": 65896
+  },
+  {
+    "family": "Jura",
+    "asset": "assets/fonts/vx_ofl_jura.ttf",
+    "source": "google/fonts/ofl/jura",
+    "bytes": 126240
+  },
+  {
+    "family": "Just Another Hand",
+    "asset": "assets/fonts/vx_apache_justanotherhand.ttf",
+    "source": "google/fonts/apache/justanotherhand",
+    "bytes": 107436
+  },
+  {
+    "family": "Just Me Again Down Here",
+    "asset": "assets/fonts/vx_ofl_justmeagaindownhere.ttf",
+    "source": "google/fonts/ofl/justmeagaindownhere",
+    "bytes": 66800
+  },
+  {
+    "family": "K2D",
+    "asset": "assets/fonts/vx_ofl_k2d.ttf",
+    "source": "google/fonts/ofl/k2d",
+    "bytes": 58532
+  },
+  {
+    "family": "Kadwa",
+    "asset": "assets/fonts/vx_ofl_kadwa.ttf",
+    "source": "google/fonts/ofl/kadwa",
+    "bytes": 69452
+  },
+  {
+    "family": "Kaisei Decol",
+    "asset": "assets/fonts/vx_ofl_kaiseidecol.ttf",
+    "source": "google/fonts/ofl/kaiseidecol",
+    "bytes": 207568
+  },
+  {
+    "family": "Kaisei HarunoUmi",
+    "asset": "assets/fonts/vx_ofl_kaiseiharunoumi.ttf",
+    "source": "google/fonts/ofl/kaiseiharunoumi",
+    "bytes": 207600
+  },
+  {
+    "family": "Kaisei Opti",
+    "asset": "assets/fonts/vx_ofl_kaiseiopti.ttf",
+    "source": "google/fonts/ofl/kaiseiopti",
+    "bytes": 207560
+  },
+  {
+    "family": "Kaisei Tokumin",
+    "asset": "assets/fonts/vx_ofl_kaiseitokumin.ttf",
+    "source": "google/fonts/ofl/kaiseitokumin",
+    "bytes": 207588
+  },
+  {
+    "family": "Kalam",
+    "asset": "assets/fonts/vx_ofl_kalam.ttf",
+    "source": "google/fonts/ofl/kalam",
+    "bytes": 71888
+  },
+  {
+    "family": "Kalnia",
+    "asset": "assets/fonts/vx_ofl_kalnia.ttf",
+    "source": "google/fonts/ofl/kalnia",
+    "bytes": 111604
+  },
+  {
+    "family": "Kalnia Glaze",
+    "asset": "assets/fonts/vx_ofl_kalniaglaze.ttf",
+    "source": "google/fonts/ofl/kalniaglaze",
+    "bytes": 267332
+  },
+  {
+    "family": "Kameron",
+    "asset": "assets/fonts/vx_ofl_kameron.ttf",
+    "source": "google/fonts/ofl/kameron",
+    "bytes": 77256
+  },
+  {
+    "family": "Kanchenjunga",
+    "asset": "assets/fonts/vx_ofl_kanchenjunga.ttf",
+    "source": "google/fonts/ofl/kanchenjunga",
+    "bytes": 32892
+  },
+  {
+    "family": "Kanit",
+    "asset": "assets/fonts/vx_ofl_kanit.ttf",
+    "source": "google/fonts/ofl/kanit",
+    "bytes": 130796
+  },
+  {
+    "family": "Kantumruy Pro",
+    "asset": "assets/fonts/vx_ofl_kantumruypro.ttf",
+    "source": "google/fonts/ofl/kantumruypro",
+    "bytes": 74384
+  },
+  {
+    "family": "Kapakana",
+    "asset": "assets/fonts/vx_ofl_kapakana.ttf",
+    "source": "google/fonts/ofl/kapakana",
+    "bytes": 75972
+  },
+  {
+    "family": "Karantina",
+    "asset": "assets/fonts/vx_ofl_karantina.ttf",
+    "source": "google/fonts/ofl/karantina",
+    "bytes": 39544
+  },
+  {
+    "family": "Karla",
+    "asset": "assets/fonts/vx_ofl_karla.ttf",
+    "source": "google/fonts/ofl/karla",
+    "bytes": 82680
+  },
+  {
+    "family": "Karla Tamil Inclined",
+    "asset": "assets/fonts/vx_ofl_karlatamilinclined.ttf",
+    "source": "google/fonts/ofl/karlatamilinclined",
+    "bytes": 11032
+  },
+  {
+    "family": "Karla Tamil Upright",
+    "asset": "assets/fonts/vx_ofl_karlatamilupright.ttf",
+    "source": "google/fonts/ofl/karlatamilupright",
+    "bytes": 12728
+  },
+  {
+    "family": "Karma",
+    "asset": "assets/fonts/vx_ofl_karma.ttf",
+    "source": "google/fonts/ofl/karma",
+    "bytes": 68440
+  },
+  {
+    "family": "Katibeh",
+    "asset": "assets/fonts/vx_ofl_katibeh.ttf",
+    "source": "google/fonts/ofl/katibeh",
+    "bytes": 40164
+  },
+  {
+    "family": "Kaushan Script",
+    "asset": "assets/fonts/vx_ofl_kaushanscript.ttf",
+    "source": "google/fonts/ofl/kaushanscript",
+    "bytes": 178132
+  },
+  {
+    "family": "Kavivanar",
+    "asset": "assets/fonts/vx_ofl_kavivanar.ttf",
+    "source": "google/fonts/ofl/kavivanar",
+    "bytes": 31712
+  },
+  {
+    "family": "Kavoon",
+    "asset": "assets/fonts/vx_ofl_kavoon.ttf",
+    "source": "google/fonts/ofl/kavoon",
+    "bytes": 65628
+  },
+  {
+    "family": "Kay Pho Du",
+    "asset": "assets/fonts/vx_ofl_kayphodu.ttf",
+    "source": "google/fonts/ofl/kayphodu",
+    "bytes": 34656
+  },
+  {
+    "family": "Kdam Thmor Pro",
+    "asset": "assets/fonts/vx_ofl_kdamthmorpro.ttf",
+    "source": "google/fonts/ofl/kdamthmorpro",
+    "bytes": 31476
+  },
+  {
+    "family": "Keania One",
+    "asset": "assets/fonts/vx_ofl_keaniaone.ttf",
+    "source": "google/fonts/ofl/keaniaone",
+    "bytes": 33640
+  },
+  {
+    "family": "Kedebideri",
+    "asset": "assets/fonts/vx_ofl_kedebideri.ttf",
+    "source": "google/fonts/ofl/kedebideri",
+    "bytes": 27960
+  },
+  {
+    "family": "Kelly Slab",
+    "asset": "assets/fonts/vx_ofl_kellyslab.ttf",
+    "source": "google/fonts/ofl/kellyslab",
+    "bytes": 55144
+  },
+  {
+    "family": "Kenia",
+    "asset": "assets/fonts/vx_ofl_kenia.ttf",
+    "source": "google/fonts/ofl/kenia",
+    "bytes": 60776
+  },
+  {
+    "family": "Khand",
+    "asset": "assets/fonts/vx_ofl_khand.ttf",
+    "source": "google/fonts/ofl/khand",
+    "bytes": 49016
+  },
+  {
+    "family": "Khmer",
+    "asset": "assets/fonts/vx_ofl_khmer.ttf",
+    "source": "google/fonts/ofl/khmer",
+    "bytes": 9832
+  },
+  {
+    "family": "Khula",
+    "asset": "assets/fonts/vx_ofl_khula.ttf",
+    "source": "google/fonts/ofl/khula",
+    "bytes": 23024
+  },
+  {
+    "family": "Kings",
+    "asset": "assets/fonts/vx_ofl_kings.ttf",
+    "source": "google/fonts/ofl/kings",
+    "bytes": 247976
+  },
+  {
+    "family": "Kirang Haerang",
+    "asset": "assets/fonts/vx_ofl_kiranghaerang.ttf",
+    "source": "google/fonts/ofl/kiranghaerang",
+    "bytes": 132372
+  },
+  {
+    "family": "Kite One",
+    "asset": "assets/fonts/vx_ofl_kiteone.ttf",
+    "source": "google/fonts/ofl/kiteone",
+    "bytes": 58604
+  },
+  {
+    "family": "Kiwi Maru",
+    "asset": "assets/fonts/vx_ofl_kiwimaru.ttf",
+    "source": "google/fonts/ofl/kiwimaru",
+    "bytes": 161780
+  },
+  {
+    "family": "Klee One",
+    "asset": "assets/fonts/vx_ofl_kleeone.ttf",
+    "source": "google/fonts/ofl/kleeone",
+    "bytes": 536616
+  },
+  {
+    "family": "Knewave",
+    "asset": "assets/fonts/vx_ofl_knewave.ttf",
+    "source": "google/fonts/ofl/knewave",
+    "bytes": 30228
+  },
+  {
+    "family": "Kodchasan",
+    "asset": "assets/fonts/vx_ofl_kodchasan.ttf",
+    "source": "google/fonts/ofl/kodchasan",
+    "bytes": 63136
+  },
+  {
+    "family": "Kode Mono",
+    "asset": "assets/fonts/vx_ofl_kodemono.ttf",
+    "source": "google/fonts/ofl/kodemono",
+    "bytes": 224392
+  },
+  {
+    "family": "Koh Santepheap",
+    "asset": "assets/fonts/vx_ofl_kohsantepheap.ttf",
+    "source": "google/fonts/ofl/kohsantepheap",
+    "bytes": 27484
+  },
+  {
+    "family": "KoHo",
+    "asset": "assets/fonts/vx_ofl_koho.ttf",
+    "source": "google/fonts/ofl/koho",
+    "bytes": 57944
+  },
+  {
+    "family": "Kolker Brush",
+    "asset": "assets/fonts/vx_ofl_kolkerbrush.ttf",
+    "source": "google/fonts/ofl/kolkerbrush",
+    "bytes": 238108
+  },
+  {
+    "family": "Konkhmer Sleokchher",
+    "asset": "assets/fonts/vx_ofl_konkhmersleokchher.ttf",
+    "source": "google/fonts/ofl/konkhmersleokchher",
+    "bytes": 65336
+  },
+  {
+    "family": "Kosugi",
+    "asset": "assets/fonts/vx_apache_kosugi.ttf",
+    "source": "google/fonts/apache/kosugi",
+    "bytes": 24824
+  },
+  {
+    "family": "Kotta One",
+    "asset": "assets/fonts/vx_ofl_kottaone.ttf",
+    "source": "google/fonts/ofl/kottaone",
+    "bytes": 33288
+  },
+  {
+    "family": "Koulen",
+    "asset": "assets/fonts/vx_ofl_koulen.ttf",
+    "source": "google/fonts/ofl/koulen",
+    "bytes": 21632
+  },
+  {
+    "family": "Kranky",
+    "asset": "assets/fonts/vx_apache_kranky.ttf",
+    "source": "google/fonts/apache/kranky",
+    "bytes": 192344
+  },
+  {
+    "family": "Kreon",
+    "asset": "assets/fonts/vx_ofl_kreon.ttf",
+    "source": "google/fonts/ofl/kreon",
+    "bytes": 69076
+  },
+  {
+    "family": "Kripa",
+    "asset": "assets/fonts/vx_ofl_kripa.ttf",
+    "source": "google/fonts/ofl/kripa",
+    "bytes": 159912
+  },
+  {
+    "family": "Kristi",
+    "asset": "assets/fonts/vx_ofl_kristi.ttf",
+    "source": "google/fonts/ofl/kristi",
+    "bytes": 45112
+  },
+  {
+    "family": "Krona One",
+    "asset": "assets/fonts/vx_ofl_kronaone.ttf",
+    "source": "google/fonts/ofl/kronaone",
+    "bytes": 29176
+  },
+  {
+    "family": "Krub",
+    "asset": "assets/fonts/vx_ofl_krub.ttf",
+    "source": "google/fonts/ofl/krub",
+    "bytes": 50008
+  },
+  {
+    "family": "Kufam",
+    "asset": "assets/fonts/vx_ofl_kufam.ttf",
+    "source": "google/fonts/ofl/kufam",
+    "bytes": 231504
+  },
+  {
+    "family": "Kulim Park",
+    "asset": "assets/fonts/vx_ofl_kulimpark.ttf",
+    "source": "google/fonts/ofl/kulimpark",
+    "bytes": 54560
+  },
+  {
+    "family": "Kumar One",
+    "asset": "assets/fonts/vx_ofl_kumarone.ttf",
+    "source": "google/fonts/ofl/kumarone",
+    "bytes": 20404
+  },
+  {
+    "family": "Kumar One Outline",
+    "asset": "assets/fonts/vx_ofl_kumaroneoutline.ttf",
+    "source": "google/fonts/ofl/kumaroneoutline",
+    "bytes": 25532
+  },
+  {
+    "family": "Kumbh Sans",
+    "asset": "assets/fonts/vx_ofl_kumbhsans.ttf",
+    "source": "google/fonts/ofl/kumbhsans",
+    "bytes": 109292
+  },
+  {
+    "family": "Kurale",
+    "asset": "assets/fonts/vx_ofl_kurale.ttf",
+    "source": "google/fonts/ofl/kurale",
+    "bytes": 114012
+  },
+  {
+    "family": "La Belle Aurore",
+    "asset": "assets/fonts/vx_ofl_labelleaurore.ttf",
+    "source": "google/fonts/ofl/labelleaurore",
+    "bytes": 50912
+  },
+  {
+    "family": "Labrada",
+    "asset": "assets/fonts/vx_ofl_labrada.ttf",
+    "source": "google/fonts/ofl/labrada",
+    "bytes": 157756
+  },
+  {
+    "family": "Lacquer",
+    "asset": "assets/fonts/vx_ofl_lacquer.ttf",
+    "source": "google/fonts/ofl/lacquer",
+    "bytes": 278640
+  },
+  {
+    "family": "Laila",
+    "asset": "assets/fonts/vx_ofl_laila.ttf",
+    "source": "google/fonts/ofl/laila",
+    "bytes": 46328
+  },
+  {
+    "family": "Lakki Reddy",
+    "asset": "assets/fonts/vx_ofl_lakkireddy.ttf",
+    "source": "google/fonts/ofl/lakkireddy",
+    "bytes": 60364
+  },
+  {
+    "family": "Lalezar",
+    "asset": "assets/fonts/vx_ofl_lalezar.ttf",
+    "source": "google/fonts/ofl/lalezar",
+    "bytes": 63292
+  },
+  {
+    "family": "Lancelot",
+    "asset": "assets/fonts/vx_ofl_lancelot.ttf",
+    "source": "google/fonts/ofl/lancelot",
+    "bytes": 44664
+  },
+  {
+    "family": "Langar",
+    "asset": "assets/fonts/vx_ofl_langar.ttf",
+    "source": "google/fonts/ofl/langar",
+    "bytes": 135812
+  },
+  {
+    "family": "Lateef",
+    "asset": "assets/fonts/vx_ofl_lateef.ttf",
+    "source": "google/fonts/ofl/lateef",
+    "bytes": 34792
+  },
+  {
+    "family": "Lato",
+    "asset": "assets/fonts/vx_ofl_lato.ttf",
+    "source": "google/fonts/ofl/lato",
+    "bytes": 295284
+  },
+  {
+    "family": "Lavishly Yours",
+    "asset": "assets/fonts/vx_ofl_lavishlyyours.ttf",
+    "source": "google/fonts/ofl/lavishlyyours",
+    "bytes": 139120
+  },
+  {
+    "family": "League Gothic",
+    "asset": "assets/fonts/vx_ofl_leaguegothic.ttf",
+    "source": "google/fonts/ofl/leaguegothic",
+    "bytes": 59856
+  },
+  {
+    "family": "League Script",
+    "asset": "assets/fonts/vx_ofl_leaguescript.ttf",
+    "source": "google/fonts/ofl/leaguescript",
+    "bytes": 64708
+  },
+  {
+    "family": "League Spartan",
+    "asset": "assets/fonts/vx_ofl_leaguespartan.ttf",
+    "source": "google/fonts/ofl/leaguespartan",
+    "bytes": 87628
+  },
+  {
+    "family": "Leckerli One",
+    "asset": "assets/fonts/vx_ofl_leckerlione.ttf",
+    "source": "google/fonts/ofl/leckerlione",
+    "bytes": 40064
+  },
+  {
+    "family": "Ledger",
+    "asset": "assets/fonts/vx_ofl_ledger.ttf",
+    "source": "google/fonts/ofl/ledger",
+    "bytes": 43288
+  },
+  {
+    "family": "Lekton",
+    "asset": "assets/fonts/vx_ofl_lekton.ttf",
+    "source": "google/fonts/ofl/lekton",
+    "bytes": 68660
+  },
+  {
+    "family": "Lemon",
+    "asset": "assets/fonts/vx_ofl_lemon.ttf",
+    "source": "google/fonts/ofl/lemon",
+    "bytes": 62860
+  },
+  {
+    "family": "Lemonada",
+    "asset": "assets/fonts/vx_ofl_lemonada.ttf",
+    "source": "google/fonts/ofl/lemonada",
+    "bytes": 98040
+  },
+  {
+    "family": "Lexend",
+    "asset": "assets/fonts/vx_ofl_lexend.ttf",
+    "source": "google/fonts/ofl/lexend",
+    "bytes": 159216
+  },
+  {
+    "family": "Lexend Deca",
+    "asset": "assets/fonts/vx_ofl_lexenddeca.ttf",
+    "source": "google/fonts/ofl/lexenddeca",
+    "bytes": 159348
+  },
+  {
+    "family": "Lexend Exa",
+    "asset": "assets/fonts/vx_ofl_lexendexa.ttf",
+    "source": "google/fonts/ofl/lexendexa",
+    "bytes": 172344
+  },
+  {
+    "family": "Lexend Giga",
+    "asset": "assets/fonts/vx_ofl_lexendgiga.ttf",
+    "source": "google/fonts/ofl/lexendgiga",
+    "bytes": 174384
+  },
+  {
+    "family": "Lexend Mega",
+    "asset": "assets/fonts/vx_ofl_lexendmega.ttf",
+    "source": "google/fonts/ofl/lexendmega",
+    "bytes": 174372
+  },
+  {
+    "family": "Lexend Peta",
+    "asset": "assets/fonts/vx_ofl_lexendpeta.ttf",
+    "source": "google/fonts/ofl/lexendpeta",
+    "bytes": 174480
+  },
+  {
+    "family": "Lexend Tera",
+    "asset": "assets/fonts/vx_ofl_lexendtera.ttf",
+    "source": "google/fonts/ofl/lexendtera",
+    "bytes": 174808
+  },
+  {
+    "family": "Lexend Zetta",
+    "asset": "assets/fonts/vx_ofl_lexendzetta.ttf",
+    "source": "google/fonts/ofl/lexendzetta",
+    "bytes": 174968
+  },
+  {
+    "family": "Libertinus Keyboard",
+    "asset": "assets/fonts/vx_ofl_libertinuskeyboard.ttf",
+    "source": "google/fonts/ofl/libertinuskeyboard",
+    "bytes": 180452
+  },
+  {
+    "family": "Libertinus Math",
+    "asset": "assets/fonts/vx_ofl_libertinusmath.ttf",
+    "source": "google/fonts/ofl/libertinusmath",
+    "bytes": 321592
+  },
+  {
+    "family": "Libertinus Mono",
+    "asset": "assets/fonts/vx_ofl_libertinusmono.ttf",
+    "source": "google/fonts/ofl/libertinusmono",
+    "bytes": 121120
+  },
+  {
+    "family": "Libertinus Sans",
+    "asset": "assets/fonts/vx_ofl_libertinussans.ttf",
+    "source": "google/fonts/ofl/libertinussans",
+    "bytes": 170064
+  },
+  {
+    "family": "Libertinus Serif",
+    "asset": "assets/fonts/vx_ofl_libertinusserif.ttf",
+    "source": "google/fonts/ofl/libertinusserif",
+    "bytes": 187756
+  },
+  {
+    "family": "Libertinus Serif Display",
+    "asset": "assets/fonts/vx_ofl_libertinusserifdisplay.ttf",
+    "source": "google/fonts/ofl/libertinusserifdisplay",
+    "bytes": 288052
+  },
+  {
+    "family": "Libre Barcode 128",
+    "asset": "assets/fonts/vx_ofl_librebarcode128.ttf",
+    "source": "google/fonts/ofl/librebarcode128",
+    "bytes": 18592
+  },
+  {
+    "family": "Libre Barcode 128 Text",
+    "asset": "assets/fonts/vx_ofl_librebarcode128text.ttf",
+    "source": "google/fonts/ofl/librebarcode128text",
+    "bytes": 41584
+  },
+  {
+    "family": "Libre Barcode 39",
+    "asset": "assets/fonts/vx_ofl_librebarcode39.ttf",
+    "source": "google/fonts/ofl/librebarcode39",
+    "bytes": 13444
+  },
+  {
+    "family": "Libre Barcode 39 Extended",
+    "asset": "assets/fonts/vx_ofl_librebarcode39extended.ttf",
+    "source": "google/fonts/ofl/librebarcode39extended",
+    "bytes": 14348
+  },
+  {
+    "family": "Libre Barcode 39 Extended Text",
+    "asset": "assets/fonts/vx_ofl_librebarcode39extendedtext.ttf",
+    "source": "google/fonts/ofl/librebarcode39extendedtext",
+    "bytes": 30664
+  },
+  {
+    "family": "Libre Barcode 39 Text",
+    "asset": "assets/fonts/vx_ofl_librebarcode39text.ttf",
+    "source": "google/fonts/ofl/librebarcode39text",
+    "bytes": 20920
+  },
+  {
+    "family": "Libre Barcode EAN13 Text",
+    "asset": "assets/fonts/vx_ofl_librebarcodeean13text.ttf",
+    "source": "google/fonts/ofl/librebarcodeean13text",
+    "bytes": 69932
+  },
+  {
+    "family": "Libre Baskerville",
+    "asset": "assets/fonts/vx_ofl_librebaskerville.ttf",
+    "source": "google/fonts/ofl/librebaskerville",
+    "bytes": 152040
+  },
+  {
+    "family": "Libre Bodoni",
+    "asset": "assets/fonts/vx_ofl_librebodoni.ttf",
+    "source": "google/fonts/ofl/librebodoni",
+    "bytes": 102440
+  },
+  {
+    "family": "Libre Caslon Condensed",
+    "asset": "assets/fonts/vx_ofl_librecasloncondensed.ttf",
+    "source": "google/fonts/ofl/librecasloncondensed",
+    "bytes": 161128
+  },
+  {
+    "family": "Libre Caslon Display",
+    "asset": "assets/fonts/vx_ofl_librecaslondisplay.ttf",
+    "source": "google/fonts/ofl/librecaslondisplay",
+    "bytes": 89728
+  },
+  {
+    "family": "Libre Caslon Text",
+    "asset": "assets/fonts/vx_ofl_librecaslontext.ttf",
+    "source": "google/fonts/ofl/librecaslontext",
+    "bytes": 118976
+  },
+  {
+    "family": "Libre Franklin",
+    "asset": "assets/fonts/vx_ofl_librefranklin.ttf",
+    "source": "google/fonts/ofl/librefranklin",
+    "bytes": 106284
+  },
+  {
+    "family": "Licorice",
+    "asset": "assets/fonts/vx_ofl_licorice.ttf",
+    "source": "google/fonts/ofl/licorice",
+    "bytes": 139804
+  },
+  {
+    "family": "Life Savers",
+    "asset": "assets/fonts/vx_ofl_lifesavers.ttf",
+    "source": "google/fonts/ofl/lifesavers",
+    "bytes": 207832
+  },
+  {
+    "family": "Lilex",
+    "asset": "assets/fonts/vx_ofl_lilex.ttf",
+    "source": "google/fonts/ofl/lilex",
+    "bytes": 149072
+  },
+  {
+    "family": "Lilita One",
+    "asset": "assets/fonts/vx_ofl_lilitaone.ttf",
+    "source": "google/fonts/ofl/lilitaone",
+    "bytes": 25704
+  },
+  {
+    "family": "Lily Script One",
+    "asset": "assets/fonts/vx_ofl_lilyscriptone.ttf",
+    "source": "google/fonts/ofl/lilyscriptone",
+    "bytes": 32680
+  },
+  {
+    "family": "Limelight",
+    "asset": "assets/fonts/vx_ofl_limelight.ttf",
+    "source": "google/fonts/ofl/limelight",
+    "bytes": 120704
+  },
+  {
+    "family": "Linden Hill",
+    "asset": "assets/fonts/vx_ofl_lindenhill.ttf",
+    "source": "google/fonts/ofl/lindenhill",
+    "bytes": 113192
+  },
+  {
+    "family": "LINE Seed JP",
+    "asset": "assets/fonts/vx_ofl_lineseedjp.ttf",
+    "source": "google/fonts/ofl/lineseedjp",
+    "bytes": 118156
+  },
+  {
+    "family": "Linefont",
+    "asset": "assets/fonts/vx_ofl_linefont.ttf",
+    "source": "google/fonts/ofl/linefont",
+    "bytes": 119688
+  },
+  {
+    "family": "Lisu Bosa",
+    "asset": "assets/fonts/vx_ofl_lisubosa.ttf",
+    "source": "google/fonts/ofl/lisubosa",
+    "bytes": 40164
+  },
+  {
+    "family": "Liter",
+    "asset": "assets/fonts/vx_ofl_liter.ttf",
+    "source": "google/fonts/ofl/liter",
+    "bytes": 54980
+  },
+  {
+    "family": "Literata",
+    "asset": "assets/fonts/vx_ofl_literata.ttf",
+    "source": "google/fonts/ofl/literata",
+    "bytes": 568800
+  },
+  {
+    "family": "Liu Jian Mao Cao",
+    "asset": "assets/fonts/vx_ofl_liujianmaocao.ttf",
+    "source": "google/fonts/ofl/liujianmaocao",
+    "bytes": 23808
+  },
+  {
+    "family": "Livvic",
+    "asset": "assets/fonts/vx_ofl_livvic.ttf",
+    "source": "google/fonts/ofl/livvic",
+    "bytes": 93016
+  },
+  {
+    "family": "Lobster",
+    "asset": "assets/fonts/vx_ofl_lobster.ttf",
+    "source": "google/fonts/ofl/lobster",
+    "bytes": 230708
+  },
+  {
+    "family": "Lobster Two",
+    "asset": "assets/fonts/vx_ofl_lobstertwo.ttf",
+    "source": "google/fonts/ofl/lobstertwo",
+    "bytes": 232048
+  },
+  {
+    "family": "Lohit Bengali",
+    "asset": "assets/fonts/vx_ofl_lohitbengali.ttf",
+    "source": "google/fonts/ofl/lohitbengali",
+    "bytes": 9220
+  },
+  {
+    "family": "Lohit Tamil",
+    "asset": "assets/fonts/vx_ofl_lohittamil.ttf",
+    "source": "google/fonts/ofl/lohittamil",
+    "bytes": 9460
+  },
+  {
+    "family": "Londrina Outline",
+    "asset": "assets/fonts/vx_ofl_londrinaoutline.ttf",
+    "source": "google/fonts/ofl/londrinaoutline",
+    "bytes": 163924
+  },
+  {
+    "family": "Londrina Shadow",
+    "asset": "assets/fonts/vx_ofl_londrinashadow.ttf",
+    "source": "google/fonts/ofl/londrinashadow",
+    "bytes": 162952
+  },
+  {
+    "family": "Londrina Sketch",
+    "asset": "assets/fonts/vx_ofl_londrinasketch.ttf",
+    "source": "google/fonts/ofl/londrinasketch",
+    "bytes": 302556
+  },
+  {
+    "family": "Londrina Solid",
+    "asset": "assets/fonts/vx_ofl_londrinasolid.ttf",
+    "source": "google/fonts/ofl/londrinasolid",
+    "bytes": 83504
+  },
+  {
+    "family": "Long Cang",
+    "asset": "assets/fonts/vx_ofl_longcang.ttf",
+    "source": "google/fonts/ofl/longcang",
+    "bytes": 21584
+  },
+  {
+    "family": "Lora",
+    "asset": "assets/fonts/vx_ofl_lora.ttf",
+    "source": "google/fonts/ofl/lora",
+    "bytes": 122412
+  },
+  {
+    "family": "Love Light",
+    "asset": "assets/fonts/vx_ofl_lovelight.ttf",
+    "source": "google/fonts/ofl/lovelight",
+    "bytes": 151044
+  },
+  {
+    "family": "Love Ya Like A Sister",
+    "asset": "assets/fonts/vx_ofl_loveyalikeasister.ttf",
+    "source": "google/fonts/ofl/loveyalikeasister",
+    "bytes": 264264
+  },
+  {
+    "family": "Loved by the King",
+    "asset": "assets/fonts/vx_ofl_lovedbytheking.ttf",
+    "source": "google/fonts/ofl/lovedbytheking",
+    "bytes": 24144
+  },
+  {
+    "family": "Lovers Quarrel",
+    "asset": "assets/fonts/vx_ofl_loversquarrel.ttf",
+    "source": "google/fonts/ofl/loversquarrel",
+    "bytes": 101716
+  },
+  {
+    "family": "Luckiest Guy",
+    "asset": "assets/fonts/vx_apache_luckiestguy.ttf",
+    "source": "google/fonts/apache/luckiestguy",
+    "bytes": 55748
+  },
+  {
+    "family": "Lugrasimo",
+    "asset": "assets/fonts/vx_ofl_lugrasimo.ttf",
+    "source": "google/fonts/ofl/lugrasimo",
+    "bytes": 29792
+  },
+  {
+    "family": "Lumanosimo",
+    "asset": "assets/fonts/vx_ofl_lumanosimo.ttf",
+    "source": "google/fonts/ofl/lumanosimo",
+    "bytes": 34236
+  },
+  {
+    "family": "Lunasima",
+    "asset": "assets/fonts/vx_ofl_lunasima.ttf",
+    "source": "google/fonts/ofl/lunasima",
+    "bytes": 86340
+  },
+  {
+    "family": "Lusitana",
+    "asset": "assets/fonts/vx_ofl_lusitana.ttf",
+    "source": "google/fonts/ofl/lusitana",
+    "bytes": 27864
+  },
+  {
+    "family": "Lustria",
+    "asset": "assets/fonts/vx_ofl_lustria.ttf",
+    "source": "google/fonts/ofl/lustria",
+    "bytes": 33276
+  },
+  {
+    "family": "Luxurious Roman",
+    "asset": "assets/fonts/vx_ofl_luxuriousroman.ttf",
+    "source": "google/fonts/ofl/luxuriousroman",
+    "bytes": 128160
+  },
+  {
+    "family": "Luxurious Script",
+    "asset": "assets/fonts/vx_ofl_luxuriousscript.ttf",
+    "source": "google/fonts/ofl/luxuriousscript",
+    "bytes": 353036
+  },
+  {
+    "family": "LXGW Marker Gothic",
+    "asset": "assets/fonts/vx_ofl_lxgwmarkergothic.ttf",
+    "source": "google/fonts/ofl/lxgwmarkergothic",
+    "bytes": 97004
+  },
+  {
+    "family": "LXGW WenKai Mono TC",
+    "asset": "assets/fonts/vx_ofl_lxgwwenkaimonotc.ttf",
+    "source": "google/fonts/ofl/lxgwwenkaimonotc",
+    "bytes": 229536
+  },
+  {
+    "family": "LXGW WenKai TC",
+    "asset": "assets/fonts/vx_ofl_lxgwwenkaitc.ttf",
+    "source": "google/fonts/ofl/lxgwwenkaitc",
+    "bytes": 221700
+  },
+  {
+    "family": "Ma Shan Zheng",
+    "asset": "assets/fonts/vx_ofl_mashanzheng.ttf",
+    "source": "google/fonts/ofl/mashanzheng",
+    "bytes": 28096
+  },
+  {
+    "family": "Macondo",
+    "asset": "assets/fonts/vx_ofl_macondo.ttf",
+    "source": "google/fonts/ofl/macondo",
+    "bytes": 32952
+  },
+  {
+    "family": "Macondo Swash Caps",
+    "asset": "assets/fonts/vx_ofl_macondoswashcaps.ttf",
+    "source": "google/fonts/ofl/macondoswashcaps",
+    "bytes": 30316
+  },
+  {
+    "family": "Mada",
+    "asset": "assets/fonts/vx_ofl_mada.ttf",
+    "source": "google/fonts/ofl/mada",
+    "bytes": 91988
+  },
+  {
+    "family": "Madhuban",
+    "asset": "assets/fonts/vx_ofl_madhuban.ttf",
+    "source": "google/fonts/ofl/madhuban",
+    "bytes": 90912
+  },
+  {
+    "family": "Madimi One",
+    "asset": "assets/fonts/vx_ofl_madimione.ttf",
+    "source": "google/fonts/ofl/madimione",
+    "bytes": 92908
+  },
+  {
+    "family": "Magra",
+    "asset": "assets/fonts/vx_ofl_magra.ttf",
+    "source": "google/fonts/ofl/magra",
+    "bytes": 37488
+  },
+  {
+    "family": "Maitree",
+    "asset": "assets/fonts/vx_ofl_maitree.ttf",
+    "source": "google/fonts/ofl/maitree",
+    "bytes": 142236
+  },
+  {
+    "family": "Major Mono Display",
+    "asset": "assets/fonts/vx_ofl_majormonodisplay.ttf",
+    "source": "google/fonts/ofl/majormonodisplay",
+    "bytes": 114832
+  },
+  {
+    "family": "Mako",
+    "asset": "assets/fonts/vx_ofl_mako.ttf",
+    "source": "google/fonts/ofl/mako",
+    "bytes": 64160
+  },
+  {
+    "family": "Mali",
+    "asset": "assets/fonts/vx_ofl_mali.ttf",
+    "source": "google/fonts/ofl/mali",
+    "bytes": 68308
+  },
+  {
+    "family": "Mallanna",
+    "asset": "assets/fonts/vx_ofl_mallanna.ttf",
+    "source": "google/fonts/ofl/mallanna",
+    "bytes": 26916
+  },
+  {
+    "family": "Maname",
+    "asset": "assets/fonts/vx_ofl_maname.ttf",
+    "source": "google/fonts/ofl/maname",
+    "bytes": 71876
+  },
+  {
+    "family": "Mandali",
+    "asset": "assets/fonts/vx_ofl_mandali.ttf",
+    "source": "google/fonts/ofl/mandali",
+    "bytes": 25984
+  },
+  {
+    "family": "Manjari",
+    "asset": "assets/fonts/vx_ofl_manjari.ttf",
+    "source": "google/fonts/ofl/manjari",
+    "bytes": 26040
+  },
+  {
+    "family": "Manrope",
+    "asset": "assets/fonts/vx_ofl_manrope.ttf",
+    "source": "google/fonts/ofl/manrope",
+    "bytes": 122620
+  },
+  {
+    "family": "Mansalva",
+    "asset": "assets/fonts/vx_ofl_mansalva.ttf",
+    "source": "google/fonts/ofl/mansalva",
+    "bytes": 301224
+  },
+  {
+    "family": "Manuale",
+    "asset": "assets/fonts/vx_ofl_manuale.ttf",
+    "source": "google/fonts/ofl/manuale",
+    "bytes": 170808
+  },
+  {
+    "family": "Manufacturing Consent",
+    "asset": "assets/fonts/vx_ofl_manufacturingconsent.ttf",
+    "source": "google/fonts/ofl/manufacturingconsent",
+    "bytes": 59076
+  },
+  {
+    "family": "Marcellus",
+    "asset": "assets/fonts/vx_ofl_marcellus.ttf",
+    "source": "google/fonts/ofl/marcellus",
+    "bytes": 41016
+  },
+  {
+    "family": "Marcellus SC",
+    "asset": "assets/fonts/vx_ofl_marcellussc.ttf",
+    "source": "google/fonts/ofl/marcellussc",
+    "bytes": 42184
+  },
+  {
+    "family": "Marck Script",
+    "asset": "assets/fonts/vx_ofl_marckscript.ttf",
+    "source": "google/fonts/ofl/marckscript",
+    "bytes": 58472
+  },
+  {
+    "family": "Margarine",
+    "asset": "assets/fonts/vx_ofl_margarine.ttf",
+    "source": "google/fonts/ofl/margarine",
+    "bytes": 141604
+  },
+  {
+    "family": "Marhey",
+    "asset": "assets/fonts/vx_ofl_marhey.ttf",
+    "source": "google/fonts/ofl/marhey",
+    "bytes": 75388
+  },
+  {
+    "family": "Markazi Text",
+    "asset": "assets/fonts/vx_ofl_markazitext.ttf",
+    "source": "google/fonts/ofl/markazitext",
+    "bytes": 131948
+  },
+  {
+    "family": "Marko One",
+    "asset": "assets/fonts/vx_ofl_markoone.ttf",
+    "source": "google/fonts/ofl/markoone",
+    "bytes": 30688
+  },
+  {
+    "family": "Marmelad",
+    "asset": "assets/fonts/vx_ofl_marmelad.ttf",
+    "source": "google/fonts/ofl/marmelad",
+    "bytes": 89220
+  },
+  {
+    "family": "Martel",
+    "asset": "assets/fonts/vx_ofl_martel.ttf",
+    "source": "google/fonts/ofl/martel",
+    "bytes": 53620
+  },
+  {
+    "family": "Martel Sans",
+    "asset": "assets/fonts/vx_ofl_martelsans.ttf",
+    "source": "google/fonts/ofl/martelsans",
+    "bytes": 45908
+  },
+  {
+    "family": "Martian Mono",
+    "asset": "assets/fonts/vx_ofl_martianmono.ttf",
+    "source": "google/fonts/ofl/martianmono",
+    "bytes": 120560
+  },
+  {
+    "family": "Marvel",
+    "asset": "assets/fonts/vx_ofl_marvel.ttf",
+    "source": "google/fonts/ofl/marvel",
+    "bytes": 35572
+  },
+  {
+    "family": "Matangi",
+    "asset": "assets/fonts/vx_ofl_matangi.ttf",
+    "source": "google/fonts/ofl/matangi",
+    "bytes": 63660
+  },
+  {
+    "family": "Mate",
+    "asset": "assets/fonts/vx_ofl_mate.ttf",
+    "source": "google/fonts/ofl/mate",
+    "bytes": 55532
+  },
+  {
+    "family": "Mate SC",
+    "asset": "assets/fonts/vx_ofl_matesc.ttf",
+    "source": "google/fonts/ofl/matesc",
+    "bytes": 61392
+  },
+  {
+    "family": "Matemasie",
+    "asset": "assets/fonts/vx_ofl_matemasie.ttf",
+    "source": "google/fonts/ofl/matemasie",
+    "bytes": 138032
+  },
+  {
+    "family": "Maven Pro",
+    "asset": "assets/fonts/vx_ofl_mavenpro.ttf",
+    "source": "google/fonts/ofl/mavenpro",
+    "bytes": 77564
+  },
+  {
+    "family": "McLaren",
+    "asset": "assets/fonts/vx_ofl_mclaren.ttf",
+    "source": "google/fonts/ofl/mclaren",
+    "bytes": 50052
+  },
+  {
+    "family": "Mea Culpa",
+    "asset": "assets/fonts/vx_ofl_meaculpa.ttf",
+    "source": "google/fonts/ofl/meaculpa",
+    "bytes": 149620
+  },
+  {
+    "family": "Meddon",
+    "asset": "assets/fonts/vx_ofl_meddon.ttf",
+    "source": "google/fonts/ofl/meddon",
+    "bytes": 111292
+  },
+  {
+    "family": "MedievalSharp",
+    "asset": "assets/fonts/vx_ofl_medievalsharp.ttf",
+    "source": "google/fonts/ofl/medievalsharp",
+    "bytes": 135136
+  },
+  {
+    "family": "Medula One",
+    "asset": "assets/fonts/vx_ofl_medulaone.ttf",
+    "source": "google/fonts/ofl/medulaone",
+    "bytes": 31024
+  },
+  {
+    "family": "Meera Inimai",
+    "asset": "assets/fonts/vx_ofl_meerainimai.ttf",
+    "source": "google/fonts/ofl/meerainimai",
+    "bytes": 24028
+  },
+  {
+    "family": "Megrim",
+    "asset": "assets/fonts/vx_ofl_megrim.ttf",
+    "source": "google/fonts/ofl/megrim",
+    "bytes": 52588
+  },
+  {
+    "family": "Meie Script",
+    "asset": "assets/fonts/vx_ofl_meiescript.ttf",
+    "source": "google/fonts/ofl/meiescript",
+    "bytes": 123920
+  },
+  {
+    "family": "Menbere",
+    "asset": "assets/fonts/vx_ofl_menbere.ttf",
+    "source": "google/fonts/ofl/menbere",
+    "bytes": 500680
+  },
+  {
+    "family": "Meow Script",
+    "asset": "assets/fonts/vx_ofl_meowscript.ttf",
+    "source": "google/fonts/ofl/meowscript",
+    "bytes": 540900
+  },
+  {
+    "family": "Merge One",
+    "asset": "assets/fonts/vx_ofl_mergeone.ttf",
+    "source": "google/fonts/ofl/mergeone",
+    "bytes": 41560
+  },
+  {
+    "family": "Merienda",
+    "asset": "assets/fonts/vx_ofl_merienda.ttf",
+    "source": "google/fonts/ofl/merienda",
+    "bytes": 212052
+  },
+  {
+    "family": "Merriweather Sans",
+    "asset": "assets/fonts/vx_ofl_merriweathersans.ttf",
+    "source": "google/fonts/ofl/merriweathersans",
+    "bytes": 241984
+  },
+  {
+    "family": "Mervale Script",
+    "asset": "assets/fonts/vx_ofl_mervalescript.ttf",
+    "source": "google/fonts/ofl/mervalescript",
+    "bytes": 66860
+  },
+  {
+    "family": "Metal",
+    "asset": "assets/fonts/vx_ofl_metal.ttf",
+    "source": "google/fonts/ofl/metal",
+    "bytes": 33084
+  },
+  {
+    "family": "Metal Mania",
+    "asset": "assets/fonts/vx_ofl_metalmania.ttf",
+    "source": "google/fonts/ofl/metalmania",
+    "bytes": 230296
+  },
+  {
+    "family": "Metamorphous",
+    "asset": "assets/fonts/vx_ofl_metamorphous.ttf",
+    "source": "google/fonts/ofl/metamorphous",
+    "bytes": 125356
+  },
+  {
+    "family": "Metrophobic",
+    "asset": "assets/fonts/vx_ofl_metrophobic.ttf",
+    "source": "google/fonts/ofl/metrophobic",
+    "bytes": 72024
+  },
+  {
+    "family": "Miama",
+    "asset": "assets/fonts/vx_ofl_miama.ttf",
+    "source": "google/fonts/ofl/miama",
+    "bytes": 207120
+  },
+  {
+    "family": "Michroma",
+    "asset": "assets/fonts/vx_ofl_michroma.ttf",
+    "source": "google/fonts/ofl/michroma",
+    "bytes": 56792
+  },
+  {
+    "family": "Micro 5",
+    "asset": "assets/fonts/vx_ofl_micro5.ttf",
+    "source": "google/fonts/ofl/micro5",
+    "bytes": 50304
+  },
+  {
+    "family": "Micro 5 Charted",
+    "asset": "assets/fonts/vx_ofl_micro5charted.ttf",
+    "source": "google/fonts/ofl/micro5charted",
+    "bytes": 350468
+  },
+  {
+    "family": "Milonga",
+    "asset": "assets/fonts/vx_ofl_milonga.ttf",
+    "source": "google/fonts/ofl/milonga",
+    "bytes": 199260
+  },
+  {
+    "family": "Miltonian",
+    "asset": "assets/fonts/vx_ofl_miltonian.ttf",
+    "source": "google/fonts/ofl/miltonian",
+    "bytes": 112560
+  },
+  {
+    "family": "Miltonian Tattoo",
+    "asset": "assets/fonts/vx_ofl_miltoniantattoo.ttf",
+    "source": "google/fonts/ofl/miltoniantattoo",
+    "bytes": 95944
+  },
+  {
+    "family": "Mina",
+    "asset": "assets/fonts/vx_ofl_mina.ttf",
+    "source": "google/fonts/ofl/mina",
+    "bytes": 45440
+  },
+  {
+    "family": "Mingzat",
+    "asset": "assets/fonts/vx_ofl_mingzat.ttf",
+    "source": "google/fonts/ofl/mingzat",
+    "bytes": 31612
+  },
+  {
+    "family": "Miniver",
+    "asset": "assets/fonts/vx_ofl_miniver.ttf",
+    "source": "google/fonts/ofl/miniver",
+    "bytes": 42572
+  }
+]
