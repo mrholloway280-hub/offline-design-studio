@@ -664,7 +664,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   const Padding(
                     padding: EdgeInsets.fromLTRB(16, 10, 16, 4),
                     child: Align(alignment: Alignment.centerLeft,
-                      child: Text('These fonts are included in VELTRIX STUDIO and ready to use offline.',
+                      child: Text('${appFontCatalog.length} typefaces are included in VELTRIX STUDIO and ready to use offline.',
                         style: TextStyle(color: studioMuted, fontSize: 11))),
                   ),
                   Expanded(child: ListView.builder(
