@@ -656,7 +656,7 @@ void main() {
     await tester.tap(find.text('Font Studio'));
     await tester.pumpAndSettle();
     expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
-    expect(find.text('These fonts are included in VELTRIX STUDIO and ready to use offline.'), findsOneWidget);
+    expect(find.textContaining('typefaces are included in VELTRIX STUDIO and ready to use offline.'), findsOneWidget);
     expect(find.text('App Fonts'), findsOneWidget);
     final myFontsTab = find.descendant(of: find.byType(TabBar), matching: find.text('My Fonts'));
     expect(myFontsTab, findsOneWidget);
