@@ -445,9 +445,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       await loader.load();
       final encoded = base64Encode(bytes);
       final box = await _openFontAssetsBox();
-      await box.put('font:\${Uri.encodeComponent(family)}', encoded);
+      await box.put('font:${Uri.encodeComponent(family)}', encoded);
       if (userImported) {
-        await box.put('user:\${Uri.encodeComponent(family)}', '1');
+        await box.put('user:${Uri.encodeComponent(family)}', '1');
         userImportedFonts.add(family);
       }
       installedFonts[family] = encoded;
