@@ -1823,7 +1823,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           String fill = '#${layer.color.value.toRadixString(16).substring(2)}';
           if (layer.gradientEnabled) {
             final gradientId = 'text-gradient-${layer.id}';
-            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#${layer.gradientStart.value.toRadixString(16).substring(2)}"/><stop offset="1" stop-color="#${layer.gradientEnd.value.toRadixString(16).substring(2)}"/></linearGradient>');
+            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#${layer.gradientStart.value.toRadixString(16).substring(2)}" stop-opacity="${layer.gradientStartOpacity.clamp(0.0, 1.0)}"/><stop offset="1" stop-color="#${layer.gradientEnd.value.toRadixString(16).substring(2)}" stop-opacity="${layer.gradientEndOpacity.clamp(0.0, 1.0)}"/></linearGradient>');
             fill = 'url(#$gradientId)';
           }
           final stroke = layer.outlineWidth > 0
@@ -1874,7 +1874,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           String fill = '#${layer.color.value.toRadixString(16).substring(2)}';
           if (layer.shapeGradientEnabled) {
             final gradientId = 'shape-gradient-${layer.id}';
-            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${layer.gradientStart.value.toRadixString(16).substring(2)}"/><stop offset="1" stop-color="#${layer.gradientEnd.value.toRadixString(16).substring(2)}"/></linearGradient>');
+            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${layer.gradientStart.value.toRadixString(16).substring(2)}" stop-opacity="${layer.gradientStartOpacity.clamp(0.0, 1.0)}"/><stop offset="1" stop-color="#${layer.gradientEnd.value.toRadixString(16).substring(2)}" stop-opacity="${layer.gradientEndOpacity.clamp(0.0, 1.0)}"/></linearGradient>');
             fill = 'url(#$gradientId)';
           }
           final stroke = layer.shapeStrokeWidth > 0
