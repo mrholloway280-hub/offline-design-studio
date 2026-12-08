@@ -421,7 +421,7 @@ void main() {
     await tester.tap(find.text('Use selected font'));
     await tester.pumpAndSettle();
 
-    final canvasText = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final canvasText = find.text('YOUR DESIGN\nSTARTS HERE');
     expect(canvasText, findsOneWidget);
     expect(tester.widget<Text>(canvasText).style?.fontFamily, 'ABeeZee');
     expect(tester.takeException(), isNull);
