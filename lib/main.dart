@@ -1876,11 +1876,18 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           final lines = displayText.split('\n');
           final longestLine = lines.fold<int>(0, (value, line) => value > line.length ? value : line.length);
           final estimatedWidth = longestLine * layer.fontSize * .62;
-          final backgroundX = anchor == 'start' ? -layer.backgroundPadding :
-              anchor == 'middle' ? -estimatedWidth / 2 - layer.backgroundPadding :
-              -estimatedWidth - layer.backgroundPadding;
-          final textBackground = layer.backgroundEnabled
-              ? '<rect x="$backgroundX" y="${-layer.fontSize * .88 - layer.backgroundPadding}" width="${estimatedWidth + layer.backgroundPadding * 2}" height="${lines.length * layer.fontSize * 1.2 + layer.backgroundPadding * 2}" rx="${layer.backgroundRadius}" fill="#${svgColorHex(layer.textBackgroundColor)}"/>'
+          final framePadding = (layer.backgroundEnabled ? layer.backgroundPadding : 0.0) +
+              layer.backgroundStrokeWidth;
+          final backgroundX = anchor == 'start' ? -framePadding :
+              anchor == 'middle' ? -estimatedWidth / 2 - framePadding :
+              -estimatedWidth - framePadding;
+          final backgroundFill = layer.backgroundEnabled
+              ? '#${svgColorHex(layer.textBackgroundColor)}' : 'none';
+          final backgroundStroke = layer.backgroundStrokeWidth > 0
+              ? '#${svgColorHex(layer.backgroundStrokeColor.withValues(alpha: layer.backgroundStrokeOpacity.clamp(0.0, 1.0)))}'
+              : 'none';
+          final textBackground = (layer.backgroundEnabled || layer.backgroundStrokeWidth > 0)
+              ? '<rect x="$backgroundX" y="${-layer.fontSize * .88 - framePadding}" width="${estimatedWidth + framePadding * 2}" height="${lines.length * layer.fontSize * 1.2 + framePadding * 2}" rx="${layer.backgroundRadius}" fill="$backgroundFill" stroke="$backgroundStroke" stroke-width="${layer.backgroundStrokeWidth}"/>'
               : '';
           String fill = '#${svgColorHex(layer.color)}';
           if (layer.gradientEnabled) {
@@ -1889,12 +1896,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             fill = 'url(#$gradientId)';
           }
           final stroke = layer.outlineWidth > 0
-              ? '#${svgColorHex(layer.outlineColor)}' : 'none';
+              ? '#${svgColorHex(layer.outlineColor.withValues(alpha: layer.outlineOpacity.clamp(0.0, 1.0)))}'
+              : 'none';
           final shadowId = 'text-shadow-${layer.id}';
           final filter = layer.shadowEnabled
               ? ' filter="url(#$shadowId)"' : '';
           if (layer.shadowEnabled) {
-            definitions.add('<filter id="$shadowId" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="3" dy="3" stdDeviation="${layer.shadowBlur / 2}" flood-color="#000000" flood-opacity=".6"/></filter>');
+            definitions.add('<filter id="$shadowId" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="3" dy="3" stdDeviation="${layer.shadowBlur / 2}" flood-color="#000000" flood-opacity="${layer.shadowOpacity.clamp(0.0, 1.0)}"/></filter>');
           }
           final tspans = lines.asMap().entries.map((entry) =>
             '<tspan x="0" dy="${entry.key == 0 ? 0 : layer.fontSize * 1.2}">${_xml(entry.value)}</tspan>'
@@ -1908,7 +1916,18 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               String.fromCharCodes(imageBytes.sublist(0, 4)) == 'RIFF' &&
               String.fromCharCodes(imageBytes.sublist(8, 12)) == 'WEBP';
           final mime = isJpeg ? 'image/jpeg' : isWebp ? 'image/webp' : 'image/png';
-          elements.add('<g transform="$transform" opacity="$opacity"><image x="0" y="0" width="160" height="160" preserveAspectRatio="xMidYMid meet" href="data:$mime;base64,${layer.imageData}"/></g>');
+          final imageShadowId = 'image-shadow-${layer.id}';
+          final imageFilter = layer.shadowEnabled ? ' filter="url(#$imageShadowId)"' : '';
+          if (layer.shadowEnabled) {
+            definitions.add('<filter id="$imageShadowId" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="3" dy="3" stdDeviation="${layer.shadowBlur / 2}" flood-color="#000000" flood-opacity="${layer.shadowOpacity.clamp(0.0, 1.0)}"/></filter>');
+          }
+          final imageFrame = layer.backgroundStrokeWidth > 0
+              ? '<rect x="-${layer.backgroundStrokeWidth}" y="-${layer.backgroundStrokeWidth}" width="${160 + layer.backgroundStrokeWidth * 2}" height="${160 + layer.backgroundStrokeWidth * 2}" fill="#${svgColorHex(layer.backgroundStrokeColor.withValues(alpha: layer.backgroundStrokeOpacity.clamp(0.0, 1.0)))}"/>'
+              : '';
+          final imageOutline = layer.outlineWidth > 0
+              ? '<rect x="0" y="0" width="160" height="160" fill="none" stroke="#${svgColorHex(layer.outlineColor.withValues(alpha: layer.outlineOpacity.clamp(0.0, 1.0)))}" stroke-width="${layer.outlineWidth}"/>'
+              : '';
+          elements.add('<g transform="$transform" opacity="$opacity"$imageFilter>$imageFrame<image x="0" y="0" width="160" height="160" preserveAspectRatio="xMidYMid meet" href="data:$mime;base64,${layer.imageData}"/>$imageOutline</g>');
         } else if (layer.kind == LayerKind.bezier) {
           if (layer.bezierPoints.isNotEmpty) {
             final points = layer.bezierPoints.map((point) =>
