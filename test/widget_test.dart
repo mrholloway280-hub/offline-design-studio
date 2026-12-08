@@ -772,11 +772,6 @@ void main() {
                 canvasHeight: 280,
                 onTap: () {},
                 onDragSelect: () {},
-                onCenterText: () {
-                  textLayer.x = .5;
-                  textLayer.y = .5;
-                  textLayer.textAlign = TextAlign.center;
-                },
                 onMove: (_) {},
                 onMoveStart: () {},
                 onMoveEnd: () {},
@@ -834,7 +829,6 @@ void main() {
                   canvasHeight: 280,
                   onTap: () {},
                   onDragSelect: () {},
-                  onCenterText: () {},
                   onMove: (_) {},
                   onMoveStart: () {},
                   onMoveEnd: () {},
