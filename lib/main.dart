@@ -4438,7 +4438,7 @@ class _CanvasArea extends StatelessWidget {
 }
 
 class DesignCanvasLayer extends StatelessWidget {
-  const DesignCanvasLayer({super.key, required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, required this.onTap, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onRotate});
+  const DesignCanvasLayer({super.key, required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, required this.onTap, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onWidthResize, required this.onRotate});
   final DesignLayer layer;
   final bool selected;
   final double canvasSide;
