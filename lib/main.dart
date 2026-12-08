@@ -287,6 +287,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   final Map<String, String> installedFonts = {};
   final Set<String> userImportedFonts = {};
   final Map<String, String> appFontCatalog = {};
+  final Set<String> _loadedBundledFonts = {};
   final List<Color> studioSwatches = const [Color(0xFF050414), Color(0xFFB313F3), Color(0xFFED21D3), Color(0xFFF4F1EA), Color(0xFF100B26), Color(0xFF8F829F), Color(0xFFB8B99C), Color(0xFFFFFFFF)];
   bool grid = false;
   bool layersPanelOpen = false;
@@ -346,7 +347,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     'Roboto', 'Serif', 'Monospace', 'Cursive', ...installedFonts.keys,
   ];
 
-  void _loadFontCatalog() {
+  Future<void> _loadFontCatalog() async {
     // Bundled families are declared in pubspec.yaml. Flutter registers them
     // from the app asset bundle before the first frame, so do not run a
     // second FontLoader here: that emits asynchronous system-font change
@@ -364,6 +365,42 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     installedFonts
       ..removeWhere((family, _) => appFontCatalog.containsKey(family))
       ..addAll({for (final family in bundledFonts.keys) family: 'bundled'});
+    _loadedBundledFonts.addAll(bundledFonts.keys);
+
+    // Release builds add a generated manifest and 1,000+ licensed TTF assets.
+    // Local development and tests retain the five source-controlled fallbacks.
+    try {
+      final manifest = jsonDecode(
+        await rootBundle.loadString('assets/fonts/offline_font_catalog.json'),
+      ) as List<dynamic>;
+      for (final rawEntry in manifest) {
+        final entry = Map<String, dynamic>.from(rawEntry as Map);
+        final family = entry['family'] as String?;
+        final asset = entry['asset'] as String?;
+        if (family == null || asset == null || family.isEmpty || asset.isEmpty) continue;
+        appFontCatalog.putIfAbsent(family, () => asset);
+        installedFonts.putIfAbsent(family, () => 'bundled');
+      }
+      if (mounted) _updateToolPanel(() {});
+    } catch (_) {
+      // The five permanently bundled fallback families remain available.
+    }
+  }
+
+  Future<bool> _ensureBundledFontLoaded(String family) async {
+    if (_loadedBundledFonts.contains(family)) return true;
+    final asset = appFontCatalog[family];
+    if (asset == null) return false;
+    try {
+      final data = await rootBundle.load(asset);
+      final loader = FontLoader(family)..addFont(Future.value(data));
+      await loader.load();
+      _loadedBundledFonts.add(family);
+      return true;
+    } catch (_) {
+      toast('Could not load $family. Choose another font.');
+      return false;
+    }
   }
 
   @override
@@ -575,12 +612,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     String? selectedAppFont;
     String? selectedUserFont;
 
-    void applySelectedFont(String family, BuildContext sheetContext) {
+    Future<void> applySelectedFont(String family, BuildContext sheetContext) async {
       final layer = selected;
       if (layer == null || layer.kind != LayerKind.text) {
         toast('Select a text layer first, then choose Use font.');
         return;
       }
+      if (!await _ensureBundledFontLoaded(family)) return;
       _recordHistory();
       _updateToolPanel(() => layer.fontFamily = family);
       Navigator.pop(sheetContext);
@@ -656,7 +694,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                         label: const Text('Use selected font'),
                         onPressed: () async {
                           final family = selectedAppFont!;
-                          applySelectedFont(family, sheetContext);
+                          await applySelectedFont(family, sheetContext);
                         },
                       )),
                     ),
@@ -713,7 +751,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       child: SizedBox(width: double.infinity, child: FilledButton.icon(
                         icon: const Icon(Icons.check),
                         label: const Text('Use selected font'),
-                        onPressed: () => applySelectedFont(selectedUserFont!, sheetContext),
+                        onPressed: () async => applySelectedFont(selectedUserFont!, sheetContext),
                       )),
                     ),
                 ]),
@@ -3012,7 +3050,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   items: availableFonts.map((family) => DropdownMenuItem(
                     value: family, child: Text(family),
                   )).toList(),
-                  onChanged: (value) { if (value != null) { _recordHistory(); _updateToolPanel(() => layer.fontFamily = value); } },
+                  onChanged: (value) async { if (value != null && await _ensureBundledFontLoaded(value)) { _recordHistory(); _updateToolPanel(() => layer.fontFamily = value); } },
                 )),
               ])),
             ]);
