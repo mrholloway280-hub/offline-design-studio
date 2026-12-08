@@ -389,6 +389,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   Future<bool> _ensureBundledFontLoaded(String family) async {
     if (_loadedBundledFonts.contains(family)) return true;
+    // Personal fonts are already registered by the import/restore pipeline.
+    if (installedFonts.containsKey(family) && !appFontCatalog.containsKey(family)) return true;
     final asset = appFontCatalog[family];
     if (asset == null) return false;
     try {
