@@ -6,6 +6,7 @@ on:
     paths:
       - 'lib/**'
       - 'assets/**'
+      - 'tool/**'
       - 'test/**'
       - 'pubspec.yaml'
       - 'web/**'
