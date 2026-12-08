@@ -4692,12 +4692,6 @@
     "bytes": 44436
   },
   {
-    "family": "jsMath cmsy10",
-    "asset": "assets/fonts/vx_apache_jsmathcmsy10.ttf",
-    "source": "google/fonts/apache/jsmathcmsy10",
-    "bytes": 41732
-  },
-  {
     "family": "Jua",
     "asset": "assets/fonts/vx_ofl_jua.ttf",
     "source": "google/fonts/ofl/jua",
@@ -5020,6 +5014,12 @@
     "asset": "assets/fonts/vx_apache_kosugi.ttf",
     "source": "google/fonts/apache/kosugi",
     "bytes": 24824
+  },
+  {
+    "family": "Kosugi Maru",
+    "asset": "assets/fonts/vx_apache_kosugimaru.ttf",
+    "source": "google/fonts/apache/kosugimaru",
+    "bytes": 34280
   },
   {
     "family": "Kotta One",

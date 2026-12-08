@@ -1,11 +1,11 @@
 {
-  "name": "Offline Design Studio",
-  "short_name": "Design Studio",
+  "name": "VELTRIX STUDIO",
+  "short_name": "VELTRIX",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#202020",
-  "theme_color": "#3478DF",
-  "description": "An offline-first graphic design studio for your phone, tablet and computer.",
+  "background_color": "#151A27",
+  "theme_color": "#151A27",
+  "description": "VELTRIX STUDIO — Create Without Limits. An offline-first graphic design studio for phone, tablet and computer.",
   "orientation": "any",
   "prefer_related_applications": false,
   "icons": [
