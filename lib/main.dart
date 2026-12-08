@@ -109,6 +109,11 @@ class DesignLayer {
   Color outlineColor = const Color(0xFF050414);
   bool shadowEnabled = false;
   double shadowBlur = 6;
+  double shadowOpacity = .6;
+  double outlineOpacity = 1;
+  double backgroundStrokeWidth = 0;
+  Color backgroundStrokeColor = const Color(0xFF050414);
+  double backgroundStrokeOpacity = 1;
   bool gradientEnabled = false;
   Color gradientStart = const Color(0xFFFFB347);
   Color gradientEnd = const Color(0xFFFF4D8D);
@@ -154,6 +159,10 @@ class DesignLayer {
     'letterSpacing': letterSpacing, 'textAlign': textAlign.name,
     'opacity': opacity, 'outlineWidth': outlineWidth, 'outlineColor': outlineColor.value,
     'shadowEnabled': shadowEnabled, 'shadowBlur': shadowBlur,
+    'shadowOpacity': shadowOpacity, 'outlineOpacity': outlineOpacity,
+    'backgroundStrokeWidth': backgroundStrokeWidth,
+    'backgroundStrokeColor': backgroundStrokeColor.value,
+    'backgroundStrokeOpacity': backgroundStrokeOpacity,
     'gradientEnabled': gradientEnabled, 'gradientStart': gradientStart.value, 'gradientEnd': gradientEnd.value,
     'backgroundEnabled': backgroundEnabled, 'textBackgroundColor': textBackgroundColor.value,
     'backgroundPadding': backgroundPadding, 'backgroundRadius': backgroundRadius, 'uppercase': uppercase,
@@ -223,6 +232,11 @@ class DesignLayer {
      ..outlineColor = Color((json['outlineColor'] as num?)?.toInt() ?? 0xFF050414)
      ..shadowEnabled = json['shadowEnabled'] as bool? ?? false
      ..shadowBlur = (json['shadowBlur'] as num?)?.toDouble() ?? 6
+     ..shadowOpacity = (json['shadowOpacity'] as num?)?.toDouble() ?? .6
+     ..outlineOpacity = (json['outlineOpacity'] as num?)?.toDouble() ?? 1
+     ..backgroundStrokeWidth = (json['backgroundStrokeWidth'] as num?)?.toDouble() ?? 0
+     ..backgroundStrokeColor = Color((json['backgroundStrokeColor'] as num?)?.toInt() ?? 0xFF050414)
+     ..backgroundStrokeOpacity = (json['backgroundStrokeOpacity'] as num?)?.toDouble() ?? 1
      ..gradientEnabled = json['gradientEnabled'] as bool? ?? false
      ..gradientStart = Color((json['gradientStart'] as num?)?.toInt() ?? 0xFFFFB347)
      ..gradientEnd = Color((json['gradientEnd'] as num?)?.toInt() ?? 0xFFFF4D8D)
@@ -277,6 +291,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   double _colorStudioOpacity = 1;
   bool _colorTheoryOpen = false;
   bool _colorStudioForBackground = false;
+  String? _activeUniversalEffect;
   String? _colorStudioReturnEditor;
   ValueChanged<Color>? _inlineColorChanged;
   ValueChanged<List<Color>>? _inlineGradientChanged;
@@ -328,7 +343,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void _updateCanvasZoom(double value) {
     if (!mounted) return;
-    setState(() => zoom = value.clamp(1.0, 5.0).toDouble());
+    // 100% is the fixed canvas baseline; zooming can enlarge it up to 400%.
+    setState(() => zoom = value.clamp(1.0, 4.0).toDouble());
   }
 
   void _initializeFonts() {
@@ -3208,6 +3224,77 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           ],
         ]);
         break;
+      case 5:
+        content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          heading('OBJECT EFFECTS', 'Shadow and stroke controls for text and images'),
+          if (layer == null || (layer.kind != LayerKind.text && layer.kind != LayerKind.image)) ...[
+            const Padding(padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text('Select a text or image object to edit its effects.', style: TextStyle(fontSize: 11, color: studioMuted))),
+          ] else ...[
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Wrap(spacing: 7, runSpacing: 7, children: [
+                actionChip('Shadow', Icons.blur_on, () => _updateToolPanel(() {
+                  _activeUniversalEffect = _activeUniversalEffect == 'shadow' ? null : 'shadow';
+                  if (_activeUniversalEffect == 'shadow') layer.shadowEnabled = true;
+                })),
+                actionChip('Stroke', Icons.border_color, () => _updateToolPanel(() {
+                  _activeUniversalEffect = _activeUniversalEffect == 'stroke' ? null : 'stroke';
+                  if (_activeUniversalEffect == 'stroke' && layer.outlineWidth == 0) layer.outlineWidth = 2;
+                })),
+                actionChip('Background stroke', Icons.border_outer, () => _updateToolPanel(() {
+                  _activeUniversalEffect = _activeUniversalEffect == 'background' ? null : 'background';
+                  if (_activeUniversalEffect == 'background' && layer.backgroundStrokeWidth == 0) layer.backgroundStrokeWidth = 2;
+                })),
+              ])),
+            if (_activeUniversalEffect == 'shadow') ...[
+              Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Row(children: [
+                const SizedBox(width: 82, child: Text('BLUR / SIZE', style: TextStyle(fontSize: 9, letterSpacing: .5, color: studioMuted))),
+                Expanded(child: Slider(min: 0, max: 32, divisions: 32, value: layer.shadowBlur.clamp(0, 32).toDouble(),
+                  onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() { layer.shadowEnabled = true; layer.shadowBlur = v; }))),
+                SizedBox(width: 30, child: Text(layer.shadowBlur.round().toString(), style: const TextStyle(fontSize: 10, color: Colors.white))),
+              ])),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+                const SizedBox(width: 82, child: Text('INTENSITY', style: TextStyle(fontSize: 9, letterSpacing: .5, color: studioMuted))),
+                Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.shadowOpacity.clamp(0, 1).toDouble(),
+                  onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() { layer.shadowEnabled = true; layer.shadowOpacity = v; }))),
+                SizedBox(width: 34, child: Text('${(layer.shadowOpacity * 100).round()}%', style: const TextStyle(fontSize: 10, color: Colors.white))),
+              ])),
+            ],
+            if (_activeUniversalEffect == 'stroke') ...[
+              Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Row(children: [
+                const SizedBox(width: 82, child: Text('THICKNESS', style: TextStyle(fontSize: 9, letterSpacing: .5, color: studioMuted))),
+                Expanded(child: Slider(min: 0, max: 16, divisions: 32, value: layer.outlineWidth.clamp(0, 16).toDouble(),
+                  onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() => layer.outlineWidth = v))),
+                SizedBox(width: 30, child: Text(layer.outlineWidth.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
+              ])),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+                const SizedBox(width: 82, child: Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: .5, color: studioMuted))),
+                Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.outlineOpacity.clamp(0, 1).toDouble(),
+                  onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() => layer.outlineOpacity = v))),
+                SizedBox(width: 34, child: Text('${(layer.outlineOpacity * 100).round()}%', style: const TextStyle(fontSize: 10, color: Colors.white))),
+              ])),
+            ],
+            if (_activeUniversalEffect == 'background') ...[
+              Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Row(children: [
+                const SizedBox(width: 82, child: Text('THICKNESS', style: TextStyle(fontSize: 9, letterSpacing: .5, color: studioMuted))),
+                Expanded(child: Slider(min: 0, max: 16, divisions: 32, value: layer.backgroundStrokeWidth.clamp(0, 16).toDouble(),
+                  onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() => layer.backgroundStrokeWidth = v))),
+                SizedBox(width: 30, child: Text(layer.backgroundStrokeWidth.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.white))),
+              ])),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
+                const SizedBox(width: 82, child: Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: .5, color: studioMuted))),
+                Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.backgroundStrokeOpacity.clamp(0, 1).toDouble(),
+                  onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() => layer.backgroundStrokeOpacity = v))),
+                SizedBox(width: 34, child: Text('${(layer.backgroundStrokeOpacity * 100).round()}%', style: const TextStyle(fontSize: 10, color: Colors.white))),
+              ])),
+            ],
+            if (_activeUniversalEffect == 'stroke') Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
+              active: layer.outlineColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.outlineColor = color); })),
+            if (_activeUniversalEffect == 'background') Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
+              active: layer.backgroundStrokeColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.backgroundStrokeColor = color); })),
+          ],
+        ]);
+        break;
       default:
         content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           heading('CANVAS & BACKGROUND', 'Choose a colour or gradient for your artboard'),
@@ -4312,7 +4399,7 @@ class DesignCanvasLayer extends StatelessWidget {
           gradientEnd: layer.gradientEnd, gradientStartOpacity: layer.gradientStartOpacity,
           gradientEndOpacity: layer.gradientEndOpacity, blendModeName: layer.shapeBlendMode)));
     } else if (layer.kind == LayerKind.image) {
-      content = layer.imageData == null
+      final imageArtwork = layer.imageData == null
         ? Container(width: 120, height: 90, color: const Color(0xFFE7E7E7),
             child: const Icon(Icons.add_photo_alternate_outlined, color: Colors.black45, size: 38))
         : ImageFiltered(
@@ -4320,13 +4407,29 @@ class DesignCanvasLayer extends StatelessWidget {
             child: ColorFiltered(colorFilter: _imageFilter(layer.imageFilter),
               child: ColorFiltered(colorFilter: _adjustmentFilter(layer.brightness, layer.contrast, layer.saturation),
                 child: Image.memory(base64Decode(layer.imageData!), width: 160, height: 160, fit: BoxFit.contain))));
+      content = Container(
+        padding: EdgeInsets.all(layer.backgroundStrokeWidth),
+        decoration: BoxDecoration(
+          color: layer.backgroundStrokeWidth > 0
+            ? layer.backgroundStrokeColor.withValues(alpha: layer.backgroundStrokeOpacity.clamp(0, 1)) : Colors.transparent,
+          boxShadow: layer.shadowEnabled ? [BoxShadow(
+            color: Colors.black.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
+            blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null,
+        ),
+        child: Container(
+          decoration: BoxDecoration(border: layer.outlineWidth > 0 ? Border.all(
+            color: layer.outlineColor.withValues(alpha: layer.outlineOpacity.clamp(0, 1)),
+            width: layer.outlineWidth) : null),
+          child: imageArtwork,
+        ),
+      );
     } else {
       final displayText = layer.uppercase ? layer.text.toUpperCase() : layer.text;
       final textStyle = TextStyle(color: layer.color, fontSize: layer.fontSize,
         height: 1, fontWeight: layer.bold ? FontWeight.w800 : FontWeight.w400,
         fontStyle: layer.italic ? FontStyle.italic : FontStyle.normal,
         fontFamily: layer.fontFamily, letterSpacing: layer.letterSpacing,
-        shadows: layer.shadowEnabled ? [Shadow(color: const Color(0x99000000),
+        shadows: layer.shadowEnabled ? [Shadow(color: Colors.black.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
           blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null);
       final textPadding = 10.0 +
           (layer.backgroundEnabled ? layer.backgroundPadding * 2 : 0);
@@ -4352,12 +4455,19 @@ class DesignCanvasLayer extends StatelessWidget {
         decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 2), borderRadius: BorderRadius.circular(2)) : null,
         child: Container(
           padding: layer.backgroundEnabled ? EdgeInsets.all(layer.backgroundPadding) : EdgeInsets.zero,
-          decoration: layer.backgroundEnabled ? BoxDecoration(color: layer.textBackgroundColor, borderRadius: BorderRadius.circular(layer.backgroundRadius)) : null,
+          decoration: (layer.backgroundEnabled || layer.backgroundStrokeWidth > 0) ? BoxDecoration(
+            color: layer.backgroundEnabled ? layer.textBackgroundColor : Colors.transparent,
+            borderRadius: BorderRadius.circular(layer.backgroundRadius),
+            border: layer.backgroundStrokeWidth > 0 ? Border.all(
+              color: layer.backgroundStrokeColor.withValues(alpha: layer.backgroundStrokeOpacity.clamp(0, 1)),
+              width: layer.backgroundStrokeWidth) : null,
+            boxShadow: layer.shadowEnabled ? [BoxShadow(color: Colors.black.withValues(alpha: layer.shadowOpacity.clamp(0, 1)), blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null,
+          ) : null,
           child: Stack(children: [
             if (layer.outlineWidth > 0)
               Text(displayText, textAlign: layer.textAlign, style: textStyle.copyWith(
                 color: null, foreground: Paint()..style = PaintingStyle.stroke
-                  ..strokeWidth = layer.outlineWidth..color = layer.outlineColor)),
+                  ..strokeWidth = layer.outlineWidth..color = layer.outlineColor.withValues(alpha: layer.outlineOpacity.clamp(0, 1)))),
             if (layer.gradientEnabled)
               ShaderMask(shaderCallback: (bounds) => LinearGradient(colors: [layer.gradientStart, layer.gradientEnd]).createShader(bounds),
                 blendMode: BlendMode.srcIn,
