@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "Offline Design Studio" "\0"
-            VALUE "FileDescription", "Offline Design Studio" "\0"
+            VALUE "CompanyName", "VELTRIX STUDIO" "\0"
+            VALUE "FileDescription", "VELTRIX STUDIO" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "Offline Design Studio" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 Offline Design Studio. All rights reserved." "\0"
-            VALUE "OriginalFilename", "offline_design_studio.exe" "\0"
-            VALUE "ProductName", "Offline Design Studio" "\0"
+            VALUE "InternalName", "VeltrixStudio" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 VELTRIX STUDIO. All rights reserved." "\0"
+            VALUE "OriginalFilename", "VeltrixStudio.exe" "\0"
+            VALUE "ProductName", "VELTRIX STUDIO" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
