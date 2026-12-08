@@ -687,30 +687,17 @@ void main() {
     await tester.tap(find.byTooltip('Drag or pinch canvas to zoom'));
     await tester.pumpAndSettle();
 
-    final canvas = tester.getRect(find.byKey(const ValueKey('veltrix-design-canvas')));
-    final center = canvas.center;
-    final left = await tester.startGesture(center.translate(-40, 0), pointer: 1);
-    final right = await tester.startGesture(center.translate(40, 0), pointer: 2);
-    await tester.pump();
-    await left.moveTo(center.translate(-180, 0));
-    await right.moveTo(center.translate(180, 0));
+    final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
+    await tester.pinch(canvas, 8);
     await tester.pumpAndSettle();
     expect(find.text('400%'), findsOneWidget);
-    await left.up();
-    await right.up();
-    await tester.pumpAndSettle();
 
-    final leftAgain = await tester.startGesture(center.translate(-240, 0), pointer: 3);
-    final rightAgain = await tester.startGesture(center.translate(240, 0), pointer: 4);
-    await tester.pump();
-    await leftAgain.moveTo(center.translate(-2, 0));
-    await rightAgain.moveTo(center.translate(2, 0));
+    await tester.pinch(canvas, .01);
     await tester.pumpAndSettle();
     expect(find.text('100%'), findsWidgets);
-    await leftAgain.up();
-    await rightAgain.up();
     expect(tester.takeException(), isNull);
   });
+
 
   test('universal image and text effects survive project and history serialization', () {
     for (final kind in [LayerKind.text, LayerKind.image]) {
@@ -741,7 +728,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const DesignStudioApp());
 
-    await tester.tap(find.text('Effects').last);
+    // Create a real selected text layer before opening its universal effects.
+    await tester.tap(find.byTooltip('Add quote'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-Effects')));
     await tester.pumpAndSettle();
     expect(find.text('OBJECT EFFECTS'), findsOneWidget);
     await tester.tap(find.text('Shadow'));
