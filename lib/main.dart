@@ -4215,7 +4215,7 @@ class _TopToolbar extends StatelessWidget {
                   children: [
                     Icon(zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded,
                       size: 23, color: studioBlue),
-                    Text(zoomMode ? 'Zooming' : '${(zoom * 100).round()}%',
+                    Text('${(zoom * 100).round()}%',
                       style: const TextStyle(color: Color(0xFFC8BDD8),
                         fontSize: 9, fontWeight: FontWeight.w700)),
                   ],
