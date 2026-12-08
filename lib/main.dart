@@ -244,6 +244,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   int nextId = 2;
   final List<List<DesignLayer>> undoStack = [];
   final List<List<DesignLayer>> redoStack = [];
+  // Keep transient multi-selection grouping in lockstep with layer history.
+  final List<Set<int>> undoGroupedStack = [];
+  final List<Set<int>> redoGroupedStack = [];
   final GlobalKey canvasKey = GlobalKey();
   String projectTitle = 'Untitled design';
   int activeTab = 0;
@@ -732,15 +735,23 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void _recordHistory() {
     undoStack.add(_copyLayers());
-    if (undoStack.length > 60) undoStack.removeAt(0);
+    undoGroupedStack.add(Set<int>.from(groupedIds));
+    if (undoStack.length > 60) {
+      undoStack.removeAt(0);
+      undoGroupedStack.removeAt(0);
+    }
     redoStack.clear();
+    redoGroupedStack.clear();
   }
 
   void undo() {
     if (undoStack.isEmpty) { toast('Nothing to undo yet.'); return; }
     setState(() {
       redoStack.add(_copyLayers());
+      redoGroupedStack.add(Set<int>.from(groupedIds));
       layers..clear()..addAll(undoStack.removeLast());
+      groupedIds..clear()..addAll(undoGroupedStack.removeLast());
+      groupedIds.removeWhere((id) => !layers.any((layer) => layer.id == id));
       selectedId = layers.isEmpty ? -1 : layers.first.id;
       selectedIds..clear();
       if (selectedId >= 0) selectedIds.add(selectedId);
@@ -751,7 +762,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     if (redoStack.isEmpty) { toast('Nothing to redo yet.'); return; }
     setState(() {
       undoStack.add(_copyLayers());
+      undoGroupedStack.add(Set<int>.from(groupedIds));
       layers..clear()..addAll(redoStack.removeLast());
+      groupedIds..clear()..addAll(redoGroupedStack.removeLast());
+      groupedIds.removeWhere((id) => !layers.any((layer) => layer.id == id));
       selectedId = layers.isEmpty ? -1 : layers.first.id;
       selectedIds..clear();
       if (selectedId >= 0) selectedIds.add(selectedId);
@@ -819,12 +833,14 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void groupSelected() {
     if (selectedIds.length < 2) return;
+    _recordHistory();
     setState(() { groupedIds..clear()..addAll(selectedIds); });
     toast('Objects grouped. Drag any selected object to move them together.');
   }
 
   void ungroupSelected() {
     if (groupedIds.isEmpty) return;
+    _recordHistory();
     setState(() { groupedIds.clear(); });
     toast('Group separated.');
   }
