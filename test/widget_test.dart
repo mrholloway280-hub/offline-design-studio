@@ -670,6 +670,16 @@ void main() {
       reason: 'The live zoom percentage stays visible while zoom mode is active');
     expect(find.byTooltip('Exit canvas zoom mode'), findsOneWidget);
 
+    final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
+    await tester.drag(canvas, const Offset(0, -450));
+    await tester.pumpAndSettle();
+    expect(find.text('400%'), findsOneWidget,
+      reason: 'A one-finger upward drag zooms in to the 400% ceiling');
+    await tester.drag(canvas, const Offset(0, 450));
+    await tester.pumpAndSettle();
+    expect(find.text('100%'), findsWidgets,
+      reason: 'A downward drag cannot zoom below the 100% baseline');
+
     await tester.tap(find.byTooltip('Return canvas to 100%'));
     await tester.pumpAndSettle();
     expect(find.text('100%'), findsWidgets);
