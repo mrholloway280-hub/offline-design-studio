@@ -4230,13 +4230,13 @@ class _TopToolbar extends StatelessWidget {
         Container(
           width: MediaQuery.sizeOf(context).width < 360 ? 104 : 118, height: 38,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF160B2E), Color(0xFF24103E)]),
+            gradient: const LinearGradient(colors: [studioDark, studioPanel]),
             borderRadius: BorderRadius.circular(25),
           ),
           alignment: Alignment.center,
           child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text('VELTRIX', style: TextStyle(color: Color(0xFFB313F3), fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: .5)),
-            Text('S T U D I O', style: TextStyle(color: Color(0xFFC8BDD8), fontSize: 8, letterSpacing: 2.2, height: 1.05)),
+            Text('VELTRIX', style: TextStyle(color: studioBlue, fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: .5)),
+            Text('S T U D I O', style: TextStyle(color: studioAccent, fontSize: 8, letterSpacing: 2.2, height: 1.05)),
           ]),
         ),
         const SizedBox(width: 7),
@@ -4256,7 +4256,7 @@ class _TopToolbar extends StatelessWidget {
                     Icon(zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded,
                       size: 23, color: studioBlue),
                     Text('${(zoom * 100).round()}%',
-                      style: const TextStyle(color: Color(0xFFC8BDD8),
+                      style: const TextStyle(color: studioMuted,
                         fontSize: 9, fontWeight: FontWeight.w700)),
                   ],
                 ),
@@ -4669,7 +4669,7 @@ class _SnapGuidePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFED21D3)
+      ..color = studioAccent
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
     if (vertical != null) {
