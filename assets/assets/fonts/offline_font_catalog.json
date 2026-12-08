@@ -4692,6 +4692,24 @@
     "bytes": 44436
   },
   {
+    "family": "jsMath cmr10",
+    "asset": "assets/fonts/vx_apache_jsmathcmr10.ttf",
+    "source": "google/fonts/apache/jsmathcmr10",
+    "bytes": 48596
+  },
+  {
+    "family": "jsMath cmsy10",
+    "asset": "assets/fonts/vx_apache_jsmathcmsy10.ttf",
+    "source": "google/fonts/apache/jsmathcmsy10",
+    "bytes": 41732
+  },
+  {
+    "family": "jsMath cmti10",
+    "asset": "assets/fonts/vx_apache_jsmathcmti10.ttf",
+    "source": "google/fonts/apache/jsmathcmti10",
+    "bytes": 45896
+  },
+  {
     "family": "Jua",
     "asset": "assets/fonts/vx_ofl_jua.ttf",
     "source": "google/fonts/ofl/jua",
@@ -4744,12 +4762,6 @@
     "asset": "assets/fonts/vx_ofl_k2d.ttf",
     "source": "google/fonts/ofl/k2d",
     "bytes": 58532
-  },
-  {
-    "family": "Kablammo",
-    "asset": "assets/fonts/vx_ofl_kablammo.ttf",
-    "source": "google/fonts/ofl/kablammo",
-    "bytes": 1606872
   },
   {
     "family": "Kadwa",
@@ -5014,12 +5026,6 @@
     "asset": "assets/fonts/vx_apache_kosugi.ttf",
     "source": "google/fonts/apache/kosugi",
     "bytes": 24824
-  },
-  {
-    "family": "Kosugi Maru",
-    "asset": "assets/fonts/vx_apache_kosugimaru.ttf",
-    "source": "google/fonts/apache/kosugimaru",
-    "bytes": 34280
   },
   {
     "family": "Kotta One",
@@ -5874,12 +5880,6 @@
     "bytes": 123920
   },
   {
-    "family": "Menbere",
-    "asset": "assets/fonts/vx_ofl_menbere.ttf",
-    "source": "google/fonts/ofl/menbere",
-    "bytes": 500680
-  },
-  {
     "family": "Meow Script",
     "asset": "assets/fonts/vx_ofl_meowscript.ttf",
     "source": "google/fonts/ofl/meowscript",
@@ -5896,12 +5896,6 @@
     "asset": "assets/fonts/vx_ofl_merienda.ttf",
     "source": "google/fonts/ofl/merienda",
     "bytes": 212052
-  },
-  {
-    "family": "Merriweather",
-    "asset": "assets/fonts/vx_ofl_merriweather.ttf",
-    "source": "google/fonts/ofl/merriweather",
-    "bytes": 2643352
   },
   {
     "family": "Merriweather Sans",
@@ -5998,5 +5992,11 @@
     "asset": "assets/fonts/vx_ofl_miniver.ttf",
     "source": "google/fonts/ofl/miniver",
     "bytes": 42572
+  },
+  {
+    "family": "Montez",
+    "asset": "assets/fonts/vx_apache_montez.ttf",
+    "source": "google/fonts/apache/montez",
+    "bytes": 58384
   }
 ]
