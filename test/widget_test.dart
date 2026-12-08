@@ -303,7 +303,7 @@ void main() {
             layer: imageLayer, selected: true, canvasSide: 280, canvasHeight: 280,
             onTap: () {}, onDragSelect: () {}, onMoveStart: () => dragStarted = true,
             onMoveEnd: () {}, onMove: (delta) => movedBy += delta,
-            onResize: (_) {}, onRotate: (_) {},
+            onResize: (_) {}, onWidthResize: (_) {}, onRotate: (_) {},
           ),
         ]),
       ))),
@@ -888,6 +888,7 @@ void main() {
       text: 'Three nodes', x: .8, y: .5,
     );
     var resizeDelta = 0.0;
+    var widthDelta = 0.0;
     var rotationDelta = 0.0;
 
     await tester.pumpWidget(MaterialApp(
@@ -908,6 +909,7 @@ void main() {
                 onMoveStart: () {},
                 onMoveEnd: () {},
                 onResize: (delta) => resizeDelta += delta,
+                onWidthResize: (delta) => widthDelta += delta,
                 onRotate: (delta) => rotationDelta += delta,
               ),
             ]),
@@ -924,10 +926,10 @@ void main() {
     expect(rightResize, findsOneWidget);
     expect(rotation, findsOneWidget);
 
-    resizeDelta = 0;
+    widthDelta = 0;
     await tester.drag(rightResize, const Offset(35, 0));
     await tester.pumpAndSettle();
-    expect(resizeDelta, greaterThan(0));
+    expect(widthDelta, greaterThan(0));
 
     resizeDelta = 0;
     await tester.drag(leftResize, const Offset(-35, 35));
@@ -947,6 +949,7 @@ void main() {
         ..x = .1
         ..y = .1;
       var resizeDelta = 0.0;
+      var widthDelta = 0.0;
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
           body: Center(
@@ -965,6 +968,7 @@ void main() {
                   onMoveStart: () {},
                   onMoveEnd: () {},
                   onResize: (delta) => resizeDelta += delta,
+                  onWidthResize: (delta) => widthDelta += delta,
                   onRotate: (_) {},
                 ),
               ]),
@@ -978,7 +982,7 @@ void main() {
       expect(handle, findsOneWidget, reason: '${kinds[i]} must have a right-side resize handle');
       await tester.drag(handle, const Offset(24, 0));
       await tester.pumpAndSettle();
-      expect(resizeDelta, greaterThan(0), reason: '${kinds[i]} must respond to horizontal stretching');
+      expect(widthDelta, greaterThan(0), reason: '${kinds[i]} must respond to horizontal stretching');
     }
   });
 
