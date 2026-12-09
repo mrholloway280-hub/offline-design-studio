@@ -1044,7 +1044,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         final displayText =
             item.uppercase ? item.text.toUpperCase() : item.text;
         final textPadding =
-            10.0 + (item.backgroundEnabled ? item.backgroundPadding * 2 : 0);
+            10.0 +
+            (item.backgroundEnabled ? item.backgroundPadding * 2 : 0) +
+            item.backgroundStrokeWidth * 2;
         final painter = TextPainter(
           text: TextSpan(
             text: displayText,
@@ -1069,9 +1071,15 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       } else if (item.kind == LayerKind.bezier) {
         contentSize = const Size(180, 180);
       } else {
-        contentSize = item.imageData == null
+        final imageSize = item.imageData == null
             ? const Size(120, 90)
             : const Size(160, 160);
+        // Include image frame/outline thickness in movement bounds so
+        // decorated images cannot slide past the artboard edge.
+        contentSize = Size(
+          imageSize.width + 2 * (item.backgroundStrokeWidth + item.outlineWidth),
+          imageSize.height + 2 * (item.backgroundStrokeWidth + item.outlineWidth),
+        );
       }
 
       final scaledWidth = contentSize.width * item.scale * item.widthScale;
@@ -1085,7 +1093,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       // pixels, strokes and selection outlines never appear clipped by the
       // artboard boundary. Bounds are calculated from the transformed visual
       // rectangle (including rotation), not the untransformed layout box.
-      const edgeInset = 6.0;
+      final edgeInset = 6.0 +
+          (item.shadowEnabled ? item.shadowBlur + 3.0 : 0.0);
       final horizontalInset = edgeInset / side;
       final verticalInset = edgeInset / canvasHeightOnScreen;
       final leftLimit = isText
@@ -4710,6 +4719,9 @@ class DesignCanvasLayer extends StatelessWidget {
           child: Transform.rotate(angle: layer.rotation,
             child: Transform.scale(scale: layer.scale, child: Transform.scale(
               scaleX: layer.widthScale * (layer.flipHorizontal ? -1 : 1),
+              // PixelLab-style right-side stretching: keep the left edge
+              // anchored while the right edge follows the resize handle.
+              alignment: Alignment.centerLeft,
               child: selectionContent,
             )),
           ),
