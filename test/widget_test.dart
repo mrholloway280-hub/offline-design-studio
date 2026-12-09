@@ -760,6 +760,7 @@ void main() {
     for (final kind in [LayerKind.text, LayerKind.image]) {
       final layer = DesignLayer(77, 'Styled object', kind)
         ..shadowEnabled = true
+        ..shadowColor = const Color(0xFFB13CFF)
         ..shadowBlur = 22
         ..shadowOpacity = .35
         ..outlineWidth = 5
@@ -768,6 +769,7 @@ void main() {
         ..backgroundStrokeColor = const Color(0xFF12ABCD)
         ..backgroundStrokeOpacity = .45;
       final restored = DesignLayer.fromJson(layer.toJson());
+      expect(restored.shadowColor, const Color(0xFFB13CFF));
       expect(restored.shadowBlur, 22);
       expect(restored.shadowOpacity, .35);
       expect(restored.outlineWidth, 5);
@@ -795,6 +797,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('BLUR / SIZE'), findsOneWidget);
     expect(find.text('INTENSITY'), findsOneWidget);
+    expect(find.text('Color'), findsWidgets);
 
     await tester.tap(find.text('Stroke'));
     await tester.pumpAndSettle();
