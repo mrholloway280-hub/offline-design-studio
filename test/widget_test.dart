@@ -958,11 +958,31 @@ void main() {
     final before = tester.getRect(text);
     final canvasRect = tester.getRect(canvas);
 
-    // Tap a clear white area in the artboard, away from the selected object.
+    // First deselect, then tap the text to open its tool shelf as in the
+    // real mobile workflow. Hiding the nodes must not remove that shelf's
+    // layout space and resize the canvas viewport.
     await tester.tapAt(canvasRect.topLeft + const Offset(18, 18));
+    await tester.pumpAndSettle();
+    await tester.tap(text);
+    await tester.pumpAndSettle();
+    expect(find.text('TEXT TOOLS'), findsOneWidget);
+
+    final before = tester.getRect(text);
+    final canvasBefore = tester.getRect(canvas);
+    expect(rightNode, findsOneWidget);
+
+    // Tap a clear white area in the artboard, away from the selected object.
+    await tester.tapAt(canvasBefore.topLeft + const Offset(18, 18));
     await tester.pumpAndSettle();
 
     expect(rightNode, findsNothing, reason: 'Blank-canvas tap should hide selection nodes.');
+    expect(find.text('TEXT TOOLS'), findsOneWidget,
+      reason: 'Keep the active tool shelf mounted to preserve viewport size.');
+    final canvasAfter = tester.getRect(canvas);
+    expect(canvasAfter.left, closeTo(canvasBefore.left, .1));
+    expect(canvasAfter.top, closeTo(canvasBefore.top, .1));
+    expect(canvasAfter.width, closeTo(canvasBefore.width, .1));
+    expect(canvasAfter.height, closeTo(canvasBefore.height, .1));
     final after = tester.getRect(text);
     expect(after.left, closeTo(before.left, .1));
     expect(after.top, closeTo(before.top, .1));
