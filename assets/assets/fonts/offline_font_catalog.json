@@ -4674,22 +4674,10 @@
     "bytes": 50152
   },
   {
-    "family": "jsMath cmex10",
-    "asset": "assets/fonts/vx_apache_jsmathcmex10.ttf",
-    "source": "google/fonts/apache/jsmathcmex10",
-    "bytes": 32444
-  },
-  {
-    "family": "jsMath cmmi10",
-    "asset": "assets/fonts/vx_apache_jsmathcmmi10.ttf",
-    "source": "google/fonts/apache/jsmathcmmi10",
-    "bytes": 44436
-  },
-  {
-    "family": "jsMath cmr10",
-    "asset": "assets/fonts/vx_apache_jsmathcmr10.ttf",
-    "source": "google/fonts/apache/jsmathcmr10",
-    "bytes": 48596
+    "family": "jsMath cmbx10",
+    "asset": "assets/fonts/vx_apache_jsmathcmbx10.ttf",
+    "source": "google/fonts/apache/jsmathcmbx10",
+    "bytes": 50120
   },
   {
     "family": "Jua",
@@ -5544,6 +5532,12 @@
     "bytes": 101716
   },
   {
+    "family": "Luckiest Guy",
+    "asset": "assets/fonts/vx_apache_luckiestguy.ttf",
+    "source": "google/fonts/apache/luckiestguy",
+    "bytes": 55748
+  },
+  {
     "family": "Lugrasimo",
     "asset": "assets/fonts/vx_ofl_lugrasimo.ttf",
     "source": "google/fonts/ofl/lugrasimo",
@@ -5998,5 +5992,11 @@
     "asset": "assets/fonts/vx_ofl_miniver.ttf",
     "source": "google/fonts/ofl/miniver",
     "bytes": 42572
+  },
+  {
+    "family": "Montez",
+    "asset": "assets/fonts/vx_apache_montez.ttf",
+    "source": "google/fonts/apache/montez",
+    "bytes": 58384
   }
 ]
