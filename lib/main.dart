@@ -4645,7 +4645,7 @@ class DesignCanvasLayer extends StatelessWidget {
                 // losing the gesture arena and never reaching the resize callback.
                 onPointerDown: (_) => onMoveStart(),
                 onPointerMove: (event) {
-                  if (event.buttons != 0) onWidthResize(event.delta.dx);
+                  if (event.down) onWidthResize(event.delta.dx);
                 },
                 onPointerUp: (_) => onMoveEnd(),
                 onPointerCancel: (_) => onMoveEnd(),
@@ -4694,7 +4694,7 @@ class DesignCanvasLayer extends StatelessWidget {
                 // losing the gesture arena and never reaching the resize callback.
                 onPointerDown: (_) => onMoveStart(),
                 onPointerMove: (event) {
-                  if (event.buttons != 0) onWidthResize(event.delta.dx);
+                  if (event.down) onWidthResize(event.delta.dx);
                 },
                 onPointerUp: (_) => onMoveEnd(),
                 onPointerCancel: (_) => onMoveEnd(),
