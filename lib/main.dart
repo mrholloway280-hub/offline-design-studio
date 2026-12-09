@@ -4717,7 +4717,10 @@ class DesignCanvasLayer extends StatelessWidget {
         onPanCancel: selected ? null : onMoveEnd,
         child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
           child: Transform.rotate(angle: layer.rotation,
-            child: Transform.scale(scale: layer.scale, child: Transform.scale(
+            child: Transform.scale(
+            scale: layer.scale,
+            alignment: Alignment.centerLeft,
+            child: Transform.scale(
               scaleX: layer.widthScale * (layer.flipHorizontal ? -1 : 1),
               // PixelLab-style right-side stretching: keep the left edge
               // anchored while the right edge follows the resize handle.
