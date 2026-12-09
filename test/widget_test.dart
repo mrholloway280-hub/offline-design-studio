@@ -1122,7 +1122,7 @@ void main() {
 
     // Keep the resize node inside the phone viewport throughout this
     // round-trip. A separate drag test covers free object movement.
-    final rightResize = find.byKey(const ValueKey('text-handle-resize-right-1'));
+    final rightResize = find.byKey(const ValueKey('layer-handle-resize-right-1'));
     expect(rightResize, findsOneWidget);
     final beforeResize = tester.getRect(text);
     await tester.drag(rightResize, const Offset(20, 0));
