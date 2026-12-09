@@ -4642,8 +4642,12 @@ class DesignCanvasLayer extends StatelessWidget {
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () {},
-                onPanStart: (_) => onMoveStart(),
-                onPanUpdate: (details) => onWidthResize(details.delta.dx),
+                // Use a horizontal recognizer for the side handle so it wins
+                // the gesture arena against the layer's tap/move recognizers.
+                onHorizontalDragStart: (_) => onMoveStart(),
+                onHorizontalDragUpdate: (details) => onWidthResize(details.delta.dx),
+                onHorizontalDragEnd: (_) => onMoveEnd(),
+                onHorizontalDragCancel: onMoveEnd,
                 child: const Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
               )),
             // Curved lower handle rotates around the text's actual centre.
@@ -4686,8 +4690,12 @@ class DesignCanvasLayer extends StatelessWidget {
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () {},
-                onPanStart: (_) => onMoveStart(),
-                onPanUpdate: (details) => onWidthResize(details.delta.dx),
+                // Use a horizontal recognizer for the side handle so it wins
+                // the gesture arena against the layer's tap/move recognizers.
+                onHorizontalDragStart: (_) => onMoveStart(),
+                onHorizontalDragUpdate: (details) => onWidthResize(details.delta.dx),
+                onHorizontalDragEnd: (_) => onMoveEnd(),
+                onHorizontalDragCancel: onMoveEnd,
                 child: const Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
               )),
             Positioned(right: -7, bottom: -7, child: GestureDetector(
