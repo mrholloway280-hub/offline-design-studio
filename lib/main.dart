@@ -4545,7 +4545,10 @@ class DesignCanvasLayer extends StatelessWidget {
         textPainter.height + textPadding,
       );
       content = Container(padding: const EdgeInsets.all(5),
-        decoration: selected ? BoxDecoration(border: Border.all(color: studioBlue, width: 2), borderRadius: BorderRadius.circular(2)) : null,
+        foregroundDecoration: selected ? BoxDecoration(
+          border: Border.all(color: studioBlue, width: 2),
+          borderRadius: BorderRadius.circular(2),
+        ) : null,
         child: Container(
           padding: layer.backgroundEnabled ? EdgeInsets.all(layer.backgroundPadding) : EdgeInsets.zero,
           decoration: (layer.backgroundEnabled || layer.backgroundStrokeWidth > 0) ? BoxDecoration(
@@ -4571,23 +4574,25 @@ class DesignCanvasLayer extends StatelessWidget {
     }
 
     final isText = layer.kind == LayerKind.text;
-    final hasTextHandles = selected && isText;
     final textSize = textContentSize;
+    // Keep the text layer's layout frame identical in selected and unselected
+    // states. Selection controls are overlays inside this reserved frame, so
+    // dismissing the nodes can never change the artwork's canvas coordinates.
     final layerLeft = isText && textSize != null
-        ? layer.x * canvasSide - textSize.width / 2 - (hasTextHandles ? 27 : 0)
+        ? layer.x * canvasSide - textSize.width / 2 - 27
         : layer.x * canvasSide;
     final layerTop = isText && textSize != null
-        ? layer.y * canvasHeight - textSize.height / 2 - (hasTextHandles ? 32 : 0)
+        ? layer.y * canvasHeight - textSize.height / 2 - 32
         : layer.y * canvasHeight;
 
     final Widget selectionContent;
-    if (hasTextHandles && textSize != null) {
+    if (isText && textSize != null) {
       selectionContent = Stack(
         key: layer.selectionBoundsKey,
         clipBehavior: Clip.none,
         children: [
-          // Symmetric invisible padding keeps the artwork centred while
-          // reserving real hit-test space for the three selection controls.
+          // This frame is always present, even when the selection nodes are
+          // hidden. Its fixed padding prevents selected/unselected layout jumps.
           Padding(
             padding: const EdgeInsets.fromLTRB(27, 32, 27, 32),
             child: SizedBox(
@@ -4596,7 +4601,7 @@ class DesignCanvasLayer extends StatelessWidget {
               child: GestureDetector(
                 key: ValueKey('canvas-layer-body-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
-                onTap: () {},
+                onTap: selected ? () {} : onTap,
                 onPanStart: (_) {
                   onDragSelect();
                   onMoveStart();
@@ -4608,34 +4613,35 @@ class DesignCanvasLayer extends StatelessWidget {
               ),
             ),
           ),
-          // Lower-left node scales the text uniformly from the corner.
-          Positioned(left: 0, bottom: 18.5, width: 27, height: 27, child: GestureDetector(
-            key: ValueKey('text-handle-resize-left-${layer.id}'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () {},
-            onPanStart: (_) => onMoveStart(),
-            onPanUpdate: (details) => onResize((-details.delta.dx + details.delta.dy) * .7071),
-            child: const _TextSelectionNode(),
-          )),
-          // The right-middle node is a universal stretch/compress control.
-          // It uses horizontal drag distance to resize every selected object.
-          Positioned(right: 27, top: 32, bottom: 32, width: 27,
-            child: GestureDetector(
-              key: ValueKey('layer-handle-resize-right-${layer.id}'),
+          if (selected) ...[
+            // Lower-left node scales the text uniformly from the corner.
+            Positioned(left: 0, bottom: 18.5, width: 27, height: 27, child: GestureDetector(
+              key: ValueKey('text-handle-resize-left-${layer.id}'),
               behavior: HitTestBehavior.opaque,
               onTap: () {},
               onPanStart: (_) => onMoveStart(),
-              onPanUpdate: (details) => onWidthResize(details.delta.dx),
-              child: const Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
+              onPanUpdate: (details) => onResize((-details.delta.dx + details.delta.dy) * .7071),
+              child: const _TextSelectionNode(),
             )),
-          // Curved lower handle rotates around the text's actual centre.
-          Positioned(left: 27, right: 27, bottom: 0, height: 32,
-            child: _CanvasRotationHandle(
-              key: ValueKey('text-handle-rotate-${layer.id}'),
-              centerKey: layer.selectionBoundsKey,
-              onPanStart: onMoveStart,
-              onRotate: onRotate,
-            )),
+            // The right-middle node stretches/compresses horizontally.
+            Positioned(right: 27, top: 32, bottom: 32, width: 27,
+              child: GestureDetector(
+                key: ValueKey('layer-handle-resize-right-${layer.id}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () {},
+                onPanStart: (_) => onMoveStart(),
+                onPanUpdate: (details) => onWidthResize(details.delta.dx),
+                child: const Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
+              )),
+            // Curved lower handle rotates around the text's actual centre.
+            Positioned(left: 27, right: 27, bottom: 0, height: 32,
+              child: _CanvasRotationHandle(
+                key: ValueKey('text-handle-rotate-${layer.id}'),
+                centerKey: layer.selectionBoundsKey,
+                onPanStart: onMoveStart,
+                onRotate: onRotate,
+              )),
+          ],
         ],
       );
     } else {
