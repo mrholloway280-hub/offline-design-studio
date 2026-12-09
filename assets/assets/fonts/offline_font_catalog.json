@@ -4674,16 +4674,16 @@
     "bytes": 50152
   },
   {
-    "family": "jsMath cmbx10",
-    "asset": "assets/fonts/vx_apache_jsmathcmbx10.ttf",
-    "source": "google/fonts/apache/jsmathcmbx10",
-    "bytes": 50120
-  },
-  {
     "family": "jsMath cmex10",
     "asset": "assets/fonts/vx_apache_jsmathcmex10.ttf",
     "source": "google/fonts/apache/jsmathcmex10",
     "bytes": 32444
+  },
+  {
+    "family": "jsMath cmmi10",
+    "asset": "assets/fonts/vx_apache_jsmathcmmi10.ttf",
+    "source": "google/fonts/apache/jsmathcmmi10",
+    "bytes": 44436
   },
   {
     "family": "jsMath cmr10",
@@ -5014,12 +5014,6 @@
     "asset": "assets/fonts/vx_apache_kosugi.ttf",
     "source": "google/fonts/apache/kosugi",
     "bytes": 24824
-  },
-  {
-    "family": "Kosugi Maru",
-    "asset": "assets/fonts/vx_apache_kosugimaru.ttf",
-    "source": "google/fonts/apache/kosugimaru",
-    "bytes": 34280
   },
   {
     "family": "Kotta One",
@@ -5650,6 +5644,12 @@
     "asset": "assets/fonts/vx_ofl_magra.ttf",
     "source": "google/fonts/ofl/magra",
     "bytes": 37488
+  },
+  {
+    "family": "Maiden Orange",
+    "asset": "assets/fonts/vx_apache_maidenorange.ttf",
+    "source": "google/fonts/apache/maidenorange",
+    "bytes": 44032
   },
   {
     "family": "Maitree",
