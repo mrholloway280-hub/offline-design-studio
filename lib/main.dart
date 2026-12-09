@@ -1165,12 +1165,22 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       (matches.first.scale + delta * .008).clamp(.25, 4.0));
   }
 
-  void stretchLayerWidth(int id, double delta) {
+  void stretchLayerWidth(int id, double delta, double canvasSide) {
     final matches = layers.where((layer) => layer.id == id);
-    if (matches.isEmpty || matches.first.locked) return;
+    if (matches.isEmpty || matches.first.locked || canvasSide <= 0) return;
     final layer = matches.first;
-    setState(() => layer.widthScale =
-        (layer.widthScale + delta * .008).clamp(.25, 4.0).toDouble());
+    final oldScale = layer.widthScale;
+    final nextScale = (oldScale + delta * .008).clamp(.25, 4.0).toDouble();
+    final boundsWidth =
+        layer.selectionBoundsKey.currentContext?.size?.width ?? 0.0;
+    setState(() {
+      // The layer anchor is its centre. Move that anchor by half the width
+      // change so the left edge stays fixed and only the right edge travels.
+      if (boundsWidth > 0) {
+        layer.x += boundsWidth * (nextScale - oldScale) / (2 * canvasSide);
+      }
+      layer.widthScale = nextScale;
+    });
   }
 
   void rotateLayer(int id, double angleDeltaRadians) {
@@ -4401,7 +4411,7 @@ class _CanvasArea extends StatelessWidget {
   final double? verticalGuideX;
   final double? horizontalGuideY;
   final void Function(int, double) onResize;
-  final void Function(int, double) onWidthResize;
+  final void Function(int, double, double) onWidthResize;
   final void Function(int, double) onRotate;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
@@ -4425,7 +4435,7 @@ class _CanvasArea extends StatelessWidget {
                  onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id),
                  onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side),
                  onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta),
-                 onWidthResize: (delta) => onWidthResize(layer.id, delta),
+                 onWidthResize: (delta) => onWidthResize(layer.id, delta, side),
                  onRotate: (delta) => onRotate(layer.id, delta))).toList())),
              if (verticalGuideX != null || horizontalGuideY != null)
                Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SnapGuidePainter(vertical: verticalGuideX, horizontal: horizontalGuideY)))),
@@ -4654,7 +4664,7 @@ class DesignCanvasLayer extends StatelessWidget {
       );
     } else {
       selectionContent = Stack(
-        key: isText ? layer.selectionBoundsKey : null,
+        key: layer.selectionBoundsKey,
         clipBehavior: Clip.none,
         children: [
           if (selected)
@@ -4719,12 +4729,8 @@ class DesignCanvasLayer extends StatelessWidget {
           child: Transform.rotate(angle: layer.rotation,
             child: Transform.scale(
             scale: layer.scale,
-            alignment: Alignment.centerLeft,
             child: Transform.scale(
               scaleX: layer.widthScale * (layer.flipHorizontal ? -1 : 1),
-              // PixelLab-style right-side stretching: keep the left edge
-              // anchored while the right edge follows the resize handle.
-              alignment: Alignment.centerLeft,
               child: selectionContent,
             )),
           ),
