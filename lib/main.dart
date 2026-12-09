@@ -11,6 +11,7 @@ import 'package:image/image.dart' as img;
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart' as fw;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -4470,6 +4471,73 @@ class _CanvasArea extends StatelessWidget {
   });
 }
 
+class _CapturedResizeHandle extends StatefulWidget {
+  const _CapturedResizeHandle({
+    super.key,
+    required this.onStart,
+    required this.onDelta,
+    required this.onEnd,
+    required this.child,
+  });
+
+  final VoidCallback onStart;
+  final ValueChanged<double> onDelta;
+  final VoidCallback onEnd;
+  final Widget child;
+
+  @override
+  State<_CapturedResizeHandle> createState() => _CapturedResizeHandleState();
+}
+
+class _CapturedResizeHandleState extends State<_CapturedResizeHandle> {
+  int? _activePointer;
+  Offset? _lastPosition;
+
+  void _routePointer(PointerEvent event) {
+    if (event is PointerMoveEvent && event.pointer == _activePointer) {
+      final previous = _lastPosition;
+      _lastPosition = event.position;
+      if (previous != null) widget.onDelta(event.position.dx - previous.dx);
+    } else if ((event is PointerUpEvent || event is PointerCancelEvent) &&
+        event.pointer == _activePointer) {
+      GestureBinding.instance.pointerRouter.removeRoute(event.pointer, _routePointer);
+      _activePointer = null;
+      _lastPosition = null;
+      widget.onEnd();
+    }
+  }
+
+  void _startPointer(PointerDownEvent event) {
+    if (_activePointer != null) return;
+    _activePointer = event.pointer;
+    _lastPosition = event.position;
+    GestureBinding.instance.pointerRouter.addRoute(event.pointer, _routePointer);
+    widget.onStart();
+  }
+
+  @override
+  void dispose() {
+    final pointer = _activePointer;
+    if (pointer != null) {
+      GestureBinding.instance.pointerRouter.removeRoute(pointer, _routePointer);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {},
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: _startPointer,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
 class DesignCanvasLayer extends StatelessWidget {
   const DesignCanvasLayer({super.key, required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, required this.onTap, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onWidthResize, required this.onRotate});
   final DesignLayer layer;
@@ -4636,27 +4704,15 @@ class DesignCanvasLayer extends StatelessWidget {
               onPanUpdate: (details) => onResize((-details.delta.dx + details.delta.dy) * .7071),
               child: const _TextSelectionNode(),
             )),
-            // The right-middle node stretches/compresses horizontally.
-            // A wide, invisible hit strip keeps pointer-move events inside
-            // the target during the full 20px test drag, while the visible
-            // blue node stays centred on the original PixelLab-style position.
-            Positioned(right: 27, top: 32, bottom: 32, width: 80,
-              child: Listener(
+            // The compact visible handle captures its pointer globally,
+            // so the finger can leave the 27px node and still drag back cleanly.
+            Positioned(right: 54, top: 32, bottom: 32, width: 27,
+              child: _CapturedResizeHandle(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
-                behavior: HitTestBehavior.opaque,
-                onPointerDown: (_) => onMoveStart(),
-                onPointerMove: (event) {
-                  if (event.down) onWidthResize(event.delta.dx);
-                },
-                onPointerUp: (_) => onMoveEnd(),
-                onPointerCancel: (_) => onMoveEnd(),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Transform.translate(
-                    offset: const Offset(-27, 0),
-                    child: Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
-                  ),
-                ),
+                onStart: onMoveStart,
+                onDelta: onWidthResize,
+                onEnd: onMoveEnd,
+                child: Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
               )),
             // Curved lower handle rotates around the text's actual centre.
             Positioned(left: 27, right: 27, bottom: 0, height: 32,
@@ -4691,27 +4747,14 @@ class DesignCanvasLayer extends StatelessWidget {
           else
             content,
           if (selected) ...[
-            // Same right-middle stretch/compress control for images, shapes
-            // and Bezier artwork; it deliberately matches the text handle.
-            // Keep the transparent hit strip wider than the visible node,
-            // preventing pointer tracking from dropping during horizontal drags.
-            Positioned(right: 0, top: 0, bottom: 0, width: 80,
-              child: Listener(
+            // Same captured pointer tracking for images, shapes and Bezier.
+            Positioned(right: 0, top: 0, bottom: 0, width: 27,
+              child: _CapturedResizeHandle(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
-                behavior: HitTestBehavior.opaque,
-                onPointerDown: (_) => onMoveStart(),
-                onPointerMove: (event) {
-                  if (event.down) onWidthResize(event.delta.dx);
-                },
-                onPointerUp: (_) => onMoveEnd(),
-                onPointerCancel: (_) => onMoveEnd(),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Transform.translate(
-                    offset: const Offset(-27, 0),
-                    child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
-                  ),
-                ),
+                onStart: onMoveStart,
+                onDelta: onWidthResize,
+                onEnd: onMoveEnd,
+                child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
               )),
             Positioned(right: -7, bottom: -7, child: GestureDetector(
               key: ValueKey('layer-handle-resize-corner-${layer.id}'),
