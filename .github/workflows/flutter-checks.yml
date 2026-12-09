@@ -13,6 +13,8 @@ on:
       - 'android/**'
       - 'ios/**'
       - 'windows/**'
+      - 'macos/**'
+      - 'linux/**'
       - 'analysis_options.yaml'
       - '.github/workflows/**'
   workflow_dispatch:
@@ -73,7 +75,7 @@ jobs:
           channel: stable
           cache: true
       - name: Validate platform project generation
-        run: flutter create --platforms=android,ios,windows,web .
+        run: flutter create --platforms=android,ios,windows,macos,linux,web .
 
   build-android:
     needs: prepare-platforms
@@ -167,6 +169,60 @@ jobs:
         with:
           name: offline-design-studio-windows
           path: offline-design-studio-windows.zip
+          if-no-files-found: error
+
+  build-macos:
+    needs: prepare-platforms
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: veltrix-offline-font-library
+          path: assets/fonts
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build macos --release
+      - name: Package macOS release
+        run: ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/veltrix_studio.app veltrix-studio-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: veltrix-studio-macos
+          path: veltrix-studio-macos.zip
+          if-no-files-found: error
+
+  build-linux:
+    needs: prepare-platforms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: veltrix-offline-font-library
+          path: assets/fonts
+      - name: Install Linux desktop build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build linux --release
+      - name: Package Linux release
+        run: tar -czf veltrix-studio-linux.tar.gz -C build/linux/x64/release/bundle .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: veltrix-studio-linux
+          path: veltrix-studio-linux.tar.gz
           if-no-files-found: error
 
   build-web:
