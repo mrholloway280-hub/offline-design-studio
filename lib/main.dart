@@ -4022,7 +4022,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       return Container(height: 78, color: const Color(0xFF100B26),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         child: Row(children: [
-          const Icon(Icons.blender_outlined, color: studioBlue, size: 20),
+          const Icon(Icons.layers_outlined, color: studioBlue, size: 20),
           const SizedBox(width: 7),
           const Text('Blend', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
           const SizedBox(width: 7),
@@ -4148,8 +4148,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool(layer.locked ? 'Unlock' : 'Lock', layer.locked ? Icons.lock_open : Icons.lock,
             () => toggleLayerLock(layer.id));
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
-          addTool('Blend', Icons.blender_outlined, () => setState(() => inlineEditor = 'blend'));
-          addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
         }
         break;
@@ -4167,7 +4165,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             _recordHistory(); _updateToolPanel(() => layer.shapeStrokeWidth = layer.shapeStrokeWidth > 0 ? 0 : 3);
           });
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
-          addTool('Blend', Icons.blender_outlined, () => setState(() => inlineEditor = 'blend'));
+          addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
           addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
         }
@@ -4176,10 +4174,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         addTool('Import image', Icons.add_photo_alternate_outlined, importImage);
         if (layer != null && layer.kind == LayerKind.image) {
           addTool('Replace', Icons.swap_horiz, replaceSelectedImage);
-          addTool('Blend', Icons.blender_outlined, () => setState(() => inlineEditor = 'blend'));
+          addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
           addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
-          addTool('Blend', Icons.blender_outlined, () => setState(() => inlineEditor = 'blend'));
+          addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
           addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
           addTool('Rotate', Icons.rotate_right, () => transformSelected(rotationDelta: math.pi / 12));
@@ -4198,7 +4196,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool('Forward', Icons.flip_to_front, () => changeLayerOrder(layer.id, -1));
           addTool('Backward', Icons.flip_to_back, () => changeLayerOrder(layer.id, 1));
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
-          addTool('Blend', Icons.blender_outlined, () => setState(() => inlineEditor = 'blend'));
+          addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
           addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
         }
