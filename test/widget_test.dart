@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:veltrix_studio/main.dart';
 
 Future<void> pumpStudioEditor(WidgetTester tester) async {
-  await pumpStudioEditor(tester);
+  await tester.pumpWidget(const DesignStudioApp());
   await tester.pumpAndSettle();
   await tester.tap(find.text('NEW PROJECT'));
   await tester.pumpAndSettle();
