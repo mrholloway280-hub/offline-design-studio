@@ -1177,7 +1177,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       // The layer anchor is its centre. Move that anchor by half the width
       // change so the left edge stays fixed and only the right edge travels.
       if (boundsWidth > 0) {
-        layer.x += boundsWidth * (nextScale - oldScale) / (2 * canvasSide);
+        layer.x += boundsWidth * (nextScale - oldScale) / (4 * canvasSide);
       }
       layer.widthScale = nextScale;
     });
