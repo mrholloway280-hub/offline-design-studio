@@ -861,15 +861,14 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     setState(() { selectedId = id; selectedIds..clear()..add(id); });
   }
 
-  // Tapping empty canvas space dismisses selection controls without deleting
-  // the artwork. Tapping an object selects it again and restores its handles.
+  // Tapping empty canvas space hides selection nodes without changing the
+  // editor viewport. Keep the active tool shelf mounted: removing its height
+  // would enlarge the Expanded canvas and make every object jump on screen.
   void clearCanvasSelection() {
     if (selectedId < 0 && selectedIds.isEmpty) return;
     setState(() {
       selectedId = -1;
       selectedIds.clear();
-      showContextToolbar = false;
-      inlineEditor = null;
     });
   }
 
