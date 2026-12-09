@@ -109,6 +109,7 @@ class DesignLayer {
   double outlineWidth = 0;
   Color outlineColor = const Color(0xFF050414);
   bool shadowEnabled = false;
+  Color shadowColor = const Color(0xFF050414);
   double shadowBlur = 6;
   double shadowOpacity = .6;
   double outlineOpacity = 1;
@@ -161,7 +162,7 @@ class DesignLayer {
     'bold': bold, 'italic': italic, 'fontFamily': fontFamily,
     'letterSpacing': letterSpacing, 'textAlign': textAlign.name,
     'opacity': opacity, 'outlineWidth': outlineWidth, 'outlineColor': outlineColor.value,
-    'shadowEnabled': shadowEnabled, 'shadowBlur': shadowBlur,
+    'shadowEnabled': shadowEnabled, 'shadowColor': shadowColor.value, 'shadowBlur': shadowBlur,
     'shadowOpacity': shadowOpacity, 'outlineOpacity': outlineOpacity,
     'backgroundStrokeWidth': backgroundStrokeWidth,
     'backgroundStrokeColor': backgroundStrokeColor.value,
@@ -235,6 +236,7 @@ class DesignLayer {
      ..outlineWidth = (json['outlineWidth'] as num?)?.toDouble() ?? 0
      ..outlineColor = Color((json['outlineColor'] as num?)?.toInt() ?? 0xFF050414)
      ..shadowEnabled = json['shadowEnabled'] as bool? ?? false
+     ..shadowColor = Color((json['shadowColor'] as num?)?.toInt() ?? 0xFF050414)
      ..shadowBlur = (json['shadowBlur'] as num?)?.toDouble() ?? 6
      ..shadowOpacity = (json['shadowOpacity'] as num?)?.toDouble() ?? .6
      ..outlineOpacity = (json['outlineOpacity'] as num?)?.toDouble() ?? 1
@@ -1955,7 +1957,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           final filter = layer.shadowEnabled
               ? ' filter="url(#$shadowId)"' : '';
           if (layer.shadowEnabled) {
-            definitions.add('<filter id="$shadowId" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="3" dy="3" stdDeviation="${layer.shadowBlur / 2}" flood-color="#000000" flood-opacity="${layer.shadowOpacity.clamp(0.0, 1.0)}"/></filter>');
+            definitions.add('<filter id="$shadowId" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="3" dy="3" stdDeviation="${layer.shadowBlur / 2}" flood-color="#${svgColorHex(layer.shadowColor)}" flood-opacity="${layer.shadowOpacity.clamp(0.0, 1.0)}"/></filter>');
           }
           final tspans = lines.asMap().entries.map((entry) =>
             '<tspan x="0" dy="${entry.key == 0 ? 0 : layer.fontSize * 1.2}">${_xml(entry.value)}</tspan>'
@@ -1972,7 +1974,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           final imageShadowId = 'image-shadow-${layer.id}';
           final imageFilter = layer.shadowEnabled ? ' filter="url(#$imageShadowId)"' : '';
           if (layer.shadowEnabled) {
-            definitions.add('<filter id="$imageShadowId" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="3" dy="3" stdDeviation="${layer.shadowBlur / 2}" flood-color="#000000" flood-opacity="${layer.shadowOpacity.clamp(0.0, 1.0)}"/></filter>');
+            definitions.add('<filter id="$imageShadowId" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="3" dy="3" stdDeviation="${layer.shadowBlur / 2}" flood-color="#${svgColorHex(layer.shadowColor)}" flood-opacity="${layer.shadowOpacity.clamp(0.0, 1.0)}"/></filter>');
           }
           final imageFrame = layer.backgroundStrokeWidth > 0
               ? '<rect x="-${layer.backgroundStrokeWidth}" y="-${layer.backgroundStrokeWidth}" width="${160 + layer.backgroundStrokeWidth * 2}" height="${160 + layer.backgroundStrokeWidth * 2}" fill="#${svgColorHex(layer.backgroundStrokeColor.withValues(alpha: layer.backgroundStrokeOpacity.clamp(0.0, 1.0)))}"/>'
@@ -3338,6 +3340,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   onChangeStart: (_) => _recordHistory(), onChanged: (v) => _updateToolPanel(() { layer.shadowEnabled = true; layer.shadowBlur = v; }))),
                 SizedBox(width: 30, child: Text(layer.shadowBlur.round().toString(), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
+                active: layer.shadowColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.shadowColor = color); })),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                 const SizedBox(width: 82, child: Text('INTENSITY', style: TextStyle(fontSize: 9, letterSpacing: .5, color: studioMuted))),
                 Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.shadowOpacity.clamp(0, 1).toDouble(),
@@ -4585,7 +4589,7 @@ class DesignCanvasLayer extends StatelessWidget {
           color: layer.backgroundStrokeWidth > 0
             ? layer.backgroundStrokeColor.withValues(alpha: layer.backgroundStrokeOpacity.clamp(0, 1)) : Colors.transparent,
           boxShadow: layer.shadowEnabled ? [BoxShadow(
-            color: Colors.black.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
+            color: layer.shadowColor.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
             blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null,
         ),
         child: Container(
@@ -4601,7 +4605,7 @@ class DesignCanvasLayer extends StatelessWidget {
         height: 1, fontWeight: layer.bold ? FontWeight.w800 : FontWeight.w400,
         fontStyle: layer.italic ? FontStyle.italic : FontStyle.normal,
         fontFamily: layer.fontFamily, letterSpacing: layer.letterSpacing,
-        shadows: layer.shadowEnabled ? [Shadow(color: Colors.black.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
+        shadows: layer.shadowEnabled ? [Shadow(color: layer.shadowColor.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
           blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null);
       final textPadding = 10.0 +
           (layer.backgroundEnabled ? layer.backgroundPadding * 2 : 0) +
