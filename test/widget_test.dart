@@ -1170,4 +1170,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  test('layer blend mode and tint survive project serialization', () {
+    final original = DesignLayer(901, 'Blend test', LayerKind.text, text: 'Blend me')
+      ..blendModeName = 'Multiply'
+      ..blendColor = const Color(0xFF7A32C8);
+    final restored = DesignLayer.fromJson(original.toJson());
+    expect(restored.blendModeName, 'Multiply');
+    expect(restored.blendColor, const Color(0xFF7A32C8));
+    expect(_layerBlendMode('Normal'), BlendMode.dst);
+    expect(_layerBlendMode('Screen'), BlendMode.screen);
+  });
+
 }
