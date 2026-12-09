@@ -942,6 +942,79 @@ void main() {
   });
 
 
+  testWidgets('tapping blank canvas hides nodes without shifting text', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpAndSettle();
+
+    final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
+    final text = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final rightNode = find.byKey(const ValueKey('layer-handle-resize-right-1'));
+    expect(rightNode, findsOneWidget);
+    final before = tester.getRect(text);
+    final canvasRect = tester.getRect(canvas);
+
+    // Tap a clear white area in the artboard, away from the selected object.
+    await tester.tapAt(canvasRect.topLeft + const Offset(18, 18));
+    await tester.pumpAndSettle();
+
+    expect(rightNode, findsNothing, reason: 'Blank-canvas tap should hide selection nodes.');
+    final after = tester.getRect(text);
+    expect(after.left, closeTo(before.left, .1));
+    expect(after.top, closeTo(before.top, .1));
+    expect(after.width, closeTo(before.width, .1));
+    expect(after.height, closeTo(before.height, .1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('selection visibility never changes object bounds for any layer type', (tester) async {
+    final kinds = <LayerKind>[
+      LayerKind.text, LayerKind.image, LayerKind.shape, LayerKind.bezier,
+    ];
+    for (var i = 0; i < kinds.length; i++) {
+      final layer = DesignLayer(70 + i, 'Stable ${kinds[i].name}', kinds[i],
+        text: 'Stable position', x: .4, y: .4);
+      Future<Rect> renderBounds(bool selected) async {
+        await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 500, height: 500,
+                child: Stack(clipBehavior: Clip.none, children: [
+                  DesignCanvasLayer(
+                    layer: layer, selected: selected,
+                    canvasSide: 280, canvasHeight: 280,
+                    onTap: () {}, onDragSelect: () {}, onMove: (_) {},
+                    onMoveStart: () {}, onMoveEnd: () {},
+                    onResize: (_) {}, onWidthResize: (_) {}, onRotate: (_) {},
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ));
+        await tester.pumpAndSettle();
+        return tester.getRect(find.byKey(ValueKey('canvas-layer-${layer.id}')));
+      }
+
+      final selectedBounds = await renderBounds(true);
+      final unselectedBounds = await renderBounds(false);
+      expect(unselectedBounds.left, closeTo(selectedBounds.left, .1),
+        reason: '${kinds[i]} must not shift horizontally when nodes hide.');
+      expect(unselectedBounds.top, closeTo(selectedBounds.top, .1),
+        reason: '${kinds[i]} must not shift vertically when nodes hide.');
+      expect(unselectedBounds.width, closeTo(selectedBounds.width, .1),
+        reason: '${kinds[i]} must not resize when nodes hide.');
+      expect(unselectedBounds.height, closeTo(selectedBounds.height, .1),
+        reason: '${kinds[i]} must not resize when nodes hide.');
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tapping a selected right-side handle preserves object position and selection', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
