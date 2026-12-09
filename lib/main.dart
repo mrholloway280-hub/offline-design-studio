@@ -89,6 +89,17 @@ class DesignStudioApp extends StatelessWidget {
   );
 }
 
+BlendMode _layerBlendMode(String name) => switch (name) {
+  'Multiply' => BlendMode.multiply, 'Screen' => BlendMode.screen,
+  'Overlay' => BlendMode.overlay, 'Darken' => BlendMode.darken,
+  'Lighten' => BlendMode.lighten, 'Color Dodge' => BlendMode.colorDodge,
+  'Color Burn' => BlendMode.colorBurn, 'Hard Light' => BlendMode.hardLight,
+  'Soft Light' => BlendMode.softLight, 'Difference' => BlendMode.difference,
+  'Exclusion' => BlendMode.exclusion, 'Hue' => BlendMode.hue,
+  'Saturation' => BlendMode.saturation, 'Color' => BlendMode.color,
+  'Luminosity' => BlendMode.luminosity, _ => BlendMode.dst,
+};
+
 enum LayerKind { text, shape, image, bezier }
 class DesignLayer {
   DesignLayer(this.id, this.name, this.kind, {this.text = '', this.x = .06, this.y = .58, this.fontSize = 30, this.color = const Color(0xFF222222)});
@@ -152,6 +163,8 @@ class DesignLayer {
   double gradientStartOpacity = 1;
   double gradientEndOpacity = 0;
   String shapeBlendMode = 'Normal';
+  String blendModeName = 'Normal';
+  Color blendColor = const Color(0xFFFFFFFF);
   String imageFilter = 'Original';
   double brightness = 0;
   double contrast = 0;
@@ -194,6 +207,7 @@ class DesignLayer {
     'shapeGradientEnabled': shapeGradientEnabled,
     'gradientStartOpacity': gradientStartOpacity, 'gradientEndOpacity': gradientEndOpacity,
     'shapeBlendMode': shapeBlendMode,
+    'blendModeName': blendModeName, 'blendColor': blendColor.value,
     'imageFilter': imageFilter, 'brightness': brightness, 'contrast': contrast,
     'saturation': saturation, 'blur': blur, 'flipHorizontal': flipHorizontal,
     'rotation': rotation, 'scale': scale, 'widthScale': widthScale,
@@ -232,6 +246,8 @@ class DesignLayer {
      ..gradientStartOpacity = (json['gradientStartOpacity'] as num?)?.toDouble() ?? 1
      ..gradientEndOpacity = (json['gradientEndOpacity'] as num?)?.toDouble() ?? 0
      ..shapeBlendMode = json['shapeBlendMode'] as String? ?? 'Normal'
+     ..blendModeName = json['blendModeName'] as String? ?? 'Normal'
+     ..blendColor = Color((json['blendColor'] as num?)?.toInt() ?? 0xFFFFFFFF)
      ..imageFilter = json['imageFilter'] as String? ?? 'Original'
      ..brightness = (json['brightness'] as num?)?.toDouble() ?? 0
      ..contrast = (json['contrast'] as num?)?.toDouble() ?? 0
@@ -4001,6 +4017,36 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       );
     }
 
+    if (inlineEditor == 'blend' && layer != null) {
+      const modes = <String>['Normal','Multiply','Screen','Overlay','Darken','Lighten','Color Dodge','Color Burn','Hard Light','Soft Light','Difference','Exclusion','Hue','Saturation','Color','Luminosity'];
+      return Container(height: 78, color: const Color(0xFF100B26),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        child: Row(children: [
+          const Icon(Icons.blender_outlined, color: studioBlue, size: 20),
+          const SizedBox(width: 7),
+          const Text('Blend', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+          const SizedBox(width: 7),
+          Expanded(child: DropdownButtonFormField<String>(
+            value: modes.contains(layer.blendModeName) ? layer.blendModeName : 'Normal',
+            isExpanded: true, dropdownColor: studioPanel,
+            style: const TextStyle(color: Colors.white, fontSize: 11),
+            decoration: const InputDecoration(labelText: 'Mode', isDense: true, labelStyle: TextStyle(color: Colors.white60, fontSize: 10)),
+            items: modes.map((mode) => DropdownMenuItem(value: mode, child: Text(mode))).toList(),
+            onChanged: (mode) { if (mode == null) return; _recordHistory(); _updateToolPanel(() => layer.blendModeName = mode); },
+          )),
+          const SizedBox(width: 6),
+          OutlinedButton.icon(
+            onPressed: () => _showColorStudio(initialColor: layer.blendColor, onColor: (color) {
+              _recordHistory(); _updateToolPanel(() => layer.blendColor = color);
+            }),
+            icon: const Icon(Icons.palette_outlined, size: 14),
+            label: const Text('Tint', style: TextStyle(fontSize: 10)),
+          ),
+          closeEditor(),
+        ]),
+      );
+    }
+
     if (inlineEditor == 'colour' && layer != null) {
       return Container(
         height: 66, color: studioPanel,
@@ -4102,6 +4148,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool(layer.locked ? 'Unlock' : 'Lock', layer.locked ? Icons.lock_open : Icons.lock,
             () => toggleLayerLock(layer.id));
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
+          addTool('Blend', Icons.blender_outlined, () => setState(() => inlineEditor = 'blend'));
+          addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
         }
         break;
@@ -4119,6 +4167,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             _recordHistory(); _updateToolPanel(() => layer.shapeStrokeWidth = layer.shapeStrokeWidth > 0 ? 0 : 3);
           });
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
+          addTool('Blend', Icons.blender_outlined, () => setState(() => inlineEditor = 'blend'));
+          addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
         }
         break;
@@ -4126,7 +4176,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         addTool('Import image', Icons.add_photo_alternate_outlined, importImage);
         if (layer != null && layer.kind == LayerKind.image) {
           addTool('Replace', Icons.swap_horiz, replaceSelectedImage);
+          addTool('Blend', Icons.blender_outlined, () => setState(() => inlineEditor = 'blend'));
+          addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
+          addTool('Blend', Icons.blender_outlined, () => setState(() => inlineEditor = 'blend'));
+          addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
           addTool('Rotate', Icons.rotate_right, () => transformSelected(rotationDelta: math.pi / 12));
           addTool('Flip', Icons.flip, () => _updateToolPanel(() => layer.flipHorizontal = !layer.flipHorizontal));
@@ -4144,6 +4198,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool('Forward', Icons.flip_to_front, () => changeLayerOrder(layer.id, -1));
           addTool('Backward', Icons.flip_to_back, () => changeLayerOrder(layer.id, 1));
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
+          addTool('Blend', Icons.blender_outlined, () => setState(() => inlineEditor = 'blend'));
+          addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
         }
         break;
@@ -4866,7 +4922,9 @@ class DesignCanvasLayer extends StatelessWidget {
         onPanEnd: selected ? null : (_) => onMoveEnd(),
         onPanCancel: selected ? null : onMoveEnd,
         child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
-          child: Transform.rotate(angle: layer.rotation,
+          child: ColorFiltered(
+            colorFilter: ColorFilter.mode(layer.blendColor, _layerBlendMode(layer.blendModeName)),
+            child: Transform.rotate(angle: layer.rotation,
             child: Transform.scale(
             scale: layer.scale,
             child: Transform.scale(
@@ -4874,7 +4932,7 @@ class DesignCanvasLayer extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: selectionContent,
             )),
-          ),
+          )),
         ),
       ),
     );
