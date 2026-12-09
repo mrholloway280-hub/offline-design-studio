@@ -4638,18 +4638,22 @@ class DesignCanvasLayer extends StatelessWidget {
             )),
             // The right-middle node stretches/compresses horizontally.
             Positioned(right: 27, top: 32, bottom: 32, width: 27,
-              child: Listener(
-                key: ValueKey('layer-handle-resize-right-${layer.id}'),
+              child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                // Track pointer movement directly: nested drag recognizers were
-                // losing the gesture arena and never reaching the resize callback.
-                onPointerDown: (_) => onMoveStart(),
-                onPointerMove: (event) {
-                  if (event.down) onWidthResize(event.delta.dx);
-                },
-                onPointerUp: (_) => onMoveEnd(),
-                onPointerCancel: (_) => onMoveEnd(),
-                child: Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
+                // A tap belongs to this control, not the canvas clear-selection
+                // recognizer behind it. Pointer movement remains tracked by Listener.
+                onTap: () {},
+                child: Listener(
+                  key: ValueKey('layer-handle-resize-right-${layer.id}'),
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: (_) => onMoveStart(),
+                  onPointerMove: (event) {
+                    if (event.down) onWidthResize(event.delta.dx);
+                  },
+                  onPointerUp: (_) => onMoveEnd(),
+                  onPointerCancel: (_) => onMoveEnd(),
+                  child: Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
+                ),
               )),
             // Curved lower handle rotates around the text's actual centre.
             Positioned(left: 27, right: 27, bottom: 0, height: 32,
@@ -4687,18 +4691,20 @@ class DesignCanvasLayer extends StatelessWidget {
             // Same right-middle stretch/compress control for images, shapes
             // and Bezier artwork; it deliberately matches the text handle.
             Positioned(right: 0, top: 0, bottom: 0, width: 27,
-              child: Listener(
-                key: ValueKey('layer-handle-resize-right-${layer.id}'),
+              child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                // Track pointer movement directly: nested drag recognizers were
-                // losing the gesture arena and never reaching the resize callback.
-                onPointerDown: (_) => onMoveStart(),
-                onPointerMove: (event) {
-                  if (event.down) onWidthResize(event.delta.dx);
-                },
-                onPointerUp: (_) => onMoveEnd(),
-                onPointerCancel: (_) => onMoveEnd(),
-                child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
+                onTap: () {},
+                child: Listener(
+                  key: ValueKey('layer-handle-resize-right-${layer.id}'),
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: (_) => onMoveStart(),
+                  onPointerMove: (event) {
+                    if (event.down) onWidthResize(event.delta.dx);
+                  },
+                  onPointerUp: (_) => onMoveEnd(),
+                  onPointerCancel: (_) => onMoveEnd(),
+                  child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
+                ),
               )),
             Positioned(right: -7, bottom: -7, child: GestureDetector(
               key: ValueKey('layer-handle-resize-corner-${layer.id}'),
@@ -4722,7 +4728,9 @@ class DesignCanvasLayer extends StatelessWidget {
       child: GestureDetector(
         key: ValueKey('canvas-layer-${layer.id}'),
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+        // A selected layer must not re-run selection when its resize/rotate
+        // controls are tapped; the controls own their own tap gestures.
+        onTap: selected ? null : onTap,
         onPanStart: selected ? null : (_) {
           onDragSelect();
           onMoveStart();
