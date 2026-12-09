@@ -108,13 +108,22 @@ class DesignLayer {
   double opacity = 1;
   double outlineWidth = 0;
   Color outlineColor = const Color(0xFF050414);
+  bool outlineGradientEnabled = false;
+  Color outlineGradientStart = const Color(0xFFFFB347);
+  Color outlineGradientEnd = const Color(0xFFFF4D8D);
   bool shadowEnabled = false;
   Color shadowColor = const Color(0xFF050414);
+  bool shadowGradientEnabled = false;
+  Color shadowGradientStart = const Color(0xFFFFB347);
+  Color shadowGradientEnd = const Color(0xFFFF4D8D);
   double shadowBlur = 6;
   double shadowOpacity = .6;
   double outlineOpacity = 1;
   double backgroundStrokeWidth = 0;
   Color backgroundStrokeColor = const Color(0xFF050414);
+  bool backgroundStrokeGradientEnabled = false;
+  Color backgroundStrokeGradientStart = const Color(0xFFFFB347);
+  Color backgroundStrokeGradientEnd = const Color(0xFFFF4D8D);
   double backgroundStrokeOpacity = 1;
   bool gradientEnabled = false;
   Color gradientStart = const Color(0xFFFFB347);
@@ -162,10 +171,15 @@ class DesignLayer {
     'bold': bold, 'italic': italic, 'fontFamily': fontFamily,
     'letterSpacing': letterSpacing, 'textAlign': textAlign.name,
     'opacity': opacity, 'outlineWidth': outlineWidth, 'outlineColor': outlineColor.value,
-    'shadowEnabled': shadowEnabled, 'shadowColor': shadowColor.value, 'shadowBlur': shadowBlur,
+    'outlineGradientEnabled': outlineGradientEnabled, 'outlineGradientStart': outlineGradientStart.value, 'outlineGradientEnd': outlineGradientEnd.value,
+    'shadowEnabled': shadowEnabled, 'shadowColor': shadowColor.value, 'shadowGradientEnabled': shadowGradientEnabled,
+    'shadowGradientStart': shadowGradientStart.value, 'shadowGradientEnd': shadowGradientEnd.value, 'shadowBlur': shadowBlur,
     'shadowOpacity': shadowOpacity, 'outlineOpacity': outlineOpacity,
     'backgroundStrokeWidth': backgroundStrokeWidth,
     'backgroundStrokeColor': backgroundStrokeColor.value,
+    'backgroundStrokeGradientEnabled': backgroundStrokeGradientEnabled,
+    'backgroundStrokeGradientStart': backgroundStrokeGradientStart.value,
+    'backgroundStrokeGradientEnd': backgroundStrokeGradientEnd.value,
     'backgroundStrokeOpacity': backgroundStrokeOpacity,
     'gradientEnabled': gradientEnabled, 'gradientStart': gradientStart.value, 'gradientEnd': gradientEnd.value,
     'backgroundEnabled': backgroundEnabled, 'textBackgroundColor': textBackgroundColor.value,
@@ -235,13 +249,22 @@ class DesignLayer {
      ..opacity = (json['opacity'] as num?)?.toDouble() ?? 1
      ..outlineWidth = (json['outlineWidth'] as num?)?.toDouble() ?? 0
      ..outlineColor = Color((json['outlineColor'] as num?)?.toInt() ?? 0xFF050414)
+     ..outlineGradientEnabled = json['outlineGradientEnabled'] as bool? ?? false
+     ..outlineGradientStart = Color((json['outlineGradientStart'] as num?)?.toInt() ?? 0xFFFFB347)
+     ..outlineGradientEnd = Color((json['outlineGradientEnd'] as num?)?.toInt() ?? 0xFFFF4D8D)
      ..shadowEnabled = json['shadowEnabled'] as bool? ?? false
      ..shadowColor = Color((json['shadowColor'] as num?)?.toInt() ?? 0xFF050414)
+     ..shadowGradientEnabled = json['shadowGradientEnabled'] as bool? ?? false
+     ..shadowGradientStart = Color((json['shadowGradientStart'] as num?)?.toInt() ?? 0xFFFFB347)
+     ..shadowGradientEnd = Color((json['shadowGradientEnd'] as num?)?.toInt() ?? 0xFFFF4D8D)
      ..shadowBlur = (json['shadowBlur'] as num?)?.toDouble() ?? 6
      ..shadowOpacity = (json['shadowOpacity'] as num?)?.toDouble() ?? .6
      ..outlineOpacity = (json['outlineOpacity'] as num?)?.toDouble() ?? 1
      ..backgroundStrokeWidth = (json['backgroundStrokeWidth'] as num?)?.toDouble() ?? 0
      ..backgroundStrokeColor = Color((json['backgroundStrokeColor'] as num?)?.toInt() ?? 0xFF050414)
+     ..backgroundStrokeGradientEnabled = json['backgroundStrokeGradientEnabled'] as bool? ?? false
+     ..backgroundStrokeGradientStart = Color((json['backgroundStrokeGradientStart'] as num?)?.toInt() ?? 0xFFFFB347)
+     ..backgroundStrokeGradientEnd = Color((json['backgroundStrokeGradientEnd'] as num?)?.toInt() ?? 0xFFFF4D8D)
      ..backgroundStrokeOpacity = (json['backgroundStrokeOpacity'] as num?)?.toDouble() ?? 1
      ..gradientEnabled = json['gradientEnabled'] as bool? ?? false
      ..gradientStart = Color((json['gradientStart'] as num?)?.toInt() ?? 0xFFFFB347)
@@ -2986,7 +3009,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   // ignore: unused_element
   Widget _buildToolPanel() {
     final layer = selected;
-    Widget swatches({required ValueChanged<Color> onPick, Color? active, bool showGradient = true}) => SizedBox(
+    Widget swatches({required ValueChanged<Color> onPick, Color? active, bool showGradient = true, ValueChanged<List<Color>>? onGradient}) => SizedBox(
       height: 46,
       child: Row(children: [
         Expanded(child: OutlinedButton.icon(
@@ -2998,6 +3021,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           onPressed: () => _showColorStudio(initialColor: active ?? Colors.white, onColor: onPick,
             startWithGradient: true,
             onGradient: (colors) {
+              if (onGradient != null) { onGradient(colors); return; }
               final item = selected;
               if (item != null && item.kind == LayerKind.text) {
                 _updateToolPanel(() { item.gradientEnabled = true; item.gradientStart = colors[0]; item.gradientEnd = colors[1]; });
@@ -3121,7 +3145,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               ])),
               if (layer.outlineWidth > 0)
                 fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(
-                  active: layer.outlineColor, showGradient: false, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.outlineColor = color); })),
+                  active: layer.outlineColor, onPick: (color) { _recordHistory(); _updateToolPanel(() { layer.outlineGradientEnabled = false; layer.outlineColor = color; }); },
+              onGradient: (colors) { _recordHistory(); _updateToolPanel(() { layer.outlineGradientEnabled = true; layer.outlineGradientStart = colors[0]; layer.outlineGradientEnd = colors[1]; layer.outlineColor = colors[0]; }); })),
               fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                 const Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.opacity.clamp(0, 1).toDouble(),
@@ -3343,7 +3368,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 SizedBox(width: 30, child: Text(layer.shadowBlur.round().toString(), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
               Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
-                active: layer.shadowColor, showGradient: false, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.shadowColor = color); })),
+                active: layer.shadowColor, onPick: (color) { _recordHistory(); _updateToolPanel(() { layer.shadowGradientEnabled = false; layer.shadowColor = color; }); },
+                onGradient: (colors) { _recordHistory(); _updateToolPanel(() { layer.shadowGradientEnabled = true; layer.shadowGradientStart = colors[0]; layer.shadowGradientEnd = colors[1]; layer.shadowColor = colors[0]; }); })),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                 const SizedBox(width: 82, child: Text('INTENSITY', style: TextStyle(fontSize: 9, letterSpacing: .5, color: studioMuted))),
                 Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.shadowOpacity.clamp(0, 1).toDouble(),
@@ -3380,9 +3406,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               ])),
             ],
             if (_activeUniversalEffect == 'stroke') Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
-              active: layer.outlineColor, showGradient: false, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.outlineColor = color); })),
+              active: layer.outlineColor, onPick: (color) { _recordHistory(); _updateToolPanel(() { layer.outlineGradientEnabled = false; layer.outlineColor = color; }); },
+              onGradient: (colors) { _recordHistory(); _updateToolPanel(() { layer.outlineGradientEnabled = true; layer.outlineGradientStart = colors[0]; layer.outlineGradientEnd = colors[1]; layer.outlineColor = colors[0]; }); })),
             if (_activeUniversalEffect == 'background') Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
-              active: layer.backgroundStrokeColor, showGradient: false, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.backgroundStrokeColor = color); })),
+              active: layer.backgroundStrokeColor, onPick: (color) { _recordHistory(); _updateToolPanel(() { layer.backgroundStrokeGradientEnabled = false; layer.backgroundStrokeColor = color; }); },
+              onGradient: (colors) { _recordHistory(); _updateToolPanel(() { layer.backgroundStrokeGradientEnabled = true; layer.backgroundStrokeGradientStart = colors[0]; layer.backgroundStrokeGradientEnd = colors[1]; layer.backgroundStrokeColor = colors[0]; }); })),
           ],
         ]);
         break;
