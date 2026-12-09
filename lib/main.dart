@@ -4202,6 +4202,15 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         }
         break;
       case 5:
+        // Keep Blend and Eraser easy to discover in the More tools panel,
+        // regardless of whether the selected object is text, a shape, or an image.
+        if (layer != null) {
+          addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
+          addTool('Eraser', Icons.auto_fix_high_rounded, () {
+            deleteLayer(layer.id);
+            toast('Selected object erased. Use Undo to restore it.');
+          });
+        }
         // Put Canvas size first so it is reachable without horizontal scrolling.
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
         addTool('Font Studio', Icons.folder_open_rounded, () {
