@@ -1120,17 +1120,12 @@ void main() {
     expect(canvas, findsOneWidget);
     expect(text, findsOneWidget);
 
-    await tester.drag(text, const Offset(72, 38));
-    await tester.pumpAndSettle();
-
-    final movedText = tester.getRect(text);
-    final canvasRect = tester.getRect(canvas);
-    expect((movedText.center.dx - canvasRect.center.dx).abs(), greaterThan(20));
-
+    // Keep the resize node inside the phone viewport throughout this
+    // round-trip. A separate drag test covers free object movement.
     final rightResize = find.byKey(const ValueKey('layer-handle-resize-right-1'));
     expect(rightResize, findsOneWidget);
     final beforeResize = tester.getRect(text);
-    await tester.drag(rightResize, const Offset(42, 0));
+    await tester.drag(rightResize, const Offset(20, 0));
     await tester.pumpAndSettle();
 
     final resizedText = tester.getRect(text);
@@ -1140,7 +1135,7 @@ void main() {
     expect(resizedText.center.dx, greaterThan(beforeResize.center.dx),
       reason: 'Stretching from the right must extend the text toward the right.');
 
-    await tester.drag(rightResize, const Offset(-42, 0));
+    await tester.drag(rightResize, const Offset(-20, 0));
     await tester.pumpAndSettle();
     final restoredText = tester.getRect(text);
     expect(restoredText.left, closeTo(beforeResize.left, 1.0));
