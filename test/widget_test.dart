@@ -952,7 +952,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
-    final text = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final text = find.text('YOUR DESIGN\nSTARTS HERE');
     final rightNode = find.byKey(const ValueKey('layer-handle-resize-right-1'));
     expect(rightNode, findsOneWidget);
     final before = tester.getRect(text);
