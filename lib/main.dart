@@ -1169,18 +1169,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     final matches = layers.where((layer) => layer.id == id);
     if (matches.isEmpty || matches.first.locked || canvasSide <= 0) return;
     final layer = matches.first;
-    final oldScale = layer.widthScale;
-    final nextScale = (oldScale + delta * .008).clamp(.25, 4.0).toDouble();
-    final boundsWidth =
-        layer.selectionBoundsKey.currentContext?.size?.width ?? 0.0;
-    setState(() {
-      // The layer anchor is its centre. Move that anchor by half the width
-      // change so the left edge stays fixed and only the right edge travels.
-      if (boundsWidth > 0) {
-        layer.x += boundsWidth * (nextScale - oldScale) * .42 / canvasSide;
-      }
-      layer.widthScale = nextScale;
-    });
+    final nextScale = (layer.widthScale + delta * .008)
+        .clamp(.25, 4.0).toDouble();
+    // The render transform is anchored to the object's left edge. Do not
+    // alter x here: doing so makes the left edge drift and breaks a drag
+    // back to the original width.
+    setState(() => layer.widthScale = nextScale);
   }
 
   void rotateLayer(int id, double angleDeltaRadians) {
@@ -4597,7 +4591,8 @@ class DesignCanvasLayer extends StatelessWidget {
     // states. Selection controls are overlays inside this reserved frame, so
     // dismissing the nodes can never change the artwork's canvas coordinates.
     final layerLeft = isText && textSize != null
-        ? layer.x * canvasSide - textSize.width / 2 - 27
+        ? layer.x * canvasSide - textSize.width / 2 - 27 -
+            27 * (layer.widthScale - 1)
         : layer.x * canvasSide;
     final layerTop = isText && textSize != null
         ? layer.y * canvasHeight - textSize.height / 2 - 32
@@ -4731,6 +4726,7 @@ class DesignCanvasLayer extends StatelessWidget {
             scale: layer.scale,
             child: Transform.scale(
               scaleX: layer.widthScale * (layer.flipHorizontal ? -1 : 1),
+              alignment: Alignment.centerLeft,
               child: selectionContent,
             )),
           ),
