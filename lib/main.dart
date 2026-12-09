@@ -4638,17 +4638,18 @@ class DesignCanvasLayer extends StatelessWidget {
             )),
             // The right-middle node stretches/compresses horizontally.
             Positioned(right: 27, top: 32, bottom: 32, width: 27,
-              child: GestureDetector(
+              child: Listener(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
-                onTap: () {},
-                // Use a horizontal recognizer for the side handle so it wins
-                // the gesture arena against the layer's tap/move recognizers.
-                onHorizontalDragStart: (_) => onMoveStart(),
-                onHorizontalDragUpdate: (details) => onWidthResize(details.delta.dx),
-                onHorizontalDragEnd: (_) => onMoveEnd(),
-                onHorizontalDragCancel: onMoveEnd,
-                child: const Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
+                // Track pointer movement directly: nested drag recognizers were
+                // losing the gesture arena and never reaching the resize callback.
+                onPointerDown: (_) => onMoveStart(),
+                onPointerMove: (event) {
+                  if (event.buttons != 0) onWidthResize(event.delta.dx);
+                },
+                onPointerUp: (_) => onMoveEnd(),
+                onPointerCancel: (_) => onMoveEnd(),
+                child: Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
               )),
             // Curved lower handle rotates around the text's actual centre.
             Positioned(left: 27, right: 27, bottom: 0, height: 32,
@@ -4686,17 +4687,18 @@ class DesignCanvasLayer extends StatelessWidget {
             // Same right-middle stretch/compress control for images, shapes
             // and Bezier artwork; it deliberately matches the text handle.
             Positioned(right: 0, top: 0, bottom: 0, width: 27,
-              child: GestureDetector(
+              child: Listener(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
-                onTap: () {},
-                // Use a horizontal recognizer for the side handle so it wins
-                // the gesture arena against the layer's tap/move recognizers.
-                onHorizontalDragStart: (_) => onMoveStart(),
-                onHorizontalDragUpdate: (details) => onWidthResize(details.delta.dx),
-                onHorizontalDragEnd: (_) => onMoveEnd(),
-                onHorizontalDragCancel: onMoveEnd,
-                child: const Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
+                // Track pointer movement directly: nested drag recognizers were
+                // losing the gesture arena and never reaching the resize callback.
+                onPointerDown: (_) => onMoveStart(),
+                onPointerMove: (event) {
+                  if (event.buttons != 0) onWidthResize(event.delta.dx);
+                },
+                onPointerUp: (_) => onMoveEnd(),
+                onPointerCancel: (_) => onMoveEnd(),
+                child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
               )),
             Positioned(right: -7, bottom: -7, child: GestureDetector(
               key: ValueKey('layer-handle-resize-corner-${layer.id}'),
