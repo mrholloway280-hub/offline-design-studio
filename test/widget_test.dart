@@ -955,7 +955,6 @@ void main() {
     final text = find.text('YOUR DESIGN\nSTARTS HERE');
     final rightNode = find.byKey(const ValueKey('layer-handle-resize-right-1'));
     expect(rightNode, findsOneWidget);
-    final before = tester.getRect(text);
     final canvasRect = tester.getRect(canvas);
 
     // First deselect, then tap the text to open its tool shelf as in the
