@@ -91,6 +91,24 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Install Android NDK with retry
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          NDK_VERSION="28.2.13676358"
+          for attempt in 1 2 3; do
+            echo "Installing Android NDK $NDK_VERSION (attempt $attempt/3)"
+            if yes | "$SDKMANAGER" --install "ndk;$NDK_VERSION"; then
+              test -d "$SDK_ROOT/ndk/$NDK_VERSION"
+              exit 0
+            fi
+            rm -rf "$SDK_ROOT/ndk/$NDK_VERSION" "$SDK_ROOT/ndk/.$NDK_VERSION"
+            if [ "$attempt" -lt 3 ]; then sleep 15; fi
+          done
+          echo "Android NDK installation failed after 3 attempts." >&2
+          exit 1
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
