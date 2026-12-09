@@ -186,6 +186,8 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Generate macOS desktop runner
+        run: flutter create --platforms=macos .
       - run: flutter pub get
       - run: flutter build macos --release
       - name: Package macOS release
@@ -215,6 +217,8 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Generate Linux desktop runner
+        run: flutter create --platforms=linux .
       - run: flutter pub get
       - run: flutter build linux --release
       - name: Package Linux release
