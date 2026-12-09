@@ -4649,7 +4649,7 @@ class DesignCanvasLayer extends StatelessWidget {
         height: 1, fontWeight: layer.bold ? FontWeight.w800 : FontWeight.w400,
         fontStyle: layer.italic ? FontStyle.italic : FontStyle.normal,
         fontFamily: layer.fontFamily, letterSpacing: layer.letterSpacing,
-        shadows: layer.shadowEnabled ? [Shadow(color: layer.shadowColor.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
+        shadows: layer.shadowEnabled && !layer.shadowGradientEnabled ? [Shadow(color: layer.shadowColor.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
           blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null);
       final textPadding = 10.0 +
           (layer.backgroundEnabled ? layer.backgroundPadding * 2 : 0) +
@@ -4693,6 +4693,21 @@ class DesignCanvasLayer extends StatelessWidget {
             boxShadow: layer.shadowEnabled ? [BoxShadow(color: (layer.shadowGradientEnabled ? layer.shadowGradientStart : layer.shadowColor).withValues(alpha: layer.shadowOpacity.clamp(0, 1)), blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null,
           ) : null,
           child: Stack(children: [
+            if (layer.shadowEnabled && layer.shadowGradientEnabled)
+              ShaderMask(
+                shaderCallback: (bounds) => LinearGradient(colors: [
+                  layer.shadowGradientStart.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
+                  layer.shadowGradientEnd.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
+                ]).createShader(bounds),
+                blendMode: BlendMode.srcIn,
+                child: ImageFiltered(
+                  imageFilter: ui.ImageFilter.blur(sigmaX: layer.shadowBlur, sigmaY: layer.shadowBlur),
+                  child: Transform.translate(
+                    offset: const Offset(3, 3),
+                    child: Text(displayText, textAlign: layer.textAlign, style: textStyle.copyWith(color: Colors.white, shadows: null)),
+                  ),
+                ),
+              ),
             if (layer.outlineWidth > 0 && layer.outlineGradientEnabled)
               ShaderMask(
                 shaderCallback: (bounds) => LinearGradient(colors: [
