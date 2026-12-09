@@ -319,6 +319,29 @@ void main() {
     expect(movedBy.dy, lessThan(-15));
   });
 
+  test('independent effect gradients survive project serialization', () {
+    final layer = DesignLayer(31, 'Gradient effects', LayerKind.text, text: 'VELTRIX')
+      ..shadowGradientEnabled = true
+      ..shadowGradientStart = const Color(0xFF102030)
+      ..shadowGradientEnd = const Color(0xFF405060)
+      ..outlineGradientEnabled = true
+      ..outlineGradientStart = const Color(0xFF112233)
+      ..outlineGradientEnd = const Color(0xFF445566)
+      ..backgroundStrokeGradientEnabled = true
+      ..backgroundStrokeGradientStart = const Color(0xFF778899)
+      ..backgroundStrokeGradientEnd = const Color(0xFFAABBCC);
+    final restored = DesignLayer.fromJson(layer.toJson());
+    expect(restored.shadowGradientEnabled, isTrue);
+    expect(restored.shadowGradientStart, const Color(0xFF102030));
+    expect(restored.shadowGradientEnd, const Color(0xFF405060));
+    expect(restored.outlineGradientEnabled, isTrue);
+    expect(restored.outlineGradientStart, const Color(0xFF112233));
+    expect(restored.outlineGradientEnd, const Color(0xFF445566));
+    expect(restored.backgroundStrokeGradientEnabled, isTrue);
+    expect(restored.backgroundStrokeGradientStart, const Color(0xFF778899));
+    expect(restored.backgroundStrokeGradientEnd, const Color(0xFFAABBCC));
+  });
+
   test('image adjustment properties survive project serialization', () {
     final layer = DesignLayer(7, 'Portrait', LayerKind.image)
       ..imageData = 'aGVsbG8='
