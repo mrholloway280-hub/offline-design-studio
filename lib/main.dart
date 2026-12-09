@@ -4637,23 +4637,19 @@ class DesignCanvasLayer extends StatelessWidget {
               child: const _TextSelectionNode(),
             )),
             // The right-middle node stretches/compresses horizontally.
-            Positioned(right: 27, top: 32, bottom: 32, width: 27,
+            // Keep the hit target comfortably inside the canvas viewport.
+            // HorizontalDragGestureRecognizer continues tracking after the
+            // pointer leaves this 27px handle, so a drag out and back is lossless.
+            Positioned(right: 54, top: 32, bottom: 32, width: 27,
               child: GestureDetector(
+                key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
-                // A tap belongs to this control, not the canvas clear-selection
-                // recognizer behind it. Pointer movement remains tracked by Listener.
                 onTap: () {},
-                child: Listener(
-                  key: ValueKey('layer-handle-resize-right-${layer.id}'),
-                  behavior: HitTestBehavior.opaque,
-                  onPointerDown: (_) => onMoveStart(),
-                  onPointerMove: (event) {
-                    if (event.down) onWidthResize(event.delta.dx);
-                  },
-                  onPointerUp: (_) => onMoveEnd(),
-                  onPointerCancel: (_) => onMoveEnd(),
-                  child: Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
-                ),
+                onHorizontalDragStart: (_) => onMoveStart(),
+                onHorizontalDragUpdate: (details) => onWidthResize(details.delta.dx),
+                onHorizontalDragEnd: (_) => onMoveEnd(),
+                onHorizontalDragCancel: onMoveEnd,
+                child: Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
               )),
             // Curved lower handle rotates around the text's actual centre.
             Positioned(left: 27, right: 27, bottom: 0, height: 32,
@@ -4690,21 +4686,18 @@ class DesignCanvasLayer extends StatelessWidget {
           if (selected) ...[
             // Same right-middle stretch/compress control for images, shapes
             // and Bezier artwork; it deliberately matches the text handle.
-            Positioned(right: 0, top: 0, bottom: 0, width: 27,
+            // Gesture recognizer captures the full pointer sequence even
+            // after the finger moves beyond the small visible resize node.
+            Positioned(right: 27, top: 0, bottom: 0, width: 27,
               child: GestureDetector(
+                key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () {},
-                child: Listener(
-                  key: ValueKey('layer-handle-resize-right-${layer.id}'),
-                  behavior: HitTestBehavior.opaque,
-                  onPointerDown: (_) => onMoveStart(),
-                  onPointerMove: (event) {
-                    if (event.down) onWidthResize(event.delta.dx);
-                  },
-                  onPointerUp: (_) => onMoveEnd(),
-                  onPointerCancel: (_) => onMoveEnd(),
-                  child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
-                ),
+                onHorizontalDragStart: (_) => onMoveStart(),
+                onHorizontalDragUpdate: (details) => onWidthResize(details.delta.dx),
+                onHorizontalDragEnd: (_) => onMoveEnd(),
+                onHorizontalDragCancel: onMoveEnd,
+                child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
               )),
             Positioned(right: -7, bottom: -7, child: GestureDetector(
               key: ValueKey('layer-handle-resize-corner-${layer.id}'),
