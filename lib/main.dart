@@ -42,18 +42,18 @@ void main() {
 }
 
 // Official VELTRIX STUDIO identity: Quantum Opal, Quantum collection Gradient 27.
-const studioBlue = Color(0xFFA77E9C); // Dusty Opal
-const studioAccent = Color(0xFFC9CBAA); // Celadon Mist
-const studioSurface = Color(0xFF514D69); // Smoky Iris
-const studioBorder = Color(0xFF6D637B);
-const studioDark = Color(0xFF151A27); // Phantom Ink
-const studioPanel = Color(0xFF24283A);
-const studioMuted = Color(0xFFD8D4D2);
+const studioBlue = Color(0xFF00D9F5);
+const studioAccent = Color(0xFFE02CCB);
+const studioSurface = Color(0xFF4936D5);
+const studioBorder = Color(0xFF252B43);
+const studioDark = Color(0xFF05091B);
+const studioPanel = Color(0xFF0B1022);
+const studioMuted = Color(0xFFD8DDF0);
 const studioGradient = LinearGradient(
   begin: Alignment.centerLeft,
-  end: Alignment.bottomRight,
-  colors: [Color(0xFF151A27), Color(0xFF514D69), Color(0xFFA77E9C), Color(0xFFC9CBAA)],
-  stops: [0, .34, .72, 1],
+  end: Alignment.centerRight,
+  colors: [Color(0xFF00D9F5), Color(0xFF315BFF), Color(0xFF7B2CFF), Color(0xFFE02CCB)],
+  stops: [0, .34, .68, 1],
 );
 
 /// Encodes Flutter ARGB colours as SVG/CSS RRGGBBAA hex so alpha survives export.
@@ -322,6 +322,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   final GlobalKey canvasKey = GlobalKey();
   String projectTitle = 'Untitled design';
   int activeTab = 0;
+  bool _showLanding = true;
   bool showContextToolbar = false;
   String? inlineEditor;
   String? quickTool;
@@ -2956,8 +2957,71 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   );
 
   void showAddMenu() {
-    _openToolPanel(5);
+    setState(() {
+      layers.clear();
+      selectedId = -1;
+      selectedIds.clear();
+      groupedIds.clear();
+      nextId = 1;
+      projectTitle = 'Untitled design';
+      _showLanding = false;
+      showContextToolbar = false;
+      inlineEditor = null;
+    });
   }
+
+  void _enterEditor() {
+    setState(() {
+      _showLanding = false;
+      showContextToolbar = false;
+      inlineEditor = null;
+    });
+  }
+
+  Widget _buildLandingScreen() => Scaffold(
+    backgroundColor: const Color(0xFF05091B),
+    body: SafeArea(child: LayoutBuilder(builder: (context, constraints) {
+      final compact = constraints.maxHeight < 700;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Column(children: [
+          SizedBox(height: compact ? 38 : 72),
+          const Text.rich(TextSpan(children: [
+            TextSpan(text: 'VELTRIX ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+            TextSpan(text: 'STUDIO', style: TextStyle(color: Color(0xFFB8C0D9), fontWeight: FontWeight.w300)),
+          ]), style: TextStyle(fontSize: 27, letterSpacing: 6)),
+          const SizedBox(height: 22),
+          const Text('C R E A T E   W I T H O U T   L I M I T S',
+            style: TextStyle(color: Color(0xFFE2E6F5), fontSize: 11, letterSpacing: 2.1)),
+          const SizedBox(height: 18),
+          Container(width: 235, height: 3, decoration: BoxDecoration(
+            gradient: studioGradient, borderRadius: BorderRadius.circular(4))),
+          Expanded(child: Center(child: SizedBox(
+            width: math.min(constraints.maxWidth * .76, compact ? 250 : 330),
+            child: const AspectRatio(aspectRatio: 1, child: CustomPaint(painter: _VeltrixMarkPainter())),
+          ))),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            _LandingAction(icon: Icons.add_rounded, label: 'NEW PROJECT', color: studioBlue, onTap: showAddMenu),
+            const SizedBox(width: 12),
+            _LandingAction(icon: Icons.folder_outlined, label: 'MY PROJECTS', color: const Color(0xFF8654FF),
+              onTap: () { _enterEditor(); openProject(); }),
+            const SizedBox(width: 12),
+            _LandingAction(icon: Icons.access_time_rounded, label: 'RECENT', color: studioAccent,
+              onTap: () { _enterEditor(); openProject(); }),
+          ]),
+          SizedBox(height: compact ? 42 : 76),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(width: 40, height: 6, decoration: BoxDecoration(color: studioBlue, borderRadius: BorderRadius.circular(8))),
+            const SizedBox(width: 14), _landingDot(), const SizedBox(width: 14), _landingDot(),
+          ]),
+          SizedBox(height: compact ? 20 : 38),
+        ]),
+      );
+    })),
+  );
+
+  Widget _landingDot() => Container(width: 40, height: 6,
+    decoration: BoxDecoration(color: const Color(0xFF252B43), borderRadius: BorderRadius.circular(8)));
 
   void showMoreTools() {
     _openToolPanel(5);
@@ -4310,7 +4374,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   // Mobile editor intentionally uses only the top tool shelf and bottom navigation.
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, size) {
+  Widget build(BuildContext context) {
+    if (_showLanding) return _buildLandingScreen();
+    return LayoutBuilder(builder: (context, size) {
     final desktop = size.maxWidth >= 850;
     return Scaffold(backgroundColor: studioDark, body: SafeArea(child: Column(children: [
       _TopToolbar(
@@ -4344,6 +4410,52 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel, onProjects: openProject),
     ])));
   });
+  }
+}
+
+class _LandingAction extends StatelessWidget {
+  const _LandingAction({required this.icon, required this.label, required this.color, required this.onTap});
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap, borderRadius: BorderRadius.circular(18),
+    child: SizedBox(width: 104, child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Container(width: 76, height: 76, decoration: BoxDecoration(
+        shape: BoxShape.circle, border: Border.all(color: const Color(0xFF28314B), width: 2)),
+        child: Icon(icon, size: 38, color: color)),
+      const SizedBox(height: 14),
+      Text(label, textAlign: TextAlign.center, maxLines: 1,
+        style: const TextStyle(color: Color(0xFFE4E8F5), fontSize: 9, letterSpacing: 1.4)),
+    ])),
+  );
+}
+
+class _VeltrixMarkPainter extends CustomPainter {
+  const _VeltrixMarkPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()..shader = studioGradient.createShader(rect)
+      ..style = PaintingStyle.stroke..strokeWidth = size.width * .075
+      ..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round;
+    final infinity = Path()
+      ..moveTo(size.width * .08, size.height * .52)
+      ..cubicTo(size.width * .18, size.height * .22, size.width * .36, size.height * .30, size.width * .50, size.height * .52)
+      ..cubicTo(size.width * .64, size.height * .74, size.width * .82, size.height * .82, size.width * .92, size.height * .52)
+      ..cubicTo(size.width * .82, size.height * .22, size.width * .64, size.height * .30, size.width * .50, size.height * .52)
+      ..cubicTo(size.width * .36, size.height * .74, size.width * .18, size.height * .82, size.width * .08, size.height * .52);
+    final crest = Path()
+      ..moveTo(size.width*.20,size.height*.35)..lineTo(size.width*.30,size.height*.12)..lineTo(size.width*.44,size.height*.38)
+      ..moveTo(size.width*.80,size.height*.35)..lineTo(size.width*.70,size.height*.12)..lineTo(size.width*.56,size.height*.38)
+      ..moveTo(size.width*.31,size.height*.67)..lineTo(size.width*.50,size.height*.94)..lineTo(size.width*.69,size.height*.67);
+    canvas.drawPath(crest, paint..strokeWidth=size.width*.055);
+    canvas.drawPath(infinity, paint..strokeWidth=size.width*.075);
+  }
+  @override
+  bool shouldRepaint(covariant _VeltrixMarkPainter oldDelegate) => false;
 }
 
 class _TopToolbar extends StatelessWidget {
@@ -4375,7 +4487,7 @@ class _TopToolbar extends StatelessWidget {
         _iconAction('Save project', Icons.save_outlined, onSave),
         _iconAction('Share / export', Icons.share_outlined, onShare),
         _iconAction('Add quote', Icons.format_quote_rounded, onQuotes),
-        _iconAction('Font Library', Icons.font_download_rounded, onFonts),
+        _iconAction('Text', Icons.text_fields_rounded, onText),
         _iconAction('More tools', Icons.more_vert_rounded, onMore),
       ])),
       Container(height: 1, color: const Color(0xFF281044)),
