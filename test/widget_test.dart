@@ -4,8 +4,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:veltrix_studio/main.dart';
 
+Future<void> pumpStudioEditor(WidgetTester tester) async {
+  await pumpStudioEditor(tester);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('NEW PROJECT'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('landing screen presents the VELTRIX brand and three entry actions', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const DesignStudioApp());
+    expect(find.text('VELTRIX '), findsOneWidget);
+    expect(find.text('STUDIO'), findsOneWidget);
+    expect(find.text('C R E A T E   W I T H O U T   L I M I T S'), findsOneWidget);
+    expect(find.text('NEW PROJECT'), findsOneWidget);
+    expect(find.text('MY PROJECTS'), findsOneWidget);
+    expect(find.text('RECENT'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   test('SVG colour encoding preserves alpha in SVG RGBA order', () {
     expect(svgColorHex(const Color(0x80112233)), '11223380');
@@ -872,8 +894,8 @@ void main() {
       expect(find.byType(DesignStudioApp), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'Layout failed at $size');
       final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-      expect(app.theme!.colorScheme.primary, const Color(0xFFA77E9C));
-      expect(app.theme!.colorScheme.secondary, const Color(0xFFC9CBAA));
+      expect(app.theme!.colorScheme.primary, const Color(0xFF00D9F5));
+      expect(app.theme!.colorScheme.secondary, const Color(0xFFE02CCB));
     }
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
