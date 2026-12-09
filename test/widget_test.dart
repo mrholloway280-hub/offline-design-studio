@@ -1129,12 +1129,23 @@ void main() {
 
     final rightResize = find.byKey(const ValueKey('layer-handle-resize-right-1'));
     expect(rightResize, findsOneWidget);
-    final widthBeforeResize = tester.getRect(text).width;
+    final beforeResize = tester.getRect(text);
     await tester.drag(rightResize, const Offset(42, 0));
     await tester.pumpAndSettle();
 
     final resizedText = tester.getRect(text);
-    expect(resizedText.width, greaterThan(widthBeforeResize));
+    expect(resizedText.width, greaterThan(beforeResize.width));
+    expect(resizedText.left, closeTo(beforeResize.left, 1.0),
+      reason: 'The left edge must stay anchored while the right node stretches text.');
+    expect(resizedText.center.dx, greaterThan(beforeResize.center.dx),
+      reason: 'Stretching from the right must extend the text toward the right.');
+
+    await tester.drag(rightResize, const Offset(-42, 0));
+    await tester.pumpAndSettle();
+    final restoredText = tester.getRect(text);
+    expect(restoredText.left, closeTo(beforeResize.left, 1.0));
+    expect(restoredText.width, closeTo(beforeResize.width, 1.0),
+      reason: 'Dragging the right node back must restore the original width.');
     expect(tester.takeException(), isNull);
   });
 
