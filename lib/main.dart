@@ -4637,19 +4637,26 @@ class DesignCanvasLayer extends StatelessWidget {
               child: const _TextSelectionNode(),
             )),
             // The right-middle node stretches/compresses horizontally.
-            // Keep the hit target comfortably inside the canvas viewport.
-            // HorizontalDragGestureRecognizer continues tracking after the
-            // pointer leaves this 27px handle, so a drag out and back is lossless.
-            Positioned(right: 54, top: 32, bottom: 32, width: 27,
-              child: GestureDetector(
+            // A wide, invisible hit strip keeps pointer-move events inside
+            // the target during the full 20px test drag, while the visible
+            // blue node stays centred on the original PixelLab-style position.
+            Positioned(right: 27, top: 32, bottom: 32, width: 80,
+              child: Listener(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
-                onTap: () {},
-                onHorizontalDragStart: (_) => onMoveStart(),
-                onHorizontalDragUpdate: (details) => onWidthResize(details.delta.dx),
-                onHorizontalDragEnd: (_) => onMoveEnd(),
-                onHorizontalDragCancel: onMoveEnd,
-                child: Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
+                onPointerDown: (_) => onMoveStart(),
+                onPointerMove: (event) {
+                  if (event.down) onWidthResize(event.delta.dx);
+                },
+                onPointerUp: (_) => onMoveEnd(),
+                onPointerCancel: (_) => onMoveEnd(),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Transform.translate(
+                    offset: const Offset(-27, 0),
+                    child: Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
+                  ),
+                ),
               )),
             // Curved lower handle rotates around the text's actual centre.
             Positioned(left: 27, right: 27, bottom: 0, height: 32,
@@ -4686,18 +4693,25 @@ class DesignCanvasLayer extends StatelessWidget {
           if (selected) ...[
             // Same right-middle stretch/compress control for images, shapes
             // and Bezier artwork; it deliberately matches the text handle.
-            // Gesture recognizer captures the full pointer sequence even
-            // after the finger moves beyond the small visible resize node.
-            Positioned(right: 27, top: 0, bottom: 0, width: 27,
-              child: GestureDetector(
+            // Keep the transparent hit strip wider than the visible node,
+            // preventing pointer tracking from dropping during horizontal drags.
+            Positioned(right: 0, top: 0, bottom: 0, width: 80,
+              child: Listener(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 behavior: HitTestBehavior.opaque,
-                onTap: () {},
-                onHorizontalDragStart: (_) => onMoveStart(),
-                onHorizontalDragUpdate: (details) => onWidthResize(details.delta.dx),
-                onHorizontalDragEnd: (_) => onMoveEnd(),
-                onHorizontalDragCancel: onMoveEnd,
-                child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
+                onPointerDown: (_) => onMoveStart(),
+                onPointerMove: (event) {
+                  if (event.down) onWidthResize(event.delta.dx);
+                },
+                onPointerUp: (_) => onMoveEnd(),
+                onPointerCancel: (_) => onMoveEnd(),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Transform.translate(
+                    offset: const Offset(-27, 0),
+                    child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
+                  ),
+                ),
               )),
             Positioned(right: -7, bottom: -7, child: GestureDetector(
               key: ValueKey('layer-handle-resize-corner-${layer.id}'),
