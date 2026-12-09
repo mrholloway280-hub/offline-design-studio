@@ -2986,12 +2986,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   // ignore: unused_element
   Widget _buildToolPanel() {
     final layer = selected;
-    Widget swatches({required ValueChanged<Color> onPick, Color? active}) => SizedBox(
+    Widget swatches({required ValueChanged<Color> onPick, Color? active, bool showGradient = true}) => SizedBox(
       height: 46,
       child: Row(children: [
         Expanded(child: OutlinedButton.icon(
           onPressed: () => _showColorStudio(initialColor: active ?? Colors.white, onColor: onPick),
           icon: const Icon(Icons.palette_outlined, size: 16), label: const Text('Color'))),
+        if (showGradient) ...[
         const SizedBox(width: 8),
         Expanded(child: OutlinedButton.icon(
           onPressed: () => _showColorStudio(initialColor: active ?? Colors.white, onColor: onPick,
@@ -3007,6 +3008,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               }
             }),
           icon: const Icon(Icons.gradient, size: 16), label: const Text('Gradient'))),
+        ],
       ]),
     );
     Widget heading(String title, String subtitle) => fw.Padding(
@@ -3119,7 +3121,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               ])),
               if (layer.outlineWidth > 0)
                 fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: swatches(
-                  active: layer.outlineColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.outlineColor = color); })),
+                  active: layer.outlineColor, showGradient: false, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.outlineColor = color); })),
               fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                 const Text('OPACITY', style: TextStyle(fontSize: 9, letterSpacing: 1, color: studioMuted)),
                 Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.opacity.clamp(0, 1).toDouble(),
@@ -3341,7 +3343,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 SizedBox(width: 30, child: Text(layer.shadowBlur.round().toString(), style: const TextStyle(fontSize: 10, color: Colors.white))),
               ])),
               Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
-                active: layer.shadowColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.shadowColor = color); })),
+                active: layer.shadowColor, showGradient: false, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.shadowColor = color); })),
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Row(children: [
                 const SizedBox(width: 82, child: Text('INTENSITY', style: TextStyle(fontSize: 9, letterSpacing: .5, color: studioMuted))),
                 Expanded(child: Slider(min: 0, max: 1, divisions: 20, value: layer.shadowOpacity.clamp(0, 1).toDouble(),
@@ -3378,9 +3380,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               ])),
             ],
             if (_activeUniversalEffect == 'stroke') Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
-              active: layer.outlineColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.outlineColor = color); })),
+              active: layer.outlineColor, showGradient: false, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.outlineColor = color); })),
             if (_activeUniversalEffect == 'background') Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: swatches(
-              active: layer.backgroundStrokeColor, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.backgroundStrokeColor = color); })),
+              active: layer.backgroundStrokeColor, showGradient: false, onPick: (color) { _recordHistory(); _updateToolPanel(() => layer.backgroundStrokeColor = color); })),
           ],
         ]);
         break;
