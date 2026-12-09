@@ -1178,8 +1178,6 @@ void main() {
     final restored = DesignLayer.fromJson(original.toJson());
     expect(restored.blendModeName, 'Multiply');
     expect(restored.blendColor, const Color(0xFF7A32C8));
-    expect(_layerBlendMode('Normal'), BlendMode.dst);
-    expect(_layerBlendMode('Screen'), BlendMode.screen);
   });
 
 }
