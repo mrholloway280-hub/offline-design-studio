@@ -312,6 +312,7 @@ class StudioHomePage extends StatefulWidget {
 }
 
 class _StudioHomePageState extends fw.State<StudioHomePage> {
+  bool _showWelcome = true;
   final List<DesignLayer> layers = [
     DesignLayer(1, 'Headline', LayerKind.text, text: 'YOUR DESIGN\nSTARTS HERE', x: .5, y: .5),
   ];
@@ -328,8 +329,79 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   @override
   void initState() {
     super.initState();
+    _showWelcome = !widget.startInEditor;
     _initializeFonts();
   }
+
+  void _startNewProject() {
+    setState(() => _showWelcome = false);
+    showAddMenu();
+  }
+
+  void _openWelcomeProjects() {
+    setState(() => _showWelcome = false);
+    openProject();
+  }
+
+  Widget _buildWelcomeScreen(BuildContext context, double availableWidth) {
+    final wide = availableWidth >= 700;
+    return Scaffold(
+      backgroundColor: const Color(0xFF05091B),
+      body: SafeArea(child: Center(child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: wide ? 520 : 620),
+        child: LayoutBuilder(builder: (context, bounds) {
+          final compact = bounds.maxHeight < 680;
+          final markHeight = (bounds.maxHeight * (compact ? .27 : .34)).clamp(180.0, 310.0);
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: wide ? 34 : 22, vertical: compact ? 8 : 18),
+            child: Column(children: [
+              const Spacer(flex: 2),
+              FittedBox(fit: BoxFit.scaleDown, child: RichText(text: const TextSpan(children: [
+                TextSpan(text: 'VELTRIX', style: TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w800, letterSpacing: 7)),
+                TextSpan(text: ' STUDIO', style: TextStyle(color: Color(0xFFB7C0D8), fontSize: 34, fontWeight: FontWeight.w300, letterSpacing: 5)),
+              ]))),
+              const SizedBox(height: 18),
+              const Text('C R E A T E   W I T H O U T   L I M I T S', textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0xFFD8DDF0), fontSize: 12, letterSpacing: 2.4, fontWeight: FontWeight.w500)),
+              Container(width: 212, height: 3, margin: const EdgeInsets.only(top: 14),
+                decoration: BoxDecoration(gradient: studioGradient, borderRadius: BorderRadius.circular(8))),
+              const Spacer(flex: 2),
+              SizedBox(height: markHeight, width: double.infinity,
+                child: const CustomPaint(painter: _VeltrixWelcomeMarkPainter())),
+              const Spacer(flex: 2),
+              Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                _welcomeAction(Icons.add_rounded, 'NEW PROJECT', const Color(0xFF00D9F5), _startNewProject, 'welcome-new-project'),
+                _welcomeAction(Icons.folder_outlined, 'MY PROJECTS', const Color(0xFF8B4DFF), _openWelcomeProjects, 'welcome-my-projects'),
+                _welcomeAction(Icons.access_time_rounded, 'RECENT', const Color(0xFFE02CCB), _openWelcomeProjects, 'welcome-recent'),
+              ]),
+              const Spacer(flex: 1),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Container(width: 34, height: 5, decoration: BoxDecoration(color: studioBlue, borderRadius: BorderRadius.circular(8))),
+                const SizedBox(width: 12),
+                Container(width: 34, height: 5, decoration: BoxDecoration(color: const Color(0xFF252B43), borderRadius: BorderRadius.circular(8))),
+                const SizedBox(width: 12),
+                Container(width: 34, height: 5, decoration: BoxDecoration(color: const Color(0xFF252B43), borderRadius: BorderRadius.circular(8))),
+              ]),
+              const Spacer(flex: 2),
+            ]),
+          );
+        }),
+      ))),
+    );
+  }
+
+  Widget _welcomeAction(IconData icon, String label, Color color, VoidCallback onTap, String keyName) =>
+    Semantics(button: true, label: label, child: InkWell(
+      key: ValueKey(keyName), onTap: onTap, borderRadius: BorderRadius.circular(18),
+      child: SizedBox(width: 112, child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 76, height: 76, decoration: BoxDecoration(shape: BoxShape.circle,
+          border: Border.all(color: const Color(0xFF30364D), width: 1.5)),
+          child: Icon(icon, size: 38, color: color)),
+        const SizedBox(height: 12),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: const TextStyle(
+          color: Color(0xFFE5E8F4), fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 1.2))),
+      ])),
+    ));
   bool showContextToolbar = false;
   String? inlineEditor;
   String? quickTool;
@@ -4324,6 +4396,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, size) {
+    if (_showWelcome) return _buildWelcomeScreen(context, size.maxWidth);
     final desktop = size.maxWidth >= 850;
     return Scaffold(backgroundColor: studioDark, body: SafeArea(child: Column(children: [
       _TopToolbar(
@@ -4358,6 +4431,31 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     ])));
   });
   }
+}
+
+class _VeltrixWelcomeMarkPainter extends CustomPainter {
+  const _VeltrixWelcomeMarkPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final gradient = const LinearGradient(colors: [Color(0xFF00D9F5), Color(0xFF315BFF), Color(0xFF7B2CFF), Color(0xFFE02CCB)]).createShader(rect);
+    final v = Path()
+      ..moveTo(size.width * .20, size.height * .12)
+      ..lineTo(size.width * .38, size.height * .12)
+      ..lineTo(size.width * .50, size.height * .88)
+      ..lineTo(size.width * .62, size.height * .12)
+      ..lineTo(size.width * .80, size.height * .12);
+    canvas.drawPath(v, Paint()..shader = gradient..style = PaintingStyle.stroke..strokeWidth = size.width * .035..strokeJoin = StrokeJoin.round..strokeCap = StrokeCap.round);
+    final infinity = Path()
+      ..moveTo(size.width * .50, size.height * .54)
+      ..cubicTo(size.width * .31, size.height * .24, size.width * .09, size.height * .34, size.width * .09, size.height * .54)
+      ..cubicTo(size.width * .09, size.height * .80, size.width * .32, size.height * .83, size.width * .50, size.height * .54)
+      ..cubicTo(size.width * .68, size.height * .25, size.width * .91, size.height * .34, size.width * .91, size.height * .54)
+      ..cubicTo(size.width * .91, size.height * .80, size.width * .68, size.height * .83, size.width * .50, size.height * .54);
+    canvas.drawPath(infinity, Paint()..shader = gradient..style = PaintingStyle.stroke..strokeWidth = size.width * .045..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round);
+  }
+  @override
+  bool shouldRepaint(covariant _VeltrixWelcomeMarkPainter oldDelegate) => false;
 }
 
 class _TopToolbar extends StatelessWidget {
