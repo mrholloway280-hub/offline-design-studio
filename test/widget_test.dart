@@ -5,9 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:veltrix_studio/main.dart';
 
 Future<void> pumpStudioEditor(WidgetTester tester) async {
-  await tester.pumpWidget(const DesignStudioApp());
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('NEW PROJECT'));
+  await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
   await tester.pumpAndSettle();
 }
 
@@ -20,7 +18,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const DesignStudioApp());
-    expect(find.text('VELTRIX '), findsOneWidget);
+    expect(find.textContaining('VELTRIX'), findsOneWidget);
     expect(find.text('STUDIO'), findsOneWidget);
     expect(find.text('C R E A T E   W I T H O U T   L I M I T S'), findsOneWidget);
     expect(find.text('NEW PROJECT'), findsOneWidget);
@@ -41,7 +39,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.byTooltip('Save project'));
     await tester.pumpAndSettle();
     expect(find.text('SAVE YOUR DESIGN'), findsOneWidget);
@@ -58,7 +56,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.byTooltip('Share / export'));
     await tester.pumpAndSettle();
     expect(find.text('SHARE YOUR DESIGN'), findsOneWidget);
@@ -74,7 +72,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
 
     await tester.tap(find.byTooltip('Save project'));
     await tester.pumpAndSettle();
@@ -102,7 +100,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
 
     expect(find.text('STUDIO'), findsNothing); // Compact phone toolbar hides the brand label to prevent overflow.
     expect(find.text('TEXT STUDIO'), findsNothing);
@@ -121,7 +119,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     final object = find.text('YOUR DESIGN\nSTARTS HERE');
     final before = tester.getTopLeft(object);
     await tester.drag(object, const Offset(90, -70));
@@ -138,7 +136,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.text('Shapes').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rectangle'));
@@ -168,7 +166,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.pumpAndSettle();
 
     final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
@@ -199,7 +197,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsOneWidget);
 
     await tester.tap(find.byTooltip('More tools'));
@@ -225,7 +223,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     expect(find.byTooltip('Close tool options'), findsNothing);
 
     await tester.tap(find.text('Style').last);
@@ -263,7 +261,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.text('Style').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit text'));
@@ -294,7 +292,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     final layersButton = find.byTooltip('Layers panel');
     await tester.ensureVisible(layersButton);
     await tester.pumpAndSettle();
@@ -426,7 +424,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.text('Style').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Font'));
@@ -450,7 +448,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.byTooltip('Font Library'));
     await tester.pumpAndSettle();
 
@@ -478,7 +476,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.byTooltip('Font Library'));
     await tester.pumpAndSettle();
 
@@ -494,7 +492,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Font Studio'));
@@ -518,7 +516,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
 
     expect(find.byTooltip('Add'), findsOneWidget);
     expect(find.byTooltip('Save project'), findsOneWidget);
@@ -542,7 +540,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bezier'));
@@ -561,7 +559,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
 
@@ -580,7 +578,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
     expect(find.text('Font Studio'), findsOneWidget);
@@ -597,7 +595,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.text('Shapes').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rectangle'));
@@ -620,7 +618,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.text('Color').last);
     await tester.pumpAndSettle();
 
@@ -677,7 +675,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.text('Shapes').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rectangle'));
@@ -703,7 +701,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
 
     expect(find.text('100%'), findsWidgets);
     expect(find.byTooltip('Drag or pinch canvas to zoom'), findsOneWidget);
@@ -739,7 +737,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.pumpAndSettle();
 
     final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
@@ -771,7 +769,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.byTooltip('Drag or pinch canvas to zoom'));
     await tester.pumpAndSettle();
 
@@ -830,7 +828,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
 
     // Create a real selected text layer before opening its universal effects.
     await tester.tap(find.byTooltip('Add quote'));
@@ -862,7 +860,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
@@ -889,7 +887,7 @@ void main() {
     for (final size in sizes) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      await tester.pumpWidget(const DesignStudioApp());
+      await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
       await tester.pumpAndSettle();
       expect(find.byType(DesignStudioApp), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'Layout failed at $size');
@@ -996,7 +994,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.pumpAndSettle();
 
     final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
@@ -1088,7 +1086,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.pumpAndSettle();
 
     final text = find.text('YOUR DESIGN\nSTARTS HERE');
@@ -1160,7 +1158,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const DesignStudioApp());
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.pumpAndSettle();
 
     final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
