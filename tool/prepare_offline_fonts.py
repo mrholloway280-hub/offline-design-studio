@@ -14,6 +14,7 @@ import json
 import re
 import sys
 import time
+import threading
 import urllib.error
 import urllib.request
 import urllib.parse
@@ -29,6 +30,8 @@ LICENSES = FONT_DIR / "VELTRIX_FONT_LICENSES.txt"
 TARGET = 1000
 BASE = "https://raw.githubusercontent.com/google/fonts/main"
 HEADERS = {"User-Agent": "VELTRIX-STUDIO-offline-font-builder/1.0"}
+LICENSE_CACHE: dict[str, str] = {}
+LICENSE_LOCK = threading.Lock()
 
 def fetch(url: str, attempts: int = 4) -> bytes:
     for attempt in range(attempts):
@@ -48,6 +51,25 @@ def families_in(collection: str) -> list[dict]:
     payload = json.loads(index_path.read_text(encoding="utf-8"))
     return [{"name": item["slug"], "collection": item["collection"]}
             for item in payload if item["collection"] == collection]
+
+def shared_license(collection: str, base: str) -> str:
+    # Google Fonts stores the same collection licence in each family folder.
+    # Fetch it once per collection instead of issuing 1,000 extra HTTP requests.
+    with LICENSE_LOCK:
+        cached = LICENSE_CACHE.get(collection)
+        if cached:
+            return cached
+        for licence_file in ("OFL.txt", "LICENSE.txt"):
+            try:
+                licence = fetch(f"{base}/{licence_file}").decode("utf-8", "replace")
+                if licence.strip():
+                    LICENSE_CACHE[collection] = licence
+                    print(f"Loaded {collection} font licence once.", flush=True)
+                    return licence
+            except Exception:
+                continue
+    return ""
+
 
 def prepare_one(item: dict) -> dict | None:
     collection, slug = item["collection"], item["name"]
@@ -88,13 +110,7 @@ def prepare_one(item: dict) -> dict | None:
     safe_slug = re.sub(r"[^a-z0-9]+", "_", slug.lower()).strip("_")
     output_name = f"vx_{collection}_{safe_slug}.ttf"
     (FONT_DIR / output_name).write_bytes(raw)
-    licence_text = ""
-    for licence_file in ("OFL.txt", "LICENSE.txt"):
-        try:
-            licence_text = fetch(f"{base}/{licence_file}").decode("utf-8", "replace")
-            break
-        except Exception:
-            continue
+    licence_text = shared_license(collection, base)
     return {"family": family, "asset": f"assets/fonts/{output_name}",
             "source": f"google/fonts/{collection}/{slug}", "bytes": len(raw),
             "licence_text": licence_text}
@@ -115,7 +131,7 @@ def main() -> None:
             print(f"Could not list {collection}: {exc}", file=sys.stderr)
     entries = entries[:]
     results = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
         futures = {pool.submit(prepare_one, item): item for item in entries}
         for future in concurrent.futures.as_completed(futures):
             try:
@@ -123,14 +139,14 @@ def main() -> None:
                 if result:
                     results.append(result)
                     if len(results) % 50 == 0:
-                        print(f"Prepared {len(results)} offline font families...")
+                        print(f"Prepared {len(results)} offline font families...", flush=True)
                     if len({item['family'].casefold() for item in results}) >= TARGET:
                         for pending in futures:
                             pending.cancel()
                         break
             except Exception as exc:
                 item = futures[future]
-                print(f"Skipped {item['name']}: {exc}", file=sys.stderr)
+                print(f"Skipped {item['name']}: {exc}", file=sys.stderr, flush=True)
     results.sort(key=lambda item: item["family"].casefold())
     unique_families = {}
     for item in results:
