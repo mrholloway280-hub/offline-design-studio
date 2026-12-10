@@ -22,10 +22,8 @@ on:
 permissions:
   contents: write
 
-# Cancel stale builds when a newer source revision is pushed.
-concurrency:
-  group: flutter-checks-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# Do not share a concurrency group across revisions. A stale pending run
+# can otherwise block every newer verification run for this branch.
 
 jobs:
   prepare-offline-fonts:
