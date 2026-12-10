@@ -4808,8 +4808,8 @@ class DesignCanvasLayer extends StatelessWidget {
             ? layer.backgroundStrokeColor.withValues(alpha: layer.backgroundStrokeOpacity.clamp(0, 1)) : Colors.transparent,
           gradient: layer.backgroundStrokeWidth > 0 && layer.backgroundStrokeGradientEnabled
             ? LinearGradient(colors: [
-                layer.backgroundStrokeGradientStart.withValues(alpha: layer.backgroundStrokeOpacity.clamp(0, 1)),
-                layer.backgroundStrokeGradientEnd.withValues(alpha: layer.backgroundStrokeOpacity.clamp(0, 1)),
+                layer.backgroundStrokeGradientStart.withValues(alpha: layer.backgroundStrokeGradientStart.opacity * layer.backgroundStrokeOpacity.clamp(0, 1)),
+                layer.backgroundStrokeGradientEnd.withValues(alpha: layer.backgroundStrokeGradientEnd.opacity * layer.backgroundStrokeOpacity.clamp(0, 1)),
               ]) : null,
           boxShadow: layer.shadowEnabled ? [BoxShadow(
             color: (layer.shadowGradientEnabled ? layer.shadowGradientStart : layer.shadowColor).withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
@@ -4819,8 +4819,8 @@ class DesignCanvasLayer extends StatelessWidget {
           ? Container(
               padding: EdgeInsets.all(layer.outlineWidth),
               decoration: BoxDecoration(gradient: LinearGradient(colors: [
-                layer.outlineGradientStart.withValues(alpha: layer.outlineOpacity.clamp(0, 1)),
-                layer.outlineGradientEnd.withValues(alpha: layer.outlineOpacity.clamp(0, 1)),
+                layer.outlineGradientStart.withValues(alpha: layer.outlineGradientStart.opacity * layer.outlineOpacity.clamp(0, 1)),
+                layer.outlineGradientEnd.withValues(alpha: layer.outlineGradientEnd.opacity * layer.outlineOpacity.clamp(0, 1)),
               ])),
               child: imageArtwork,
             )
@@ -4875,8 +4875,8 @@ class DesignCanvasLayer extends StatelessWidget {
               width: layer.backgroundStrokeWidth) : null,
             gradient: layer.backgroundStrokeWidth > 0 && layer.backgroundStrokeGradientEnabled
               ? LinearGradient(colors: [
-                  layer.backgroundStrokeGradientStart.withValues(alpha: layer.backgroundStrokeOpacity.clamp(0, 1)),
-                  layer.backgroundStrokeGradientEnd.withValues(alpha: layer.backgroundStrokeOpacity.clamp(0, 1)),
+                  layer.backgroundStrokeGradientStart.withValues(alpha: layer.backgroundStrokeGradientStart.opacity * layer.backgroundStrokeOpacity.clamp(0, 1)),
+                  layer.backgroundStrokeGradientEnd.withValues(alpha: layer.backgroundStrokeGradientEnd.opacity * layer.backgroundStrokeOpacity.clamp(0, 1)),
                 ]) : null,
             boxShadow: layer.shadowEnabled ? [BoxShadow(color: (layer.shadowGradientEnabled ? layer.shadowGradientStart : layer.shadowColor).withValues(alpha: layer.shadowOpacity.clamp(0, 1)), blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null,
           ) : null,
@@ -4884,8 +4884,8 @@ class DesignCanvasLayer extends StatelessWidget {
             if (layer.shadowEnabled && layer.shadowGradientEnabled)
               ShaderMask(
                 shaderCallback: (bounds) => LinearGradient(colors: [
-                  layer.shadowGradientStart.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
-                  layer.shadowGradientEnd.withValues(alpha: layer.shadowOpacity.clamp(0, 1)),
+                  layer.shadowGradientStart.withValues(alpha: layer.shadowGradientStart.opacity * layer.shadowOpacity.clamp(0, 1)),
+                  layer.shadowGradientEnd.withValues(alpha: layer.shadowGradientEnd.opacity * layer.shadowOpacity.clamp(0, 1)),
                 ]).createShader(bounds),
                 blendMode: BlendMode.srcIn,
                 child: ImageFiltered(
@@ -4899,8 +4899,8 @@ class DesignCanvasLayer extends StatelessWidget {
             if (layer.outlineWidth > 0 && layer.outlineGradientEnabled)
               ShaderMask(
                 shaderCallback: (bounds) => LinearGradient(colors: [
-                  layer.outlineGradientStart.withValues(alpha: layer.outlineOpacity.clamp(0, 1)),
-                  layer.outlineGradientEnd.withValues(alpha: layer.outlineOpacity.clamp(0, 1)),
+                  layer.outlineGradientStart.withValues(alpha: layer.outlineGradientStart.opacity * layer.outlineOpacity.clamp(0, 1)),
+                  layer.outlineGradientEnd.withValues(alpha: layer.outlineGradientEnd.opacity * layer.outlineOpacity.clamp(0, 1)),
                 ]).createShader(bounds),
                 blendMode: BlendMode.srcIn,
                 child: Text(displayText, textAlign: layer.textAlign, style: textStyle.copyWith(
@@ -4910,7 +4910,7 @@ class DesignCanvasLayer extends StatelessWidget {
                 color: null, foreground: Paint()..style = PaintingStyle.stroke
                   ..strokeWidth = layer.outlineWidth..color = layer.outlineColor.withValues(alpha: layer.outlineOpacity.clamp(0, 1)))),
             if (layer.gradientEnabled)
-              ShaderMask(shaderCallback: (bounds) => LinearGradient(colors: [layer.gradientStart, layer.gradientEnd]).createShader(bounds),
+              ShaderMask(shaderCallback: (bounds) => LinearGradient(colors: [layer.gradientStart.withValues(alpha: layer.gradientStartOpacity.clamp(0, 1)), layer.gradientEnd.withValues(alpha: layer.gradientEndOpacity.clamp(0, 1))]).createShader(bounds),
                 blendMode: BlendMode.srcIn,
                 child: Text(displayText, textAlign: layer.textAlign, style: textStyle.copyWith(color: Colors.white))),
             if (!layer.gradientEnabled) Text(displayText, textAlign: layer.textAlign, style: textStyle),
