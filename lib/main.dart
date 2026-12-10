@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:archive/archive.dart';
@@ -325,12 +326,19 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   String projectTitle = 'Untitled design';
   int activeTab = 0;
   late bool _showLanding;
+  Timer? _splashTimer;
 
   @override
   void initState() {
     super.initState();
     _showLanding = !widget.startInEditor;
     _initializeFonts();
+    // Show the branded opening screen briefly, then enter the editor directly.
+    if (_showLanding) {
+      _splashTimer = Timer(const Duration(seconds: 5), () {
+        if (mounted && _showLanding) _enterEditor();
+      });
+    }
   }
   bool showContextToolbar = false;
   String? inlineEditor;
@@ -479,6 +487,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   @override
   void dispose() {
+    _splashTimer?.cancel();
     canvasWidthController.dispose();
     canvasHeightController.dispose();
     super.dispose();
@@ -2975,6 +2984,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   void _enterEditor() {
+    _splashTimer?.cancel();
+    _splashTimer = null;
+    if (!mounted) return;
     setState(() {
       _showLanding = false;
       showContextToolbar = false;
