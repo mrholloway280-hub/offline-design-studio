@@ -4674,24 +4674,6 @@
     "bytes": 50152
   },
   {
-    "family": "jsMath cmbx10",
-    "asset": "assets/fonts/vx_apache_jsmathcmbx10.ttf",
-    "source": "google/fonts/apache/jsmathcmbx10",
-    "bytes": 50120
-  },
-  {
-    "family": "jsMath cmex10",
-    "asset": "assets/fonts/vx_apache_jsmathcmex10.ttf",
-    "source": "google/fonts/apache/jsmathcmex10",
-    "bytes": 32444
-  },
-  {
-    "family": "jsMath cmr10",
-    "asset": "assets/fonts/vx_apache_jsmathcmr10.ttf",
-    "source": "google/fonts/apache/jsmathcmr10",
-    "bytes": 48596
-  },
-  {
     "family": "Jua",
     "asset": "assets/fonts/vx_ofl_jua.ttf",
     "source": "google/fonts/ofl/jua",
@@ -5014,6 +4996,12 @@
     "asset": "assets/fonts/vx_apache_kosugi.ttf",
     "source": "google/fonts/apache/kosugi",
     "bytes": 24824
+  },
+  {
+    "family": "Kosugi Maru",
+    "asset": "assets/fonts/vx_apache_kosugimaru.ttf",
+    "source": "google/fonts/apache/kosugimaru",
+    "bytes": 34280
   },
   {
     "family": "Kotta One",
@@ -5544,6 +5532,12 @@
     "bytes": 101716
   },
   {
+    "family": "Luckiest Guy",
+    "asset": "assets/fonts/vx_apache_luckiestguy.ttf",
+    "source": "google/fonts/apache/luckiestguy",
+    "bytes": 55748
+  },
+  {
     "family": "Lugrasimo",
     "asset": "assets/fonts/vx_ofl_lugrasimo.ttf",
     "source": "google/fonts/ofl/lugrasimo",
@@ -5644,6 +5638,12 @@
     "asset": "assets/fonts/vx_ofl_magra.ttf",
     "source": "google/fonts/ofl/magra",
     "bytes": 37488
+  },
+  {
+    "family": "Maiden Orange",
+    "asset": "assets/fonts/vx_apache_maidenorange.ttf",
+    "source": "google/fonts/apache/maidenorange",
+    "bytes": 44032
   },
   {
     "family": "Maitree",
@@ -5994,9 +5994,9 @@
     "bytes": 42572
   },
   {
-    "family": "Mountains of Christmas",
-    "asset": "assets/fonts/vx_apache_mountainsofchristmas.ttf",
-    "source": "google/fonts/apache/mountainsofchristmas",
-    "bytes": 116252
+    "family": "Montez",
+    "asset": "assets/fonts/vx_apache_montez.ttf",
+    "source": "google/fonts/apache/montez",
+    "bytes": 58384
   }
 ]
