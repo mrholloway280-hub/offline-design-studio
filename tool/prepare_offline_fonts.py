@@ -117,6 +117,19 @@ def prepare_one(item: dict) -> dict | None:
 
 def main() -> None:
     FONT_DIR.mkdir(parents=True, exist_ok=True)
+    # Reuse a complete cached font pack. GitHub Actions restores this directory
+    # between runs, so ordinary app changes do not redownload 1,000 families.
+    if MANIFEST.exists():
+        try:
+            cached = json.loads(MANIFEST.read_text(encoding="utf-8"))
+            complete = len(cached) >= TARGET and all(
+                (ROOT / item["asset"]).is_file() for item in cached
+            )
+            if complete:
+                print(f"Using cached offline font library: {len(cached)} families.", flush=True)
+                return
+        except (OSError, ValueError, KeyError, TypeError):
+            print("Cached font pack is incomplete; rebuilding it.", flush=True)
     entries = []
     seen = set()
     for collection in ("ofl", "apache"):
@@ -138,7 +151,7 @@ def main() -> None:
                 result = future.result()
                 if result:
                     results.append(result)
-                    if len(results) % 50 == 0:
+                    if len(results) % 10 == 0:
                         print(f"Prepared {len(results)} offline font families...", flush=True)
                     if len({item['family'].casefold() for item in results}) >= TARGET:
                         for pending in futures:
