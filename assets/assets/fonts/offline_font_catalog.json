@@ -4746,6 +4746,12 @@
     "bytes": 126240
   },
   {
+    "family": "Just Another Hand",
+    "asset": "assets/fonts/vx_apache_justanotherhand.ttf",
+    "source": "google/fonts/apache/justanotherhand",
+    "bytes": 107436
+  },
+  {
     "family": "Just Me Again Down Here",
     "asset": "assets/fonts/vx_ofl_justmeagaindownhere.ttf",
     "source": "google/fonts/ofl/justmeagaindownhere",
@@ -5896,12 +5902,6 @@
     "asset": "assets/fonts/vx_ofl_merienda.ttf",
     "source": "google/fonts/ofl/merienda",
     "bytes": 212052
-  },
-  {
-    "family": "Merriweather",
-    "asset": "assets/fonts/vx_ofl_merriweather.ttf",
-    "source": "google/fonts/ofl/merriweather",
-    "bytes": 2643352
   },
   {
     "family": "Merriweather Sans",
