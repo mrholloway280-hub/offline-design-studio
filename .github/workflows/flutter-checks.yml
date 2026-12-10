@@ -110,6 +110,9 @@ jobs:
         with:
           channel: stable
           cache: true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - run: flutter pub get
       - name: Install Android NDK with retry
         shell: bash
@@ -133,7 +136,22 @@ jobs:
           done
           echo "Android NDK installation failed after 3 attempts." >&2
           exit 1
-      - run: flutter build apk --release
+      - name: Build Android APK with retry for Maven rate limits
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            echo "Building release APK (attempt $attempt/3)"
+            if flutter build apk --release; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Build failed; waiting 45 seconds before retrying dependency downloads."
+              sleep 45
+            fi
+          done
+          echo "Android APK build failed after 3 attempts." >&2
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: offline-design-studio-android-apk
