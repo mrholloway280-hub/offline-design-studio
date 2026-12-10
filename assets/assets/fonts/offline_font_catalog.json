@@ -5898,12 +5898,6 @@
     "bytes": 212052
   },
   {
-    "family": "Merriweather",
-    "asset": "assets/fonts/vx_ofl_merriweather.ttf",
-    "source": "google/fonts/ofl/merriweather",
-    "bytes": 2643352
-  },
-  {
     "family": "Merriweather Sans",
     "asset": "assets/fonts/vx_ofl_merriweathersans.ttf",
     "source": "google/fonts/ofl/merriweathersans",
@@ -5998,5 +5992,11 @@
     "asset": "assets/fonts/vx_ofl_miniver.ttf",
     "source": "google/fonts/ofl/miniver",
     "bytes": 42572
+  },
+  {
+    "family": "Permanent Marker",
+    "asset": "assets/fonts/vx_apache_permanentmarker.ttf",
+    "source": "google/fonts/apache/permanentmarker",
+    "bytes": 71492
   }
 ]
