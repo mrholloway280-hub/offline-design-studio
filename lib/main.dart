@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:archive/archive.dart';
@@ -325,20 +324,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   final GlobalKey canvasKey = GlobalKey();
   String projectTitle = 'Untitled design';
   int activeTab = 0;
-  late bool _showLanding;
-  Timer? _splashTimer;
 
   @override
   void initState() {
     super.initState();
-    _showLanding = !widget.startInEditor;
     _initializeFonts();
-    // Show the branded opening screen briefly, then enter the editor directly.
-    if (_showLanding) {
-      _splashTimer = Timer(const Duration(seconds: 5), () {
-        if (mounted && _showLanding) _enterEditor();
-      });
-    }
   }
   bool showContextToolbar = false;
   String? inlineEditor;
@@ -487,7 +477,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   @override
   void dispose() {
-    _splashTimer?.cancel();
     canvasWidthController.dispose();
     canvasHeightController.dispose();
     super.dispose();
@@ -2977,47 +2966,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       groupedIds.clear();
       nextId = 1;
       projectTitle = 'Untitled design';
-      _showLanding = false;
       showContextToolbar = false;
       inlineEditor = null;
     });
   }
-
-  void _enterEditor() {
-    _splashTimer?.cancel();
-    _splashTimer = null;
-    if (!mounted) return;
-    setState(() {
-      _showLanding = false;
-      showContextToolbar = false;
-      inlineEditor = null;
-    });
-  }
-
-  // Minimal branded splash only. The old home screen and its project buttons
-  // are intentionally removed; the editor opens automatically after five seconds.
-  Widget _buildLandingScreen() => Scaffold(
-    backgroundColor: const Color(0xFF05091B),
-    body: SafeArea(child: Center(child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-        const Text.rich(TextSpan(children: [
-          TextSpan(text: 'VELTRIX ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-          TextSpan(text: 'STUDIO', style: TextStyle(color: Color(0xFFB8C0D9), fontWeight: FontWeight.w300)),
-        ]), style: TextStyle(fontSize: 27, letterSpacing: 6)),
-        const SizedBox(height: 20),
-        const Text('C R E A T E   W I T H O U T   L I M I T S',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Color(0xFFE2E6F5), fontSize: 11, letterSpacing: 2.1)),
-        const SizedBox(height: 18),
-        Container(width: 235, height: 3, decoration: BoxDecoration(
-          gradient: studioGradient, borderRadius: BorderRadius.circular(4))),
-        const SizedBox(height: 44),
-        const SizedBox(width: 280, height: 280,
-          child: CustomPaint(painter: _VeltrixMarkPainter())),
-      ]),
-    ))),
-  );
 
   void showMoreTools() {
     _openToolPanel(5);
@@ -4371,7 +4323,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   // Mobile editor intentionally uses only the top tool shelf and bottom navigation.
   @override
   Widget build(BuildContext context) {
-    if (_showLanding) return _buildLandingScreen();
     return LayoutBuilder(builder: (context, size) {
     final desktop = size.maxWidth >= 850;
     return Scaffold(backgroundColor: studioDark, body: SafeArea(child: Column(children: [
@@ -4407,31 +4358,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     ])));
   });
   }
-}
-
-class _VeltrixMarkPainter extends CustomPainter {
-  const _VeltrixMarkPainter();
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final paint = Paint()..shader = studioGradient.createShader(rect)
-      ..style = PaintingStyle.stroke..strokeWidth = size.width * .075
-      ..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round;
-    final infinity = Path()
-      ..moveTo(size.width * .08, size.height * .52)
-      ..cubicTo(size.width * .18, size.height * .22, size.width * .36, size.height * .30, size.width * .50, size.height * .52)
-      ..cubicTo(size.width * .64, size.height * .74, size.width * .82, size.height * .82, size.width * .92, size.height * .52)
-      ..cubicTo(size.width * .82, size.height * .22, size.width * .64, size.height * .30, size.width * .50, size.height * .52)
-      ..cubicTo(size.width * .36, size.height * .74, size.width * .18, size.height * .82, size.width * .08, size.height * .52);
-    final crest = Path()
-      ..moveTo(size.width*.20,size.height*.35)..lineTo(size.width*.30,size.height*.12)..lineTo(size.width*.44,size.height*.38)
-      ..moveTo(size.width*.80,size.height*.35)..lineTo(size.width*.70,size.height*.12)..lineTo(size.width*.56,size.height*.38)
-      ..moveTo(size.width*.31,size.height*.67)..lineTo(size.width*.50,size.height*.94)..lineTo(size.width*.69,size.height*.67);
-    canvas.drawPath(crest, paint..strokeWidth=size.width*.055);
-    canvas.drawPath(infinity, paint..strokeWidth=size.width*.075);
-  }
-  @override
-  bool shouldRepaint(covariant _VeltrixMarkPainter oldDelegate) => false;
 }
 
 class _TopToolbar extends StatelessWidget {
