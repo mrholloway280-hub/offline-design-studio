@@ -4492,6 +4492,7 @@ class _TopToolbar extends StatelessWidget {
         _iconAction('Share / export', Icons.share_outlined, onShare),
         _iconAction('Add quote', Icons.format_quote_rounded, onQuotes),
         _iconAction('Text', Icons.text_fields_rounded, onText),
+        _iconAction('Font Library', Icons.font_download_outlined, onFonts),
         _iconAction('More tools', Icons.more_vert_rounded, onMore),
       ])),
       Container(height: 1, color: const Color(0xFF281044)),
