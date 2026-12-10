@@ -4746,12 +4746,6 @@
     "bytes": 126240
   },
   {
-    "family": "Just Another Hand",
-    "asset": "assets/fonts/vx_apache_justanotherhand.ttf",
-    "source": "google/fonts/apache/justanotherhand",
-    "bytes": 107436
-  },
-  {
     "family": "Just Me Again Down Here",
     "asset": "assets/fonts/vx_ofl_justmeagaindownhere.ttf",
     "source": "google/fonts/ofl/justmeagaindownhere",
@@ -5038,6 +5032,12 @@
     "asset": "assets/fonts/vx_ofl_koulen.ttf",
     "source": "google/fonts/ofl/koulen",
     "bytes": 21632
+  },
+  {
+    "family": "Kranky",
+    "asset": "assets/fonts/vx_apache_kranky.ttf",
+    "source": "google/fonts/apache/kranky",
+    "bytes": 192344
   },
   {
     "family": "Kreon",
@@ -5874,6 +5874,12 @@
     "bytes": 123920
   },
   {
+    "family": "Menbere",
+    "asset": "assets/fonts/vx_ofl_menbere.ttf",
+    "source": "google/fonts/ofl/menbere",
+    "bytes": 500680
+  },
+  {
     "family": "Meow Script",
     "asset": "assets/fonts/vx_ofl_meowscript.ttf",
     "source": "google/fonts/ofl/meowscript",
@@ -5988,15 +5994,9 @@
     "bytes": 42572
   },
   {
-    "family": "Montez",
-    "asset": "assets/fonts/vx_apache_montez.ttf",
-    "source": "google/fonts/apache/montez",
-    "bytes": 58384
-  },
-  {
-    "family": "Mountains of Christmas",
-    "asset": "assets/fonts/vx_apache_mountainsofchristmas.ttf",
-    "source": "google/fonts/apache/mountainsofchristmas",
-    "bytes": 116252
+    "family": "Permanent Marker",
+    "asset": "assets/fonts/vx_apache_permanentmarker.ttf",
+    "source": "google/fonts/apache/permanentmarker",
+    "bytes": 71492
   }
 ]
