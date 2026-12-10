@@ -19,7 +19,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const DesignStudioApp());
     expect(find.textContaining('VELTRIX'), findsOneWidget);
-    expect(find.text('STUDIO'), findsOneWidget);
+    expect(find.textContaining('VELTRIX STUDIO'), findsOneWidget);
     expect(find.text('C R E A T E   W I T H O U T   L I M I T S'), findsOneWidget);
     expect(find.text('NEW PROJECT'), findsOneWidget);
     expect(find.text('MY PROJECTS'), findsOneWidget);
