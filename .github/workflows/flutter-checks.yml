@@ -139,6 +139,15 @@ jobs:
           name: offline-design-studio-android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+      - name: Publish directly downloadable Android APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-test-${{ github.run_number }}
+          name: VELTRIX STUDIO Android Test #${{ github.run_number }}
+          body: Direct-install Android test APK built by GitHub Actions.
+          files: build/app/outputs/flutter-apk/app-release.apk
+          prerelease: true
+          make_latest: false
 
   build-ios:
     needs: prepare-platforms
