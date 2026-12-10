@@ -2158,7 +2158,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           elements.add('<g transform="$transform" opacity="$opacity">$shape</g>');
         }
       }
-      final background = '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${svgColorHex(canvasBackgroundColors.first)}"/><stop offset="1" stop-color="#${svgColorHex(canvasBackgroundColors.last)}"/></linearGradient>';
+      final background = '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${svgColorHex(canvasBackgroundColors.first)}" stop-opacity="${canvasBackgroundColors.first.opacity}"/><stop offset="1" stop-color="#${svgColorHex(canvasBackgroundColors.last)}" stop-opacity="${canvasBackgroundColors.last.opacity}"/></linearGradient>';
       final defs = '<defs>$background${definitions.join()}</defs>';
       String backgroundImage = '';
       if (canvasBackgroundImageData != null) {
@@ -3133,9 +3133,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               if (onGradient != null) { onGradient(colors); return; }
               final item = selected;
               if (item != null && item.kind == LayerKind.text) {
-                _updateToolPanel(() { item.gradientEnabled = true; item.gradientStart = colors[0]; item.gradientEnd = colors[1]; });
+                _updateToolPanel(() { item.gradientEnabled = true; item.gradientStart = colors[0]; item.gradientEnd = colors[1]; item.gradientStartOpacity = colors[0].opacity; item.gradientEndOpacity = colors[1].opacity; });
               } else if (item != null && item.kind == LayerKind.shape) {
-                _updateToolPanel(() { item.shapeGradientEnabled = true; item.gradientStart = colors[0]; item.gradientEnd = colors[1]; });
+                _updateToolPanel(() { item.shapeGradientEnabled = true; item.gradientStart = colors[0]; item.gradientEnd = colors[1]; item.gradientStartOpacity = colors[0].opacity; item.gradientEndOpacity = colors[1].opacity; });
               } else if (activeTab == 0) {
                 _updateToolPanel(() => canvasBackgroundColors = colors);
               }
@@ -4157,9 +4157,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     if (layer.kind == LayerKind.text) {
                       layer.gradientEnabled = true;
                       layer.gradientStart = colors[0]; layer.gradientEnd = colors[1];
+                      layer.gradientStartOpacity = colors[0].opacity; layer.gradientEndOpacity = colors[1].opacity;
                     } else if (layer.kind == LayerKind.shape) {
                       layer.shapeGradientEnabled = true;
                       layer.gradientStart = colors[0]; layer.gradientEnd = colors[1];
+                      layer.gradientStartOpacity = colors[0].opacity; layer.gradientEndOpacity = colors[1].opacity;
                     }
                   });
                 }),
@@ -4178,6 +4180,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     } else if (layer.kind == LayerKind.shape) {
                       layer.shapeGradientEnabled = true;
                       layer.gradientStart = colors[0]; layer.gradientEnd = colors[1];
+                      layer.gradientStartOpacity = colors[0].opacity; layer.gradientEndOpacity = colors[1].opacity;
                     }
                   });
                 }),
