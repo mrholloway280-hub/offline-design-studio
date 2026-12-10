@@ -12,21 +12,17 @@ Future<void> pumpStudioEditor(WidgetTester tester) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('startup shows only the branded splash then opens the editor', (tester) async {
+  testWidgets('startup opens the design editor immediately without a splash screen', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const DesignStudioApp());
-    expect(find.textContaining('VELTRIX STUDIO'), findsOneWidget);
-    expect(find.text('C R E A T E   W I T H O U T   L I M I T S'), findsOneWidget);
+    expect(find.byKey(const ValueKey('veltrix-design-canvas')), findsOneWidget);
+    expect(find.text('C R E A T E   W I T H O U T   L I M I T S'), findsNothing);
     expect(find.text('NEW PROJECT'), findsNothing);
     expect(find.text('MY PROJECTS'), findsNothing);
     expect(find.text('RECENT'), findsNothing);
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pump();
-    expect(find.byKey(const ValueKey('veltrix-design-canvas')), findsOneWidget);
-    expect(find.text('NEW PROJECT'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
