@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:archive/archive.dart';
@@ -313,6 +314,7 @@ class StudioHomePage extends StatefulWidget {
 
 class _StudioHomePageState extends fw.State<StudioHomePage> {
   bool _showWelcome = true;
+  Timer? _welcomeTimer;
   final List<DesignLayer> layers = [
     DesignLayer(1, 'Headline', LayerKind.text, text: 'YOUR DESIGN\nSTARTS HERE', x: .5, y: .5),
   ];
@@ -330,6 +332,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   void initState() {
     super.initState();
     _showWelcome = !widget.startInEditor;
+    if (_showWelcome) {
+      _welcomeTimer = Timer(const Duration(seconds: 3), () {
+        if (!mounted) return;
+        setState(() => _showWelcome = false);
+      });
+    }
     _initializeFonts();
   }
 
@@ -549,6 +557,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   @override
   void dispose() {
+    _welcomeTimer?.cancel();
     canvasWidthController.dispose();
     canvasHeightController.dispose();
     super.dispose();
