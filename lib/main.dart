@@ -330,6 +330,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   void initState() {
     super.initState();
     _showLanding = !widget.startInEditor;
+    _initializeFonts();
   }
   bool showContextToolbar = false;
   String? inlineEditor;
@@ -376,11 +377,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   String? canvasBackgroundImageData;
   List<Color> canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)];
 
-  @override
-  void initState() {
-    super.initState();
-    _initializeFonts();
-  }
   void resetCanvasZoom() {
     if (mounted) setState(() {
       zoom = 1.0;
