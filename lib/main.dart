@@ -393,8 +393,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   Widget _welcomeAction(IconData icon, String label, Color color, VoidCallback onTap, String keyName) =>
     Semantics(button: true, label: label, child: InkWell(
       key: ValueKey(keyName), onTap: onTap, borderRadius: BorderRadius.circular(18),
-      child: SizedBox(width: 112, child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 76, height: 76, decoration: BoxDecoration(shape: BoxShape.circle,
+      child: SizedBox(width: MediaQuery.sizeOf(context).width < 390 ? 98 : 112, child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: MediaQuery.sizeOf(context).width < 390 ? 68 : 76, height: MediaQuery.sizeOf(context).width < 390 ? 68 : 76, decoration: BoxDecoration(shape: BoxShape.circle,
           border: Border.all(color: const Color(0xFF30364D), width: 1.5)),
           child: Icon(icon, size: 38, color: color)),
         const SizedBox(height: 12),
