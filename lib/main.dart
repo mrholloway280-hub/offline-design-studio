@@ -66,7 +66,8 @@ String svgColorHex(Color color) {
 
 
 class DesignStudioApp extends StatelessWidget {
-  const DesignStudioApp({super.key});
+  const DesignStudioApp({super.key, this.startInEditor = false});
+  final bool startInEditor;
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'VELTRIX STUDIO — Create Without Limits.',
@@ -85,7 +86,7 @@ class DesignStudioApp extends StatelessWidget {
         backgroundColor: studioSurface, selectedColor: studioBlue.withValues(alpha: .24),
         side: const BorderSide(color: studioBorder), labelStyle: const TextStyle(color: Color(0xFFF4F1EA))),
     ),
-    home: const StudioHomePage(),
+    home: StudioHomePage(startInEditor: startInEditor),
   );
 }
 
@@ -304,7 +305,8 @@ class _EditorHistorySnapshot {
   final String preset;
 }
 class StudioHomePage extends StatefulWidget {
-  const StudioHomePage({super.key});
+  const StudioHomePage({super.key, this.startInEditor = false});
+  final bool startInEditor;
   @override
   State<StudioHomePage> createState() => _StudioHomePageState();
 }
@@ -322,7 +324,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   final GlobalKey canvasKey = GlobalKey();
   String projectTitle = 'Untitled design';
   int activeTab = 0;
-  bool _showLanding = true;
+  late bool _showLanding;
+
+  @override
+  void initState() {
+    super.initState();
+    _showLanding = !widget.startInEditor;
+  }
   bool showContextToolbar = false;
   String? inlineEditor;
   String? quickTool;
@@ -4422,7 +4430,7 @@ class _LandingAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap, borderRadius: BorderRadius.circular(18),
-    child: SizedBox(width: 104, child: Column(mainAxisSize: MainAxisSize.min, children: [
+    child: SizedBox(width: 96, child: Column(mainAxisSize: MainAxisSize.min, children: [
       Container(width: 76, height: 76, decoration: BoxDecoration(
         shape: BoxShape.circle, border: Border.all(color: const Color(0xFF28314B), width: 2)),
         child: Icon(icon, size: 38, color: color)),
