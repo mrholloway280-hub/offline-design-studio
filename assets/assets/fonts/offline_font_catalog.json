@@ -5040,12 +5040,6 @@
     "bytes": 21632
   },
   {
-    "family": "Kranky",
-    "asset": "assets/fonts/vx_apache_kranky.ttf",
-    "source": "google/fonts/apache/kranky",
-    "bytes": 192344
-  },
-  {
     "family": "Kreon",
     "asset": "assets/fonts/vx_ofl_kreon.ttf",
     "source": "google/fonts/ofl/kreon",
@@ -5998,5 +5992,11 @@
     "asset": "assets/fonts/vx_ofl_miniver.ttf",
     "source": "google/fonts/ofl/miniver",
     "bytes": 42572
+  },
+  {
+    "family": "Permanent Marker",
+    "asset": "assets/fonts/vx_apache_permanentmarker.ttf",
+    "source": "google/fonts/apache/permanentmarker",
+    "bytes": 71492
   }
 ]
