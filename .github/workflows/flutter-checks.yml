@@ -331,6 +331,10 @@ jobs:
   deploy-web:
     needs: build-web
     runs-on: ubuntu-latest
+    # Serialize pushes to gh-pages across overlapping workflow runs.
+    concurrency:
+      group: veltrix-studio-github-pages
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
