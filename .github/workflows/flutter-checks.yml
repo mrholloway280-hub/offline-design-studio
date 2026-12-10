@@ -136,34 +136,65 @@ jobs:
           done
           echo "Android NDK installation failed after 3 attempts." >&2
           exit 1
-      - name: Build Android APK with retry for Maven rate limits
+      - name: Package the 1,000+ offline fonts separately
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, zipfile
+          from pathlib import Path
+          root = Path("assets/fonts")
+          manifest = json.loads((root / "offline_font_catalog.json").read_text())
+          with zipfile.ZipFile("veltrix-offline-font-pack.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for item in manifest:
+                  source = Path(item["asset"])
+                  if source.is_file():
+                      archive.write(source, f'{item["family"]}{source.suffix}')
+              license_file = root / "VELTRIX_FONT_LICENSES.txt"
+              if license_file.exists():
+                  archive.write(license_file, "VELTRIX_FONT_LICENSES.txt")
+          print(f"Packaged {len(manifest)} font families.")
+          PY
+      - name: Remove optional font library from the base APK
+        shell: bash
+        run: |
+          rm -f assets/fonts/vx_*.ttf assets/fonts/offline_font_catalog.json assets/fonts/VELTRIX_FONT_LICENSES.txt
+      - name: Build compact ARM64 Android APK with retry for Maven rate limits
         shell: bash
         run: |
           set -euo pipefail
           for attempt in 1 2 3; do
-            echo "Building release APK (attempt $attempt/3)"
-            if flutter build apk --release; then
-              exit 0
+            echo "Building ARM64 release APK (attempt $attempt/3)"
+            if flutter build apk --release --target-platform android-arm64; then
+              break
             fi
-            if [ "$attempt" -lt 3 ]; then
-              echo "Build failed; waiting 45 seconds before retrying dependency downloads."
-              sleep 45
+            if [ "$attempt" -eq 3 ]; then
+              echo "Android APK build failed after 3 attempts." >&2
+              exit 1
             fi
+            echo "Build failed; waiting 45 seconds before retrying dependency downloads."
+            sleep 45
           done
-          echo "Android APK build failed after 3 attempts." >&2
-          exit 1
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          SIZE=$(stat -c%s "$APK")
+          echo "Compact APK size: $((SIZE / 1024 / 1024)) MB"
+          if [ "$SIZE" -gt 52428800 ]; then
+            echo "APK exceeds the requested 50 MB limit." >&2
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: offline-design-studio-android-apk
+          name: veltrix-studio-android-arm64-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-      - name: Publish directly downloadable Android APK
+      - name: Publish compact APK and separate offline font pack
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-test-${{ github.run_number }}
           name: VELTRIX STUDIO Android Test #${{ github.run_number }}
-          body: Direct-install Android test APK built by GitHub Actions.
-          files: build/app/outputs/flutter-apk/app-release.apk
+          body: ARM64 direct-install APK under 50 MB. The 1,000+ offline fonts are provided separately as an importable ZIP pack.
+          files: |
+            build/app/outputs/flutter-apk/app-release.apk
+            veltrix-offline-font-pack.zip
           prerelease: true
           make_latest: false
 
