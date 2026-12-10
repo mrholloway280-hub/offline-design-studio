@@ -2994,50 +2994,30 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     });
   }
 
+  // Minimal branded splash only. The old home screen and its project buttons
+  // are intentionally removed; the editor opens automatically after five seconds.
   Widget _buildLandingScreen() => Scaffold(
     backgroundColor: const Color(0xFF05091B),
-    body: SafeArea(child: LayoutBuilder(builder: (context, constraints) {
-      final compact = constraints.maxHeight < 700;
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Column(children: [
-          SizedBox(height: compact ? 38 : 72),
-          const Text.rich(TextSpan(children: [
-            TextSpan(text: 'VELTRIX ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-            TextSpan(text: 'STUDIO', style: TextStyle(color: Color(0xFFB8C0D9), fontWeight: FontWeight.w300)),
-          ]), style: TextStyle(fontSize: 27, letterSpacing: 6)),
-          const SizedBox(height: 22),
-          const Text('C R E A T E   W I T H O U T   L I M I T S',
-            style: TextStyle(color: Color(0xFFE2E6F5), fontSize: 11, letterSpacing: 2.1)),
-          const SizedBox(height: 18),
-          Container(width: 235, height: 3, decoration: BoxDecoration(
-            gradient: studioGradient, borderRadius: BorderRadius.circular(4))),
-          Expanded(child: Center(child: SizedBox(
-            width: math.min(constraints.maxWidth * .76, compact ? 250 : 330),
-            child: const AspectRatio(aspectRatio: 1, child: CustomPaint(painter: _VeltrixMarkPainter())),
-          ))),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            _LandingAction(icon: Icons.add_rounded, label: 'NEW PROJECT', color: studioBlue, onTap: showAddMenu),
-            const SizedBox(width: 12),
-            _LandingAction(icon: Icons.folder_outlined, label: 'MY PROJECTS', color: const Color(0xFF8654FF),
-              onTap: () { _enterEditor(); openProject(); }),
-            const SizedBox(width: 12),
-            _LandingAction(icon: Icons.access_time_rounded, label: 'RECENT', color: studioAccent,
-              onTap: () { _enterEditor(); openProject(); }),
-          ]),
-          SizedBox(height: compact ? 42 : 76),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Container(width: 40, height: 6, decoration: BoxDecoration(color: studioBlue, borderRadius: BorderRadius.circular(8))),
-            const SizedBox(width: 14), _landingDot(), const SizedBox(width: 14), _landingDot(),
-          ]),
-          SizedBox(height: compact ? 20 : 38),
-        ]),
-      );
-    })),
+    body: SafeArea(child: Center(child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
+        const Text.rich(TextSpan(children: [
+          TextSpan(text: 'VELTRIX ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+          TextSpan(text: 'STUDIO', style: TextStyle(color: Color(0xFFB8C0D9), fontWeight: FontWeight.w300)),
+        ]), style: TextStyle(fontSize: 27, letterSpacing: 6)),
+        const SizedBox(height: 20),
+        const Text('C R E A T E   W I T H O U T   L I M I T S',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Color(0xFFE2E6F5), fontSize: 11, letterSpacing: 2.1)),
+        const SizedBox(height: 18),
+        Container(width: 235, height: 3, decoration: BoxDecoration(
+          gradient: studioGradient, borderRadius: BorderRadius.circular(4))),
+        const SizedBox(height: 44),
+        const SizedBox(width: 280, height: 280,
+          child: CustomPaint(painter: _VeltrixMarkPainter())),
+      ]),
+    ))),
   );
-
-  Widget _landingDot() => Container(width: 40, height: 6,
-    decoration: BoxDecoration(color: const Color(0xFF252B43), borderRadius: BorderRadius.circular(8)));
 
   void showMoreTools() {
     _openToolPanel(5);
