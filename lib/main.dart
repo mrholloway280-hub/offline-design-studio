@@ -4409,26 +4409,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 }
 
-class _LandingAction extends StatelessWidget {
-  const _LandingAction({required this.icon, required this.label, required this.color, required this.onTap});
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap, borderRadius: BorderRadius.circular(18),
-    child: SizedBox(width: 96, child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Container(width: 76, height: 76, decoration: BoxDecoration(
-        shape: BoxShape.circle, border: Border.all(color: const Color(0xFF28314B), width: 2)),
-        child: Icon(icon, size: 38, color: color)),
-      const SizedBox(height: 14),
-      Text(label, textAlign: TextAlign.center, maxLines: 1,
-        style: const TextStyle(color: Color(0xFFE4E8F5), fontSize: 9, letterSpacing: 1.4)),
-    ])),
-  );
-}
-
 class _VeltrixMarkPainter extends CustomPainter {
   const _VeltrixMarkPainter();
   @override
