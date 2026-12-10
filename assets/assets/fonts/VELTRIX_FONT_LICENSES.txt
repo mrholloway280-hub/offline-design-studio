@@ -4,9 +4,7 @@ Fonts are sourced from https://github.com/google/fonts.
 
 Each font is distributed under its upstream licence; the distinct licence texts follow.
 
-Copyright (c) 2011, Juan Pablo del Peral (juandelperal@htfonts.com), 
-with Reserved Font Names "Acme"
-
+Copyright (c) 2011, Matthew Desmond (http://www.madtype.com | mattdesmond@gmail.com),with Reserved Font Name Abel.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
