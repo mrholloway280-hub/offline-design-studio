@@ -34,6 +34,7 @@ jobs:
       - name: Install font subsetting tools
         run: python3 -m pip install --quiet fonttools
       - name: Restore cached offline font library
+        id: font-cache
         uses: actions/cache@v4
         with:
           path: |
@@ -41,6 +42,15 @@ jobs:
             assets/fonts/offline_font_catalog.json
             assets/fonts/VELTRIX_FONT_LICENSES.txt
           key: veltrix-offline-fonts-v1-${{ hashFiles('tool/google_fonts_families.json') }}
+      - name: Reuse previously verified 1,000+ font pack
+        if: steps.font-cache.outputs.cache-hit != 'true'
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: veltrix-offline-font-library
+          run-id: 48489204899
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: assets/fonts
       - name: Build 1,000+ offline font assets
         timeout-minutes: 25
         env:
