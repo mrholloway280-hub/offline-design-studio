@@ -1220,4 +1220,25 @@ void main() {
     expect(find.textContaining('Local deterministic analysis'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('More tools exposes the complete six-engine creative intelligence suite', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+
+    for (final tool in [
+      'Design DNA', 'Design Echo', 'Void Architect',
+      'Formula Zero', 'Object DNA', 'Focus Path',
+    ]) {
+      expect(find.text(tool), findsWidgets, reason: '$tool must be available in More tools.');
+    }
+    expect(tester.takeException(), isNull);
+  });
+
 }
