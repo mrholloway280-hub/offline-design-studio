@@ -767,6 +767,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void showFontLibrary({int initialTab = 0}) {
     String? selectedAppFont;
+    String appFontSearch = '';
     String? selectedUserFont;
 
     Future<void> applySelectedFont(String family, BuildContext sheetContext) async {
@@ -822,27 +823,55 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       child: Text('${appFontCatalog.length} typefaces are included in VELTRIX STUDIO and ready to use offline.',
                         style: const TextStyle(color: studioMuted, fontSize: 11))),
                   ),
-                  Expanded(child: ListView.builder(
-                    itemCount: appFontCatalog.length,
-                    itemBuilder: (context, index) {
-                      final family = appFontCatalog.keys.elementAt(index);
-                      final installed = installedFonts.containsKey(family);
-                      final isSelected = selectedAppFont == family;
-                      return ListTile(
-                        selected: isSelected,
-                        leading: Icon(Icons.text_fields,
-                          color: isSelected ? studioAccent : studioMuted),
-                        title: Text(family, style: TextStyle(
-                          color: Colors.white, fontFamily: installed ? family : null)),
-                        subtitle: const Text('Included · Ready offline'),
-                        trailing: Icon(isSelected
-                          ? Icons.radio_button_checked
-                          : installed ? Icons.check_circle_outline : Icons.circle_outlined,
-                          color: isSelected ? studioAccent : installed ? studioBlue : studioMuted),
-                        onTap: () => setSheetState(() => selectedAppFont = family),
-                      );
-                    },
-                  )),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                    child: TextField(
+                      onChanged: (value) => setSheetState(() => appFontSearch = value.trim().toLowerCase()),
+                      decoration: InputDecoration(
+                        hintText: 'Search ${appFontCatalog.length} font families',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        filled: true, fillColor: studioDark,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  Expanded(child: Builder(builder: (context) {
+                    final families = appFontCatalog.keys.where((family) =>
+                      family.toLowerCase().contains(appFontSearch)).toList()..sort();
+                    return ListView.builder(
+                      itemCount: families.length,
+                      itemBuilder: (context, index) {
+                        final family = families[index];
+                        final installed = installedFonts.containsKey(family);
+                        final isSelected = selectedAppFont == family;
+                        return ListTile(
+                          selected: isSelected,
+                          leading: Icon(Icons.text_fields,
+                            color: isSelected ? studioAccent : studioMuted),
+                          title: Text(family, style: TextStyle(
+                            color: Colors.white, fontFamily: installed ? family : null)),
+                          subtitle: const Text('Bundled family · available offline'),
+                          trailing: Icon(isSelected
+                            ? Icons.radio_button_checked
+                            : installed ? Icons.check_circle_outline : Icons.circle_outlined,
+                            color: isSelected ? studioAccent : installed ? studioBlue : studioMuted),
+                          onTap: () async {
+                            if (await _ensureBundledFontLoaded(family)) {
+                              setSheetState(() => selectedAppFont = family);
+                            }
+                          },
+                        );
+                      },
+                    );
+                  })),
+                  if (selectedAppFont != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+                      child: Text('The quick brown fox jumps over the lazy dog',
+                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontFamily: selectedAppFont, fontSize: 17, color: Colors.white)),
+                    ),
                   if (selectedAppFont != null)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
