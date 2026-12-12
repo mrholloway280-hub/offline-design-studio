@@ -3559,7 +3559,18 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       return path;
     }
     path.addRect(rect);
-    return path;
+    if (layer.rotation == 0) return path;
+    final cosine = math.cos(layer.rotation);
+    final sine = math.sin(layer.rotation);
+    final center = rect.center;
+    final translateX = center.dx - cosine * center.dx + sine * center.dy;
+    final translateY = center.dy - sine * center.dx - cosine * center.dy;
+    return path.transform(Float64List.fromList([
+      cosine, sine, 0, 0,
+      -sine, cosine, 0, 0,
+      0, 0, 1, 0,
+      translateX, translateY, 0, 1,
+    ]));
   }
 
   void _applyFormulaZero(ui.PathOperation operation, String label) {
