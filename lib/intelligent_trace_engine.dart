@@ -224,7 +224,7 @@ class IntelligentTraceEngine {
       final meanB = (sum - backgroundSum) / foregroundWeight;
       final variance = backgroundWeight * foregroundWeight * math.pow(meanA - meanB, 2);
       if (variance > best) {
-        best = variance;
+        best = variance.toDouble();
         threshold = i;
       }
     }
