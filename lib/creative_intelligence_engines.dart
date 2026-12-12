@@ -20,19 +20,19 @@ class DesignEchoEngine {
     final centered = <CreativeObjectSnapshot>[];
     for (var i = 0; i < sorted.length; i++) {
       final o = sorted[i];
-      centered.add(_move(o, .5, (.18 + i * (.64 / math.max(1, sorted.length - 1))).clamp(.12, .88)));
+      centered.add(_move(o, .5, (.18 + i * (.64 / math.max(1, sorted.length - 1))).clamp(.12, .88).toDouble()));
     }
     final editorial = <CreativeObjectSnapshot>[];
     for (var i = 0; i < byTop.length; i++) {
       final o = byTop[i];
-      editorial.add(_move(o, .12 + o.width / 2, (byTop.length == 1 ? .5 : .16 + i * (.68 / (byTop.length - 1))).clamp(.08, .92)));
+      editorial.add(_move(o, .12 + o.width / 2, (byTop.length == 1 ? .5 : .16 + i * (.68 / (byTop.length - 1))).clamp(.08, .92).toDouble()));
     }
     final balanced = <CreativeObjectSnapshot>[];
     for (var i = 0; i < visible.length; i++) {
       final o = visible[i];
       final column = i.isEven ? .34 : .66;
       final row = (i ~/ 2);
-      balanced.add(_move(o, column, (.22 + row * .25).clamp(.1, .9)));
+      balanced.add(_move(o, column, (.22 + row * .25).clamp(.1, .9).toDouble()));
     }
     return [
       DesignEchoVariant('Centered hierarchy', 'Prioritizes the largest object and builds a centered vertical reading stack.', List.unmodifiable(centered)),
