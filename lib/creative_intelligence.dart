@@ -86,6 +86,19 @@ class DesignDnaReport {
 class DesignDnaAnalyzer {
   const DesignDnaAnalyzer();
 
+  double _relativeLuminance(int argb) {
+    final red = (argb >> 16) & 0xFF;
+    final green = (argb >> 8) & 0xFF;
+    final blue = argb & 0xFF;
+    double linear(int value) {
+      final channel = value / 255;
+      return channel <= .04045
+          ? channel / 12.92
+          : math.pow((channel + .055) / 1.055, 2.4).toDouble();
+    }
+    return .2126 * linear(red) + .7152 * linear(green) + .0722 * linear(blue);
+  }
+
   DesignDnaReport analyze({
     required List<CreativeObjectSnapshot> objects,
     required int canvasWidth,
@@ -170,6 +183,18 @@ class DesignDnaAnalyzer {
     }
 
     final textObjects = visible.where((o) => o.kind == 'text' && o.text.trim().isNotEmpty).toList();
+    final backgroundLuminance = _relativeLuminance(backgroundArgb);
+    for (final textObject in textObjects) {
+      final foregroundLuminance = _relativeLuminance(textObject.colorArgb);
+      final lighter = math.max(backgroundLuminance, foregroundLuminance);
+      final darker = math.min(backgroundLuminance, foregroundLuminance);
+      final contrast = (lighter + .05) / (darker + .05);
+      if (contrast < 4.5) {
+        issue(DesignDnaCategory.colour, 'Low text/background contrast',
+          '${textObject.name} has an estimated contrast ratio of ${contrast.toStringAsFixed(2)}:1 against the selected background colour.',
+          textObject.id, 'Preview a higher-contrast text colour or background before applying a change.', 3);
+      }
+    }
     if (textObjects.length >= 2) {
       final sizes = textObjects.map((o) => o.fontSize).where((v) => v > 0).toList();
       if (sizes.length >= 2) {
