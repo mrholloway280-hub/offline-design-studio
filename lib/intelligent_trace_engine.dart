@@ -1,4 +1,6 @@
 import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show compute;
 import 'dart:typed_data';
 import 'dart:ui';
 
@@ -95,11 +97,34 @@ class TraceAnalysis {
 /// small-gap closing, connected-component separation, contour tracing and
 /// polygon simplification. Each connected component stays independently editable.
 class IntelligentTraceEngine {
+  /// Runs CPU-heavy raster analysis away from Flutter's UI isolate.
+  /// This prevents the editor from appearing frozen while a logo is traced.
   static Future<TraceAnalysis> analyze(
     Uint8List bytes, {
     TraceSettings settings = const TraceSettings(),
     int maximumDimension = 768,
-  }) async {
+  }) {
+    return compute(
+      _analyzeTracePayload,
+      <String, Object?>{
+        'bytes': bytes,
+        'cleanup': settings.cleanup.name,
+        'thresholdBias': settings.thresholdBias,
+        'minimumComponentRatio': settings.minimumComponentRatio,
+        'nodeLimit': settings.nodeLimit,
+        'preserveThinLines': settings.preserveThinLines,
+        'maximumDimension': maximumDimension,
+      },
+      debugLabel: 'VELTRIX logo vector analysis',
+    );
+  }
+
+  /// Synchronous worker implementation. Only called inside compute().
+  static TraceAnalysis _analyzeSync(
+    Uint8List bytes, {
+    required TraceSettings settings,
+    required int maximumDimension,
+  }) {
     final decoded = img.decodeImage(bytes);
     if (decoded == null) throw const FormatException('Unsupported or damaged image.');
     final source = math.max(decoded.width, decoded.height) > maximumDimension
@@ -212,6 +237,10 @@ class IntelligentTraceEngine {
             ? LogoTraceStrategy.multicolorArtwork
             : LogoTraceStrategy.monochromeSilhouette;
     final elements = <TraceElement>[];
+    // Reuse full-image work buffers across components. Allocating these for
+    // every colour region caused large transient memory spikes on detailed logos.
+    final holeLabels = List<int>.filled(count, 0);
+    final holeVisited = Uint8List(count);
     var ignored = 0;
     for (var c = 0; c < components.length; c++) {
       final pixels = components[c];
@@ -234,15 +263,15 @@ class IntelligentTraceEngine {
         componentMaxX = math.max(componentMaxX, px);
         componentMaxY = math.max(componentMaxY, py);
       }
-      final holeLabels = List<int>.filled(count, 0);
       final holeContours = <List<Offset>>[];
-      final visitedBackground = <int>{};
+      final visitedBackground = <int>[];
       for (var hy = componentMinY; hy <= componentMaxY; hy++) {
         for (var hx = componentMinX; hx <= componentMaxX; hx++) {
           final seed = hy * w + hx;
-          if (mask[seed] || visitedBackground.contains(seed)) continue;
+          if (mask[seed] || holeVisited[seed] != 0) continue;
           final holePixels = <int>[];
           final pending = <int>[seed];
+          holeVisited[seed] = 1;
           visitedBackground.add(seed);
           var touchesBounds = false;
           for (var head = 0; head < pending.length; head++) {
@@ -256,7 +285,11 @@ class IntelligentTraceEngine {
               if (nx < componentMinX || nx > componentMaxX ||
                   ny < componentMinY || ny > componentMaxY) continue;
               final next = ny * w + nx;
-              if (!mask[next] && visitedBackground.add(next)) pending.add(next);
+              if (!mask[next] && holeVisited[next] == 0) {
+                holeVisited[next] = 1;
+                visitedBackground.add(next);
+                pending.add(next);
+              }
             }
           }
           if (!touchesBounds && holePixels.length >= 2) {
@@ -269,6 +302,11 @@ class IntelligentTraceEngine {
             for (final pixel in holePixels) holeLabels[pixel] = 0;
           }
         }
+      }
+      // Clear only pixels visited for this component so overlapping bounds in
+      // later components are still analysed independently.
+      for (final pixel in visitedBackground) {
+        holeVisited[pixel] = 0;
       }
       final simplified = _simplifyClosed(contour, settings.simplifyTolerance * math.max(w, h));
       final limited = _limitNodes(simplified, settings.nodeLimit);
@@ -498,4 +536,26 @@ class IntelligentTraceEngine {
     final stride = points.length / limit;
     return List.generate(limit, (i) => points[(i * stride).floor()]);
   }
+}
+
+/// Top-level isolate entry point: the message contains only sendable values.
+TraceAnalysis _analyzeTracePayload(Map<String, Object?> payload) {
+  final cleanupName = payload['cleanup'] as String? ?? TraceCleanup.balanced.name;
+  final cleanup = TraceCleanup.values.firstWhere(
+    (value) => value.name == cleanupName,
+    orElse: () => TraceCleanup.balanced,
+  );
+  final settings = TraceSettings(
+    cleanup: cleanup,
+    thresholdBias: payload['thresholdBias'] as int? ?? 0,
+    minimumComponentRatio:
+        (payload['minimumComponentRatio'] as num?)?.toDouble() ?? 0.000001,
+    nodeLimit: payload['nodeLimit'] as int? ?? 1200,
+    preserveThinLines: payload['preserveThinLines'] as bool? ?? true,
+  );
+  return IntelligentTraceEngine._analyzeSync(
+    payload['bytes'] as Uint8List,
+    settings: settings,
+    maximumDimension: payload['maximumDimension'] as int? ?? 768,
+  );
 }
