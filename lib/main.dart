@@ -2034,10 +2034,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return IntelligentTraceEngine.analyze(
       bytes,
       settings: TraceSettings(cleanup: cleanup),
-      // Web compute runs on the UI event loop, so use a conservative
-      // working size there. Native builds use a background isolate but still
-      // keep memory and component processing bounded on mobile devices.
-      maximumDimension: kIsWeb ? 512 : 640,
+      // Preserve the full-detail tracing resolution used by the original
+      // Bezier workflow. CPU-heavy analysis runs through compute() so native
+      // editor interactions remain responsive while every detected region,
+      // contour and negative-space detail is retained.
+      maximumDimension: 1536,
     );
   }
 
