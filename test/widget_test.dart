@@ -83,7 +83,7 @@ void main() {
     // Let the Save confirmation snackbar clear so it cannot cover the bottom dock.
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('bottom-nav-my-projects')));
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-projects')));
     await tester.pumpAndSettle();
     expect(find.text('Import project file'), findsOneWidget);
     expect(find.text('No saved projects yet. Tap Save to keep your first design.'), findsNothing);
@@ -893,8 +893,8 @@ void main() {
       expect(find.byType(DesignStudioApp), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'Layout failed at $size');
       final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-      expect(app.theme!.colorScheme.primary, const Color(0xFF00D9F5));
-      expect(app.theme!.colorScheme.secondary, const Color(0xFFE02CCB));
+      expect(app.theme!.colorScheme.primary, const Color(0xFFE34B55));
+      expect(app.theme!.colorScheme.secondary, const Color(0xFFD13A49));
     }
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
