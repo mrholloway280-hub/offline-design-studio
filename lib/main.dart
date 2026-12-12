@@ -1882,7 +1882,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         backgroundColor: studioPanel,
         title: const Text('BEFORE / AFTER COMPARISON'),
         content: SizedBox(
-          width: 620,
+          width: math.min(620.0, MediaQuery.of(dialogContext).size.width * .88),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
