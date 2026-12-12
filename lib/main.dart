@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'bezier_engine.dart';
+import 'intelligent_trace_engine.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -1723,7 +1724,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             const SizedBox(height: 7),
             const Text('Choose how you want VELTRIX to turn this sketch into editable vector artwork.', style: TextStyle(color: studioMuted)),
             const SizedBox(height: 18),
-            _sketchModeTile(sheetContext, 'AUTO TRACE', 'Automatically detect the artwork outline and create a clean editable vector path.', Icons.auto_awesome_rounded, 'auto'),
+            _sketchModeTile(sheetContext, 'INTELLIGENT TRACE', 'Analyse the sketch, separate connected artwork elements and reconstruct editable vector paths.', Icons.auto_awesome_rounded, 'auto'),
             const SizedBox(height: 10),
             _sketchModeTile(sheetContext, 'MANUAL TRACE', 'Keep your sketch as a reference and build or adjust the vector path yourself.', Icons.gesture_rounded, 'manual'),
           ]),
@@ -1733,9 +1734,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final encoded = base64Encode(file.bytes!);
       if (mode == 'auto') {
         toast('Tracing sketch…');
-        final points = await _traceSketch(file.bytes!);
+        final analysis = await _traceSketch(file.bytes!);
         if (!mounted) return;
-        if (points.length < 3) {
+        if (analysis.elements.isEmpty) {
           toast('Could not find a clear outline. Try a darker sketch on a plain, high-contrast background, or choose Manual Trace.');
           return;
         }
@@ -1745,25 +1746,36 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           reference.imageData = encoded;
           reference.opacity = .32;
           layers.insert(0, reference);
-          final vector = DesignLayer(nextId++, '${file.name} — vector trace', LayerKind.bezier, x: .12, y: .18,
-            color: const Color(0xFF111113));
-          vector.bezierReferenceLayerId = reference.id;
-          vector.bezierNeedsApproval = true;
-          vector.bezierShowNodes = true;
-          vector.bezierPoints = points;
-          vector.bezierNodes = BezierEngine.migrateAnchors(points);
-          vector.bezierClosed = true;
-          vector.bezierAutoRefine = true;
-          vector.bezierStrokeWidth = 2.4;
-          layers.insert(0, vector);
-          selectedId = vector.id;
-          selectedIds..clear()..add(vector.id);
+          DesignLayer? primaryVector;
+          for (var index = 0; index < analysis.elements.length; index++) {
+            final element = analysis.elements[index];
+            final vector = DesignLayer(
+              nextId++,
+              '${file.name} — vector element ${index + 1}',
+              LayerKind.bezier,
+              x: .12,
+              y: .18,
+              color: const Color(0xFF111113),
+            );
+            vector.bezierReferenceLayerId = reference.id;
+            vector.bezierNeedsApproval = true;
+            vector.bezierShowNodes = true;
+            vector.bezierPoints = element.points;
+            vector.bezierNodes = BezierEngine.migrateAnchors(element.points);
+            vector.bezierClosed = element.closed;
+            vector.bezierAutoRefine = true;
+            vector.bezierStrokeWidth = element.isLine ? 1.8 : 2.4;
+            layers.insert(0, vector);
+            primaryVector ??= vector;
+          }
+          selectedId = primaryVector!.id;
+          selectedIds..clear()..add(primaryVector.id);
           activeTab = 1;
           inlineEditor = 'bezier';
           showContextToolbar = true;
         });
         _toolPanelSetState?.call(() {});
-        toast('Trace ready. Refine the outline if needed, then tap Okay to clean the artwork.');
+        toast('Intelligent trace created ${analysis.elements.length} editable vector elements. Refine them, then tap Okay.');
       } else {
         _recordHistory();
         setState(() {
@@ -1841,133 +1853,14 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     ),
   );
 
-  Future<List<Offset>> _traceSketch(Uint8List bytes) async {
-    final codec = await ui.instantiateImageCodec(bytes, targetWidth: 512);
-    final frame = await codec.getNextFrame();
-    final image = frame.image;
-    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    if (data == null) { image.dispose(); codec.dispose(); return const []; }
-    final w = image.width, h = image.height;
-    final rgba = data.buffer.asUint8List();
-    image.dispose();
-    codec.dispose();
-    int pixelIndex(int x, int y) => (y * w + x) * 4;
-    final corners = [pixelIndex(0,0), pixelIndex(w-1,0), pixelIndex(0,h-1), pixelIndex(w-1,h-1)];
-    final bg = List<double>.generate(3, (c) =>
-      corners.map((i) => rgba[i+c].toDouble()).reduce((a,b) => a+b) / corners.length);
-    final backgroundAlpha = corners.map((i) => rgba[i+3].toDouble()).reduce((a,b) => a+b) / (corners.length * 255);
-    final distances = List<int>.filled(w*h, 0);
-    final histogram = List<int>.filled(256, 0);
-    var opaquePixels = 0;
-    for (var y=0; y<h; y++) {
-      for (var x=0; x<w; x++) {
-        final i=pixelIndex(x,y);
-        final alpha=rgba[i+3]/255;
-        final distance=math.sqrt(math.pow(rgba[i]-bg[0],2)+math.pow(rgba[i+1]-bg[1],2)+math.pow(rgba[i+2]-bg[2],2));
-        final value=distance.round().clamp(0,255).toInt();
-        distances[y*w+x]=value;
-        if (alpha > .12) { histogram[value]++; opaquePixels++; }
-      }
-    }
-    // Otsu thresholding adapts to faint ink, compressed edges and varied
-    // backgrounds instead of relying on one hard-coded contrast cutoff.
-    var totalWeighted = 0.0;
-    for (var i=0;i<256;i++) { totalWeighted += i * histogram[i]; }
-    var backgroundWeight = 0;
-    var backgroundSum = 0.0;
-    var bestVariance = -1.0;
-    var threshold = 24;
-    for (var i=0;i<256;i++) {
-      backgroundWeight += histogram[i];
-      if (backgroundWeight == 0) continue;
-      final foregroundWeight = opaquePixels - backgroundWeight;
-      if (foregroundWeight == 0) break;
-      backgroundSum += i * histogram[i];
-      final meanBackground = backgroundSum / backgroundWeight;
-      final meanForeground = (totalWeighted - backgroundSum) / foregroundWeight;
-      final variance = (backgroundWeight * foregroundWeight *
-          math.pow(meanBackground - meanForeground, 2)).toDouble();
-      if (variance > bestVariance) { bestVariance = variance; threshold = i; }
-    }
-    // Lower the threshold slightly to retain soft anti-aliased/faint edges.
-    threshold = (threshold * .82).round().clamp(10, 110).toInt();
-    var mask = List<bool>.generate(w*h, (index) {
-      final alpha = rgba[index*4+3] / 255;
-      return alpha > .12 && (backgroundAlpha < .2 || distances[index] > threshold);
-    });
-    // A 3x3 morphological close bridges tiny gaps in blurred or JPEG logos.
-    final dilated = List<bool>.filled(w*h, false);
-    for (var y=0;y<h;y++) {
-      for (var x=0;x<w;x++) {
-        var hit=false;
-        for (var dy=-1;dy<=1 && !hit;dy++) {
-          for (var dx=-1;dx<=1;dx++) {
-            final nx=x+dx, ny=y+dy;
-            if(nx>=0 && ny>=0 && nx<w && ny<h && mask[ny*w+nx]) { hit=true; break; }
-          }
-        }
-        dilated[y*w+x]=hit;
-      }
-    }
-    final closedMask = List<bool>.filled(w*h, false);
-    for (var y=0;y<h;y++) {
-      for (var x=0;x<w;x++) {
-        var all=true;
-        for (var dy=-1;dy<=1 && all;dy++) {
-          for (var dx=-1;dx<=1;dx++) {
-            final nx=x+dx, ny=y+dy;
-            if(nx<0 || ny<0 || nx>=w || ny>=h || !dilated[ny*w+nx]) { all=false; break; }
-          }
-        }
-        closedMask[y*w+x]=all;
-      }
-    }
-    mask = closedMask;
-    final start = mask.indexWhere((v) => v);
-    if (start < 0) return const [];
-    const dirs = <Offset>[Offset(0,-1),Offset(1,-1),Offset(1,0),Offset(1,1),Offset(0,1),Offset(-1,1),Offset(-1,0),Offset(-1,-1)];
-    bool inside(int x,int y) => x>=0 && y>=0 && x<w && y<h && mask[y*w+x];
-    var current=Offset((start%w).toDouble(),(start~/w).toDouble());
-    var back=Offset(current.dx-1,current.dy);
-    final first=current;
-    final contour=<Offset>[];
-    var guard=0;
-    do {
-      contour.add(current);
-      final bx=back.dx.toInt()-current.dx.toInt();
-      final by=back.dy.toInt()-current.dy.toInt();
-      var backIndex=dirs.indexWhere((d)=>d.dx.toInt()==bx && d.dy.toInt()==by);
-      if(backIndex<0) backIndex=6;
-      var found=false;
-      Offset next=current, nextBack=back;
-      for(var step=1;step<=8;step++) {
-        final index=(backIndex+step)%8;
-        final d=dirs[index];
-        final nx=current.dx.toInt()+d.dx.toInt(), ny=current.dy.toInt()+d.dy.toInt();
-        if(inside(nx,ny)) {
-          final previous=dirs[(index+7)%8];
-          next=Offset(nx.toDouble(),ny.toDouble());
-          nextBack=Offset(current.dx+previous.dx,current.dy+previous.dy);
-          found=true;
-          break;
-        }
-      }
-      if(!found) break;
-      back=nextBack;
-      current=next;
-      guard++;
-    } while (!(current==first && guard>1) && guard<w*h);
-    if(contour.length<8) return const [];
-    final sampled=<Offset>[];
-    final stride=math.max(1,(contour.length/140).ceil()).toInt();
-    for(var i=0;i<contour.length;i+=stride) sampled.add(contour[i]);
-    final minX=sampled.map((p)=>p.dx).reduce((a,b)=>math.min(a,b).toDouble()), maxX=sampled.map((p)=>p.dx).reduce((a,b)=>math.max(a,b).toDouble());
-    final minY=sampled.map((p)=>p.dy).reduce((a,b)=>math.min(a,b).toDouble()), maxY=sampled.map((p)=>p.dy).reduce((a,b)=>math.max(a,b).toDouble());
-    final spanX=math.max(1.0,maxX-minX).toDouble(), spanY=math.max(1.0,maxY-minY).toDouble();
-    final scale=math.min(.88/spanX,.88/spanY).toDouble();
-    final usedW=spanX*scale, usedH=spanY*scale;
-    final offsetX=(1-usedW)/2, offsetY=(1-usedH)/2;
-    return sampled.map((p)=>Offset(offsetX+(p.dx-minX)*scale,offsetY+(p.dy-minY)*scale)).toList();
+  Future<TraceAnalysis> _traceSketch(Uint8List bytes) async {
+    // Deterministic on-device analysis; each detected connected region becomes
+    // its own Bezier layer and remains editable in the existing layer stack.
+    return IntelligentTraceEngine.analyze(
+      bytes,
+      settings: const TraceSettings(cleanup: TraceCleanup.balanced),
+      maximumDimension: 768,
+    );
   }
 
   Future<void> importCanvasBackground() async {
