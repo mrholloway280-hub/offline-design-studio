@@ -3860,14 +3860,21 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               }
               final currentPath = path;
               if (currentPath != null) {
-                _updateToolPanel(() => currentPath.bezierPoints.add(
-                  Offset(.15 + currentPath.bezierPoints.length * .14, .5)));
+                _recordHistory();
+                _updateToolPanel(() {
+                  if (currentPath.bezierNodes.isEmpty && currentPath.bezierPoints.isNotEmpty) {
+                    currentPath.bezierNodes = BezierEngine.migrateAnchors(currentPath.bezierPoints);
+                  }
+                  final anchor = Offset(.15 + currentPath.bezierPoints.length * .14, .5);
+                  currentPath.bezierPoints.add(anchor);
+                  currentPath.bezierNodes.add(BezierNode(anchor: anchor));
+                });
               }
             }),
             _contextTool('Undo node', Icons.undo, () {
               final path = selected;
               if (path != null && path.kind == LayerKind.bezier && path.bezierPoints.isNotEmpty) {
-                _recordHistory(); _updateToolPanel(() => path.bezierPoints.removeLast());
+                _recordHistory(); _updateToolPanel(() { path.bezierPoints.removeLast(); if (path.bezierNodes.isNotEmpty) path.bezierNodes.removeLast(); });
               }
             }),
             _contextTool('Close path', Icons.check, () {
@@ -3901,6 +3908,49 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   )),
                 ]),
               )),
+            _contextTool('Optimize path', Icons.auto_awesome_rounded, () {
+              final path = selected;
+              if (path == null || path.kind != LayerKind.bezier) return;
+              _recordHistory();
+              _updateToolPanel(() {
+                if (path.bezierNodes.isEmpty) path.bezierNodes = BezierEngine.migrateAnchors(path.bezierPoints);
+                path.bezierNodes = BezierEngine.optimize(path.bezierNodes);
+                path.bezierPoints = path.bezierNodes.map((node) => node.anchor).toList();
+              });
+            }),
+            _contextTool('Mirror H', Icons.flip_rounded, () {
+              final path = selected;
+              if (path == null || path.kind != LayerKind.bezier) return;
+              _recordHistory();
+              _updateToolPanel(() {
+                if (path.bezierNodes.isEmpty) path.bezierNodes = BezierEngine.migrateAnchors(path.bezierPoints);
+                path.bezierNodes = BezierEngine.mirror(path.bezierNodes, horizontal: true);
+                path.bezierPoints = path.bezierNodes.map((node) => node.anchor).toList();
+              });
+            }),
+            _contextTool('Reverse', Icons.swap_horiz_rounded, () {
+              final path = selected;
+              if (path == null || path.kind != LayerKind.bezier) return;
+              _recordHistory();
+              _updateToolPanel(() {
+                if (path.bezierNodes.isEmpty) path.bezierNodes = BezierEngine.migrateAnchors(path.bezierPoints);
+                path.bezierNodes = BezierEngine.reverse(path.bezierNodes);
+                path.bezierPoints = path.bezierNodes.map((node) => node.anchor).toList();
+              });
+            }),
+            _contextTool('Toggle corner', Icons.rounded_corner, () {
+              final path = selected;
+              if (path == null || path.kind != LayerKind.bezier || path.bezierPoints.isEmpty) return;
+              _recordHistory();
+              _updateToolPanel(() {
+                if (path.bezierNodes.isEmpty) path.bezierNodes = BezierEngine.migrateAnchors(path.bezierPoints);
+                final last = path.bezierNodes.last;
+                final type = last.type == BezierNodeType.corner ? BezierNodeType.smooth : BezierNodeType.corner;
+                path.bezierNodes[path.bezierNodes.length - 1] = last.copyWith(type: type,
+                  inHandle: type == BezierNodeType.corner ? Offset.zero : last.inHandle,
+                  outHandle: type == BezierNodeType.corner ? Offset.zero : last.outHandle);
+              });
+            }),
             _contextTool('Import sketch', Icons.image_search_rounded, importBezierSketch),
             _contextTool('Colour', Icons.palette_outlined, () {
               setState(() => inlineEditor = 'colour');
