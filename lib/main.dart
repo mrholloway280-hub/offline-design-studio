@@ -3194,7 +3194,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         top: layer.y - objectHeight / 2,
         width: textWidth,
         height: objectHeight,
-        colorArgb: layer.color.toARGB32(),
+        colorArgb: layer.color.value,
         text: layer.text,
         fontSize: layer.fontSize,
         visible: layer.visible,
@@ -3207,7 +3207,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       canvasHeight: canvasHeight,
       backgroundArgb: canvasBackgroundColors.isEmpty
           ? 0xFFFFFFFF
-          : canvasBackgroundColors.first.toARGB32(),
+          : canvasBackgroundColors.first.value,
     );
     showModalBottomSheet<void>(
       context: context,
