@@ -1768,8 +1768,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             layers.insert(0, vector);
             primaryVector ??= vector;
           }
-          selectedId = primaryVector!.id;
-          selectedIds..clear()..add(primaryVector.id);
+          final firstVector = primaryVector!;
+          selectedId = firstVector.id;
+          selectedIds..clear()..add(firstVector.id);
           activeTab = 1;
           inlineEditor = 'bezier';
           showContextToolbar = true;
