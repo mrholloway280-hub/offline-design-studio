@@ -1914,9 +1914,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     color: Colors.white,
                     alignment: Alignment.center,
                     child: Stack(
-                      alignment: Alignment.center,
+                      fit: StackFit.expand,
                       children: vectors.map((vector) => CustomPaint(
-                        size: const Size(180, 180),
                         painter: _BezierPainter(
                           points: vector.bezierPoints,
                           nodes: vector.bezierNodes,
