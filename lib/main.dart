@@ -5,6 +5,7 @@ import 'package:archive/archive.dart';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+import 'bezier_engine.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -152,6 +153,7 @@ class DesignLayer {
   String shapeType = 'Rectangle';
   double shapeRadius = 0;
   List<Offset> bezierPoints = [];
+  List<BezierNode> bezierNodes = [];
   bool bezierClosed = false;
   bool bezierAutoRefine = true;
   bool bezierShowNodes = true;
@@ -201,6 +203,7 @@ class DesignLayer {
     'backgroundPadding': backgroundPadding, 'backgroundRadius': backgroundRadius, 'uppercase': uppercase,
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType, 'shapeRadius': shapeRadius,
     'bezierPoints': bezierPoints.map((point) => {'x': point.dx, 'y': point.dy}).toList(),
+    'bezierNodes': bezierNodes.map((node) => node.toJson()).toList(),
     'bezierClosed': bezierClosed, 'bezierAutoRefine': bezierAutoRefine,
     'bezierShowNodes': bezierShowNodes, 'bezierNeedsApproval': bezierNeedsApproval,
     'bezierReferenceLayerId': bezierReferenceLayerId,
@@ -235,6 +238,7 @@ class DesignLayer {
        final data = Map<String, dynamic>.from(point as Map);
        return Offset((data['x'] as num).toDouble(), (data['y'] as num).toDouble());
      }).toList()
+     ..bezierNodes = ((json['bezierNodes'] as List?) ?? []).map((node) => BezierNode.fromJson(Map<String, dynamic>.from(node as Map))).toList()
      ..bezierClosed = json['bezierClosed'] as bool? ?? false
       ..bezierAutoRefine = json['bezierAutoRefine'] as bool? ?? true
      ..bezierShowNodes = json['bezierShowNodes'] as bool? ?? true
@@ -1718,6 +1722,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           vector.bezierNeedsApproval = true;
           vector.bezierShowNodes = true;
           vector.bezierPoints = points;
+          vector.bezierNodes = BezierEngine.migrateAnchors(points);
           vector.bezierClosed = true;
           vector.bezierAutoRefine = true;
           vector.bezierStrokeWidth = 2.4;
@@ -4791,7 +4796,7 @@ class DesignCanvasLayer extends StatelessWidget {
     Size? textContentSize;
     if (layer.kind == LayerKind.bezier) {
       content = SizedBox(width: 180, height: 180, child: CustomPaint(
-        painter: _BezierPainter(points: layer.bezierPoints, color: layer.color,
+        painter: _BezierPainter(points: layer.bezierPoints, nodes: layer.bezierNodes, color: layer.color,
           closed: layer.bezierClosed, autoRefine: layer.bezierAutoRefine,
           showNodes: layer.bezierShowNodes,
           strokeWidth: layer.bezierStrokeWidth, edgeSmooth: layer.bezierEdgeSmooth)));
@@ -5421,9 +5426,10 @@ ColorFilter _imageFilter(String name) {
 }
 
 class _BezierPainter extends CustomPainter {
-  const _BezierPainter({required this.points, required this.color,
+  const _BezierPainter({required this.points, this.nodes = const [], required this.color,
     required this.closed, required this.autoRefine, required this.showNodes, required this.strokeWidth, required this.edgeSmooth});
   final List<Offset> points;
+  final List<BezierNode> nodes;
   final Color color;
   final bool closed;
   final bool autoRefine;
@@ -5432,6 +5438,7 @@ class _BezierPainter extends CustomPainter {
   final double edgeSmooth;
 
   Path buildPath(Size size) {
+    if (nodes.isNotEmpty) return BezierEngine.buildPath(nodes, size, closed: closed);
     final path = Path();
     if (points.isEmpty) return path;
     var curvePoints = List<Offset>.from(points);
@@ -5501,7 +5508,7 @@ class _BezierPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _BezierPainter oldDelegate) =>
-    oldDelegate.points != points || oldDelegate.color != color ||
+    oldDelegate.points != points || oldDelegate.nodes != nodes || oldDelegate.color != color ||
     oldDelegate.closed != closed || oldDelegate.autoRefine != autoRefine ||
     oldDelegate.showNodes != showNodes || oldDelegate.strokeWidth != strokeWidth ||
     oldDelegate.edgeSmooth != edgeSmooth;
