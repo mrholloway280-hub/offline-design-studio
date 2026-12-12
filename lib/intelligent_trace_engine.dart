@@ -165,7 +165,7 @@ class IntelligentTraceEngine {
         ignored++;
         continue;
       }
-      final contour = _traceContour(labels, c + 1, w, h);
+      final contour = _traceContour(labels, c + 1, w, h, pixels);
       if (contour.length < 3) {
         ignored++;
         continue;
@@ -267,7 +267,7 @@ class IntelligentTraceEngine {
     return result;
   }
 
-  static List<Offset> _traceContour(List<int> labels, int target, int w, int h) {
+  static List<Offset> _traceContour(List<int> labels, int target, int w, int h, List<int> componentPixels) {
     const dirs = <Offset>[
       Offset(0, -1), Offset(1, -1), Offset(1, 0), Offset(1, 1),
       Offset(0, 1), Offset(-1, 1), Offset(-1, 0), Offset(-1, -1),
@@ -275,16 +275,16 @@ class IntelligentTraceEngine {
     bool inside(int x, int y) =>
         x >= 0 && y >= 0 && x < w && y < h && labels[y * w + x] == target;
     var start = -1;
-    for (var i = 0; i < labels.length; i++) {
-      if (labels[i] == target) {
-        final x = i % w, y = i ~/ w;
-        if (!inside(x - 1, y) || !inside(x, y - 1)) {
-          start = i;
-          break;
-        }
+    var startX = w, startY = h;
+    for (final pixel in componentPixels) {
+      final x = pixel % w, y = pixel ~/ w;
+      if (y < startY || (y == startY && x < startX)) {
+        start = pixel;
+        startX = x;
+        startY = y;
       }
     }
-    if (start < 0) return const [];
+    if (start < 0 || !inside(startX, startY)) return const [];
     var current = Offset((start % w).toDouble(), (start ~/ w).toDouble());
     var back = Offset(current.dx - 1, current.dy);
     final first = current;
