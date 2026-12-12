@@ -154,17 +154,28 @@ class IntelligentTraceEngine {
       mask = _closeSmallGaps(mask, w, h);
     }
 
+    // Segment by both foreground coverage and source colour. A single
+    // silhouette mask merges touching red/blue/letter regions into one path;
+    // colour-aware connected components keep those regions independently editable.
     final labels = List<int>.filled(count, 0);
+    final colorKeys = List<int>.filled(count, -1);
+    for (var i = 0; i < count; i++) {
+      if (!mask[i]) continue;
+      final pixel = source.getPixel(i % w, i ~/ w);
+      if (pixel.a < 16) continue;
+      // 4 bits/channel suppresses tiny antialiasing noise while preserving
+      // distinct logo fills and outlines as separate trace regions.
+      colorKeys[i] = ((pixel.r.toInt() >> 4) << 8) |
+          ((pixel.g.toInt() >> 4) << 4) | (pixel.b.toInt() >> 4);
+    }
     final components = <List<int>>[];
     var label = 0;
     final queue = <int>[];
     for (var i = 0; i < count; i++) {
-      if (!mask[i] || labels[i] != 0) continue;
+      if (colorKeys[i] < 0 || labels[i] != 0) continue;
       label++;
       final component = <int>[];
-      queue
-        ..clear()
-        ..add(i);
+      queue..clear()..add(i);
       labels[i] = label;
       var head = 0;
       while (head < queue.length) {
@@ -177,7 +188,7 @@ class IntelligentTraceEngine {
             final nx = x + dx, ny = y + dy;
             if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
             final next = ny * w + nx;
-            if (mask[next] && labels[next] == 0) {
+            if (labels[next] == 0 && colorKeys[next] == colorKeys[current]) {
               labels[next] = label;
               queue.add(next);
             }
