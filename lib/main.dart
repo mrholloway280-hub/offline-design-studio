@@ -4494,7 +4494,7 @@ class _TopToolbar extends StatelessWidget {
       border: Border(bottom: BorderSide(color: Color(0xFF352126), width: 1)),
     ),
     child: Column(children: [
-      SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 47 : 54, child: Row(children: [
+      SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 43 : 47, child: Row(children: [
         _iconAction('Add', Icons.add_rounded, onAdd),
         _iconAction('Save project', Icons.archive_outlined, onSave),
         _iconAction('Share / export', Icons.share_outlined, onShare),
