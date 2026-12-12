@@ -83,17 +83,32 @@ class VoidArchitectEngine {
     final x = xs.toList()..sort();
     final y = ys.toList()..sort();
     final candidates = <VoidRegion>[];
+    // Sweep every pair of horizontal boundaries, then find the vertical gaps
+    // not occupied by any object crossing that span. This is O(n^3 log n),
+    // rather than enumerating every possible four-edge rectangle (O(n^4)).
     for (var l = 0; l < x.length - 1; l++) {
       for (var r = l + 1; r < x.length; r++) {
-        for (var t = 0; t < y.length - 1; t++) {
-          for (var b = t + 1; b < y.length; b++) {
-            final region = VoidRegion(left: x[l], top: y[t], width: x[r] - x[l], height: y[b] - y[t]);
-            if (region.area < .008) continue;
-            final clear = visible.every((o) =>
-              region.left >= o.right - 1e-9 || region.left + region.width <= o.left + 1e-9 ||
-              region.top >= o.bottom - 1e-9 || region.top + region.height <= o.top + 1e-9);
-            if (clear) candidates.add(region);
+        final left = x[l], right = x[r];
+        if (right - left < .02) continue;
+        final blockers = visible.where((o) =>
+          o.left < right - 1e-9 && o.right > left + 1e-9).toList()
+          ..sort((a, b) => a.top.compareTo(b.top));
+        var cursor = 0.0;
+        for (final blocker in blockers) {
+          final top = blocker.top.clamp(0.0, 1.0).toDouble();
+          final bottom = blocker.bottom.clamp(0.0, 1.0).toDouble();
+          if (top > cursor) {
+            final region = VoidRegion(left: left, top: cursor,
+              width: right - left, height: top - cursor);
+            if (region.area >= .008) candidates.add(region);
           }
+          if (bottom > cursor) cursor = bottom;
+          if (cursor >= 1) break;
+        }
+        if (cursor < 1) {
+          final region = VoidRegion(left: left, top: cursor,
+            width: right - left, height: 1 - cursor);
+          if (region.area >= .008) candidates.add(region);
         }
       }
     }
