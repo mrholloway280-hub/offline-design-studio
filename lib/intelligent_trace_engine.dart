@@ -205,7 +205,9 @@ class IntelligentTraceEngine {
         isLine: isLine,
         pixelArea: pixels.length,
         bounds: bounds,
-        closed: !isLine,
+        // Raster strokes are traced as closed filled silhouettes so their
+        // original thickness is retained instead of dropping one contour side.
+        closed: true,
       ));
     }
     elements.sort((a, b) => b.pixelArea.compareTo(a.pixelArea));
