@@ -1783,7 +1783,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               LayerKind.bezier,
               x: .12,
               y: .18,
-              color: const Color(0xFF111113),
+              color: element.color,
             );
             vector.bezierReferenceLayerId = reference.id;
             vector.bezierNeedsApproval = true;
@@ -1804,7 +1804,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           showContextToolbar = true;
         });
         _toolPanelSetState?.call(() {});
-        toast('Intelligent trace created ${analysis.elements.length} editable vector elements. Refine them, then tap Okay.');
+        toast('Logo analysis: ${analysis.strategy.name}. Created ${analysis.elements.length} editable color-preserving regions. Review and refine before applying.');
       } else {
         _recordHistory();
         setState(() {
