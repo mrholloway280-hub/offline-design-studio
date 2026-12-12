@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
 enum BezierNodeType { corner, smooth, symmetric }
@@ -43,8 +42,8 @@ class BezierEngine {
   static List<BezierNode> migrateAnchors(List<Offset> anchors) {
     if (anchors.length < 3) return anchors.map((p) => BezierNode(anchor: p)).toList();
     return List.generate(anchors.length, (i) {
-      final previous = anchors[math.max(0, i - 1)];
-      final next = anchors[math.min(anchors.length - 1, i + 1)];
+      final previous = anchors[i == 0 ? 0 : i - 1];
+      final next = anchors[i == anchors.length - 1 ? i : i + 1];
       final tangent = (next - previous) / 6;
       return BezierNode(anchor: anchors[i], inHandle: -tangent,
         outHandle: tangent, type: BezierNodeType.smooth);
