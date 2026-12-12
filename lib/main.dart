@@ -1785,7 +1785,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             final element = analysis.elements[index];
             final vector = DesignLayer(
               nextId++,
-              '${file.name} — vector element ${index + 1}',
+              '${file.name} — ${element.geometry.name} ${index + 1}',
               LayerKind.bezier,
               x: .12,
               y: .18,
