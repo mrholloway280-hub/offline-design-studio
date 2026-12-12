@@ -90,4 +90,22 @@ void main() {
     expect(result.elements.any((e) => e.color.blue > e.color.red * 2), isTrue);
   });
 
+  test('preserves enclosed negative-space counters as compound subpaths', () async {
+    final source = img.Image(width: 80, height: 80);
+    img.fill(source, color: img.ColorRgb8(255, 255, 255));
+    for (var y = 10; y < 70; y++) {
+      for (var x = 10; x < 70; x++) {
+        if (x < 22 || x >= 58 || y < 22 || y >= 58) {
+          source.setPixel(x, y, img.ColorRgb8(10, 10, 10));
+        }
+      }
+    }
+    final result = await IntelligentTraceEngine.analyze(
+      Uint8List.fromList(img.encodePng(source)),
+      settings: const TraceSettings(cleanup: TraceCleanup.precision),
+    );
+    expect(result.elements, isNotEmpty);
+    expect(result.elements.first.subpaths, isNotEmpty);
+  });
+
 }
