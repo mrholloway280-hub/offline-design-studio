@@ -1884,10 +1884,19 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           reference.opacity = 1;
         }
       }
-      path.bezierReferenceLayerId = null;
-      path.bezierNeedsApproval = false;
-      path.bezierShowNodes = false;
-      path.name = path.name.replaceAll(' — vector trace', '').replaceAll('Manual logo trace', 'Logo');
+      final approvedPaths = referenceId == null
+          ? <DesignLayer>[path]
+          : layers.where((item) =>
+              item.kind == LayerKind.bezier &&
+              item.bezierReferenceLayerId == referenceId).toList();
+      for (final vector in approvedPaths) {
+        vector.bezierReferenceLayerId = null;
+        vector.bezierNeedsApproval = false;
+        vector.bezierShowNodes = false;
+        vector.name = vector.name
+            .replaceAll(' — vector trace', '')
+            .replaceAll('Manual logo trace', 'Logo');
+      }
       selectedId = path.id;
       selectedIds..clear()..add(path.id);
       inlineEditor = null;
