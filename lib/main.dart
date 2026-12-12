@@ -4496,11 +4496,11 @@ class _TopToolbar extends StatelessWidget {
     child: Column(children: [
       SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 43 : 47, child: Row(children: [
         _iconAction('Add', Icons.add_rounded, onAdd),
-        _iconAction('Save project', Icons.save_outlined, onSave),
+        _iconAction('Save project', Icons.inventory_2_outlined, onSave),
         _iconAction('Share / export', Icons.share_outlined, onShare),
         _iconAction('Add quote', Icons.format_quote_rounded, onQuotes),
         _iconAction('Text', Icons.text_fields_rounded, onText),
-        _iconAction('Font Library', Icons.font_download_outlined, onFonts),
+        _iconAction('Font Library', Icons.add_box_outlined, onFonts),
         _iconAction('More tools', Icons.more_vert_rounded, onMore),
       ])),
       Container(height: 1, color: const Color(0xFF352126)),
@@ -5252,11 +5252,11 @@ class _BottomBar extends StatelessWidget {
           decoration: BoxDecoration(color: selected ? studioBlue : Colors.transparent,
             borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)))),
         const Spacer(),
-        Icon(icon, size: 27, color: selected ? studioBlue : const Color(0xFFB8B2B3)),
-        const SizedBox(height: 6),
+        Icon(icon, size: 29, color: selected ? studioBlue : const Color(0xFFE1DDDE)),
+        const SizedBox(height: 7),
         Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 10, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? const Color(0xFFF4EDEE) : const Color(0xFFC8BFC1))),
+          style: TextStyle(fontSize: 11, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? studioBlue : const Color(0xFFE1DDDE))),
         const Spacer(),
       ]),
     ));
@@ -5264,16 +5264,17 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: MediaQuery.sizeOf(context).width < 360 ? 82 : 90,
-    margin: const EdgeInsets.fromLTRB(8, 5, 8, 5),
+    height: MediaQuery.sizeOf(context).width < 360 ? 102 : 112,
+    margin: const EdgeInsets.fromLTRB(8, 5, 8, 8),
     decoration: BoxDecoration(
       color: const Color(0xFF171719),
       border: Border.all(color: const Color(0xFF302629), width: 1),
       borderRadius: BorderRadius.circular(17),
+      boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 14, offset: Offset(0, 4))],
     ),
     child: SafeArea(top: false, child: Row(children: [
-      SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 62 : 76, child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
+      SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 66 : 82, child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
         child: Material(
           color: const Color(0xFF21191B),
           borderRadius: BorderRadius.circular(12),
@@ -5283,10 +5284,10 @@ class _BottomBar extends StatelessWidget {
             onTap: onProjects,
             child: Column(children: const [
               Spacer(),
-              Icon(Icons.folder_special_outlined, size: 28, color: studioBlue),
-              SizedBox(height: 6),
+              Icon(Icons.folder_special_outlined, size: 30, color: studioBlue),
+              SizedBox(height: 7),
               Text('Projects', textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: studioBlue)),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: studioBlue)),
               Spacer(),
             ]),
           ),
@@ -5294,17 +5295,24 @@ class _BottomBar extends StatelessWidget {
       )),
       _item(context, 'Color', Icons.contrast_rounded, 0),
       _item(context, 'Style', Icons.text_fields_rounded, 1),
-      SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 54 : 66,
-        child: Center(child: Material(
-          color: studioBlue,
-          shape: const CircleBorder(),
-          elevation: 3,
-          child: InkWell(
-            key: const ValueKey('bottom-nav-central-add'),
-            customBorder: const CircleBorder(),
-            onTap: onAdd,
-            child: const SizedBox(width: 48, height: 48,
-              child: Icon(Icons.add_rounded, color: Colors.white, size: 31)),
+      SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 58 : 70,
+        child: Center(child: Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFFE34B55), Color(0xFF941B29)]),
+            boxShadow: const [BoxShadow(color: Color(0x668C1826), blurRadius: 12, offset: Offset(0, 3))],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            shape: const CircleBorder(),
+            child: InkWell(
+              key: const ValueKey('bottom-nav-central-add'),
+              customBorder: const CircleBorder(),
+              onTap: onAdd,
+              child: const SizedBox(width: 54, height: 54,
+                child: Icon(Icons.add_rounded, color: Colors.white, size: 34)),
+            ),
           ),
         )),
       ),
