@@ -3359,8 +3359,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   _recordHistory();
                   setState(() {
                     for (final object in chosen.objects) {
-                      final target = layers.where((layer) => layer.id == object.id).firstOrNull;
-                      if (target == null || target.locked) continue;
+                      final matches = layers.where((layer) => layer.id == object.id).toList();
+                      if (matches.isEmpty) continue;
+                      final target = matches.first;
+                      if (target.locked) continue;
                       target.x = object.left + object.width / 2;
                       target.y = object.top + object.height / 2;
                     }
@@ -3614,6 +3616,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void _openGestureGeometry() {
     var points = <Offset>[];
+    final drawingKey = GlobalKey();
     showModalBottomSheet<void>(context: context, isScrollControlled: true,
       backgroundColor: studioPanel, builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setSheetState) => SafeArea(child: Padding(
@@ -3626,20 +3629,20 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               const SizedBox(height: 12),
               GestureDetector(
                 onPanStart: (details) {
-                  final box = sheetContext.findRenderObject() as RenderBox;
+                  final box = drawingKey.currentContext!.findRenderObject() as RenderBox;
                   final local = box.globalToLocal(details.globalPosition);
                   setSheetState(() => points = [Offset(
                     (local.dx / box.size.width).clamp(0.0, 1.0).toDouble(),
-                    (local.dy / 210).clamp(0.0, 1.0).toDouble())]);
+                    (local.dy / box.size.height).clamp(0.0, 1.0).toDouble())]);
                 },
                 onPanUpdate: (details) {
-                  final box = sheetContext.findRenderObject() as RenderBox;
+                  final box = drawingKey.currentContext!.findRenderObject() as RenderBox;
                   final local = box.globalToLocal(details.globalPosition);
                   setSheetState(() => points.add(Offset(
                     (local.dx / box.size.width).clamp(0.0, 1.0).toDouble(),
-                    (local.dy / 210).clamp(0.0, 1.0).toDouble())));
+                    (local.dy / box.size.height).clamp(0.0, 1.0).toDouble())));
                 },
-                child: Container(height: 210, width: double.infinity,
+                child: Container(key: drawingKey, height: 210, width: double.infinity,
                   decoration: BoxDecoration(color: const Color(0xFF101012),
                     border: Border.all(color: studioBorder), borderRadius: BorderRadius.circular(12)),
                   child: CustomPaint(painter: _BezierPainter(
