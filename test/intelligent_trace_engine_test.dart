@@ -50,6 +50,7 @@ void main() {
       settings: const TraceSettings(cleanup: TraceCleanup.light),
     );
     expect(result.elements.length, 2);
+    expect(result.strategy, LogoTraceStrategy.multicolorArtwork);
     final colors = result.elements.map((e) => e.color).toList();
     expect(colors.any((c) => c.red > c.blue * 2), isTrue);
     expect(colors.any((c) => c.blue > c.red * 2), isTrue);
