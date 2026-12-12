@@ -48,6 +48,7 @@ class TraceSettings {
 class TraceElement {
   const TraceElement({
     required this.points,
+    this.subpaths = const [],
     required this.isLine,
     required this.pixelArea,
     required this.bounds,
@@ -57,6 +58,9 @@ class TraceElement {
 
   /// Coordinates remain in the original image's normalized coordinate space.
   final List<Offset> points;
+  /// Additional closed contours, including enclosed transparent counters.
+  /// The renderer must use an even-odd fill rule for compound geometry.
+  final List<List<Offset>> subpaths;
   final bool isLine;
   final int pixelArea;
   final Rect bounds;
@@ -220,6 +224,52 @@ class IntelligentTraceEngine {
         ignored++;
         continue;
       }
+      // Recover enclosed negative-space islands (letter counters and symbol
+      // cutouts) as additional contours instead of silently filling them.
+      var componentMinX = w, componentMinY = h, componentMaxX = 0, componentMaxY = 0;
+      for (final pixel in pixels) {
+        final px = pixel % w, py = pixel ~/ w;
+        componentMinX = math.min(componentMinX, px);
+        componentMinY = math.min(componentMinY, py);
+        componentMaxX = math.max(componentMaxX, px);
+        componentMaxY = math.max(componentMaxY, py);
+      }
+      final holeLabels = List<int>.filled(count, 0);
+      final holeContours = <List<Offset>>[];
+      final visitedBackground = <int>{};
+      for (var hy = componentMinY; hy <= componentMaxY; hy++) {
+        for (var hx = componentMinX; hx <= componentMaxX; hx++) {
+          final seed = hy * w + hx;
+          if (mask[seed] || visitedBackground.contains(seed)) continue;
+          final holePixels = <int>[];
+          final pending = <int>[seed];
+          visitedBackground.add(seed);
+          var touchesBounds = false;
+          for (var head = 0; head < pending.length; head++) {
+            final current = pending[head];
+            holePixels.add(current);
+            final x = current % w, y = current ~/ w;
+            if (x == componentMinX || x == componentMaxX ||
+                y == componentMinY || y == componentMaxY) touchesBounds = true;
+            for (final d in const [(-1, 0), (1, 0), (0, -1), (0, 1)]) {
+              final nx = x + d.$1, ny = y + d.$2;
+              if (nx < componentMinX || nx > componentMaxX ||
+                  ny < componentMinY || ny > componentMaxY) continue;
+              final next = ny * w + nx;
+              if (!mask[next] && visitedBackground.add(next)) pending.add(next);
+            }
+          }
+          if (!touchesBounds && holePixels.length >= 2) {
+            for (final pixel in holePixels) holeLabels[pixel] = 1;
+            final hole = _traceContour(holeLabels, 1, w, h, holePixels);
+            if (hole.length >= 3) {
+              holeContours.add(_simplifyClosed(
+                hole, settings.simplifyTolerance * math.max(w, h)));
+            }
+            for (final pixel in holePixels) holeLabels[pixel] = 0;
+          }
+        }
+      }
       final simplified = _simplifyClosed(contour, settings.simplifyTolerance * math.max(w, h));
       final limited = _limitNodes(simplified, settings.nodeLimit);
       if (limited.length < 3) {
@@ -263,6 +313,10 @@ class IntelligentTraceEngine {
           offsetX + p.dx * fitScale,
           offsetY + p.dy * fitScale,
         )).toList(growable: false),
+        subpaths: holeContours.map((path) => path.map((p) => Offset(
+          offsetX + p.dx * fitScale,
+          offsetY + p.dy * fitScale,
+        )).toList(growable: false)).toList(growable: false),
         isLine: isLine,
         pixelArea: pixels.length,
         bounds: bounds,
