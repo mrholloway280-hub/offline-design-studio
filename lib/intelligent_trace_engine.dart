@@ -201,6 +201,9 @@ class IntelligentTraceEngine {
     var label = 0;
     final queue = <int>[];
     for (var i = 0; i < count; i++) {
+      // A noisy image can contain thousands of tiny colour islands. Stop
+      // discovering after a hard ceiling so a single trace cannot exhaust RAM.
+      if (components.length >= 128) break;
       if (colorKeys[i] < 0 || labels[i] != 0) continue;
       label++;
       final component = <int>[];
@@ -227,6 +230,10 @@ class IntelligentTraceEngine {
       components.add(component);
     }
 
+    // Trace the largest regions first and cap editable layers. Rendering
+    // hundreds of tiny vector layers is itself a major source of editor hangs.
+    components.sort((a, b) => b.length.compareTo(a.length));
+    if (components.length > 48) components.removeRange(48, components.length);
     final minArea = math.max(3, (count * settings.minimumComponentRatio).round());
     final backgroundBucket = ((backgroundR >> 3) << 10) |
         ((backgroundG >> 3) << 5) | (backgroundB >> 3);
@@ -265,6 +272,11 @@ class IntelligentTraceEngine {
       }
       final holeContours = <List<Offset>>[];
       final visitedBackground = <int>[];
+      final componentBoundsArea =
+          (componentMaxX - componentMinX + 1) * (componentMaxY - componentMinY + 1);
+      // Hole recovery is expensive on large/fragmented regions. Restrict it
+      // to modest bounds; the original image reference remains available.
+      if (componentBoundsArea <= 120000) {
       for (var hy = componentMinY; hy <= componentMaxY; hy++) {
         for (var hx = componentMinX; hx <= componentMaxX; hx++) {
           final seed = hy * w + hx;
@@ -302,6 +314,7 @@ class IntelligentTraceEngine {
             for (final pixel in holePixels) holeLabels[pixel] = 0;
           }
         }
+      }
       }
       // Clear only pixels visited for this component so overlapping bounds in
       // later components are still analysed independently.
@@ -463,6 +476,7 @@ class IntelligentTraceEngine {
     var guard = 0;
     do {
       contour.add(current);
+      if (contour.length > componentPixels.length * 2 + 16) break;
       final bx = back.dx.toInt() - current.dx.toInt();
       final by = back.dy.toInt() - current.dy.toInt();
       var backIndex = dirs.indexWhere((d) => d.dx.toInt() == bx && d.dy.toInt() == by);
@@ -499,9 +513,11 @@ class IntelligentTraceEngine {
     }
     final firstHalf = points.sublist(0, farthest + 1);
     final secondHalf = <Offset>[...points.sublist(farthest), points.first];
+    final simplifiedFirst = _rdp(firstHalf, tolerance);
+    final simplifiedSecond = _rdp(secondHalf, tolerance);
     final merged = <Offset>[
-      ..._rdp(firstHalf, tolerance),
-      ..._rdp(secondHalf, tolerance).skip(1).take(math.max(0, _rdp(secondHalf, tolerance).length - 2)),
+      ...simplifiedFirst,
+      ...simplifiedSecond.skip(1).take(math.max(0, simplifiedSecond.length - 2)),
     ];
     return merged.length < 3 ? points : merged;
   }
