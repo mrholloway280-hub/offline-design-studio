@@ -199,7 +199,13 @@ class DesignDnaAnalyzer {
       final sizes = textObjects.map((o) => o.fontSize).where((v) => v > 0).toList();
       if (sizes.length >= 2) {
         final minSize = sizes.reduce(math.min), maxSize = sizes.reduce(math.max);
-        if (maxSize / math.max(1, minSize) < 1.18) {
+        final sizeRatio = maxSize / math.max(1, minSize);
+        if (sizeRatio < 1.35) {
+          issue(DesignDnaCategory.hierarchy, 'Weak text emphasis hierarchy',
+            'The largest and smallest text sizes differ by only ${sizeRatio.toStringAsFixed(2)}×.',
+            null, 'Consider giving the main message a clearer visual size priority.', 2);
+        }
+        if (sizeRatio < 1.18) {
           issue(DesignDnaCategory.typography, 'Limited type-size hierarchy',
             'Text sizes are close together, so headline and supporting copy may compete.',
             null, 'Preview a clearer size distinction between the primary and supporting text.', 2);
