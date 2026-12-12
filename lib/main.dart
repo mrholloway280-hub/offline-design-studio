@@ -1831,6 +1831,35 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     }
   }
 
+  void cancelBezierArtwork() {
+    final path = selected;
+    if (path == null || path.kind != LayerKind.bezier) return;
+    final referenceId = path.bezierReferenceLayerId;
+    _recordHistory();
+    setState(() {
+      if (referenceId != null) {
+        layers.removeWhere((item) =>
+          item.kind == LayerKind.bezier && item.bezierReferenceLayerId == referenceId);
+        final reference = layers.where((item) => item.id == referenceId).firstOrNull;
+        if (reference != null) {
+          reference.visible = true;
+          reference.locked = false;
+          reference.opacity = 1;
+          selectedId = reference.id;
+          selectedIds..clear()..add(reference.id);
+        }
+      } else {
+        layers.removeWhere((item) => item.id == path.id);
+        selectedId = layers.isEmpty ? null : layers.first.id;
+        selectedIds..clear();
+        if (selectedId != null) selectedIds.add(selectedId!);
+      }
+      inlineEditor = null;
+    });
+    _toolPanelSetState?.call(() {});
+    toast('Trace cancelled. Your original sketch is preserved.');
+  }
+
   void finalizeBezierArtwork() {
     final path = selected;
     if (path == null || path.kind != LayerKind.bezier) {
@@ -1844,7 +1873,15 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     _recordHistory();
     setState(() {
       final referenceId = path.bezierReferenceLayerId;
-      if (referenceId != null) layers.removeWhere((item) => item.id == referenceId);
+      if (referenceId != null) {
+        final reference = layers.where((item) => item.id == referenceId).firstOrNull;
+        if (reference != null) {
+          reference.name = 'Original sketch — reference';
+          reference.visible = false;
+          reference.locked = true;
+          reference.opacity = 1;
+        }
+      }
       path.bezierReferenceLayerId = null;
       path.bezierNeedsApproval = false;
       path.bezierShowNodes = false;
@@ -3878,8 +3915,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               setState(() => inlineEditor = 'colour');
               _toolPanelSetState?.call(() {});
             }),
-            if (selected != null && selected!.kind == LayerKind.bezier && selected!.bezierNeedsApproval)
+            if (selected != null && selected!.kind == LayerKind.bezier && selected!.bezierNeedsApproval) ...[
+              _contextTool('Cancel trace', Icons.close_rounded, cancelBezierArtwork),
               _contextTool('Okay', Icons.check_circle_outline_rounded, finalizeBezierArtwork),
+            ],
             _contextTool('Create logo', Icons.done_all, () {
               var path = selected;
               if (path == null || path.kind != LayerKind.bezier) add(LayerKind.bezier);
