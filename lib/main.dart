@@ -453,7 +453,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   bool zoomMode = false;
   String preset = 'Default';
   String? canvasBackgroundImageData;
-  List<Color> canvasBackgroundColors = [const Color(0xFFF8F7F3), const Color(0xFFF8F7F3)];
+  List<Color> canvasBackgroundColors = [Colors.white, Colors.white];
 
   void resetCanvasZoom() {
     if (mounted) setState(() {
