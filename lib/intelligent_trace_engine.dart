@@ -278,7 +278,9 @@ class IntelligentTraceEngine {
     final total = histogram.fold<int>(0, (a, b) => a + b);
     if (total == 0) return 24;
     var sum = 0.0;
-    for (var i = 0; i < 256; i++) {\n      sum += i * histogram[i];\n    }
+    for (var i = 0; i < 256; i++) { 
+      sum += i * histogram[i];
+    }
     var backgroundWeight = 0, backgroundSum = 0.0, best = -1.0, threshold = 24;
     for (var i = 0; i < 256; i++) {
       backgroundWeight += histogram[i];
