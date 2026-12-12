@@ -154,6 +154,7 @@ class DesignLayer {
   String shapeType = 'Rectangle';
   double shapeRadius = 0;
   List<Offset> bezierPoints = [];
+  List<List<Offset>> bezierSubpaths = [];
   List<BezierNode> bezierNodes = [];
   bool bezierClosed = false;
   bool bezierAutoRefine = true;
@@ -204,6 +205,7 @@ class DesignLayer {
     'backgroundPadding': backgroundPadding, 'backgroundRadius': backgroundRadius, 'uppercase': uppercase,
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType, 'shapeRadius': shapeRadius,
     'bezierPoints': bezierPoints.map((point) => {'x': point.dx, 'y': point.dy}).toList(),
+    'bezierSubpaths': bezierSubpaths.map((path) => path.map((point) => {'x': point.dx, 'y': point.dy}).toList()).toList(),
     'bezierNodes': bezierNodes.map((node) => node.toJson()).toList(),
     'bezierClosed': bezierClosed, 'bezierAutoRefine': bezierAutoRefine,
     'bezierShowNodes': bezierShowNodes, 'bezierNeedsApproval': bezierNeedsApproval,
@@ -239,6 +241,10 @@ class DesignLayer {
        final data = Map<String, dynamic>.from(point as Map);
        return Offset((data['x'] as num).toDouble(), (data['y'] as num).toDouble());
      }).toList()
+     ..bezierSubpaths = ((json['bezierSubpaths'] as List?) ?? []).map((path) => (path as List).map((point) {
+       final data = Map<String, dynamic>.from(point as Map);
+       return Offset((data['x'] as num).toDouble(), (data['y'] as num).toDouble());
+     }).toList()).toList()
      ..bezierNodes = ((json['bezierNodes'] as List?) ?? []).map((node) => BezierNode.fromJson(Map<String, dynamic>.from(node as Map))).toList()
      ..bezierClosed = json['bezierClosed'] as bool? ?? false
       ..bezierAutoRefine = json['bezierAutoRefine'] as bool? ?? true
@@ -1789,6 +1795,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             vector.bezierNeedsApproval = true;
             vector.bezierShowNodes = true;
             vector.bezierPoints = element.points;
+            vector.bezierSubpaths = element.subpaths;
             vector.bezierNodes = BezierEngine.reconstructNodes(element.points, closed: element.closed);
             vector.bezierClosed = element.closed;
             vector.bezierAutoRefine = true;
@@ -1918,6 +1925,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       children: vectors.map((vector) => CustomPaint(
                         painter: _BezierPainter(
                           points: vector.bezierPoints,
+                          subpaths: vector.bezierSubpaths,
                           nodes: vector.bezierNodes,
                           color: vector.color,
                           closed: vector.bezierClosed,
@@ -2227,9 +2235,19 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               }
             }
             if (layer.bezierClosed && commands.isNotEmpty) commands.add('Z');
+            for (final subpath in layer.bezierSubpaths) {
+              if (subpath.length < 3) continue;
+              final firstHole = subpath.first * 180;
+              commands.add('M ${firstHole.dx.toStringAsFixed(2)} ${firstHole.dy.toStringAsFixed(2)}');
+              for (final point in subpath.skip(1)) {
+                final scaled = point * 180;
+                commands.add('L ${scaled.dx.toStringAsFixed(2)} ${scaled.dy.toStringAsFixed(2)}');
+              }
+              commands.add('Z');
+            }
             final fill = layer.bezierClosed ? '#${svgColorHex(layer.color)}' : 'none';
             final pathData = commands.join(' ');
-            elements.add('<g transform="$transform" opacity="$opacity"><path d="$pathData" fill="$fill" fill-opacity=".22" stroke="#${svgColorHex(layer.color)}" stroke-width="${layer.bezierStrokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></g>');
+            elements.add('<g transform="$transform" opacity="$opacity"><path d="$pathData" fill="$fill" fill-opacity="1" fill-rule="evenodd" stroke="#${svgColorHex(layer.color)}" stroke-width="${layer.bezierStrokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></g>');
           }
         } else if (layer.kind == LayerKind.shape) {
           String fill = '#${svgColorHex(layer.color)}';
@@ -4946,7 +4964,7 @@ class DesignCanvasLayer extends StatelessWidget {
     Size? textContentSize;
     if (layer.kind == LayerKind.bezier) {
       content = SizedBox(width: 180, height: 180, child: CustomPaint(
-        painter: _BezierPainter(points: layer.bezierPoints, nodes: layer.bezierNodes, color: layer.color,
+        painter: _BezierPainter(points: layer.bezierPoints, subpaths: layer.bezierSubpaths, nodes: layer.bezierNodes, color: layer.color,
           closed: layer.bezierClosed, autoRefine: layer.bezierAutoRefine,
           showNodes: layer.bezierShowNodes,
           strokeWidth: layer.bezierStrokeWidth, edgeSmooth: layer.bezierEdgeSmooth)));
@@ -5577,8 +5595,9 @@ ColorFilter _imageFilter(String name) {
 
 class _BezierPainter extends CustomPainter {
   const _BezierPainter({required this.points, this.nodes = const [], required this.color,
-    required this.closed, required this.autoRefine, required this.showNodes, required this.strokeWidth, required this.edgeSmooth});
+    required this.closed, required this.autoRefine, required this.showNodes, required this.strokeWidth, required this.edgeSmooth, this.subpaths = const []});
   final List<Offset> points;
+  final List<List<Offset>> subpaths;
   final List<BezierNode> nodes;
   final Color color;
   final bool closed;
@@ -5588,8 +5607,15 @@ class _BezierPainter extends CustomPainter {
   final double edgeSmooth;
 
   Path buildPath(Size size) {
-    if (nodes.isNotEmpty) return BezierEngine.buildPath(nodes, size, closed: closed);
-    final path = Path();
+    if (nodes.isNotEmpty) {
+      final path = BezierEngine.buildPath(nodes, size, closed: closed);
+      path.fillType = PathFillType.evenOdd;
+      for (final subpath in subpaths) {
+        if (subpath.length >= 3) path.addPolygon(subpath.map((p) => Offset(p.dx * size.width, p.dy * size.height)).toList(), true);
+      }
+      return path;
+    }
+    final path = Path()..fillType = PathFillType.evenOdd;
     if (points.isEmpty) return path;
     var curvePoints = List<Offset>.from(points);
     final passes = (edgeSmooth / 25).round().clamp(0, 4);
@@ -5637,6 +5663,9 @@ class _BezierPainter extends CustomPainter {
       }
     }
     if (closed && curvePoints.length > 2) path.close();
+    for (final subpath in subpaths) {
+      if (subpath.length >= 3) path.addPolygon(subpath.map((p) => Offset(p.dx * size.width, p.dy * size.height)).toList(), true);
+    }
     return path;
   }
 
