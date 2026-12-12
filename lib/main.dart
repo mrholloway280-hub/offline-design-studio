@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'bezier_engine.dart';
 import 'intelligent_trace_engine.dart';
+import 'creative_intelligence.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -3176,6 +3177,124 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     });
   }
 
+  void _openDesignDna() {
+    final snapshots = layers.map((layer) {
+      final isText = layer.kind == LayerKind.text;
+      final textWidth = isText
+          ? (layer.text.length * layer.fontSize * .52 / canvasWidth).clamp(.08, .96).toDouble()
+          : (.24 * layer.scale * layer.widthScale).clamp(.04, .96).toDouble();
+      final objectHeight = isText
+          ? (layer.fontSize * 1.45 / canvasHeight).clamp(.025, .8).toDouble()
+          : (.20 * layer.scale).clamp(.04, .96).toDouble();
+      return CreativeObjectSnapshot(
+        id: layer.id,
+        name: layer.name,
+        kind: layer.kind.name,
+        left: layer.x - textWidth / 2,
+        top: layer.y - objectHeight / 2,
+        width: textWidth,
+        height: objectHeight,
+        colorArgb: layer.color.toARGB32(),
+        text: layer.text,
+        fontSize: layer.fontSize,
+        visible: layer.visible,
+        locked: layer.locked,
+      );
+    }).toList(growable: false);
+    final report = const DesignDnaAnalyzer().analyze(
+      objects: snapshots,
+      canvasWidth: canvasWidth,
+      canvasHeight: canvasHeight,
+      backgroundArgb: canvasBackgroundColors.isEmpty
+          ? 0xFFFFFFFF
+          : canvasBackgroundColors.first.toARGB32(),
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF191719),
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .82,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  const Icon(Icons.auto_awesome, color: studioBlue),
+                  const SizedBox(width: 10),
+                  const Expanded(child: Text('DESIGN DNA',
+                    style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.1))),
+                  IconButton(onPressed: () => Navigator.pop(sheetContext),
+                    icon: const Icon(Icons.close)),
+                ]),
+                Text('Composition analysis • ${report.visibleObjectCount} visible objects',
+                  style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                const SizedBox(height: 14),
+                Row(children: [
+                  Container(width: 72, height: 72,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: studioBlue, width: 2),
+                      shape: BoxShape.circle),
+                    alignment: Alignment.center,
+                    child: Text('${report.overallScore}',
+                      style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold))),
+                  const SizedBox(width: 14),
+                  const Expanded(child: Text(
+                    'Design quality indicators are based on measurable layout checks. This score is not a measure of creativity or artistic talent.',
+                    style: TextStyle(color: Colors.white70, fontSize: 12))),
+                ]),
+                const SizedBox(height: 16),
+                const Text('CATEGORY SCORES',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                const SizedBox(height: 8),
+                ...report.categoryScores.entries.map((entry) => Padding(
+                  padding: const EdgeInsets.only(bottom: 7),
+                  child: Row(children: [
+                    SizedBox(width: 104, child: Text(entry.key.name.toUpperCase(),
+                      style: const TextStyle(fontSize: 10, color: Colors.white70))),
+                    Expanded(child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(value: entry.value / 100,
+                        minHeight: 6, backgroundColor: Colors.white12,
+                        color: entry.value >= 80 ? studioBlue : const Color(0xFFD58B45)))),
+                    SizedBox(width: 34, child: Text('${entry.value}',
+                      textAlign: TextAlign.end, style: const TextStyle(fontSize: 11))),
+                  ]),
+                )),
+                const SizedBox(height: 8),
+                Text('FINDINGS (${report.issues.length})',
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                const SizedBox(height: 8),
+                Expanded(child: report.issues.isEmpty
+                  ? const Center(child: Text('No measurable issues found in the current checks.',
+                      style: TextStyle(color: Colors.white60)))
+                  : ListView.separated(
+                      itemCount: report.issues.length,
+                      separatorBuilder: (_, __) => const Divider(color: Colors.white10),
+                      itemBuilder: (context, index) {
+                        final issue = report.issues[index];
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          leading: const Icon(Icons.insights, color: studioBlue),
+                          title: Text(issue.title, style: const TextStyle(fontSize: 13)),
+                          subtitle: Text('${issue.explanation}\\nSuggested: ${issue.recommendation}',
+                            style: const TextStyle(fontSize: 11, color: Colors.white60)),
+                        );
+                      },
+                    )),
+                const Text('Local deterministic analysis • no external AI service used',
+                  style: TextStyle(fontSize: 10, color: Colors.white38)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void showMoreTools() {
     _openToolPanel(5);
   }
@@ -4486,6 +4605,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         }
         // Put Canvas size first so it is reachable without horizontal scrolling.
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
+        addTool('Design DNA', Icons.auto_awesome, _openDesignDna);
         addTool('Font Studio', Icons.folder_open_rounded, () {
           showFontLibrary();
         });
