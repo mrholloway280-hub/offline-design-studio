@@ -2034,9 +2034,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return IntelligentTraceEngine.analyze(
       bytes,
       settings: TraceSettings(cleanup: cleanup),
-      // Keep memory bounded on mobile; web compute runs on the UI event loop,
-      // so use a smaller working image there to avoid a long blocked frame.
-      maximumDimension: kIsWeb ? 768 : 1024,
+      // Web compute runs on the UI event loop, so use a conservative
+      // working size there. Native builds use a background isolate but still
+      // keep memory and component processing bounded on mobile devices.
+      maximumDimension: kIsWeb ? 512 : 640,
     );
   }
 
