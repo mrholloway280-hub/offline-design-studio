@@ -255,7 +255,10 @@ class IntelligentTraceEngine {
         ignored++;
         continue;
       }
-      final contour = _traceContour(labels, c + 1, w, h, pixels);
+      // Components are sorted by area after labeling, so their list index no longer
+      // matches the original connected-component label stored in `labels`.
+      // Use a pixel's preserved label or every sorted component traces as empty.
+      final contour = _traceContour(labels, labels[pixels.first], w, h, pixels);
       if (contour.length < 3) {
         ignored++;
         continue;
