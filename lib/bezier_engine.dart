@@ -57,7 +57,7 @@ class BezierEngine {
     List<Offset> anchors, {
     bool closed = true,
     double tension = 1 / 6,
-    double cornerAngleDegrees = 142,
+    double cornerAngleDegrees = 120,
   }) {
     if (anchors.length < 3) {
       return anchors.map((point) => BezierNode(anchor: point)).toList();
