@@ -9,6 +9,9 @@ import 'package:image/image.dart' as img;
 /// Deterministic, on-device sketch reconstruction. No remote AI service is used.
 enum TraceCleanup { light, balanced, precision }
 
+/// Conservative geometry classification produced by deterministic contour fitting.
+enum TraceGeometry { freeform, circle, ellipse, line }
+
 /// Adaptive route selected from the uploaded artwork's visual structure.
 /// These labels describe the detected input; uncertain artwork still retains
 /// its untouched raster reference for manual refinement.
@@ -320,8 +323,13 @@ class IntelligentTraceEngine {
         ignored++;
         continue;
       }
+      // Replace a hand-drawn oval only when the entire contour strongly
+      // agrees with an ellipse. Ambiguous and intentionally asymmetric marks
+      // remain untouched as freeform Bezier geometry.
+      final geometryFit = _recognizeGeometry(limited);
+      final vectorPoints = geometryFit.points;
       var minX = w.toDouble(), minY = h.toDouble(), maxX = 0.0, maxY = 0.0;
-      for (final p in limited) {
+      for (final p in vectorPoints) {
         minX = math.min(minX, p.dx);
         minY = math.min(minY, p.dy);
         maxX = math.max(maxX, p.dx);
@@ -353,7 +361,7 @@ class IntelligentTraceEngine {
       final isLine = settings.preserveThinLines &&
           (aspect > 7 || aspect < 1 / 7 || pixels.length < (maxX - minX + maxY - minY) * 1.8);
       elements.add(TraceElement(
-        points: limited.map((p) => Offset(
+        points: vectorPoints.map((p) => Offset(
           offsetX + p.dx * fitScale,
           offsetY + p.dy * fitScale,
         )).toList(growable: false),
@@ -380,6 +388,54 @@ class IntelligentTraceEngine {
       strategy: strategy,
       detectedColorBuckets: colorBuckets.length,
       hasTransparency: hasTransparency,
+    );
+  }
+
+  /// Fits circles/ellipses conservatively using normalized radial residual.
+  /// A low residual is required so asymmetric logos are never forced into
+  /// symmetric geometry merely to make them look cleaner.
+  static ({List<Offset> points, TraceGeometry geometry}) _recognizeGeometry(
+    List<Offset> contour,
+  ) {
+    if (contour.length < 12) {
+      return (points: contour, geometry: TraceGeometry.freeform);
+    }
+    var minX = double.infinity, minY = double.infinity;
+    var maxX = -double.infinity, maxY = -double.infinity;
+    for (final point in contour) {
+      minX = math.min(minX, point.dx);
+      minY = math.min(minY, point.dy);
+      maxX = math.max(maxX, point.dx);
+      maxY = math.max(maxY, point.dy);
+    }
+    final rx = (maxX - minX) / 2, ry = (maxY - minY) / 2;
+    if (rx < 2 || ry < 2) {
+      return (points: contour, geometry: TraceGeometry.freeform);
+    }
+    final center = Offset((minX + maxX) / 2, (minY + maxY) / 2);
+    var totalError = 0.0, maximumError = 0.0;
+    for (final point in contour) {
+      final nx = (point.dx - center.dx) / rx;
+      final ny = (point.dy - center.dy) / ry;
+      final error = (math.sqrt(nx * nx + ny * ny) - 1).abs();
+      totalError += error;
+      maximumError = math.max(maximumError, error);
+    }
+    final meanError = totalError / contour.length;
+    if (meanError > .035 || maximumError > .105) {
+      return (points: contour, geometry: TraceGeometry.freeform);
+    }
+    final isCircle = (rx - ry).abs() / math.max(rx, ry) < .035;
+    final points = List<Offset>.generate(64, (index) {
+      final angle = index * math.pi * 2 / 64;
+      return Offset(
+        center.dx + rx * math.cos(angle),
+        center.dy + ry * math.sin(angle),
+      );
+    }, growable: false);
+    return (
+      points: points,
+      geometry: isCircle ? TraceGeometry.circle : TraceGeometry.ellipse,
     );
   }
 
