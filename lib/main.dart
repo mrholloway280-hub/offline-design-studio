@@ -326,7 +326,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   final List<_EditorHistorySnapshot> redoStack = [];
   final GlobalKey canvasKey = GlobalKey();
   String projectTitle = 'Untitled design';
-  int activeTab = 0;
+  int activeTab = -1;
 
   @override
   void initState() {
@@ -5252,10 +5252,10 @@ class _BottomBar extends StatelessWidget {
           decoration: BoxDecoration(color: selected ? studioBlue : Colors.transparent,
             borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)))),
         const Spacer(),
-        Icon(icon, size: 26, color: selected ? studioBlue : const Color(0xFFB8B2B3)),
+        Icon(icon, size: 27, color: selected ? studioBlue : const Color(0xFFB8B2B3)),
         const SizedBox(height: 6),
         Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 9, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          style: TextStyle(fontSize: 10, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? const Color(0xFFF4EDEE) : const Color(0xFFC8BFC1))),
         const Spacer(),
       ]),
@@ -5272,19 +5272,27 @@ class _BottomBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(17),
     ),
     child: SafeArea(top: false, child: Row(children: [
-      SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 58 : 66, child: InkWell(
-        key: const ValueKey('bottom-nav-projects'),
-        onTap: onProjects,
-        child: Column(children: const [
-          Spacer(),
-          Icon(Icons.folder_special_outlined, size: 27, color: studioBlue),
-          SizedBox(height: 6),
-          Text('Projects', textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: studioBlue)),
-          Spacer(),
-        ]),
+      SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 62 : 76, child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
+        child: Material(
+          color: const Color(0xFF21191B),
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            key: const ValueKey('bottom-nav-projects'),
+            borderRadius: BorderRadius.circular(12),
+            onTap: onProjects,
+            child: Column(children: const [
+              Spacer(),
+              Icon(Icons.folder_special_outlined, size: 28, color: studioBlue),
+              SizedBox(height: 6),
+              Text('Projects', textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: studioBlue)),
+              Spacer(),
+            ]),
+          ),
+        ),
       )),
-      _item(context, 'Color', Icons.palette_outlined, 0),
+      _item(context, 'Color', Icons.contrast_rounded, 0),
       _item(context, 'Style', Icons.text_fields_rounded, 1),
       SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 54 : 66,
         child: Center(child: Material(
