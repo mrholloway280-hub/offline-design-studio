@@ -326,8 +326,9 @@ class IntelligentTraceEngine {
       // Replace a hand-drawn oval only when the entire contour strongly
       // agrees with an ellipse. Ambiguous and intentionally asymmetric marks
       // remain untouched as freeform Bezier geometry.
+      final lineFit = _recognizeStraightLine(pixels, w);
       final geometryFit = _recognizeGeometry(limited);
-      final vectorPoints = geometryFit.points;
+      final vectorPoints = lineFit?.points ?? geometryFit.points;
       var minX = w.toDouble(), minY = h.toDouble(), maxX = 0.0, maxY = 0.0;
       for (final p in vectorPoints) {
         minX = math.min(minX, p.dx);
@@ -357,9 +358,10 @@ class IntelligentTraceEngine {
         (green / pixels.length).round().clamp(0, 255),
         (blue / pixels.length).round().clamp(0, 255),
       );
-      final aspect = (maxX - minX + 1) / math.max(1, maxY - minY + 1);
-      final isLine = settings.preserveThinLines &&
-          (aspect > 7 || aspect < 1 / 7 || pixels.length < (maxX - minX + maxY - minY) * 1.8);
+      final isLine = settings.preserveThinLines && lineFit != null;
+      final lineStrokeWidth = lineFit == null
+          ? 2.4
+          : (lineFit.thickness * fitScale * 180).clamp(1.2, 18.0).toDouble();
       elements.add(TraceElement(
         points: vectorPoints.map((p) => Offset(
           offsetX + p.dx * fitScale,
@@ -388,6 +390,64 @@ class IntelligentTraceEngine {
       strategy: strategy,
       detectedColorBuckets: colorBuckets.length,
       hasTransparency: hasTransparency,
+    );
+  }
+
+  /// Fits only clearly elongated, nearly straight connected components.
+  /// Curved or ambiguous thin artwork remains a full closed contour.
+  static ({List<Offset> points, double thickness})? _recognizeStraightLine(
+    List<int> pixels,
+    int width,
+  ) {
+    if (pixels.length < 5) return null;
+    var meanX = 0.0, meanY = 0.0;
+    for (final pixel in pixels) {
+      meanX += pixel % width;
+      meanY += pixel ~/ width;
+    }
+    meanX /= pixels.length;
+    meanY /= pixels.length;
+    var xx = 0.0, yy = 0.0, xy = 0.0;
+    for (final pixel in pixels) {
+      final dx = pixel % width - meanX;
+      final dy = pixel ~/ width - meanY;
+      xx += dx * dx;
+      yy += dy * dy;
+      xy += dx * dy;
+    }
+    xx /= pixels.length;
+    yy /= pixels.length;
+    xy /= pixels.length;
+    final angle = .5 * math.atan2(2 * xy, xx - yy);
+    final ux = math.cos(angle), uy = math.sin(angle);
+    final vx = -uy, vy = ux;
+    var minAlong = double.infinity, maxAlong = -double.infinity;
+    var minAcross = double.infinity, maxAcross = -double.infinity;
+    var acrossSquared = 0.0;
+    for (final pixel in pixels) {
+      final dx = pixel % width - meanX;
+      final dy = pixel ~/ width - meanY;
+      final along = dx * ux + dy * uy;
+      final across = dx * vx + dy * vy;
+      minAlong = math.min(minAlong, along);
+      maxAlong = math.max(maxAlong, along);
+      minAcross = math.min(minAcross, across);
+      maxAcross = math.max(maxAcross, across);
+      acrossSquared += across * across;
+    }
+    final length = maxAlong - minAlong;
+    final thickness = maxAcross - minAcross + 1;
+    final rmsAcross = math.sqrt(acrossSquared / pixels.length);
+    if (length < 8 || length / math.max(1, thickness) < 5 ||
+        rmsAcross > math.max(1.25, thickness * .24)) {
+      return null;
+    }
+    return (
+      points: <Offset>[
+        Offset(meanX + ux * minAlong, meanY + uy * minAlong),
+        Offset(meanX + ux * maxAlong, meanY + uy * maxAlong),
+      ],
+      thickness: thickness,
     );
   }
 
