@@ -44,8 +44,8 @@ class DesignEchoEngine {
   CreativeObjectSnapshot _move(CreativeObjectSnapshot o, double centerX, double centerY) =>
       CreativeObjectSnapshot(
         id: o.id, name: o.name, kind: o.kind,
-        left: (centerX - o.width / 2).clamp(0.0, 1.0 - o.width),
-        top: (centerY - o.height / 2).clamp(0.0, 1.0 - o.height),
+        left: (centerX - o.width / 2).clamp(0.0, 1.0 - o.width).toDouble(),
+        top: (centerY - o.height / 2).clamp(0.0, 1.0 - o.height).toDouble(),
         width: o.width, height: o.height, colorArgb: o.colorArgb,
         text: o.text, fontSize: o.fontSize, visible: o.visible, locked: o.locked,
       );
@@ -71,7 +71,7 @@ class VoidArchitectEngine {
 
   VoidArchitectReport analyze(List<CreativeObjectSnapshot> objects) {
     final visible = objects.where((o) => o.visible && o.width > 0 && o.height > 0).toList();
-    final occupied = visible.fold<double>(0, (sum, o) => sum + o.area).clamp(0.0, 1.0);
+    final occupied = visible.fold<double>(0, (sum, o) => sum + o.area).clamp(0.0, 1.0).toDouble();
     final xs = <double>{0, 1};
     final ys = <double>{0, 1};
     for (final o in visible) {
@@ -178,10 +178,10 @@ class ObjectDnaEngine {
         final overlap = overlapW * overlapH;
         String? type;
         double strength = 0;
-        if (overlap > .002) { type = 'Overlap / stack'; strength = (overlap / math.max(.001, math.min(a.area, b.area))).clamp(0.0, 1.0); }
-        else if (dx < .025) { type = 'Shared vertical axis'; strength = 1 - dx / .025; }
-        else if (dy < .025) { type = 'Shared horizontal axis'; strength = 1 - dy / .025; }
-        else if (math.sqrt(dx * dx + dy * dy) < .24) { type = 'Spatial group'; strength = 1 - math.sqrt(dx * dx + dy * dy) / .24; }
+        if (overlap > .002) { type = 'Overlap / stack'; strength = (overlap / math.max(.001, math.min(a.area, b.area))).clamp(0.0, 1.0).toDouble(); }
+        else if (dx < .025) { type = 'Shared vertical axis'; strength = (1 - dx / .025).toDouble(); }
+        else if (dy < .025) { type = 'Shared horizontal axis'; strength = (1 - dy / .025).toDouble(); }
+        else if (math.sqrt(dx * dx + dy * dy) < .24) { type = 'Spatial group'; strength = (1 - math.sqrt(dx * dx + dy * dy) / .24).toDouble(); }
         if (type != null) {
           relations.add(ObjectRelationship(a.id, b.id, type, strength));
           connected..add(a.id)..add(b.id);
@@ -222,12 +222,12 @@ class FocusPathEngine {
     }
     final bg = luminance(backgroundArgb);
     final targets = visible.map((o) {
-      final area = o.area.clamp(0.0, 1.0);
+      final area = o.area.clamp(0.0, 1.0).toDouble();
       final cx = o.left + o.width / 2, cy = o.top + o.height / 2;
-      final centrality = (1 - math.sqrt(math.pow(cx - .5, 2) + math.pow(cy - .5, 2)) / .7071).clamp(0.0, 1.0);
-      final contrast = (luminance(o.colorArgb) - bg).abs().clamp(0.0, 1.0);
+      final centrality = (1 - math.sqrt(math.pow(cx - .5, 2) + math.pow(cy - .5, 2)) / .7071).clamp(0.0, 1.0).toDouble();
+      final contrast = (luminance(o.colorArgb) - bg).abs().clamp(0.0, 1.0).toDouble();
       final textSignal = o.kind == 'text' && o.text.trim().isNotEmpty ? .18 : 0.0;
-      final score = (area * .42 + centrality * .25 + contrast * .18 + textSignal).clamp(0.0, 1.0);
+      final score = (area * .42 + centrality * .25 + contrast * .18 + textSignal).clamp(0.0, 1.0).toDouble();
       final reason = textSignal > 0 ? 'Text signal, size and position' :
         area > .12 ? 'Large visual area and position' : 'Contrast and central placement';
       return FocusTarget(o.id, o.name, score, cx, cy, reason);
