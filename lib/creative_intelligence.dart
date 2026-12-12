@@ -33,7 +33,7 @@ class CreativeObjectSnapshot {
 
   double get right => left + width;
   double get bottom => top + height;
-  double get area => math.max(0, width) * math.max(0, height);
+  double get area => math.max(0.0, width).toDouble() * math.max(0.0, height).toDouble();
 }
 
 enum DesignDnaCategory {
