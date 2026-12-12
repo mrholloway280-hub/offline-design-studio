@@ -274,14 +274,11 @@ class IntelligentTraceEngine {
     );
   }
 
-  static int _luma(img.Pixel p) =>
-      (0.2126 * p.r + 0.7152 * p.g + 0.0722 * p.b).round().clamp(0, 255);
-
   static int _otsu(List<int> histogram) {
     final total = histogram.fold<int>(0, (a, b) => a + b);
     if (total == 0) return 24;
     var sum = 0.0;
-    for (var i = 0; i < 256; i++) sum += i * histogram[i];
+    for (var i = 0; i < 256; i++) {\n      sum += i * histogram[i];\n    }
     var backgroundWeight = 0, backgroundSum = 0.0, best = -1.0, threshold = 24;
     for (var i = 0; i < 256; i++) {
       backgroundWeight += histogram[i];
