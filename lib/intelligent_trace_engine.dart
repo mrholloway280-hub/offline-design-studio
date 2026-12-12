@@ -7,6 +7,17 @@ import 'package:image/image.dart' as img;
 /// Deterministic, on-device sketch reconstruction. No remote AI service is used.
 enum TraceCleanup { light, balanced, precision }
 
+/// Adaptive route selected from the uploaded artwork's visual structure.
+/// These labels describe the detected input; uncertain artwork still retains
+/// its untouched raster reference for manual refinement.
+enum LogoTraceStrategy {
+  monochromeSilhouette,
+  multicolorArtwork,
+  transparentArtwork,
+  highDetailArtwork,
+  strokeArtwork,
+}
+
 class TraceSettings {
   const TraceSettings({
     this.cleanup = TraceCleanup.balanced,
@@ -41,6 +52,7 @@ class TraceElement {
     required this.pixelArea,
     required this.bounds,
     required this.closed,
+    required this.color,
   });
 
   /// Coordinates remain in the original image's normalized coordinate space.
@@ -49,6 +61,8 @@ class TraceElement {
   final int pixelArea;
   final Rect bounds;
   final bool closed;
+  /// Representative source color for this independently editable region.
+  final Color color;
 }
 
 class TraceAnalysis {
@@ -58,6 +72,9 @@ class TraceAnalysis {
     required this.imageHeight,
     required this.threshold,
     required this.ignoredComponents,
+    required this.strategy,
+    required this.detectedColorBuckets,
+    required this.hasTransparency,
   });
 
   final List<TraceElement> elements;
@@ -65,6 +82,9 @@ class TraceAnalysis {
   final int imageHeight;
   final int threshold;
   final int ignoredComponents;
+  final LogoTraceStrategy strategy;
+  final int detectedColorBuckets;
+  final bool hasTransparency;
 }
 
 /// Raster-to-vector analysis stages: background estimation, Otsu threshold,
@@ -93,28 +113,39 @@ class IntelligentTraceEngine {
     final w = source.width, h = source.height, count = w * h;
     if (count == 0) throw const FormatException('The image is empty.');
 
-    final border = <int>[];
+    final borderR = <int>[], borderG = <int>[], borderB = <int>[];
     for (var x = 0; x < w; x += math.max(1, w ~/ 64)) {
-      border.add(_luma(source.getPixel(x, 0)));
-      border.add(_luma(source.getPixel(x, h - 1)));
+      for (final p in [source.getPixel(x, 0), source.getPixel(x, h - 1)]) {
+        borderR.add(p.r.toInt()); borderG.add(p.g.toInt()); borderB.add(p.b.toInt());
+      }
     }
     for (var y = 0; y < h; y += math.max(1, h ~/ 64)) {
-      border.add(_luma(source.getPixel(0, y)));
-      border.add(_luma(source.getPixel(w - 1, y)));
+      for (final p in [source.getPixel(0, y), source.getPixel(w - 1, y)]) {
+        borderR.add(p.r.toInt()); borderG.add(p.g.toInt()); borderB.add(p.b.toInt());
+      }
     }
-    border.sort();
-    final background = border[border.length ~/ 2];
+    int median(List<int> values) { values.sort(); return values[values.length ~/ 2]; }
+    final backgroundR = median(borderR), backgroundG = median(borderG), backgroundB = median(borderB);
 
     final values = List<int>.filled(count, 0);
     final histogram = List<int>.filled(256, 0);
+    final colorBuckets = <int>{};
+    var hasTransparency = false;
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
         final p = source.getPixel(x, y);
         final alpha = p.a.toDouble();
-        final distance = ( _luma(p) - background ).abs();
+        if (alpha < 250) hasTransparency = true;
+        final dr = p.r.toDouble() - backgroundR;
+        final dg = p.g.toDouble() - backgroundG;
+        final db = p.b.toDouble() - backgroundB;
+        final distance = math.sqrt(dr * dr + dg * dg + db * db) / math.sqrt(3);
         final v = (alpha < 16 ? 0 : distance).round().clamp(0, 255);
         values[y * w + x] = v;
-        if (alpha >= 16) histogram[v]++;
+        if (alpha >= 16) {
+          histogram[v]++;
+          colorBuckets.add(((p.r.toInt() >> 3) << 10) | ((p.g.toInt() >> 3) << 5) | (p.b.toInt() >> 3));
+        }
       }
     }
     final threshold = (_otsu(histogram) + settings.thresholdBias).clamp(8, 180);
@@ -157,6 +188,11 @@ class IntelligentTraceEngine {
     }
 
     final minArea = math.max(3, (count * settings.minimumComponentRatio).round());
+    final strategy = hasTransparency
+        ? LogoTraceStrategy.transparentArtwork
+        : colorBuckets.length > 18
+            ? LogoTraceStrategy.multicolorArtwork
+            : LogoTraceStrategy.monochromeSilhouette;
     final elements = <TraceElement>[];
     var ignored = 0;
     for (var c = 0; c < components.length; c++) {
@@ -194,6 +230,17 @@ class IntelligentTraceEngine {
         offsetX + maxX * fitScale,
         offsetY + maxY * fitScale,
       );
+      var red = 0.0, green = 0.0, blue = 0.0, alpha = 0.0;
+      for (final pixel in pixels) {
+        final sourcePixel = source.getPixel(pixel % w, pixel ~/ w);
+        red += sourcePixel.r; green += sourcePixel.g; blue += sourcePixel.b; alpha += sourcePixel.a;
+      }
+      final averageColor = Color.fromARGB(
+        (alpha / pixels.length).round().clamp(0, 255),
+        (red / pixels.length).round().clamp(0, 255),
+        (green / pixels.length).round().clamp(0, 255),
+        (blue / pixels.length).round().clamp(0, 255),
+      );
       final aspect = (maxX - minX + 1) / math.max(1, maxY - minY + 1);
       final isLine = settings.preserveThinLines &&
           (aspect > 7 || aspect < 1 / 7 || pixels.length < (maxX - minX + maxY - minY) * 1.8);
@@ -208,6 +255,7 @@ class IntelligentTraceEngine {
         // Raster strokes are traced as closed filled silhouettes so their
         // original thickness is retained instead of dropping one contour side.
         closed: true,
+        color: averageColor,
       ));
     }
     elements.sort((a, b) => b.pixelArea.compareTo(a.pixelArea));
@@ -217,6 +265,9 @@ class IntelligentTraceEngine {
       imageHeight: h,
       threshold: threshold,
       ignoredComponents: ignored,
+      strategy: strategy,
+      detectedColorBuckets: colorBuckets.length,
+      hasTransparency: hasTransparency,
     );
   }
 
