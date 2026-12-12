@@ -1861,6 +1861,97 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     toast('Trace cancelled. Your original sketch is preserved.');
   }
 
+  void showBezierComparison() {
+    final path = selected;
+    if (path == null || path.kind != LayerKind.bezier) return;
+    final referenceId = path.bezierReferenceLayerId;
+    final references = referenceId == null
+        ? <DesignLayer>[]
+        : layers.where((item) => item.id == referenceId).toList();
+    if (references.isEmpty || references.first.imageData == null) {
+      toast('The original sketch reference is unavailable.');
+      return;
+    }
+    final reference = references.first;
+    final vectors = layers.where((item) =>
+      item.kind == LayerKind.bezier &&
+      item.bezierReferenceLayerId == referenceId).toList().reversed.toList();
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: studioPanel,
+        title: const Text('BEFORE / AFTER COMPARISON'),
+        content: SizedBox(
+          width: 620,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Text('ORIGINAL SKETCH', style: TextStyle(
+                  color: studioMuted, fontSize: 10, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                AspectRatio(
+                  aspectRatio: 1,
+                  child: Container(
+                    color: Colors.white,
+                    alignment: Alignment.center,
+                    child: Image.memory(
+                      base64Decode(reference.imageData!),
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined),
+                    ),
+                  ),
+                ),
+              ])),
+              const SizedBox(width: 12),
+              Expanded(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Text('RECONSTRUCTED VECTOR', style: TextStyle(
+                  color: studioMuted, fontSize: 10, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                AspectRatio(
+                  aspectRatio: 1,
+                  child: Container(
+                    color: Colors.white,
+                    alignment: Alignment.center,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: vectors.map((vector) => CustomPaint(
+                        size: const Size(180, 180),
+                        painter: _BezierPainter(
+                          points: vector.bezierPoints,
+                          nodes: vector.bezierNodes,
+                          color: vector.color,
+                          closed: vector.bezierClosed,
+                          autoRefine: vector.bezierAutoRefine,
+                          showNodes: false,
+                          strokeWidth: vector.bezierStrokeWidth,
+                          edgeSmooth: vector.bezierEdgeSmooth,
+                        ),
+                      )).toList(),
+                    ),
+                  ),
+                ),
+              ])),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('CLOSE'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              finalizeBezierArtwork();
+            },
+            child: const Text('APPLY VECTOR'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void finalizeBezierArtwork() {
     final path = selected;
     if (path == null || path.kind != LayerKind.bezier) {
@@ -3927,6 +4018,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               _toolPanelSetState?.call(() {});
             }),
             if (selected != null && selected!.kind == LayerKind.bezier && selected!.bezierNeedsApproval) ...[
+              _contextTool('Compare', Icons.compare_rounded, showBezierComparison),
               _contextTool('Cancel trace', Icons.close_rounded, cancelBezierArtwork),
               _contextTool('Okay', Icons.check_circle_outline_rounded, finalizeBezierArtwork),
             ],
