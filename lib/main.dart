@@ -1851,9 +1851,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         }
       } else {
         layers.removeWhere((item) => item.id == path.id);
-        selectedId = layers.isEmpty ? null : layers.first.id;
+        selectedId = layers.isEmpty ? -1 : layers.first.id;
         selectedIds..clear();
-        if (selectedId != null) selectedIds.add(selectedId!);
+        if (layers.isNotEmpty) selectedIds.add(selectedId);
       }
       inlineEditor = null;
     });
