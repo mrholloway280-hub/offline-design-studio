@@ -183,12 +183,25 @@ class IntelligentTraceEngine {
         maxX = math.max(maxX, p.dx);
         maxY = math.max(maxY, p.dy);
       }
-      final bounds = Rect.fromLTRB(minX / w, minY / h, maxX / w, maxY / h);
+      // Fit the full source image into the square Bezier layer without
+      // distorting its aspect ratio; disconnected paths share this transform.
+      final fitScale = math.min(.88 / w, .88 / h);
+      final offsetX = (1 - w * fitScale) / 2;
+      final offsetY = (1 - h * fitScale) / 2;
+      final bounds = Rect.fromLTRB(
+        offsetX + minX * fitScale,
+        offsetY + minY * fitScale,
+        offsetX + maxX * fitScale,
+        offsetY + maxY * fitScale,
+      );
       final aspect = (maxX - minX + 1) / math.max(1, maxY - minY + 1);
       final isLine = settings.preserveThinLines &&
           (aspect > 7 || aspect < 1 / 7 || pixels.length < (maxX - minX + maxY - minY) * 1.8);
       elements.add(TraceElement(
-        points: limited.map((p) => Offset(p.dx / w, p.dy / h)).toList(growable: false),
+        points: limited.map((p) => Offset(
+          offsetX + p.dx * fitScale,
+          offsetY + p.dy * fitScale,
+        )).toList(growable: false),
         isLine: isLine,
         pixelArea: pixels.length,
         bounds: bounds,
