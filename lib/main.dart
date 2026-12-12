@@ -3531,6 +3531,22 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     final width = 112 * layer.scale * layer.widthScale / canvasWidth;
     final height = 112 * layer.scale / canvasHeight;
     final rect = Rect.fromLTWH(layer.x, layer.y, width, height);
+
+    ui.Path rotated(ui.Path source) {
+      if (layer.rotation == 0) return source;
+      final cosine = math.cos(layer.rotation);
+      final sine = math.sin(layer.rotation);
+      final center = rect.center;
+      final translateX = center.dx - cosine * center.dx + sine * center.dy;
+      final translateY = center.dy - sine * center.dx - cosine * center.dy;
+      return source.transform(Float64List.fromList([
+        cosine, sine, 0, 0,
+        -sine, cosine, 0, 0,
+        0, 0, 1, 0,
+        translateX, translateY, 0, 1,
+      ]));
+    }
+
     final path = ui.Path();
     if (layer.shapeType == 'Circle') {
       path.addOval(Rect.fromCenter(
@@ -3538,7 +3554,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         width: 112 * layer.scale * .92 * layer.widthScale / canvasWidth,
         height: 112 * layer.scale * .92 / canvasHeight,
       ));
-      return path;
+      return rotated(path);
     }
     if (layer.shapeType == 'Triangle' || layer.shapeType == 'Star' || layer.shapeType == 'Polygon') {
       final count = layer.shapeType == 'Triangle' ? 3 : layer.shapeType == 'Star' ? 10 : 6;
@@ -3556,21 +3572,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         else { path.lineTo(point.dx, point.dy); }
       }
       path.close();
-      return path;
+      return rotated(path);
     }
     path.addRect(rect);
-    if (layer.rotation == 0) return path;
-    final cosine = math.cos(layer.rotation);
-    final sine = math.sin(layer.rotation);
-    final center = rect.center;
-    final translateX = center.dx - cosine * center.dx + sine * center.dy;
-    final translateY = center.dy - sine * center.dx - cosine * center.dy;
-    return path.transform(Float64List.fromList([
-      cosine, sine, 0, 0,
-      -sine, cosine, 0, 0,
-      0, 0, 1, 0,
-      translateX, translateY, 0, 1,
-    ]));
+    return rotated(path);
   }
 
   void _applyFormulaZero(ui.PathOperation operation, String label) {
