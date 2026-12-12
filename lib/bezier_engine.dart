@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 enum BezierNodeType { corner, smooth, symmetric }
@@ -48,6 +49,68 @@ class BezierEngine {
       return BezierNode(anchor: anchors[i], inHandle: -tangent,
         outHandle: tangent, type: BezierNodeType.smooth);
     });
+  }
+
+  /// Converts traced contour samples into fewer editable nodes while
+  /// preserving detected corners and generating tangent handles for smooth arcs.
+  static List<BezierNode> reconstructNodes(
+    List<Offset> anchors, {
+    bool closed = true,
+    double tension = 1 / 6,
+    double cornerAngleDegrees = 142,
+  }) {
+    if (anchors.length < 3) {
+      return anchors.map((point) => BezierNode(anchor: point)).toList();
+    }
+    final result = <BezierNode>[];
+    for (var i = 0; i < anchors.length; i++) {
+      if (!closed && (i == 0 || i == anchors.length - 1)) {
+        result.add(BezierNode(anchor: anchors[i], type: BezierNodeType.corner));
+        continue;
+      }
+      final previous = anchors[(i - 1 + anchors.length) % anchors.length];
+      final current = anchors[i];
+      final next = anchors[(i + 1) % anchors.length];
+      final incoming = previous - current;
+      final outgoing = next - current;
+      final denominator = incoming.distance * outgoing.distance;
+      final cosine = denominator == 0
+          ? -1.0
+          : ((incoming.dx * outgoing.dx + incoming.dy * outgoing.dy) / denominator)
+              .clamp(-1.0, 1.0);
+      final angle = math.acos(cosine) * 180 / math.pi;
+      if (angle < cornerAngleDegrees) {
+        result.add(BezierNode(anchor: current, type: BezierNodeType.corner));
+      } else {
+        final tangent = (next - previous) * tension;
+        result.add(BezierNode(
+          anchor: current,
+          inHandle: -tangent,
+          outHandle: tangent,
+          type: BezierNodeType.smooth,
+        ));
+      }
+    }
+    return result;
+  }
+
+  static BezierNode moveAnchor(BezierNode node, Offset nextAnchor) =>
+      node.copyWith(anchor: nextAnchor);
+
+  static BezierNode moveHandle(
+    BezierNode node, {
+    required bool incoming,
+    required Offset vector,
+  }) {
+    if (!node.handlesLinked || node.type == BezierNodeType.corner) {
+      return incoming
+          ? node.copyWith(inHandle: vector)
+          : node.copyWith(outHandle: vector);
+    }
+    final opposite = -vector;
+    return incoming
+        ? node.copyWith(inHandle: vector, outHandle: opposite)
+        : node.copyWith(outHandle: vector, inHandle: opposite);
   }
 
   static Path buildPath(List<BezierNode> nodes, Size size, {bool closed = false}) {
