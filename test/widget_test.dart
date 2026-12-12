@@ -1201,4 +1201,23 @@ void main() {
     expect(restored.blendColor, const Color(0xFF7A32C8));
   });
 
+
+  testWidgets('More tools opens the working Design DNA analysis panel', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Design DNA'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('DESIGN DNA'), findsOneWidget);
+    expect(find.text('CATEGORY SCORES'), findsOneWidget);
+    expect(find.textContaining('Local deterministic analysis'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
