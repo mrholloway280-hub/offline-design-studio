@@ -3180,29 +3180,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void _openDesignDna() {
     final snapshots = _creativeSnapshots();
-    /* final snapshots = layers.map((layer) {
-      final isText = layer.kind == LayerKind.text;
-      final textWidth = isText
-          ? (layer.text.length * layer.fontSize * .52 / canvasWidth).clamp(.08, .96).toDouble()
-          : (.24 * layer.scale * layer.widthScale).clamp(.04, .96).toDouble();
-      final objectHeight = isText
-          ? (layer.fontSize * 1.45 / canvasHeight).clamp(.025, .8).toDouble()
-          : (.20 * layer.scale).clamp(.04, .96).toDouble();
-      return CreativeObjectSnapshot(
-        id: layer.id,
-        name: layer.name,
-        kind: layer.kind.name,
-        left: layer.x - textWidth / 2,
-        top: layer.y - objectHeight / 2,
-        width: textWidth,
-        height: objectHeight,
-        colorArgb: layer.color.value,
-        text: layer.text,
-        fontSize: layer.fontSize,
-        visible: layer.visible,
-        locked: layer.locked,
-      );
-    }).toList(growable: false); */
     final report = const DesignDnaAnalyzer().analyze(
       objects: snapshots,
       canvasWidth: canvasWidth,
@@ -3316,7 +3293,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           : ((layer.kind == LayerKind.shape ? 112.0 : layer.kind == LayerKind.image ? 160.0 : 180.0) * layer.scale / canvasHeight).clamp(.015, 1.0).toDouble();
       return CreativeObjectSnapshot(
         id: layer.id, name: layer.name, kind: layer.kind.name,
-        left: layer.x - width / 2, top: layer.y - height / 2,
+        left: isText ? layer.x - width / 2 : layer.x,
+        top: isText ? layer.y - height / 2 : layer.y,
         width: width, height: height, colorArgb: layer.color.value,
         text: layer.text, fontSize: layer.fontSize,
         visible: layer.visible, locked: layer.locked,
@@ -3363,8 +3341,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       if (matches.isEmpty) continue;
                       final target = matches.first;
                       if (target.locked) continue;
-                      target.x = object.left + object.width / 2;
-                      target.y = object.top + object.height / 2;
+                      target.x = target.kind == LayerKind.text ? object.left + object.width / 2 : object.left;
+                      target.y = target.kind == LayerKind.text ? object.top + object.height / 2 : object.top;
                     }
                   });
                   Navigator.pop(sheetContext);
@@ -3556,16 +3534,16 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       toast('Select at least two visible shape layers for a Boolean operation.');
       return;
     }
-    var combined = ui.Path()..addRect(Rect.fromCenter(
-      center: Offset(selectedShapes.first.x, selectedShapes.first.y),
-      width: 112 * selectedShapes.first.scale * selectedShapes.first.widthScale / canvasWidth,
-      height: 112 * selectedShapes.first.scale / canvasHeight));
+    var combined = ui.Path()..addRect(Rect.fromLTWH(
+      selectedShapes.first.x, selectedShapes.first.y,
+      112 * selectedShapes.first.scale * selectedShapes.first.widthScale / canvasWidth,
+      112 * selectedShapes.first.scale / canvasHeight));
     try {
       for (final layer in selectedShapes.skip(1)) {
-        final next = ui.Path()..addRect(Rect.fromCenter(
-          center: Offset(layer.x, layer.y),
-          width: 112 * layer.scale * layer.widthScale / canvasWidth,
-          height: 112 * layer.scale / canvasHeight));
+        final next = ui.Path()..addRect(Rect.fromLTWH(
+          layer.x, layer.y,
+          112 * layer.scale * layer.widthScale / canvasWidth,
+          112 * layer.scale / canvasHeight));
         combined = ui.Path.combine(operation, combined, next);
       }
       final bounds = combined.getBounds();
@@ -3595,7 +3573,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         final scaleY = bounds.height * canvasHeight / 180;
         final scale = math.max(scaleX, scaleY).clamp(.05, 8.0).toDouble();
         final result = DesignLayer(nextId++, 'Formula Zero ' + label, LayerKind.bezier,
-          x: bounds.center.dx, y: bounds.center.dy, color: selectedShapes.first.color);
+          x: bounds.left, y: bounds.top, color: selectedShapes.first.color);
         result.bezierPoints = contours.first;
         result.bezierSubpaths = contours.skip(1).toList();
         result.bezierClosed = true;
@@ -3661,7 +3639,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   _recordHistory();
                   setState(() {
                     final layer = DesignLayer(nextId++, 'Gesture path', LayerKind.bezier,
-                      x: .5, y: .5, color: studioBlue);
+                      x: .3, y: .35, color: studioBlue);
                     layer.bezierPoints = simplified.map((p) => Offset(p.x, p.y)).toList();
                     layer.bezierClosed = false;
                     layer.bezierShowNodes = true;
