@@ -3667,7 +3667,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   _recordHistory();
                   setState(() {
                     final layer = DesignLayer(nextId++, 'Gesture path', LayerKind.bezier,
-                      x: .3, y: .35, color: studioBlue);
+                      x: .03, y: .1, color: studioBlue);
+                    layer.widthScale = ((MediaQuery.sizeOf(context).width - 32) / 210).clamp(.7, 2.5).toDouble();
                     layer.bezierPoints = simplified.map((p) => Offset(p.x, p.y)).toList();
                     layer.bezierClosed = false;
                     layer.bezierShowNodes = true;
