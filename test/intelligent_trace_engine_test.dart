@@ -63,12 +63,12 @@ void main() {
     );
   });
 
-  test('cleanup presets expose progressively lighter simplification', () {
+  test('precision preset preserves more contour detail than balanced and light', () {
     const light = TraceSettings(cleanup: TraceCleanup.light);
     const balanced = TraceSettings(cleanup: TraceCleanup.balanced);
     const precision = TraceSettings(cleanup: TraceCleanup.precision);
-    expect(light.simplifyTolerance, lessThan(balanced.simplifyTolerance));
-    expect(balanced.simplifyTolerance, lessThan(precision.simplifyTolerance));
+    expect(precision.simplifyTolerance, lessThan(balanced.simplifyTolerance));
+    expect(balanced.simplifyTolerance, lessThan(light.simplifyTolerance));
   });
   test('keeps touching differently colored logo regions as separate vectors', () async {
     final source = img.Image(width: 100, height: 70);
