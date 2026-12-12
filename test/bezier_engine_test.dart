@@ -47,7 +47,10 @@ void main() {
     expect(nodes, hasLength(4));
     expect(nodes.every((node) => node.type == BezierNodeType.corner), isTrue);
     final arc = BezierEngine.reconstructNodes(
-      const [Offset(.5, .05), Offset(.85, .5), Offset(.5, .95), Offset(.15, .5)],
+      const [
+        Offset(.5, .05), Offset(.82, .18), Offset(.95, .5), Offset(.82, .82),
+        Offset(.5, .95), Offset(.18, .82), Offset(.05, .5), Offset(.18, .18),
+      ],
       closed: true,
     );
     expect(arc.any((node) => node.type == BezierNodeType.smooth), isTrue);
