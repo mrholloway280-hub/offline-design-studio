@@ -38,4 +38,33 @@ void main() {
     expect(optimized.last.anchor, nodes.last.anchor);
     expect(optimized.any((n) => n.cornerLocked), isTrue);
   });
+
+  test('trace reconstruction preserves sharp corners and smooths arcs', () {
+    final nodes = BezierEngine.reconstructNodes(
+      const [Offset(.1, .1), Offset(.9, .1), Offset(.9, .9), Offset(.1, .9)],
+      closed: true,
+    );
+    expect(nodes, hasLength(4));
+    expect(nodes.every((node) => node.type == BezierNodeType.corner), isTrue);
+    final arc = BezierEngine.reconstructNodes(
+      const [Offset(.5, .05), Offset(.85, .5), Offset(.5, .95), Offset(.15, .5)],
+      closed: true,
+    );
+    expect(arc.any((node) => node.type == BezierNodeType.smooth), isTrue);
+  });
+
+  test('linked handle edits keep opposite tangents aligned', () {
+    const node = BezierNode(
+      anchor: Offset(.5, .5),
+      type: BezierNodeType.smooth,
+      handlesLinked: true,
+    );
+    final moved = BezierEngine.moveHandle(
+      node,
+      incoming: false,
+      vector: const Offset(.12, .04),
+    );
+    expect(moved.outHandle, const Offset(.12, .04));
+    expect(moved.inHandle, const Offset(-.12, -.04));
+  });
 }
