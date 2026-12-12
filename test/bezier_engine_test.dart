@@ -1,0 +1,41 @@
+import 'dart:ui';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:veltrix_studio/bezier_engine.dart';
+
+void main() {
+  test('Bezier nodes serialize handles and corner constraints', () {
+    const node = BezierNode(anchor: Offset(.2, .3), inHandle: Offset(-.1, 0),
+      outHandle: Offset(.1, 0), type: BezierNodeType.smooth, cornerLocked: true);
+    final restored = BezierNode.fromJson(node.toJson());
+    expect(restored.anchor, node.anchor);
+    expect(restored.inHandle, node.inHandle);
+    expect(restored.outHandle, node.outHandle);
+    expect(restored.cornerLocked, isTrue);
+  });
+
+  test('legacy anchors migrate to smooth tangent handles', () {
+    final nodes = BezierEngine.migrateAnchors(const [Offset(0, .5), Offset(.5, 0), Offset(1, .5)]);
+    expect(nodes, hasLength(3));
+    expect(nodes[1].type, BezierNodeType.smooth);
+    expect(nodes[1].outHandle.distance, greaterThan(0));
+  });
+
+  test('closed paths produce a vector path', () {
+    final nodes = BezierEngine.migrateAnchors(const [Offset(.1, .1), Offset(.9, .1), Offset(.5, .9)]);
+    final path = BezierEngine.buildPath(nodes, const Size(100, 100), closed: true);
+    expect(path.computeMetrics().isNotEmpty, isTrue);
+  });
+
+  test('optimization preserves endpoints and locked corners', () {
+    const nodes = [
+      BezierNode(anchor: Offset(0, 0)),
+      BezierNode(anchor: Offset(.5, .001)),
+      BezierNode(anchor: Offset(1, 0), cornerLocked: true),
+      BezierNode(anchor: Offset(1, 1)),
+    ];
+    final optimized = BezierEngine.optimize(nodes);
+    expect(optimized.first.anchor, nodes.first.anchor);
+    expect(optimized.last.anchor, nodes.last.anchor);
+    expect(optimized.any((n) => n.cornerLocked), isTrue);
+  });
+}
