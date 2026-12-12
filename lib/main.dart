@@ -4514,15 +4514,19 @@ class _TopToolbar extends StatelessWidget {
             border: Border.all(color: const Color(0xFF352629), width: .8),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 5),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            SizedBox(width: 34, height: 34,
-              child: CustomPaint(painter: const _VeltrixWelcomeMarkPainter())),
-            const SizedBox(width: 4),
-            const Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('VELTRIX', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
-              Text('S T U D I O', style: TextStyle(color: studioBlue, fontSize: 7, letterSpacing: 1.7, height: 1.15)),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.center,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              SizedBox(width: 34, height: 34,
+                child: CustomPaint(painter: const _VeltrixWelcomeMarkPainter())),
+              const SizedBox(width: 4),
+              const Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('VELTRIX', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                Text('S T U D I O', style: TextStyle(color: studioBlue, fontSize: 7, letterSpacing: 1.7, height: 1.15)),
+              ]),
             ]),
-          ]),
+          ),
         ),
         const SizedBox(width: 7),
         _iconAction('Undo', Icons.undo_rounded, onUndo),
