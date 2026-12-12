@@ -1840,7 +1840,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       if (referenceId != null) {
         layers.removeWhere((item) =>
           item.kind == LayerKind.bezier && item.bezierReferenceLayerId == referenceId);
-        final reference = layers.where((item) => item.id == referenceId).firstOrNull;
+        final references = layers.where((item) => item.id == referenceId);
+        final reference = references.isEmpty ? null : references.first;
         if (reference != null) {
           reference.visible = true;
           reference.locked = false;
@@ -1874,7 +1875,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     setState(() {
       final referenceId = path.bezierReferenceLayerId;
       if (referenceId != null) {
-        final reference = layers.where((item) => item.id == referenceId).firstOrNull;
+        final references = layers.where((item) => item.id == referenceId);
+        final reference = references.isEmpty ? null : references.first;
         if (reference != null) {
           reference.name = 'Original sketch — reference';
           reference.visible = false;
