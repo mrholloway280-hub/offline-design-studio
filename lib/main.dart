@@ -5690,7 +5690,7 @@ class _BezierPainter extends CustomPainter {
     oldDelegate.points != points || oldDelegate.nodes != nodes || oldDelegate.color != color ||
     oldDelegate.closed != closed || oldDelegate.autoRefine != autoRefine ||
     oldDelegate.showNodes != showNodes || oldDelegate.strokeWidth != strokeWidth ||
-    oldDelegate.edgeSmooth != edgeSmooth;
+    oldDelegate.edgeSmooth != edgeSmooth || oldDelegate.subpaths != subpaths;
 }
 
 class _ShapePainter extends CustomPainter {
