@@ -2112,24 +2112,32 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               : '';
           elements.add('<g transform="$transform" opacity="$opacity"$imageFilter>$imageFrame<image x="0" y="0" width="160" height="160" preserveAspectRatio="xMidYMid meet" href="data:$mime;base64,${layer.imageData}"/>$imageOutline</g>');
         } else if (layer.kind == LayerKind.bezier) {
-          if (layer.bezierPoints.isNotEmpty) {
-            final points = layer.bezierPoints.map((point) =>
-              Offset(point.dx * 180, point.dy * 180)).toList();
-            final first = points.first;
-            final commands = <String>['M ${first.dx.toStringAsFixed(2)} ${first.dy.toStringAsFixed(2)}'];
-            if (points.length > 1) {
+          if (layer.bezierNodes.isNotEmpty || layer.bezierPoints.isNotEmpty) {
+            final commands = <String>[];
+            if (layer.bezierNodes.isNotEmpty) {
+              final nodes = layer.bezierNodes;
+              final first = nodes.first.anchor * 180;
+              commands.add('M ${first.dx.toStringAsFixed(2)} ${first.dy.toStringAsFixed(2)}');
+              final segments = layer.bezierClosed ? nodes.length : nodes.length - 1;
+              for (var index = 0; index < segments; index++) {
+                final a = nodes[index], b = nodes[(index + 1) % nodes.length];
+                final c1 = (a.anchor + a.outHandle) * 180;
+                final c2 = (b.anchor + b.inHandle) * 180;
+                final end = b.anchor * 180;
+                commands.add('C ${c1.dx.toStringAsFixed(2)} ${c1.dy.toStringAsFixed(2)} ${c2.dx.toStringAsFixed(2)} ${c2.dy.toStringAsFixed(2)} ${end.dx.toStringAsFixed(2)} ${end.dy.toStringAsFixed(2)}');
+              }
+            } else {
+              final points = layer.bezierPoints.map((point) => Offset(point.dx * 180, point.dy * 180)).toList();
+              final first = points.first;
+              commands.add('M ${first.dx.toStringAsFixed(2)} ${first.dy.toStringAsFixed(2)}');
               for (var index = 1; index < points.length; index++) {
-                final previous = points[index - 1];
-                final current = points[index];
-                final midpoint = Offset((previous.dx + current.dx) / 2,
-                  (previous.dy + current.dy) / 2);
+                final previous = points[index - 1], current = points[index];
+                final midpoint = Offset((previous.dx + current.dx) / 2, (previous.dy + current.dy) / 2);
                 commands.add('Q ${previous.dx.toStringAsFixed(2)} ${previous.dy.toStringAsFixed(2)} ${midpoint.dx.toStringAsFixed(2)} ${midpoint.dy.toStringAsFixed(2)}');
-                if (index == points.length - 1) {
-                  commands.add('Q ${midpoint.dx.toStringAsFixed(2)} ${midpoint.dy.toStringAsFixed(2)} ${current.dx.toStringAsFixed(2)} ${current.dy.toStringAsFixed(2)}');
-                }
+                if (index == points.length - 1) commands.add('Q ${midpoint.dx.toStringAsFixed(2)} ${midpoint.dy.toStringAsFixed(2)} ${current.dx.toStringAsFixed(2)} ${current.dy.toStringAsFixed(2)}');
               }
             }
-            if (layer.bezierClosed && points.length > 2) commands.add('Z');
+            if (layer.bezierClosed && commands.isNotEmpty) commands.add('Z');
             final fill = layer.bezierClosed ? '#${svgColorHex(layer.color)}' : 'none';
             final pathData = commands.join(' ');
             elements.add('<g transform="$transform" opacity="$opacity"><path d="$pathData" fill="$fill" fill-opacity=".22" stroke="#${svgColorHex(layer.color)}" stroke-width="${layer.bezierStrokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></g>');
