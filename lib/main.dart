@@ -2026,7 +2026,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return IntelligentTraceEngine.analyze(
       bytes,
       settings: TraceSettings(cleanup: cleanup),
-      maximumDimension: 768,
+      maximumDimension: 1536,
     );
   }
 
