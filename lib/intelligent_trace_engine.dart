@@ -20,10 +20,10 @@ enum LogoTraceStrategy {
 
 class TraceSettings {
   const TraceSettings({
-    this.cleanup = TraceCleanup.balanced,
+    this.cleanup = TraceCleanup.precision,
     this.thresholdBias = 0,
-    this.minimumComponentRatio = 0.000025,
-    this.nodeLimit = 180,
+    this.minimumComponentRatio = 0.000001,
+    this.nodeLimit = 1200,
     this.preserveThinLines = true,
   });
 
@@ -34,14 +34,14 @@ class TraceSettings {
   final bool preserveThinLines;
 
   double get simplifyTolerance => switch (cleanup) {
-    TraceCleanup.light => 0.0018,
-    TraceCleanup.balanced => 0.0035,
-    TraceCleanup.precision => 0.006,
+    TraceCleanup.light => 0.0035,
+    TraceCleanup.balanced => 0.0018,
+    TraceCleanup.precision => 0.00045,
   };
   int get morphologyRadius => switch (cleanup) {
-    TraceCleanup.light => 0,
-    TraceCleanup.balanced => 1,
-    TraceCleanup.precision => 1,
+    TraceCleanup.light => 1,
+    TraceCleanup.balanced => 0,
+    TraceCleanup.precision => 0,
   };
 }
 
