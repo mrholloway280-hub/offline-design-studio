@@ -188,9 +188,12 @@ class IntelligentTraceEngine {
     }
 
     final minArea = math.max(3, (count * settings.minimumComponentRatio).round());
+    final backgroundBucket = ((backgroundR >> 3) << 10) |
+        ((backgroundG >> 3) << 5) | (backgroundB >> 3);
+    final foregroundColorCount = colorBuckets.where((bucket) => bucket != backgroundBucket).length;
     final strategy = hasTransparency
         ? LogoTraceStrategy.transparentArtwork
-        : colorBuckets.length > 18
+        : foregroundColorCount > 1
             ? LogoTraceStrategy.multicolorArtwork
             : LogoTraceStrategy.monochromeSilhouette;
     final elements = <TraceElement>[];
