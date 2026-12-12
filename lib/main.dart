@@ -1733,8 +1733,36 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       if (mode == null || !mounted) return;
       final encoded = base64Encode(file.bytes!);
       if (mode == 'auto') {
-        toast('Tracing sketch…');
-        final analysis = await _traceSketch(file.bytes!);
+        final cleanup = await showDialog<TraceCleanup>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: studioPanel,
+            title: const Text('INTELLIGENT TRACE QUALITY'),
+            content: Column(mainAxisSize: MainAxisSize.min, children: [
+              ListTile(
+                leading: const Icon(Icons.tune_rounded, color: studioBlue),
+                title: const Text('Light Cleanup'),
+                subtitle: const Text('Keeps more of the original sketch detail.'),
+                onTap: () => Navigator.pop(dialogContext, TraceCleanup.light),
+              ),
+              ListTile(
+                leading: const Icon(Icons.auto_awesome_rounded, color: studioBlue),
+                title: const Text('Balanced Cleanup'),
+                subtitle: const Text('Recommended balance of smoothness and detail.'),
+                onTap: () => Navigator.pop(dialogContext, TraceCleanup.balanced),
+              ),
+              ListTile(
+                leading: const Icon(Icons.center_focus_strong_rounded, color: studioBlue),
+                title: const Text('Precision Cleanup'),
+                subtitle: const Text('Reduces more small edge irregularities.'),
+                onTap: () => Navigator.pop(dialogContext, TraceCleanup.precision),
+              ),
+            ]),
+          ),
+        );
+        if (cleanup == null || !mounted) return;
+        toast('Analysing sketch…');
+        final analysis = await _traceSketch(file.bytes!, cleanup: cleanup);
         if (!mounted) return;
         if (analysis.elements.isEmpty) {
           toast('Could not find a clear outline. Try a darker sketch on a plain, high-contrast background, or choose Manual Trace.');
@@ -1854,12 +1882,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     ),
   );
 
-  Future<TraceAnalysis> _traceSketch(Uint8List bytes) async {
+  Future<TraceAnalysis> _traceSketch(Uint8List bytes, {TraceCleanup cleanup = TraceCleanup.balanced}) async {
     // Deterministic on-device analysis; each detected connected region becomes
     // its own Bezier layer and remains editable in the existing layer stack.
     return IntelligentTraceEngine.analyze(
       bytes,
-      settings: const TraceSettings(cleanup: TraceCleanup.balanced),
+      settings: TraceSettings(cleanup: cleanup),
       maximumDimension: 768,
     );
   }
