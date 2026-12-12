@@ -2034,7 +2034,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return IntelligentTraceEngine.analyze(
       bytes,
       settings: TraceSettings(cleanup: cleanup),
-      maximumDimension: 1536,
+      // Keep memory bounded on mobile; web compute runs on the UI event loop,
+      // so use a smaller working image there to avoid a long blocked frame.
+      maximumDimension: kIsWeb ? 768 : 1024,
     );
   }
 
