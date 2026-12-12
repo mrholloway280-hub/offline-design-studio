@@ -4484,7 +4484,7 @@ class _TopToolbar extends StatelessWidget {
   Widget _iconAction(String tooltip, IconData icon, VoidCallback action, {Color? color}) =>
     Expanded(child: Tooltip(message: tooltip, child: InkWell(
       onTap: action, child: SizedBox.expand(child: Center(
-        child: Icon(icon, size: 24, color: color ?? studioBlue))))));
+        child: Icon(icon, size: 29, color: color ?? studioBlue))))));
 
   @override
   Widget build(BuildContext context) => Container(
@@ -4494,13 +4494,13 @@ class _TopToolbar extends StatelessWidget {
       border: Border(bottom: BorderSide(color: Color(0xFF352126), width: 1)),
     ),
     child: Column(children: [
-      SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 43 : 47, child: Row(children: [
+      SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 47 : 54, child: Row(children: [
         _iconAction('Add', Icons.add_rounded, onAdd),
-        _iconAction('Save project', Icons.inventory_2_outlined, onSave),
+        _iconAction('Save project', Icons.archive_outlined, onSave),
         _iconAction('Share / export', Icons.share_outlined, onShare),
         _iconAction('Add quote', Icons.format_quote_rounded, onQuotes),
         _iconAction('Text', Icons.text_fields_rounded, onText),
-        _iconAction('Font Library', Icons.add_box_outlined, onFonts),
+        _iconAction('Font Library', Icons.text_increase_rounded, onFonts),
         _iconAction('More tools', Icons.more_vert_rounded, onMore),
       ])),
       Container(height: 1, color: const Color(0xFF352126)),
@@ -5252,7 +5252,7 @@ class _BottomBar extends StatelessWidget {
           decoration: BoxDecoration(color: selected ? studioBlue : Colors.transparent,
             borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)))),
         const Spacer(),
-        Icon(icon, size: 29, color: selected ? studioBlue : const Color(0xFFE1DDDE)),
+        Icon(icon, size: 35, color: selected ? studioBlue : const Color(0xFFE1DDDE)),
         const SizedBox(height: 7),
         Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
           style: TextStyle(fontSize: 11, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -5264,7 +5264,7 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: MediaQuery.sizeOf(context).width < 360 ? 102 : 112,
+    height: MediaQuery.sizeOf(context).width < 360 ? 112 : 128,
     margin: const EdgeInsets.fromLTRB(8, 5, 8, 8),
     decoration: BoxDecoration(
       color: const Color(0xFF171719),
@@ -5284,10 +5284,10 @@ class _BottomBar extends StatelessWidget {
             onTap: onProjects,
             child: Column(children: const [
               Spacer(),
-              Icon(Icons.folder_special_outlined, size: 30, color: studioBlue),
+              Icon(Icons.folder_special_outlined, size: 35, color: studioBlue),
               SizedBox(height: 7),
               Text('Projects', textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: studioBlue)),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: studioBlue)),
               Spacer(),
             ]),
           ),
