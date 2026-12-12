@@ -119,9 +119,9 @@ class DesignDnaAnalyzer {
         explanation: explanation,
         objectId: objectId,
         recommendation: recommendation,
-        severity: severity.clamp(1, 5),
+        severity: severity.clamp(1, 5).toInt(),
       ));
-      deductions[category] = (deductions[category]! + severity * 4).clamp(0, 100);
+      deductions[category] = (deductions[category]! + severity * 4).clamp(0, 100).toInt();
     }
 
     if (canvasWidth <= 0 || canvasHeight <= 0) {
@@ -224,7 +224,7 @@ class DesignDnaAnalyzer {
 
     final scores = <DesignDnaCategory, int>{
       for (final category in DesignDnaCategory.values)
-        category: (100 - deductions[category]!).clamp(0, 100),
+        category: (100 - deductions[category]!).clamp(0, 100).toInt(),
     };
     final overall = scores.values.isEmpty
         ? 100
