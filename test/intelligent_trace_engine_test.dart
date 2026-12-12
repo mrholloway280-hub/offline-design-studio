@@ -32,6 +32,29 @@ void main() {
     expect(ordered.first.bounds.left, lessThan(ordered.last.bounds.left));
   });
 
+  test('separates differently colored logo regions and preserves their colors', () async {
+    final source = img.Image(width: 100, height: 70);
+    img.fill(source, color: img.ColorRgb8(255, 255, 255));
+    for (var y = 12; y < 48; y++) {
+      for (var x = 8; x < 42; x++) {
+        source.setPixel(x, y, img.ColorRgb8(220, 25, 35));
+      }
+    }
+    for (var y = 18; y < 54; y++) {
+      for (var x = 60; x < 92; x++) {
+        source.setPixel(x, y, img.ColorRgb8(20, 70, 220));
+      }
+    }
+    final result = await IntelligentTraceEngine.analyze(
+      Uint8List.fromList(img.encodePng(source)),
+      settings: const TraceSettings(cleanup: TraceCleanup.light),
+    );
+    expect(result.elements.length, 2);
+    final colors = result.elements.map((e) => e.color).toList();
+    expect(colors.any((c) => c.red > c.blue * 2), isTrue);
+    expect(colors.any((c) => c.blue > c.red * 2), isTrue);
+  });
+
   test('invalid image bytes fail with a useful format exception', () async {
     expect(
       () => IntelligentTraceEngine.analyze(Uint8List.fromList([1, 2, 3])),
