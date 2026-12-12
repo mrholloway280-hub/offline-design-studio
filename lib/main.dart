@@ -3527,6 +3527,41 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       )));
   }
 
+  ui.Path _formulaShapePath(DesignLayer layer) {
+    final width = 112 * layer.scale * layer.widthScale / canvasWidth;
+    final height = 112 * layer.scale / canvasHeight;
+    final rect = Rect.fromLTWH(layer.x, layer.y, width, height);
+    final path = ui.Path();
+    if (layer.shapeType == 'Circle') {
+      path.addOval(Rect.fromCenter(
+        center: rect.center,
+        width: 112 * layer.scale * .92 * layer.widthScale / canvasWidth,
+        height: 112 * layer.scale * .92 / canvasHeight,
+      ));
+      return path;
+    }
+    if (layer.shapeType == 'Triangle' || layer.shapeType == 'Star' || layer.shapeType == 'Polygon') {
+      final count = layer.shapeType == 'Triangle' ? 3 : layer.shapeType == 'Star' ? 10 : 6;
+      final radiusX = 112 * layer.scale * .46 * layer.widthScale / canvasWidth;
+      final radiusY = 112 * layer.scale * .46 / canvasHeight;
+      for (var i = 0; i < count; i++) {
+        final angle = -math.pi / 2 + i * math.pi * 2 / count;
+        final inner = layer.shapeType == 'Star' && i.isOdd;
+        final factor = inner ? .21 / .46 : 1.0;
+        final point = Offset(
+          rect.center.dx + radiusX * factor * math.cos(angle),
+          rect.center.dy + radiusY * factor * math.sin(angle),
+        );
+        if (i == 0) { path.moveTo(point.dx, point.dy); }
+        else { path.lineTo(point.dx, point.dy); }
+      }
+      path.close();
+      return path;
+    }
+    path.addRect(rect);
+    return path;
+  }
+
   void _applyFormulaZero(ui.PathOperation operation, String label) {
     final selectedShapes = layers.where((layer) =>
       selectedIds.contains(layer.id) && layer.kind == LayerKind.shape && layer.visible).toList();
@@ -3534,17 +3569,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       toast('Select at least two visible shape layers for a Boolean operation.');
       return;
     }
-    var combined = ui.Path()..addRect(Rect.fromLTWH(
-      selectedShapes.first.x, selectedShapes.first.y,
-      112 * selectedShapes.first.scale * selectedShapes.first.widthScale / canvasWidth,
-      112 * selectedShapes.first.scale / canvasHeight));
+    var combined = _formulaShapePath(selectedShapes.first);
     try {
       for (final layer in selectedShapes.skip(1)) {
-        final next = ui.Path()..addRect(Rect.fromLTWH(
-          layer.x, layer.y,
-          112 * layer.scale * layer.widthScale / canvasWidth,
-          112 * layer.scale / canvasHeight));
-        combined = ui.Path.combine(operation, combined, next);
+        combined = ui.Path.combine(operation, combined, _formulaShapePath(layer));
       }
       final bounds = combined.getBounds();
       if (bounds.isEmpty || bounds.width <= 0 || bounds.height <= 0) {
