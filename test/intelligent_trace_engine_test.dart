@@ -70,4 +70,24 @@ void main() {
     expect(light.simplifyTolerance, lessThan(balanced.simplifyTolerance));
     expect(balanced.simplifyTolerance, lessThan(precision.simplifyTolerance));
   });
+  test('keeps touching differently colored logo regions as separate vectors', () async {
+    final source = img.Image(width: 100, height: 70);
+    img.fill(source, color: img.ColorRgb8(255, 255, 255));
+    for (var y = 15; y < 55; y++) {
+      for (var x = 10; x < 50; x++) {
+        source.setPixel(x, y, img.ColorRgb8(220, 20, 30));
+      }
+      for (var x = 50; x < 90; x++) {
+        source.setPixel(x, y, img.ColorRgb8(20, 40, 220));
+      }
+    }
+    final result = await IntelligentTraceEngine.analyze(
+      Uint8List.fromList(img.encodePng(source)),
+      settings: const TraceSettings(cleanup: TraceCleanup.light),
+    );
+    expect(result.elements.length, 2);
+    expect(result.elements.any((e) => e.color.red > e.color.blue * 2), isTrue);
+    expect(result.elements.any((e) => e.color.blue > e.color.red * 2), isTrue);
+  });
+
 }
