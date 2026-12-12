@@ -75,10 +75,10 @@ class VoidArchitectEngine {
     final xs = <double>{0, 1};
     final ys = <double>{0, 1};
     for (final o in visible) {
-      xs.add(o.left.clamp(0.0, 1.0));
-      xs.add(o.right.clamp(0.0, 1.0));
-      ys.add(o.top.clamp(0.0, 1.0));
-      ys.add(o.bottom.clamp(0.0, 1.0));
+      xs.add(o.left.clamp(0.0, 1.0).toDouble());
+      xs.add(o.right.clamp(0.0, 1.0).toDouble());
+      ys.add(o.top.clamp(0.0, 1.0).toDouble());
+      ys.add(o.bottom.clamp(0.0, 1.0).toDouble());
     }
     final x = xs.toList()..sort();
     final y = ys.toList()..sort();
@@ -115,7 +115,9 @@ class FormulaZeroEngine {
 
   List<OffsetPoint> simplifyGesture(List<OffsetPoint> points, {double tolerance = .012}) {
     if (points.length < 3) return List.unmodifiable(points);
-    final keep = List<bool>.filled(points.length, false)..[0] = true..[points.length - 1] = true;
+    final keep = List<bool>.filled(points.length, false);
+    keep[0] = true;
+    keep[points.length - 1] = true;
     void simplify(int start, int end) {
       if (end <= start + 1) return;
       final a = points[start], b = points[end];
