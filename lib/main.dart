@@ -34,26 +34,26 @@ Future<Box<String>> _openFontAssetsBox() {
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Color(0xFF151A27),
+    statusBarColor: Color(0xFF101012),
     statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFF151A27),
+    systemNavigationBarColor: Color(0xFF101012),
     systemNavigationBarIconBrightness: Brightness.light,
   ));
   runApp(const DesignStudioApp());
 }
 
 // Official VELTRIX STUDIO identity: Quantum Opal, Quantum collection Gradient 27.
-const studioBlue = Color(0xFF00D9F5);
-const studioAccent = Color(0xFFE02CCB);
-const studioSurface = Color(0xFF4936D5);
-const studioBorder = Color(0xFF252B43);
-const studioDark = Color(0xFF05091B);
-const studioPanel = Color(0xFF0B1022);
+const studioBlue = Color(0xFFE34B55);
+const studioAccent = Color(0xFFD13A49);
+const studioSurface = Color(0xFF55121D);
+const studioBorder = Color(0xFF38272A);
+const studioDark = Color(0xFF101012);
+const studioPanel = Color(0xFF191719);
 const studioMuted = Color(0xFFD8DDF0);
 const studioGradient = LinearGradient(
   begin: Alignment.centerLeft,
   end: Alignment.centerRight,
-  colors: [Color(0xFF00D9F5), Color(0xFF315BFF), Color(0xFF7B2CFF), Color(0xFFE02CCB)],
+  colors: [Color(0xFFE34B55), Color(0xFFA51C2B), Color(0xFF7A1420), Color(0xFFD13A49)],
   stops: [0, .34, .68, 1],
 );
 
@@ -120,12 +120,12 @@ class DesignLayer {
   TextAlign textAlign = TextAlign.center;
   double opacity = 1;
   double outlineWidth = 0;
-  Color outlineColor = const Color(0xFF050414);
+  Color outlineColor = const Color(0xFF111113);
   bool outlineGradientEnabled = false;
   Color outlineGradientStart = const Color(0xFFFFB347);
   Color outlineGradientEnd = const Color(0xFFFF4D8D);
   bool shadowEnabled = false;
-  Color shadowColor = const Color(0xFF050414);
+  Color shadowColor = const Color(0xFF111113);
   bool shadowGradientEnabled = false;
   Color shadowGradientStart = const Color(0xFFFFB347);
   Color shadowGradientEnd = const Color(0xFFFF4D8D);
@@ -133,7 +133,7 @@ class DesignLayer {
   double shadowOpacity = .6;
   double outlineOpacity = 1;
   double backgroundStrokeWidth = 0;
-  Color backgroundStrokeColor = const Color(0xFF050414);
+  Color backgroundStrokeColor = const Color(0xFF111113);
   bool backgroundStrokeGradientEnabled = false;
   Color backgroundStrokeGradientStart = const Color(0xFFFFB347);
   Color backgroundStrokeGradientEnd = const Color(0xFFFF4D8D);
@@ -160,7 +160,7 @@ class DesignLayer {
   double bezierStrokeWidth = 5;
   double bezierEdgeSmooth = 25;
   double shapeStrokeWidth = 0;
-  Color shapeStrokeColor = const Color(0xFF050414);
+  Color shapeStrokeColor = const Color(0xFF111113);
   bool shapeGradientEnabled = false;
   double gradientStartOpacity = 1;
   double gradientEndOpacity = 0;
@@ -354,7 +354,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   Widget _buildWelcomeScreen(BuildContext context, double availableWidth) {
     final wide = availableWidth >= 700;
     return Scaffold(
-      backgroundColor: const Color(0xFF05091B),
+      backgroundColor: const Color(0xFF101012),
       body: SafeArea(child: Center(child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: wide ? 520 : 620),
         child: LayoutBuilder(builder: (context, bounds) {
@@ -378,17 +378,17 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 child: const CustomPaint(painter: _VeltrixWelcomeMarkPainter())),
               const Spacer(flex: 2),
               Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                _welcomeAction(Icons.add_rounded, 'NEW PROJECT', const Color(0xFF00D9F5), _startNewProject, 'welcome-new-project'),
+                _welcomeAction(Icons.add_rounded, 'NEW PROJECT', const Color(0xFFE34B55), _startNewProject, 'welcome-new-project'),
                 _welcomeAction(Icons.folder_outlined, 'MY PROJECTS', const Color(0xFF8B4DFF), _openWelcomeProjects, 'welcome-my-projects'),
-                _welcomeAction(Icons.access_time_rounded, 'RECENT', const Color(0xFFE02CCB), _openWelcomeProjects, 'welcome-recent'),
+                _welcomeAction(Icons.access_time_rounded, 'RECENT', const Color(0xFFD13A49), _openWelcomeProjects, 'welcome-recent'),
               ]),
               const Spacer(flex: 1),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Container(width: 34, height: 5, decoration: BoxDecoration(color: studioBlue, borderRadius: BorderRadius.circular(8))),
                 const SizedBox(width: 12),
-                Container(width: 34, height: 5, decoration: BoxDecoration(color: const Color(0xFF252B43), borderRadius: BorderRadius.circular(8))),
+                Container(width: 34, height: 5, decoration: BoxDecoration(color: const Color(0xFF38272A), borderRadius: BorderRadius.circular(8))),
                 const SizedBox(width: 12),
-                Container(width: 34, height: 5, decoration: BoxDecoration(color: const Color(0xFF252B43), borderRadius: BorderRadius.circular(8))),
+                Container(width: 34, height: 5, decoration: BoxDecoration(color: const Color(0xFF38272A), borderRadius: BorderRadius.circular(8))),
               ]),
               const Spacer(flex: 2),
             ]),
@@ -442,7 +442,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   final Set<String> userImportedFonts = {};
   final Map<String, String> appFontCatalog = {};
   final Set<String> _loadedBundledFonts = {};
-  final List<Color> studioSwatches = const [Color(0xFF050414), Color(0xFFB313F3), Color(0xFFED21D3), Color(0xFFF4F1EA), Color(0xFF100B26), Color(0xFF8F829F), Color(0xFFB8B99C), Color(0xFFFFFFFF)];
+  final List<Color> studioSwatches = const [Color(0xFF111113), Color(0xFFB313F3), Color(0xFFED21D3), Color(0xFFF4F1EA), Color(0xFF100B26), Color(0xFF8F829F), Color(0xFFB8B99C), Color(0xFFFFFFFF)];
   bool grid = false;
   bool layersPanelOpen = false;
   double? verticalGuideX;
@@ -1713,7 +1713,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           reference.opacity = .32;
           layers.insert(0, reference);
           final vector = DesignLayer(nextId++, '${file.name} — vector trace', LayerKind.bezier, x: .12, y: .18,
-            color: const Color(0xFF050414));
+            color: const Color(0xFF111113));
           vector.bezierReferenceLayerId = reference.id;
           vector.bezierNeedsApproval = true;
           vector.bezierShowNodes = true;
@@ -2395,7 +2395,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     const gradientPresets = <List<Color>>[
       [Color(0xFF00E5FF), Color(0xFFB000FF)],
       [Color(0xFFFF4D9D), Color(0xFFFFD166)],
-      [Color(0xFF00F5A0), Color(0xFF00D9F5)],
+      [Color(0xFF00F5A0), Color(0xFFE34B55)],
       [Color(0xFF7B2FF7), Color(0xFFF107A3)],
       [Color(0xFFFC466B), Color(0xFF3F5EFB)],
       [Color(0xFFB8F2E6), Color(0xFFFFC6FF)],
@@ -2772,7 +2772,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var saturation = HSVColor.fromColor(draft).saturation;
     var value = HSVColor.fromColor(draft).value;
     const palette = <Color>[
-      Color(0xFF050414), Color(0xFFB313F3), Color(0xFFED21D3),
+      Color(0xFF111113), Color(0xFFB313F3), Color(0xFFED21D3),
       Color(0xFFF4F1EA), Color(0xFF100B26), Color(0xFF8F829F),
       Color(0xFFB8B99C), Color(0xFFFFFFFF), Color(0xFF000000),
       Color(0xFF302044), Color(0xFFC8BDD8), Color(0xFF81718E),
@@ -4385,14 +4385,14 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       height: MediaQuery.sizeOf(context).width < 360 ? 78 : 84,
       decoration: const BoxDecoration(
         color: Color(0xFF08051B),
-        border: Border(top: BorderSide(color: Color(0xFF281044)), bottom: BorderSide(color: Color(0xFF281044))),
+        border: Border(top: BorderSide(color: Color(0xFF352126)), bottom: BorderSide(color: Color(0xFF352126))),
       ),
       child: Column(children: [
         SizedBox(height: 21, child: Padding(
           padding: const EdgeInsets.only(left: 13, right: 4),
           child: Row(children: [
             Expanded(child: Text(toolTitle, style: const TextStyle(
-              color: Color(0xFFB51AFF), fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.4))),
+              color: Color(0xFFD84A55), fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.4))),
             closeEditor(),
           ]),
         )),
@@ -4439,7 +4439,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             if (layersPanelOpen) _buildFloatingLayersPanel(),
           ])),
       if (!desktop && showContextToolbar) _buildContextToolbar(),
-      if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel, onProjects: openProject),
+      if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel, onProjects: openProject, onAdd: showAddMenu),
     ])));
   });
   }
@@ -4450,7 +4450,7 @@ class _VeltrixWelcomeMarkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final gradient = const LinearGradient(colors: [Color(0xFF00D9F5), Color(0xFF315BFF), Color(0xFF7B2CFF), Color(0xFFE02CCB)]).createShader(rect);
+    final gradient = const LinearGradient(colors: [Color(0xFFE34B55), Color(0xFFA51C2B), Color(0xFF7A1420), Color(0xFFD13A49)]).createShader(rect);
     final v = Path()
       ..moveTo(size.width * .20, size.height * .12)
       ..lineTo(size.width * .38, size.height * .12)
@@ -4490,8 +4490,8 @@ class _TopToolbar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: MediaQuery.sizeOf(context).width < 360 ? 88 : 96,
     decoration: const BoxDecoration(
-      color: Color(0xFF050414),
-      border: Border(bottom: BorderSide(color: Color(0xFF281044), width: 1)),
+      color: Color(0xFF111113),
+      border: Border(bottom: BorderSide(color: Color(0xFF352126), width: 1)),
     ),
     child: Column(children: [
       SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 43 : 47, child: Row(children: [
@@ -4503,19 +4503,25 @@ class _TopToolbar extends StatelessWidget {
         _iconAction('Font Library', Icons.font_download_outlined, onFonts),
         _iconAction('More tools', Icons.more_vert_rounded, onMore),
       ])),
-      Container(height: 1, color: const Color(0xFF281044)),
+      Container(height: 1, color: const Color(0xFF352126)),
       SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 43 : 47, child: Row(children: [
         const SizedBox(width: 12),
         Container(
-          width: MediaQuery.sizeOf(context).width < 360 ? 104 : 118, height: 38,
+          width: MediaQuery.sizeOf(context).width < 360 ? 112 : 132, height: 42,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [studioDark, studioPanel]),
-            borderRadius: BorderRadius.circular(25),
+            color: const Color(0xFF151416),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFF352629), width: .8),
           ),
-          alignment: Alignment.center,
-          child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text('VELTRIX', style: TextStyle(color: studioBlue, fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: .5)),
-            Text('S T U D I O', style: TextStyle(color: studioAccent, fontSize: 8, letterSpacing: 2.2, height: 1.05)),
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            SizedBox(width: 34, height: 34,
+              child: CustomPaint(painter: const _VeltrixWelcomeMarkPainter())),
+            const SizedBox(width: 4),
+            const Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('VELTRIX', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+              Text('S T U D I O', style: TextStyle(color: studioBlue, fontSize: 7, letterSpacing: 1.7, height: 1.15)),
+            ]),
           ]),
         ),
         const SizedBox(width: 7),
@@ -4666,7 +4672,7 @@ class _CanvasArea extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(gradient: LinearGradient(
         begin: Alignment.topCenter, end: Alignment.bottomCenter,
-        colors: [Color(0xFF0D0920), Color(0xFF050414)],
+        colors: [Color(0xFF0D0920), Color(0xFF111113)],
       )),
       // The viewport stays fixed. Only the artboard scales around its centre;
       // no pan or translation can move the editor while zooming.
@@ -5227,58 +5233,72 @@ List<Color> _colors(String name) {
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.active, required this.onTap, required this.onProjects});
+  const _BottomBar({required this.active, required this.onTap, required this.onProjects, required this.onAdd});
   final int active;
   final ValueChanged<int> onTap;
-  final VoidCallback onProjects;
-  static const icons = [
-    Icons.palette_outlined, Icons.text_fields_rounded, Icons.hexagon_outlined,
-    Icons.layers_outlined, Icons.auto_awesome_outlined,
-  ];
-  static const labels = ['Color', 'Style', 'Shapes', 'Layers', 'Effects'];
-  static const tabIndices = [0, 1, 2, 4, 6];
+  final VoidCallback onProjects, onAdd;
+
+  Widget _item(BuildContext context, String label, IconData icon, int tabIndex) {
+    final selected = active == tabIndex;
+    return Expanded(child: InkWell(
+      key: ValueKey('bottom-nav-$label'),
+      onTap: () => onTap(tabIndex),
+      child: Column(children: [
+        AnimatedContainer(duration: const Duration(milliseconds: 180), height: 3, width: 42,
+          decoration: BoxDecoration(color: selected ? studioBlue : Colors.transparent,
+            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)))),
+        const Spacer(),
+        Icon(icon, size: 26, color: selected ? studioBlue : const Color(0xFFB8B2B3)),
+        const SizedBox(height: 6),
+        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 9, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? const Color(0xFFF4EDEE) : const Color(0xFFC8BFC1))),
+        const Spacer(),
+      ]),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) => Container(
-    height: MediaQuery.sizeOf(context).width < 360 ? 78 : 86,
-    decoration: const BoxDecoration(
-      color: Color(0xFF030316),
-      border: Border(top: BorderSide(color: Color(0xFF281044), width: 1)),
+    height: MediaQuery.sizeOf(context).width < 360 ? 82 : 90,
+    margin: const EdgeInsets.fromLTRB(8, 5, 8, 5),
+    decoration: BoxDecoration(
+      color: const Color(0xFF171719),
+      border: Border.all(color: const Color(0xFF302629), width: 1),
+      borderRadius: BorderRadius.circular(17),
     ),
     child: SafeArea(top: false, child: Row(children: [
-      SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 56 : 62, child: InkWell(
-        key: const ValueKey('bottom-nav-my-projects'),
+      SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 58 : 66, child: InkWell(
+        key: const ValueKey('bottom-nav-projects'),
         onTap: onProjects,
         child: Column(children: const [
           Spacer(),
-          Icon(Icons.folder_open_rounded, size: 31, color: studioAccent),
-          SizedBox(height: 7),
-          Text('My projects', textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Color(0xFFE8DDF4))),
+          Icon(Icons.folder_special_outlined, size: 27, color: studioBlue),
+          SizedBox(height: 6),
+          Text('Projects', textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: studioBlue)),
           Spacer(),
         ]),
       )),
-      Expanded(child: Row(children: List.generate(5, (i) {
-        final selected = active == tabIndices[i];
-        return Expanded(child: InkWell(
-          key: ValueKey('bottom-nav-${labels[i]}'),
-          onTap: () => onTap(tabIndices[i]),
-          child: Column(children: [
-            AnimatedContainer(duration: const Duration(milliseconds: 180), height: 3, width: 42,
-              decoration: BoxDecoration(color: selected ? studioBlue : Colors.transparent,
-                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)),
-                boxShadow: selected ? const [BoxShadow(color: Color(0x885B13FF), blurRadius: 9)] : null)),
-            const Spacer(),
-            Icon(icons[i], size: 26, color: selected
-              ? (i.isEven ? studioBlue : studioAccent) : const Color(0xFFB8AFC9)),
-            const SizedBox(height: 7),
-            Text(labels[i], style: TextStyle(fontSize: 9,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? const Color(0xFFF0E8FA) : const Color(0xFFC8BED7))),
-            const Spacer(),
-          ]),
-        ));
-      }))),
+      _item(context, 'Color', Icons.palette_outlined, 0),
+      _item(context, 'Style', Icons.text_fields_rounded, 1),
+      SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 54 : 66,
+        child: Center(child: Material(
+          color: studioBlue,
+          shape: const CircleBorder(),
+          elevation: 3,
+          child: InkWell(
+            key: const ValueKey('bottom-nav-central-add'),
+            customBorder: const CircleBorder(),
+            onTap: onAdd,
+            child: const SizedBox(width: 48, height: 48,
+              child: Icon(Icons.add_rounded, color: Colors.white, size: 31)),
+          ),
+        )),
+      ),
+      _item(context, 'Shapes', Icons.hexagon_outlined, 2),
+      _item(context, 'Layers', Icons.layers_outlined, 4),
+      _item(context, 'Effects', Icons.auto_awesome_outlined, 6),
     ])),
   );
 }
