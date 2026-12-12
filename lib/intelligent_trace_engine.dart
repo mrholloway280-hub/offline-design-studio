@@ -1,8 +1,8 @@
 import 'dart:math' as math;
-
-import 'package:flutter/foundation.dart' show compute;
 import 'dart:typed_data';
 import 'dart:ui';
+
+import 'package:flutter/foundation.dart' show compute;
 
 import 'package:image/image.dart' as img;
 
