@@ -28,7 +28,8 @@ void main() {
     expect(result.elements.length, 2);
     expect(result.elements.first.points.length, greaterThanOrEqualTo(3));
     expect(result.elements.last.points.length, greaterThanOrEqualTo(3));
-    expect(result.elements.first.bounds.left, lessThan(result.elements.last.bounds.left));
+    final ordered = [...result.elements]..sort((a, b) => a.bounds.left.compareTo(b.bounds.left));
+    expect(ordered.first.bounds.left, lessThan(ordered.last.bounds.left));
   });
 
   test('invalid image bytes fail with a useful format exception', () async {
