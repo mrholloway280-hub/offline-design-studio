@@ -7,6 +7,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'bezier_engine.dart';
 import 'intelligent_trace_engine.dart';
+import 'creative_intelligence.dart';
+import 'creative_intelligence_engines.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -3176,6 +3178,532 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     });
   }
 
+  void _openDesignDna() {
+    final snapshots = _creativeSnapshots();
+    final report = const DesignDnaAnalyzer().analyze(
+      objects: snapshots,
+      canvasWidth: canvasWidth,
+      canvasHeight: canvasHeight,
+      backgroundArgb: canvasBackgroundColors.isEmpty
+          ? 0xFFFFFFFF
+          : canvasBackgroundColors.first.value,
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF191719),
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .82,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  const Icon(Icons.auto_awesome, color: studioBlue),
+                  const SizedBox(width: 10),
+                  const Expanded(child: Text('DESIGN DNA',
+                    style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.1))),
+                  IconButton(onPressed: () => Navigator.pop(sheetContext),
+                    icon: const Icon(Icons.close)),
+                ]),
+                Text('Composition analysis • ${report.visibleObjectCount} visible objects',
+                  style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                const SizedBox(height: 14),
+                Row(children: [
+                  Container(width: 72, height: 72,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: studioBlue, width: 2),
+                      shape: BoxShape.circle),
+                    alignment: Alignment.center,
+                    child: Text('${report.overallScore}',
+                      style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold))),
+                  const SizedBox(width: 14),
+                  const Expanded(child: Text(
+                    'Design quality indicators are based on measurable layout checks. This score is not a measure of creativity or artistic talent.',
+                    style: TextStyle(color: Colors.white70, fontSize: 12))),
+                ]),
+                const SizedBox(height: 16),
+                const Text('CATEGORY SCORES',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                const SizedBox(height: 8),
+                ...report.categoryScores.entries.map((entry) => Padding(
+                  padding: const EdgeInsets.only(bottom: 7),
+                  child: Row(children: [
+                    SizedBox(width: 104, child: Text(entry.key.name.toUpperCase(),
+                      style: const TextStyle(fontSize: 10, color: Colors.white70))),
+                    Expanded(child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(value: entry.value / 100,
+                        minHeight: 6, backgroundColor: Colors.white12,
+                        color: entry.value >= 80 ? studioBlue : const Color(0xFFD58B45)))),
+                    SizedBox(width: 34, child: Text('${entry.value}',
+                      textAlign: TextAlign.end, style: const TextStyle(fontSize: 11))),
+                  ]),
+                )),
+                const SizedBox(height: 8),
+                Text('FINDINGS (${report.issues.length})',
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                const SizedBox(height: 8),
+                Expanded(child: report.issues.isEmpty
+                  ? const Center(child: Text('No measurable issues found in the current checks.',
+                      style: TextStyle(color: Colors.white60)))
+                  : ListView.separated(
+                      itemCount: report.issues.length,
+                      separatorBuilder: (_, __) => const Divider(color: Colors.white10),
+                      itemBuilder: (context, index) {
+                        final issue = report.issues[index];
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          leading: const Icon(Icons.insights, color: studioBlue),
+                          title: Text(issue.title, style: const TextStyle(fontSize: 13)),
+                          subtitle: Text('${issue.explanation}\\nSuggested: ${issue.recommendation}',
+                            style: const TextStyle(fontSize: 11, color: Colors.white60)),
+                        );
+                      },
+                    )),
+                const Text('Local deterministic analysis • no external AI service used',
+                  style: TextStyle(fontSize: 10, color: Colors.white38)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  List<CreativeObjectSnapshot> _creativeSnapshots() {
+    return layers.map((layer) {
+      final isText = layer.kind == LayerKind.text;
+      final displayText = layer.uppercase ? layer.text.toUpperCase() : layer.text;
+      final painter = TextPainter(
+        text: TextSpan(text: displayText, style: TextStyle(
+          fontSize: layer.fontSize, fontWeight: layer.bold ? FontWeight.w800 : FontWeight.w400,
+          fontFamily: layer.fontFamily, letterSpacing: layer.letterSpacing)),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: canvasWidth.toDouble());
+      final width = isText
+          ? ((painter.width + 10 + (layer.backgroundEnabled ? layer.backgroundPadding * 2 : 0)) * layer.scale * layer.widthScale / canvasWidth).clamp(.015, 1.0).toDouble()
+          : ((layer.kind == LayerKind.shape ? 112.0 : layer.kind == LayerKind.image ? 160.0 : 180.0) * layer.scale * layer.widthScale / canvasWidth).clamp(.015, 1.0).toDouble();
+      final height = isText
+          ? ((painter.height + 10 + (layer.backgroundEnabled ? layer.backgroundPadding * 2 : 0)) * layer.scale / canvasHeight).clamp(.015, 1.0).toDouble()
+          : ((layer.kind == LayerKind.shape ? 112.0 : layer.kind == LayerKind.image ? 160.0 : 180.0) * layer.scale / canvasHeight).clamp(.015, 1.0).toDouble();
+      return CreativeObjectSnapshot(
+        id: layer.id, name: layer.name, kind: layer.kind.name,
+        left: isText ? layer.x - width / 2 : layer.x,
+        top: isText ? layer.y - height / 2 : layer.y,
+        width: width, height: height, colorArgb: layer.color.value,
+        text: layer.text, fontSize: layer.fontSize,
+        visible: layer.visible, locked: layer.locked,
+      );
+    }).toList(growable: false);
+  }
+
+  void _openDesignEcho() {
+    final variants = const DesignEchoEngine().generate(_creativeSnapshots());
+    if (variants.isEmpty) { toast('Add visible objects before generating composition alternatives.'); return; }
+    var active = 0;
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, backgroundColor: studioPanel,
+      builder: (sheetContext) => StatefulBuilder(builder: (sheetContext, setSheetState) =>
+        SafeArea(child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * .72,
+          child: Padding(padding: const EdgeInsets.all(18), child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Icon(Icons.auto_awesome_mosaic, color: studioBlue),
+                const SizedBox(width: 10),
+                const Expanded(child: Text('DESIGN ECHO', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1))),
+                IconButton(onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close)),
+              ]),
+              const Text('Explore editable composition alternatives. Your current artwork stays untouched until Apply.',
+                style: TextStyle(color: Colors.white60, fontSize: 12)),
+              const SizedBox(height: 12),
+              Expanded(child: ListView(children: [
+                for (var i = 0; i < variants.length; i++)
+                  Card(color: active == i ? studioSurface : const Color(0xFF202024),
+                    child: ListTile(
+                      leading: Icon(active == i ? Icons.radio_button_checked : Icons.radio_button_off, color: studioBlue),
+                      title: Text(variants[i].name),
+                      subtitle: Text(variants[i].description, style: const TextStyle(fontSize: 11, color: Colors.white60)),
+                      onTap: () => setSheetState(() => active = i),
+                    )),
+              ])),
+              SizedBox(width: double.infinity, child: FilledButton.icon(
+                onPressed: () {
+                  final chosen = variants[active];
+                  _recordHistory();
+                  setState(() {
+                    for (final object in chosen.objects) {
+                      final matches = layers.where((layer) => layer.id == object.id).toList();
+                      if (matches.isEmpty) continue;
+                      final target = matches.first;
+                      if (target.locked) continue;
+                      target.x = target.kind == LayerKind.text ? object.left + object.width / 2 : object.left;
+                      target.y = target.kind == LayerKind.text ? object.top + object.height / 2 : object.top;
+                    }
+                  });
+                  Navigator.pop(sheetContext);
+                  toast('Design Echo composition applied. Use Undo to restore the previous layout.');
+                },
+                icon: const Icon(Icons.check), label: const Text('Apply editable composition'),
+              )),
+            ],
+          )),
+        )),
+      ),
+    );
+  }
+
+  void _openVoidArchitect() {
+    final report = const VoidArchitectEngine().analyze(_creativeSnapshots());
+    showModalBottomSheet<void>(context: context, isScrollControlled: true,
+      backgroundColor: studioPanel, builder: (sheetContext) => SafeArea(
+        child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * .68,
+          child: Padding(padding: const EdgeInsets.all(18), child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Icon(Icons.crop_free, color: studioBlue),
+                const SizedBox(width: 10),
+                const Expanded(child: Text('VOID ARCHITECT', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1))),
+                IconButton(onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close)),
+              ]),
+              Text('Approximate occupied bounding-box area: ' + (report.occupiedRatio * 100).toStringAsFixed(1) + '%',
+                style: const TextStyle(color: Colors.white60, fontSize: 12)),
+              const SizedBox(height: 12),
+              const Text('LARGEST CLEAR REGIONS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1)),
+              const SizedBox(height: 8),
+              Expanded(child: report.regions.isEmpty
+                ? const Center(child: Text('No clear region large enough was found.'))
+                : ListView.separated(itemCount: report.regions.length,
+                    separatorBuilder: (_, __) => const Divider(color: Colors.white10),
+                    itemBuilder: (_, i) {
+                      final r = report.regions[i];
+                      return ListTile(
+                        leading: const Icon(Icons.space_dashboard_outlined, color: studioBlue),
+                        title: Text('Clear zone ' + (i + 1).toString()),
+                        subtitle: Text('Left ' + (r.left * 100).toStringAsFixed(0) + '% · Top ' +
+                          (r.top * 100).toStringAsFixed(0) + '% · ' + (r.width * 100).toStringAsFixed(0) +
+                          '% × ' + (r.height * 100).toStringAsFixed(0) + '% of artboard'),
+                        trailing: Text((r.area * 100).toStringAsFixed(1) + '%', style: const TextStyle(color: studioBlue)),
+                      );
+                    })),
+              const Text('Clear zones are geometric estimates from object bounds, not pixel-level segmentation.',
+                style: TextStyle(fontSize: 10, color: Colors.white38)),
+            ],
+          )),
+        ),
+      ));
+  }
+
+  void _openObjectDna() {
+    final objects = _creativeSnapshots();
+    final report = const ObjectDnaEngine().analyze(objects);
+    final names = {for (final o in objects) o.id: o.name};
+    showModalBottomSheet<void>(context: context, isScrollControlled: true,
+      backgroundColor: studioPanel, builder: (sheetContext) => SafeArea(
+        child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * .7,
+          child: Padding(padding: const EdgeInsets.all(18), child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Icon(Icons.hub_outlined, color: studioBlue),
+                const SizedBox(width: 10),
+                const Expanded(child: Text('OBJECT DNA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1))),
+                IconButton(onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close)),
+              ]),
+              Text(report.relationships.length.toString() + ' relationships · ' +
+                report.isolatedObjectIds.length.toString() + ' isolated objects',
+                style: const TextStyle(color: Colors.white60, fontSize: 12)),
+              const SizedBox(height: 10),
+              Expanded(child: ListView(children: [
+                for (final relation in report.relationships)
+                  ListTile(
+                    dense: true, leading: const Icon(Icons.link, color: studioBlue),
+                    title: Text((names[relation.firstId] ?? 'Object') + ' ↔ ' + (names[relation.secondId] ?? 'Object')),
+                    subtitle: Text(relation.type),
+                    trailing: Text((relation.strength * 100).round().toString() + '%'),
+                    onTap: () {
+                      selectLayer(relation.firstId);
+                      setState(() => selectedIds..clear()..addAll([relation.firstId, relation.secondId]));
+                    },
+                  ),
+                if (report.isolatedObjectIds.isNotEmpty)
+                  ListTile(
+                    leading: const Icon(Icons.circle_outlined, color: Colors.white54),
+                    title: const Text('Unconnected objects'),
+                    subtitle: Text(report.isolatedObjectIds.map((id) => names[id] ?? 'Object').join(', ')),
+                  ),
+                if (report.relationships.isEmpty && report.isolatedObjectIds.isEmpty)
+                  const ListTile(title: Text('No visible objects to relate.')),
+              ])),
+              const Text('Relationships are inferred from overlap, shared axes and normalized proximity.',
+                style: TextStyle(fontSize: 10, color: Colors.white38)),
+            ],
+          )),
+        ),
+      ));
+  }
+
+  void _openFocusPath() {
+    final report = const FocusPathEngine().analyze(
+      _creativeSnapshots(),
+      backgroundArgb: canvasBackgroundColors.isEmpty ? 0xFFFFFFFF : canvasBackgroundColors.first.value,
+    );
+    showModalBottomSheet<void>(context: context, isScrollControlled: true,
+      backgroundColor: studioPanel, builder: (sheetContext) => SafeArea(
+        child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * .68,
+          child: Padding(padding: const EdgeInsets.all(18), child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Icon(Icons.route, color: studioBlue),
+                const SizedBox(width: 10),
+                const Expanded(child: Text('FOCUS PATH', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1))),
+                IconButton(onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close)),
+              ]),
+              const Text('Estimated visual attention order, from strongest to weakest.',
+                style: TextStyle(color: Colors.white60, fontSize: 12)),
+              const SizedBox(height: 12),
+              Expanded(child: report.targets.isEmpty
+                ? const Center(child: Text('Add visible objects to analyze visual attention.'))
+                : ListView.separated(itemCount: report.targets.length,
+                    separatorBuilder: (_, __) => const Divider(color: Colors.white10),
+                    itemBuilder: (_, i) {
+                      final item = report.targets[i];
+                      return ListTile(
+                        leading: CircleAvatar(radius: 15, backgroundColor: studioSurface,
+                          child: Text((i + 1).toString(), style: const TextStyle(color: studioBlue, fontSize: 12))),
+                        title: Text(item.name),
+                        subtitle: Text(item.reason + ' · center ' +
+                          (item.centerX * 100).round().toString() + '%, ' +
+                          (item.centerY * 100).round().toString() + '%'),
+                        trailing: Text((item.score * 100).round().toString() + '%'),
+                        onTap: () { selectLayer(item.objectId); Navigator.pop(sheetContext); },
+                      );
+                    })),
+              const Text('Attention is a heuristic based on area, position, contrast and text signal; it is not eye-tracking data.',
+                style: TextStyle(fontSize: 10, color: Colors.white38)),
+            ],
+          )),
+        ),
+      ));
+  }
+
+  void _openFormulaZero() {
+    final shapeCount = layers.where((layer) => selectedIds.contains(layer.id) && layer.kind == LayerKind.shape).length;
+    showModalBottomSheet<void>(context: context, backgroundColor: studioPanel,
+      builder: (sheetContext) => SafeArea(child: Padding(
+        padding: const EdgeInsets.all(18), child: Column(mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.polyline, color: studioBlue),
+              const SizedBox(width: 10),
+              const Expanded(child: Text('FORMULA ZERO', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1))),
+              IconButton(onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close)),
+            ]),
+            Text(shapeCount.toString() + ' selected shape objects · Boolean operations create a new editable Bezier layer.',
+              style: const TextStyle(color: Colors.white60, fontSize: 12)),
+            const SizedBox(height: 12),
+            for (final entry in <MapEntry<String, ui.PathOperation>>[
+              MapEntry('Union', ui.PathOperation.union),
+              MapEntry('Intersect', ui.PathOperation.intersect),
+              MapEntry('Subtract', ui.PathOperation.difference),
+              MapEntry('Exclusive OR', ui.PathOperation.xor),
+            ])
+              ListTile(
+                dense: true, leading: const Icon(Icons.merge_type, color: studioBlue),
+                title: Text(entry.key),
+                onTap: () { Navigator.pop(sheetContext); _applyFormulaZero(entry.value, entry.key); },
+              ),
+            const Divider(color: Colors.white12),
+            ListTile(
+              leading: const Icon(Icons.gesture, color: studioBlue),
+              title: const Text('Draw gesture → Bezier geometry'),
+              subtitle: const Text('Sketch a path with your finger, then simplify and create editable nodes.'),
+              onTap: () { Navigator.pop(sheetContext); _openGestureGeometry(); },
+            ),
+          ]),
+      )));
+  }
+
+  ui.Path _formulaShapePath(DesignLayer layer) {
+    final width = 112 * layer.scale * layer.widthScale / canvasWidth;
+    final height = 112 * layer.scale / canvasHeight;
+    final rect = Rect.fromLTWH(layer.x, layer.y, width, height);
+
+    ui.Path rotated(ui.Path source) {
+      if (layer.rotation == 0) return source;
+      final cosine = math.cos(layer.rotation);
+      final sine = math.sin(layer.rotation);
+      final center = rect.center;
+      final translateX = center.dx - cosine * center.dx + sine * center.dy;
+      final translateY = center.dy - sine * center.dx - cosine * center.dy;
+      return source.transform(Float64List.fromList([
+        cosine, sine, 0, 0,
+        -sine, cosine, 0, 0,
+        0, 0, 1, 0,
+        translateX, translateY, 0, 1,
+      ]));
+    }
+
+    final path = ui.Path();
+    if (layer.shapeType == 'Circle') {
+      path.addOval(Rect.fromCenter(
+        center: rect.center,
+        width: 112 * layer.scale * .92 * layer.widthScale / canvasWidth,
+        height: 112 * layer.scale * .92 / canvasHeight,
+      ));
+      return rotated(path);
+    }
+    if (layer.shapeType == 'Triangle' || layer.shapeType == 'Star' || layer.shapeType == 'Polygon') {
+      final count = layer.shapeType == 'Triangle' ? 3 : layer.shapeType == 'Star' ? 10 : 6;
+      final radiusX = 112 * layer.scale * .46 * layer.widthScale / canvasWidth;
+      final radiusY = 112 * layer.scale * .46 / canvasHeight;
+      for (var i = 0; i < count; i++) {
+        final angle = -math.pi / 2 + i * math.pi * 2 / count;
+        final inner = layer.shapeType == 'Star' && i.isOdd;
+        final factor = inner ? .21 / .46 : 1.0;
+        final point = Offset(
+          rect.center.dx + radiusX * factor * math.cos(angle),
+          rect.center.dy + radiusY * factor * math.sin(angle),
+        );
+        if (i == 0) { path.moveTo(point.dx, point.dy); }
+        else { path.lineTo(point.dx, point.dy); }
+      }
+      path.close();
+      return rotated(path);
+    }
+    path.addRect(rect);
+    return rotated(path);
+  }
+
+  void _applyFormulaZero(ui.PathOperation operation, String label) {
+    final selectedShapes = layers.where((layer) =>
+      selectedIds.contains(layer.id) && layer.kind == LayerKind.shape && layer.visible).toList();
+    if (selectedShapes.length < 2) {
+      toast('Select at least two visible shape layers for a Boolean operation.');
+      return;
+    }
+    var combined = _formulaShapePath(selectedShapes.first);
+    try {
+      for (final layer in selectedShapes.skip(1)) {
+        combined = ui.Path.combine(operation, combined, _formulaShapePath(layer));
+      }
+      final bounds = combined.getBounds();
+      if (bounds.isEmpty || bounds.width <= 0 || bounds.height <= 0) {
+        toast('That Boolean operation produced an empty shape.');
+        return;
+      }
+      final contours = <List<Offset>>[];
+      for (final metric in combined.computeMetrics(forceClosed: true)) {
+        final count = math.max(12, math.min(120, (metric.length / .004).round()));
+        final contour = <Offset>[];
+        for (var i = 0; i < count; i++) {
+          final tangent = metric.getTangentForOffset(metric.length * i / count);
+          if (tangent != null) {
+            contour.add(Offset(
+              ((tangent.position.dx - bounds.left) / bounds.width).clamp(0.0, 1.0).toDouble(),
+              ((tangent.position.dy - bounds.top) / bounds.height).clamp(0.0, 1.0).toDouble(),
+            ));
+          }
+        }
+        if (contour.length >= 3) contours.add(contour);
+      }
+      if (contours.isEmpty) { toast('The Boolean result could not be converted into editable contours.'); return; }
+      _recordHistory();
+      setState(() {
+        final scaleX = bounds.width * canvasWidth / 180;
+        final scaleY = bounds.height * canvasHeight / 180;
+        final scale = math.max(scaleX, scaleY).clamp(.05, 8.0).toDouble();
+        final result = DesignLayer(nextId++, 'Formula Zero ' + label, LayerKind.bezier,
+          x: bounds.left, y: bounds.top, color: selectedShapes.first.color);
+        result.bezierPoints = contours.first;
+        result.bezierSubpaths = contours.skip(1).toList();
+        result.bezierClosed = true;
+        result.bezierShowNodes = false;
+        result.bezierAutoRefine = false;
+        result.bezierStrokeWidth = 0;
+        result.scale = scale;
+        result.widthScale = scaleX / scale;
+        layers.insert(0, result);
+        selectedId = result.id;
+        selectedIds..clear()..add(result.id);
+      });
+      toast('Formula Zero ' + label + ' created as an editable Bezier layer.');
+    } catch (error) {
+      toast('Boolean operation failed: ' + error.toString());
+    }
+  }
+
+  void _openGestureGeometry() {
+    var points = <Offset>[];
+    final drawingKey = GlobalKey();
+    showModalBottomSheet<void>(context: context, isScrollControlled: true,
+      backgroundColor: studioPanel, builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => SafeArea(child: Padding(
+          padding: const EdgeInsets.all(16), child: Column(mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('GESTURE TO GEOMETRY', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+              const SizedBox(height: 8),
+              const Text('Draw a continuous path. Formula Zero simplifies the points while preserving the outline.',
+                style: TextStyle(color: Colors.white60, fontSize: 12)),
+              const SizedBox(height: 12),
+              GestureDetector(
+                onPanStart: (details) {
+                  final box = drawingKey.currentContext!.findRenderObject() as RenderBox;
+                  final local = box.globalToLocal(details.globalPosition);
+                  setSheetState(() => points = [Offset(
+                    (local.dx / box.size.width).clamp(0.0, 1.0).toDouble(),
+                    (local.dy / box.size.height).clamp(0.0, 1.0).toDouble())]);
+                },
+                onPanUpdate: (details) {
+                  final box = drawingKey.currentContext!.findRenderObject() as RenderBox;
+                  final local = box.globalToLocal(details.globalPosition);
+                  setSheetState(() => points.add(Offset(
+                    (local.dx / box.size.width).clamp(0.0, 1.0).toDouble(),
+                    (local.dy / box.size.height).clamp(0.0, 1.0).toDouble())));
+                },
+                child: Container(key: drawingKey, height: 210, width: double.infinity,
+                  decoration: BoxDecoration(color: const Color(0xFF101012),
+                    border: Border.all(color: studioBorder), borderRadius: BorderRadius.circular(12)),
+                  child: CustomPaint(painter: _BezierPainter(
+                    points: points, subpaths: const [], nodes: const [], color: studioBlue,
+                    closed: false, autoRefine: true, showNodes: false, strokeWidth: 3, edgeSmooth: 0)),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(child: OutlinedButton(onPressed: () => setSheetState(() => points.clear()), child: const Text('Clear'))),
+                const SizedBox(width: 10),
+                Expanded(child: FilledButton(onPressed: points.length < 2 ? null : () {
+                  final simplified = const FormulaZeroEngine().simplifyGesture(
+                    points.map((p) => OffsetPoint(p.dx, p.dy)).toList(),
+                  );
+                  _recordHistory();
+                  setState(() {
+                    final layer = DesignLayer(nextId++, 'Gesture path', LayerKind.bezier,
+                      x: .03, y: .1, color: studioBlue);
+                    layer.widthScale = ((MediaQuery.sizeOf(context).width - 32) / 210).clamp(.7, 2.5).toDouble();
+                    layer.bezierPoints = simplified.map((p) => Offset(p.x, p.y)).toList();
+                    layer.bezierClosed = false;
+                    layer.bezierShowNodes = true;
+                    layer.bezierAutoRefine = true;
+                    layers.insert(0, layer);
+                    selectedId = layer.id;
+                    selectedIds..clear()..add(layer.id);
+                  });
+                  Navigator.pop(sheetContext);
+                  toast('Gesture converted into an editable Bezier path.');
+                }, child: const Text('Create Bezier'))),
+              ]),
+            ],
+          )),
+        )),
+      ));
+  }
+
+
   void showMoreTools() {
     _openToolPanel(5);
   }
@@ -4486,6 +5014,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         }
         // Put Canvas size first so it is reachable without horizontal scrolling.
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
+        addTool('Design DNA', Icons.auto_awesome, _openDesignDna);
+        addTool('Design Echo', Icons.auto_awesome_mosaic, _openDesignEcho);
+        addTool('Void Architect', Icons.crop_free, _openVoidArchitect);
+        addTool('Formula Zero', Icons.polyline, _openFormulaZero);
+        addTool('Object DNA', Icons.hub_outlined, _openObjectDna);
+        addTool('Focus Path', Icons.route, _openFocusPath);
         addTool('Font Studio', Icons.folder_open_rounded, () {
           showFontLibrary();
         });
