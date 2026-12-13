@@ -2159,7 +2159,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       // Bezier workflow. CPU-heavy analysis runs through compute() so native
       // editor interactions remain responsive while every detected region,
       // contour and negative-space detail is retained.
-      maximumDimension: 1536,
+      maximumDimension: 0,
     );
   }
 
