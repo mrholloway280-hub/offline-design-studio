@@ -1354,12 +1354,28 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     });
   }
 
-  void resizeLayer(int id, double delta) {
+  void resizeLayer(int id, double delta, double canvasSide,
+      double canvasHeightOnScreen) {
     final matches = layers.where((layer) => layer.id == id);
-    if (matches.isEmpty || matches.first.locked) return;
-    final maxScale = matches.first.kind == LayerKind.image ? 12.0 : 8.0;
-    setState(() => matches.first.scale =
-      (matches.first.scale + delta * .008).clamp(.05, maxScale).toDouble());
+    if (matches.isEmpty || matches.first.locked ||
+        canvasSide <= 0 || canvasHeightOnScreen <= 0) return;
+    final layer = matches.first;
+    final maxScale = layer.kind == LayerKind.image ? 12.0 : 8.0;
+    final previousScale = layer.scale;
+    final nextScale = (previousScale + delta * .008)
+        .clamp(.05, maxScale).toDouble();
+    setState(() {
+      // Image layers are rendered from a top-left anchored 160x160 frame.
+      // Keep the visual centre fixed while scaling so an enlarged image
+      // starts inside the full-bleed pan range instead of being pinned to
+      // the original import position at the upper-left of the artboard.
+      if (layer.kind == LayerKind.image) {
+        final scaleDelta = nextScale - previousScale;
+        layer.x -= (160 * layer.widthScale * scaleDelta / 2) / canvasSide;
+        layer.y -= (160 * scaleDelta / 2) / canvasHeightOnScreen;
+      }
+      layer.scale = nextScale;
+    });
   }
 
   void stretchLayerWidth(int id, double delta, double canvasSide) {
@@ -5750,7 +5766,7 @@ class _CanvasArea extends StatelessWidget {
   final VoidCallback onMoveEnd;
   final double? verticalGuideX;
   final double? horizontalGuideY;
-  final void Function(int, double) onResize;
+  final void Function(int, double, double, double) onResize;
   final void Function(int, double, double) onWidthResize;
   final void Function(int, double) onRotate;
   @override
@@ -5774,7 +5790,7 @@ class _CanvasArea extends StatelessWidget {
                DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen,
                  onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id),
                  onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side),
-                 onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta),
+                 onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta, side, canvasHeightOnScreen),
                  onWidthResize: (delta) => onWidthResize(layer.id, delta, side),
                  onRotate: (delta) => onRotate(layer.id, delta))).toList())),
              if (verticalGuideX != null || horizontalGuideY != null)
