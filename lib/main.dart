@@ -1858,10 +1858,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         ),
       );
       if (selection == null || !mounted) return;
-      final left = (selection.left * sourceImage.width).floor().clamp(0, sourceImage.width - 1);
-      final top = (selection.top * sourceImage.height).floor().clamp(0, sourceImage.height - 1);
-      final right = (selection.right * sourceImage.width).ceil().clamp(left + 1, sourceImage.width);
-      final bottom = (selection.bottom * sourceImage.height).ceil().clamp(top + 1, sourceImage.height);
+      final left = (selection.left * sourceImage.width).floor().clamp(0, sourceImage.width - 1).toInt();
+      final top = (selection.top * sourceImage.height).floor().clamp(0, sourceImage.height - 1).toInt();
+      final right = (selection.right * sourceImage.width).ceil().clamp(left + 1, sourceImage.width).toInt();
+      final bottom = (selection.bottom * sourceImage.height).ceil().clamp(top + 1, sourceImage.height).toInt();
       final cropped = img.copyCrop(
         sourceImage,
         x: left,
