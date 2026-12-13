@@ -1368,10 +1368,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           );
           return center + rotated;
         }).toList();
-        final minX = corners.map((point) => point.dx).reduce(math.min);
-        final maxX = corners.map((point) => point.dx).reduce(math.max);
-        final minY = corners.map((point) => point.dy).reduce(math.min);
-        final maxY = corners.map((point) => point.dy).reduce(math.max);
+        final minX = corners.map((point) => point.dx).reduce((a, b) => a < b ? a : b);
+        final maxX = corners.map((point) => point.dx).reduce((a, b) => a > b ? a : b);
+        final minY = corners.map((point) => point.dy).reduce((a, b) => a < b ? a : b);
+        final maxY = corners.map((point) => point.dy).reduce((a, b) => a > b ? a : b);
 
         // A larger image must continue covering the complete artboard while
         // panning. A smaller image remains fully inside it. Each axis is
