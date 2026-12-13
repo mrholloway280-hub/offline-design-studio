@@ -6939,6 +6939,7 @@ class _LogoTraceSelectionDialog extends StatefulWidget {
 class _LogoTraceSelectionDialogState extends State<_LogoTraceSelectionDialog> {
   Offset? _start;
   Offset? _current;
+  Size _previewSize = Size.zero;
   Rect? get _selection {
     if (_start == null || _current == null) return null;
     return Rect.fromPoints(_start!, _current!);
@@ -6971,6 +6972,7 @@ class _LogoTraceSelectionDialogState extends State<_LogoTraceSelectionDialog> {
                 aspectRatio: ratio,
                 child: LayoutBuilder(builder: (context, constraints) {
                   final size = Size(constraints.maxWidth, constraints.maxHeight);
+                  _previewSize = size;
                   final rect = _selection;
                   return GestureDetector(
                     behavior: HitTestBehavior.opaque,
@@ -7010,7 +7012,8 @@ class _LogoTraceSelectionDialogState extends State<_LogoTraceSelectionDialog> {
               : () {
                   final rect = _selection!;
                   final normalized = Rect.fromLTRB(
-                    rect.left / 420, rect.top / 360, rect.right / 420, rect.bottom / 360,
+                    rect.left / _previewSize.width, rect.top / _previewSize.height,
+                    rect.right / _previewSize.width, rect.bottom / _previewSize.height,
                   );
                   // Use the actual rendered preview size, not the dialog's
                   // maximum bounds, when converting the selection to image space.
