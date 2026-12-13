@@ -108,4 +108,44 @@ void main() {
     expect(result.elements.first.subpaths, isNotEmpty);
   });
 
+
+  test('recognizes a clean circular sketch as editable circle geometry', () async {
+    final source = img.Image(width: 128, height: 128);
+    img.fill(source, color: img.ColorRgb8(255, 255, 255));
+    for (var y = 0; y < 128; y++) {
+      for (var x = 0; x < 128; x++) {
+        final dx = x - 64, dy = y - 64;
+        if (dx * dx + dy * dy <= 34 * 34) {
+          source.setPixel(x, y, img.ColorRgb8(12, 12, 12));
+        }
+      }
+    }
+    final result = await IntelligentTraceEngine.analyze(
+      Uint8List.fromList(img.encodePng(source)),
+      settings: const TraceSettings(cleanup: TraceCleanup.precision),
+    );
+    expect(result.elements, isNotEmpty);
+    expect(result.elements.first.geometry, TraceGeometry.circle);
+    expect(result.elements.first.points.length, 64);
+  });
+
+  test('does not force an intentionally asymmetric contour into an ellipse', () async {
+    final source = img.Image(width: 120, height: 100);
+    img.fill(source, color: img.ColorRgb8(255, 255, 255));
+    for (var y = 15; y < 85; y++) {
+      for (var x = 18; x < 100; x++) {
+        final dx = (x - 58) / 40, dy = (y - 50) / 34;
+        if (dx * dx + dy * dy < 1 && !(x > 68 && y < 42)) {
+          source.setPixel(x, y, img.ColorRgb8(10, 10, 10));
+        }
+      }
+    }
+    final result = await IntelligentTraceEngine.analyze(
+      Uint8List.fromList(img.encodePng(source)),
+      settings: const TraceSettings(cleanup: TraceCleanup.precision),
+    );
+    expect(result.elements, isNotEmpty);
+    expect(result.elements.first.geometry, TraceGeometry.freeform);
+  });
+
 }
