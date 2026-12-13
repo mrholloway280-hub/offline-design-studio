@@ -109,7 +109,7 @@ void main() {
   });
 
 
-  test('preserves full-resolution contour nodes beyond the former 1200-node cap', () async {, () async {
+  test('preserves full-resolution contour nodes beyond the former 1200-node cap', () async {
   final source = img.Image(width: 900, height: 30);
   img.fill(source, color: img.ColorRgb8(255, 255, 255));
   for (var y = 5; y < 25; y++) {
