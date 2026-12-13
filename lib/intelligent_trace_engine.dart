@@ -25,7 +25,7 @@ class TraceSettings {
     this.cleanup = TraceCleanup.precision,
     this.thresholdBias = 0,
     this.minimumComponentRatio = 0.000001,
-    this.nodeLimit = 1200,
+    this.nodeLimit = 1 << 30,
     this.preserveThinLines = true,
   });
 
@@ -102,7 +102,7 @@ class IntelligentTraceEngine {
   static Future<TraceAnalysis> analyze(
     Uint8List bytes, {
     TraceSettings settings = const TraceSettings(),
-    int maximumDimension = 1536,
+    int maximumDimension = 0,
   }) {
     return compute(
       _analyzeTracePayload,
@@ -127,7 +127,7 @@ class IntelligentTraceEngine {
   }) {
     final decoded = img.decodeImage(bytes);
     if (decoded == null) throw const FormatException('Unsupported or damaged image.');
-    final source = math.max(decoded.width, decoded.height) > maximumDimension
+    final source = maximumDimension > 0 && math.max(decoded.width, decoded.height) > maximumDimension
         ? img.copyResize(
             decoded,
             width: decoded.width >= decoded.height
@@ -301,10 +301,7 @@ class IntelligentTraceEngine {
           if (!touchesBounds && holePixels.length >= 2) {
             for (final pixel in holePixels) holeLabels[pixel] = 1;
             final hole = _traceContour(holeLabels, 1, w, h, holePixels);
-            if (hole.length >= 3) {
-              holeContours.add(_simplifyClosed(
-                hole, settings.simplifyTolerance * math.max(w, h)));
-            }
+            if (hole.length >= 3) holeContours.add(hole);
             for (final pixel in holePixels) holeLabels[pixel] = 0;
           }
         }
@@ -314,14 +311,13 @@ class IntelligentTraceEngine {
       for (final pixel in visitedBackground) {
         holeVisited[pixel] = 0;
       }
-      final simplified = _simplifyClosed(contour, settings.simplifyTolerance * math.max(w, h));
-      final limited = _limitNodes(simplified, settings.nodeLimit);
-      if (limited.length < 3) {
+      final fullContour = contour;
+      if (fullContour.length < 3) {
         ignored++;
         continue;
       }
       var minX = w.toDouble(), minY = h.toDouble(), maxX = 0.0, maxY = 0.0;
-      for (final p in limited) {
+      for (final p in fullContour) {
         minX = math.min(minX, p.dx);
         minY = math.min(minY, p.dy);
         maxX = math.max(maxX, p.dx);
@@ -353,7 +349,7 @@ class IntelligentTraceEngine {
       final isLine = settings.preserveThinLines &&
           (aspect > 7 || aspect < 1 / 7 || pixels.length < (maxX - minX + maxY - minY) * 1.8);
       elements.add(TraceElement(
-        points: limited.map((p) => Offset(
+        points: fullContour.map((p) => Offset(
           offsetX + p.dx * fitScale,
           offsetY + p.dy * fitScale,
         )).toList(growable: false),
@@ -540,11 +536,7 @@ class IntelligentTraceEngine {
     return (p - (a + ab * t)).distance;
   }
 
-  static List<Offset> _limitNodes(List<Offset> points, int limit) {
-    if (points.length <= limit || limit < 4) return points;
-    final stride = points.length / limit;
-    return List.generate(limit, (i) => points[(i * stride).floor()]);
-  }
+  static List<Offset> _limitNodes(List<Offset> points, int limit) => points;
 }
 
 /// Top-level isolate entry point: the message contains only sendable values.
@@ -565,6 +557,6 @@ TraceAnalysis _analyzeTracePayload(Map<String, Object?> payload) {
   return IntelligentTraceEngine._analyzeSync(
     payload['bytes'] as Uint8List,
     settings: settings,
-    maximumDimension: payload['maximumDimension'] as int? ?? 1536,
+    maximumDimension: payload['maximumDimension'] as int? ?? 0,
   );
 }
