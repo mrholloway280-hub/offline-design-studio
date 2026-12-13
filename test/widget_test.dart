@@ -872,7 +872,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Font Studio'));
+    final fontStudioTool = find.text('Font Studio');
+    await tester.ensureVisible(fontStudioTool);
+    await tester.pumpAndSettle();
+    await tester.tap(fontStudioTool);
     await tester.pumpAndSettle();
     expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
     expect(find.textContaining('typefaces are included in VELTRIX STUDIO and ready to use offline.'), findsOneWidget);
