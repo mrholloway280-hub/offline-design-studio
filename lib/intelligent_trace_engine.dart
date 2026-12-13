@@ -496,53 +496,7 @@ class IntelligentTraceEngine {
     return contour;
   }
 
-  static List<Offset> _simplifyClosed(List<Offset> points, double tolerance) {
-    if (points.length <= 4) return points;
-    var farthest = 1, maxDistance = -1.0;
-    for (var i = 1; i < points.length; i++) {
-      final d = (points[i] - points.first).distanceSquared;
-      if (d > maxDistance) {
-        maxDistance = d;
-        farthest = i;
-      }
-    }
-    final firstHalf = points.sublist(0, farthest + 1);
-    final secondHalf = <Offset>[...points.sublist(farthest), points.first];
-    final simplifiedFirst = _rdp(firstHalf, tolerance);
-    final simplifiedSecond = _rdp(secondHalf, tolerance);
-    final merged = <Offset>[
-      ...simplifiedFirst,
-      ...simplifiedSecond.skip(1).take(math.max(0, simplifiedSecond.length - 2)),
-    ];
-    return merged.length < 3 ? points : merged;
-  }
 
-  static List<Offset> _rdp(List<Offset> points, double epsilon) {
-    if (points.length < 3) return points;
-    var maxDistance = 0.0, index = 0;
-    final a = points.first, b = points.last;
-    for (var i = 1; i < points.length - 1; i++) {
-      final distance = _distanceToSegment(points[i], a, b);
-      if (distance > maxDistance) {
-        maxDistance = distance;
-        index = i;
-      }
-    }
-    if (maxDistance <= epsilon) return [a, b];
-    final left = _rdp(points.sublist(0, index + 1), epsilon);
-    final right = _rdp(points.sublist(index), epsilon);
-    return [...left.take(left.length - 1), ...right];
-  }
-
-  static double _distanceToSegment(Offset p, Offset a, Offset b) {
-    final ab = b - a;
-    final length = ab.distanceSquared;
-    if (length == 0) return (p - a).distance;
-    final t = (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / length).clamp(0.0, 1.0);
-    return (p - (a + ab * t)).distance;
-  }
-
-  static List<Offset> _limitNodes(List<Offset> points, int limit) => points;
 }
 
 /// Top-level isolate entry point: the message contains only sendable values.
@@ -557,7 +511,7 @@ TraceAnalysis _analyzeTracePayload(Map<String, Object?> payload) {
     thresholdBias: payload['thresholdBias'] as int? ?? 0,
     minimumComponentRatio:
         (payload['minimumComponentRatio'] as num?)?.toDouble() ?? 0.000001,
-    nodeLimit: payload['nodeLimit'] as int? ?? 1200,
+    nodeLimit: payload['nodeLimit'] as int? ?? (1 << 30),
     preserveThinLines: payload['preserveThinLines'] as bool? ?? true,
   );
   return IntelligentTraceEngine._analyzeSync(
