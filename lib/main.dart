@@ -3704,6 +3704,86 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
 
+  void _openVeltrixLabs() {
+    final engines = <({String name, String group, IconData icon, String detail, VoidCallback? action})>[
+      (name: 'Design DNA', group: 'CREATIVE INTELLIGENCE', icon: Icons.auto_awesome, detail: 'Analyse composition, alignment, hierarchy and visual balance.', action: _openDesignDna),
+      (name: 'Design Echo', group: 'CREATIVE INTELLIGENCE', icon: Icons.auto_awesome_mosaic, detail: 'Explore alternative editable layout arrangements.', action: _openDesignEcho),
+      (name: 'Void Architect', group: 'CREATIVE INTELLIGENCE', icon: Icons.crop_free, detail: 'Inspect usable negative space on the artboard.', action: _openVoidArchitect),
+      (name: 'Formula Zero', group: 'CREATIVE INTELLIGENCE', icon: Icons.polyline, detail: 'Build and combine supported editable vector paths.', action: _openFormulaZero),
+      (name: 'Object DNA', group: 'CREATIVE INTELLIGENCE', icon: Icons.hub_outlined, detail: 'Inspect relationships between selected design objects.', action: _openObjectDna),
+      (name: 'Focus Path', group: 'CREATIVE INTELLIGENCE', icon: Icons.route, detail: 'Estimate the visual attention order of artwork.', action: _openFocusPath),
+      (name: 'Material Mind', group: 'MATERIAL & SURFACE', icon: Icons.texture, detail: 'Material recognition, physically-inspired surface controls and texture reconstruction.', action: null),
+      (name: 'Design Shield', group: 'QUALITY & PROTECTION', icon: Icons.verified_user_outlined, detail: 'Design inspection, export checks and approval-based corrections.', action: null),
+      (name: 'Layout Time Machine', group: 'HISTORY & RECOVERY', icon: Icons.history, detail: 'Named checkpoints, branching history and visual version comparison.', action: null),
+      (name: 'Scale Intelligence', group: 'RESPONSIVE DESIGN', icon: Icons.aspect_ratio, detail: 'Adapt layouts to new canvas formats while protecting object proportions.', action: null),
+      (name: 'Design Forensics', group: 'DESIGN ANALYSIS', icon: Icons.manage_search, detail: 'Investigate flattened artwork, inferred structure, colours and geometry.', action: null),
+      (name: 'Reality Stage', group: 'PRESENTATION', icon: Icons.view_in_ar_outlined, detail: 'Place protected artwork into perspective-aware real-world scenes.', action: null),
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: studioPanel,
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(sheetContext).height * .84,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  const Icon(Icons.science_outlined, color: studioBlue, size: 23),
+                  const SizedBox(width: 10),
+                  const Expanded(child: Text('VELTRIX LABS',
+                    style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.2))),
+                  IconButton(onPressed: () => Navigator.pop(sheetContext),
+                    icon: const Icon(Icons.close)),
+                ]),
+                const Text('A dedicated home for VELTRIX creative intelligence engines.',
+                  style: TextStyle(color: Colors.white60, fontSize: 11)),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      for (final group in engines.map((e) => e.group).toSet()) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(2, 14, 2, 7),
+                          child: Text(group, style: const TextStyle(
+                            color: studioBlue, fontSize: 9, fontWeight: FontWeight.w800,
+                            letterSpacing: 1.1)),
+                        ),
+                        for (final engine in engines.where((e) => e.group == group))
+                          Card(
+                            color: const Color(0xFF211F24),
+                            margin: const EdgeInsets.only(bottom: 7),
+                            child: ListTile(
+                              leading: Icon(engine.icon, color: studioBlue),
+                              title: Text(engine.name, style: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w700)),
+                              subtitle: Text(engine.detail,
+                                style: const TextStyle(fontSize: 10, color: Colors.white60)),
+                              trailing: engine.action == null
+                                ? const Text('IN DEVELOPMENT', style: TextStyle(
+                                    color: Colors.white38, fontSize: 8, letterSpacing: .5))
+                                : const Icon(Icons.chevron_right, color: Colors.white54),
+                              onTap: engine.action == null ? null : () {
+                                Navigator.pop(sheetContext);
+                                engine.action!();
+                              },
+                            ),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void showMoreTools() {
     _openToolPanel(5);
   }
@@ -5014,12 +5094,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         }
         // Put Canvas size first so it is reachable without horizontal scrolling.
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
-        addTool('Design DNA', Icons.auto_awesome, _openDesignDna);
-        addTool('Design Echo', Icons.auto_awesome_mosaic, _openDesignEcho);
-        addTool('Void Architect', Icons.crop_free, _openVoidArchitect);
-        addTool('Formula Zero', Icons.polyline, _openFormulaZero);
-        addTool('Object DNA', Icons.hub_outlined, _openObjectDna);
-        addTool('Focus Path', Icons.route, _openFocusPath);
+        addTool('VELTRIX LABS', Icons.science_outlined, _openVeltrixLabs);
         addTool('Font Studio', Icons.folder_open_rounded, () {
           showFontLibrary();
         });
