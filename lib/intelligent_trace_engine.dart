@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart' show compute;
 
 import 'package:image/image.dart' as img;
+import 'bezier_engine.dart';
 
 /// Deterministic, on-device sketch reconstruction. No remote AI service is used.
 enum TraceCleanup { light, balanced, precision }
@@ -56,6 +57,7 @@ class TraceElement {
     required this.bounds,
     required this.closed,
     required this.color,
+    required this.nodes,
   });
 
   /// Coordinates remain in the original image's normalized coordinate space.
@@ -69,6 +71,8 @@ class TraceElement {
   final bool closed;
   /// Representative source color for this independently editable region.
   final Color color;
+  /// Full-detail editable anchors reconstructed on the tracing worker isolate.
+  final List<BezierNode> nodes;
 }
 
 class TraceAnalysis {
@@ -348,11 +352,13 @@ class IntelligentTraceEngine {
       final aspect = (maxX - minX + 1) / math.max(1, maxY - minY + 1);
       final isLine = settings.preserveThinLines &&
           (aspect > 7 || aspect < 1 / 7 || pixels.length < (maxX - minX + maxY - minY) * 1.8);
+      final normalizedPoints = fullContour.map((p) => Offset(
+        offsetX + p.dx * fitScale,
+        offsetY + p.dy * fitScale,
+      )).toList(growable: false);
       elements.add(TraceElement(
-        points: fullContour.map((p) => Offset(
-          offsetX + p.dx * fitScale,
-          offsetY + p.dy * fitScale,
-        )).toList(growable: false),
+        points: normalizedPoints,
+        nodes: BezierEngine.reconstructNodes(normalizedPoints, closed: true),
         subpaths: holeContours.map((path) => path.map((p) => Offset(
           offsetX + p.dx * fitScale,
           offsetY + p.dy * fitScale,
