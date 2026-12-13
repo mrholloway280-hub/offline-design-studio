@@ -6169,16 +6169,17 @@ class DesignCanvasLayer extends StatelessWidget {
         // A selected layer must not re-run selection when its resize/rotate
         // controls are tapped; the controls own their own tap gestures.
         onTap: selected ? null : onTap,
-        // Keep one recognizer mounted before, during and after selection.
-        // Selecting an object rebuilds the canvas, but must never interrupt
-        // the active pointer sequence or leave the object unable to move again.
-        onPanStart: (_) {
-          if (!selected) onDragSelect();
-          onMoveStart();
+        // Do not select during pan start: rebuilding at that moment
+        // interrupts the active pointer sequence. Finish the drag first,
+        // then select. Selected objects use their inner body gesture so the
+        // resize and rotation handles retain their own gesture recognizers.
+        onPanStart: selected ? null : (_) => onMoveStart(),
+        onPanUpdate: selected ? null : (details) => onMove(details.delta),
+        onPanEnd: selected ? null : (_) {
+          onMoveEnd();
+          onDragSelect();
         },
-        onPanUpdate: (details) => onMove(details.delta),
-        onPanEnd: (_) => onMoveEnd(),
-        onPanCancel: onMoveEnd,
+        onPanCancel: selected ? null : onMoveEnd,
         child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
           child: ColorFiltered(
             colorFilter: ColorFilter.mode(layer.blendColor, _layerBlendMode(layer.blendModeName)),
