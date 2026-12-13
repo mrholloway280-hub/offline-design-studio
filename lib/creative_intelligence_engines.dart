@@ -76,15 +76,11 @@ class VoidArchitectEngine {
     final visible = objects.where((o) => o.visible && o.width > 0 && o.height > 0).toList();
     final occupied = visible.fold<double>(0, (sum, o) => sum + o.area).clamp(0.0, 1.0).toDouble();
     final xs = <double>{0, 1};
-    final ys = <double>{0, 1};
     for (final o in visible) {
       xs.add(o.left.clamp(0.0, 1.0).toDouble());
       xs.add(o.right.clamp(0.0, 1.0).toDouble());
-      ys.add(o.top.clamp(0.0, 1.0).toDouble());
-      ys.add(o.bottom.clamp(0.0, 1.0).toDouble());
     }
     final x = xs.toList()..sort();
-    final y = ys.toList()..sort();
     final candidates = <VoidRegion>[];
     // Sweep every pair of horizontal boundaries, then find the vertical gaps
     // not occupied by any object crossing that span. This is O(n^3 log n),
