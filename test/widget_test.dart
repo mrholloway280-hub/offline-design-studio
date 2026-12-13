@@ -1246,16 +1246,18 @@ void main() {
     await tester.tap(find.text('VELTRIX LABS'));
     await tester.pumpAndSettle();
 
-    final labsList = find.byType(Scrollable).last;
+    final labsList = find.byType(ListView).last;
     for (final tool in [
       'Design DNA', 'Design Echo', 'Void Architect',
       'Formula Zero', 'Object DNA', 'Focus Path',
       'Material Mind', 'Design Shield', 'Layout Time Machine',
       'Scale Intelligence', 'Design Forensics', 'Reality Stage',
     ]) {
-      final item = find.text(tool).first;
-      await tester.scrollUntilVisible(item, 260, scrollable: labsList);
-      expect(item, findsOneWidget, reason: '$tool must be available inside VELTRIX LABS.');
+      while (find.text(tool).evaluate().isEmpty) {
+        await tester.drag(labsList, const Offset(0, -420));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(tool), findsWidgets, reason: '$tool must be available inside VELTRIX LABS.');
     }
     expect(tester.takeException(), isNull);
   });
@@ -1267,11 +1269,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('VELTRIX LABS'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Material Mind').first,
-      260,
-      scrollable: find.byType(Scrollable).last,
-    );
+    final labsList = find.byType(ListView).last;
+    while (find.text('Material Mind').evaluate().isEmpty) {
+      await tester.drag(labsList, const Offset(0, -420));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text('Material Mind').first);
     await tester.pumpAndSettle();
     expect(find.text('MATERIAL MIND'), findsOneWidget);
