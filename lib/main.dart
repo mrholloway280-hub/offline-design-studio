@@ -1279,41 +1279,59 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       // pin its anchor to the centre (which makes a full-bleed image feel
       // frozen). Smaller objects retain the normal fully-inside bounds.
       final isOversizedImage = item.kind == LayerKind.image;
+      // Positioned(left, top) is the unscaled frame origin. The nested
+      // transforms scale around the frame centre (and widthScale around its
+      // left edge), so image movement limits must be measured from that
+      // actual transform origin, not from half of the scaled dimensions.
+      final imageCenterX = isOversizedImage ? 80.0 * item.widthScale : 0.0;
+      final imageCenterY = isOversizedImage ? 80.0 : 0.0;
       final leftLimit = isText
           ? (rotatedWidth / 2 + edgeInset) / side
-          : (isOversizedImage && rotatedWidth > side)
-              ? 1 + horizontalInset -
-                  (rotatedWidth + scaledWidth) / (2 * side)
-              : math.max(
-                  horizontalInset,
-                  (rotatedWidth - scaledWidth) / (2 * side) + horizontalInset);
+          : isOversizedImage && rotatedWidth > side
+              ? (side - rotatedWidth / 2 - imageCenterX * item.scale) / side
+              : isOversizedImage
+                  ? (rotatedWidth / 2 + edgeInset -
+                          imageCenterX * item.scale) / side
+                  : math.max(
+                      horizontalInset,
+                      (rotatedWidth - scaledWidth) / (2 * side) +
+                          horizontalInset);
       final rightLimit = isText
           ? 1 - (rotatedWidth / 2 + edgeInset) / side
-          : (isOversizedImage && rotatedWidth > side)
-              ? (rotatedWidth - scaledWidth) / (2 * side) -
-                  horizontalInset
-              : 1 - (rotatedWidth + scaledWidth) / (2 * side) -
-                  horizontalInset;
+          : isOversizedImage && rotatedWidth > side
+              ? (rotatedWidth / 2 - imageCenterX * item.scale) / side
+              : isOversizedImage
+                  ? 1 - (rotatedWidth / 2 + edgeInset +
+                          imageCenterX * item.scale) / side
+                  : 1 - (rotatedWidth + scaledWidth) / (2 * side) -
+                      horizontalInset;
       final topLimit = isText
           ? (rotatedHeight / 2 + edgeInset) / canvasHeightOnScreen
-          : (isOversizedImage && rotatedHeight > canvasHeightOnScreen)
-              ? 1 + verticalInset -
-                  (rotatedHeight + scaledHeight) /
-                      (2 * canvasHeightOnScreen)
-              : math.max(
-                  verticalInset,
-                  (rotatedHeight - scaledHeight) /
-                          (2 * canvasHeightOnScreen) +
-                      verticalInset);
+          : isOversizedImage && rotatedHeight > canvasHeightOnScreen
+              ? (canvasHeightOnScreen - rotatedHeight / 2 -
+                      imageCenterY * item.scale) /
+                  canvasHeightOnScreen
+              : isOversizedImage
+                  ? (rotatedHeight / 2 + edgeInset -
+                          imageCenterY * item.scale) /
+                      canvasHeightOnScreen
+                  : math.max(
+                      verticalInset,
+                      (rotatedHeight - scaledHeight) /
+                              (2 * canvasHeightOnScreen) +
+                          verticalInset);
       final bottomLimit = isText
           ? 1 - (rotatedHeight / 2 + edgeInset) / canvasHeightOnScreen
-          : (isOversizedImage && rotatedHeight > canvasHeightOnScreen)
-              ? (rotatedHeight - scaledHeight) /
+          : isOversizedImage && rotatedHeight > canvasHeightOnScreen
+              ? (rotatedHeight / 2 - imageCenterY * item.scale) /
+                  canvasHeightOnScreen
+              : isOversizedImage
+                  ? 1 - (rotatedHeight / 2 + edgeInset +
+                          imageCenterY * item.scale) /
+                      canvasHeightOnScreen
+                  : 1 - (rotatedHeight + scaledHeight) /
                       (2 * canvasHeightOnScreen) -
-                  verticalInset
-              : 1 - (rotatedHeight + scaledHeight) /
-                  (2 * canvasHeightOnScreen) -
-                  verticalInset;
+                      verticalInset;
 
       // If an object is larger than the artboard, keep its anchor centred
       // rather than allowing repeated drags to push it farther off-canvas.
@@ -1365,15 +1383,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     final nextScale = (previousScale + delta * .008)
         .clamp(.05, maxScale).toDouble();
     setState(() {
-      // Image layers are rendered from a top-left anchored 160x160 frame.
-      // Keep the visual centre fixed while scaling so an enlarged image
-      // starts inside the full-bleed pan range instead of being pinned to
-      // the original import position at the upper-left of the artboard.
-      if (layer.kind == LayerKind.image) {
-        final scaleDelta = nextScale - previousScale;
-        layer.x -= (160 * layer.widthScale * scaleDelta / 2) / canvasSide;
-        layer.y -= (160 * scaleDelta / 2) / canvasHeightOnScreen;
-      }
+      // The image transform already scales around its frame centre.
+      // Keep the Positioned origin stable; shifting x/y here double-counts
+      // that centre offset and pins full-bleed images against the top-left.
       layer.scale = nextScale;
     });
   }
