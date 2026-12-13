@@ -318,6 +318,13 @@ class _EditorHistorySnapshot {
   final String? backgroundImageData;
   final String preset;
 }
+class _NamedDesignCheckpoint {
+  _NamedDesignCheckpoint({required this.name, required this.createdAt, required this.snapshot});
+  final String name;
+  final DateTime createdAt;
+  final _EditorHistorySnapshot snapshot;
+}
+
 class StudioHomePage extends StatefulWidget {
   const StudioHomePage({super.key, this.startInEditor = false});
   final bool startInEditor;
@@ -337,6 +344,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   int nextId = 2;
   final List<_EditorHistorySnapshot> undoStack = [];
   final List<_EditorHistorySnapshot> redoStack = [];
+  final List<_NamedDesignCheckpoint> _designCheckpoints = [];
   final GlobalKey canvasKey = GlobalKey();
   String projectTitle = 'Untitled design';
   int activeTab = -1;
@@ -3704,6 +3712,306 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
 
+  void _openMaterialMind() {
+    final layer = selected;
+    if (layer == null) { toast('Select a text, shape or image first.'); return; }
+    final presets = <String, List<Color>>{
+      'Polished gold': [const Color(0xFFFFE7A3), const Color(0xFF9A6414)],
+      'Chrome': [const Color(0xFFF4F7FA), const Color(0xFF59636F)],
+      'Copper': [const Color(0xFFFFC49A), const Color(0xFF7C351C)],
+      'Obsidian': [const Color(0xFF59616D), const Color(0xFF090B10)],
+      'Marble': [const Color(0xFFEDEBE6), const Color(0xFF8F969D)],
+      'Emerald glass': [const Color(0xFFB8F4DB), const Color(0xFF176B58)],
+      'Midnight velvet': [const Color(0xFF67506F), const Color(0xFF17121D)],
+      'Warm wood': [const Color(0xFFC88A4B), const Color(0xFF59351F)],
+    };
+    var chosen = 'Polished gold';
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, backgroundColor: studioPanel,
+      builder: (sheetContext) => StatefulBuilder(builder: (sheetContext, setSheetState) =>
+        SafeArea(child: Padding(padding: const EdgeInsets.all(18), child: Column(
+          mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.texture, color: studioBlue),
+              const SizedBox(width: 10),
+              const Expanded(child: Text('MATERIAL MIND', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1))),
+              IconButton(onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close)),
+            ]),
+            Text('Apply an editable 2D material treatment to “${layer.name}”. Geometry is preserved.',
+              style: const TextStyle(color: Colors.white60, fontSize: 11)),
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final entry in presets.entries)
+                SizedBox(width: 145, child: InkWell(
+                  onTap: () => setSheetState(() => chosen = entry.key),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: chosen == entry.key ? studioBlue : Colors.white12, width: chosen == entry.key ? 2 : 1),
+                      gradient: LinearGradient(colors: entry.value)),
+                    child: Text(entry.key, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 11)),
+                  ),
+                )),
+            ]),
+            const SizedBox(height: 14),
+            const Text('The preset uses editable fill, outline and shadow properties. It is a 2D treatment, not a physically based 3D shader or reconstructed texture.',
+              style: TextStyle(color: Colors.white54, fontSize: 10)),
+            const SizedBox(height: 12),
+            SizedBox(width: double.infinity, child: FilledButton.icon(
+              onPressed: () {
+                final colors = presets[chosen]!;
+                _recordHistory();
+                _updateToolPanel(() {
+                  if (layer.kind == LayerKind.image) {
+                    layer.brightness = chosen == 'Chrome' ? .12 : chosen == 'Obsidian' ? -.08 : .04;
+                    layer.contrast = chosen == 'Marble' ? .18 : .28;
+                    layer.saturation = chosen == 'Chrome' || chosen == 'Obsidian' ? -.65 : .12;
+                  } else {
+                    layer.gradientEnabled = true;
+                    layer.gradientStart = colors.first;
+                    layer.gradientEnd = colors.last;
+                    layer.color = colors.first;
+                    layer.outlineWidth = chosen == 'Chrome' || chosen == 'Polished gold' ? 1.4 : .7;
+                    layer.outlineColor = colors.last;
+                    layer.outlineOpacity = .82;
+                    layer.shadowEnabled = true;
+                    layer.shadowColor = colors.last;
+                    layer.shadowBlur = chosen == 'Emerald glass' ? 12 : 7;
+                    layer.shadowOpacity = .42;
+                  }
+                });
+                Navigator.pop(sheetContext);
+                toast('$chosen treatment applied. Use Undo to restore the previous appearance.');
+              },
+              icon: const Icon(Icons.check), label: const Text('Apply material treatment'))),
+          ],
+        ))),
+      ),
+    );
+  }
+
+  void _openDesignShield() {
+    final snapshots = _creativeSnapshots().where((o) => o.visible).toList();
+    final report = const DesignDnaAnalyzer().analyze(
+      objects: snapshots, canvasWidth: canvasWidth, canvasHeight: canvasHeight,
+      backgroundArgb: canvasBackgroundColors.isEmpty ? 0xFFFFFFFF : canvasBackgroundColors.first.value);
+    final exportWarnings = <String>[];
+    if (canvasWidth <= 0 || canvasHeight <= 0) exportWarnings.add('Canvas dimensions are invalid.');
+    if (canvasBackgroundImageData != null && canvasBackgroundImageData!.isEmpty) exportWarnings.add('Background image data is empty.');
+    for (final layer in layers.where((l) => l.visible && l.kind == LayerKind.image)) {
+      if (layer.imageData == null || layer.imageData!.isEmpty) exportWarnings.add('${layer.name}: image data is missing.');
+    }
+    showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: studioPanel,
+      builder: (sheetContext) => SafeArea(child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * .8,
+        child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [const Icon(Icons.verified_user_outlined, color: studioBlue), const SizedBox(width: 10),
+            const Expanded(child: Text('DESIGN SHIELD', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1))),
+            IconButton(onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close))]),
+          Text('Design health: ${report.overallScore}/100 · ${report.issues.length + exportWarnings.length} review items',
+            style: const TextStyle(color: Colors.white70, fontSize: 12)),
+          const SizedBox(height: 8),
+          const Text('Scan results are advisory. Nothing is changed automatically.',
+            style: TextStyle(color: Colors.white54, fontSize: 10)),
+          const SizedBox(height: 10),
+          Expanded(child: ListView(children: [
+            for (final issue in report.issues)
+              ListTile(dense: true, leading: Icon(issue.severity >= 4 ? Icons.warning_amber : Icons.info_outline,
+                color: issue.severity >= 4 ? Colors.orangeAccent : studioBlue),
+                title: Text(issue.title, style: const TextStyle(fontSize: 12)),
+                subtitle: Text('${issue.explanation}\nSuggested: ${issue.recommendation}',
+                  style: const TextStyle(fontSize: 10, color: Colors.white60)),
+                onTap: issue.objectId == null ? null : () { selectLayer(issue.objectId!); Navigator.pop(sheetContext); }),
+            for (final warning in exportWarnings)
+              ListTile(dense: true, leading: const Icon(Icons.error_outline, color: Colors.orangeAccent),
+                title: Text(warning, style: const TextStyle(fontSize: 11))),
+            if (report.issues.isEmpty && exportWarnings.isEmpty)
+              const ListTile(leading: Icon(Icons.check_circle_outline, color: Colors.greenAccent),
+                title: Text('No measurable issues found in this scan.'),
+                subtitle: Text('Visual judgement and device-specific export checks are still required.')),
+          ])),
+        ])))));
+  }
+
+  void _openLayoutTimeMachine() {
+    final nameController = TextEditingController();
+    var query = '';
+    showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: studioPanel,
+      builder: (sheetContext) => StatefulBuilder(builder: (sheetContext, setSheetState) =>
+        SafeArea(child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * .8,
+          child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [const Icon(Icons.history, color: studioBlue), const SizedBox(width: 10),
+              const Expanded(child: Text('LAYOUT TIME MACHINE', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1))),
+              IconButton(onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close))]),
+            const Text('Create named in-session checkpoints. Restoring adds the current state to Undo first.',
+              style: TextStyle(color: Colors.white54, fontSize: 10)),
+            const SizedBox(height: 10),
+            TextField(controller: nameController, style: const TextStyle(color: Colors.white, fontSize: 12),
+              decoration: const InputDecoration(labelText: 'Checkpoint name', hintText: 'e.g. First Revision')),
+            const SizedBox(height: 8),
+            SizedBox(width: double.infinity, child: OutlinedButton.icon(
+              onPressed: () {
+                final name = nameController.text.trim();
+                if (name.isEmpty) { toast('Enter a checkpoint name.'); return; }
+                setState(() => _designCheckpoints.add(_NamedDesignCheckpoint(
+                  name: name, createdAt: DateTime.now(), snapshot: _captureEditorState())));
+                nameController.clear();
+                setSheetState(() {});
+              }, icon: const Icon(Icons.bookmark_add), label: const Text('Save checkpoint'))),
+            TextField(style: const TextStyle(color: Colors.white, fontSize: 12),
+              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search checkpoints'),
+              onChanged: (v) => setSheetState(() => query = v.toLowerCase())),
+            const SizedBox(height: 8),
+            Expanded(child: ListView(children: [
+              for (var i = _designCheckpoints.length - 1; i >= 0; i--)
+                if (_designCheckpoints[i].name.toLowerCase().contains(query))
+                  Card(color: const Color(0xFF242229), child: ListTile(
+                    leading: const Icon(Icons.history_toggle_off, color: studioBlue),
+                    title: Text(_designCheckpoints[i].name, style: const TextStyle(fontSize: 12)),
+                    subtitle: Text('${_designCheckpoints[i].createdAt.toLocal()} · ${_designCheckpoints[i].snapshot.layers.length} layers',
+                      style: const TextStyle(fontSize: 9, color: Colors.white54)),
+                    trailing: IconButton(tooltip: 'Restore checkpoint', icon: const Icon(Icons.restore),
+                      onPressed: () {
+                        _recordHistory();
+                        setState(() => _applyEditorState(_designCheckpoints[i].snapshot));
+                        Navigator.pop(sheetContext);
+                        toast('Checkpoint restored. Your previous state is available through Undo.');
+                      }),
+                  )),
+            ])),
+          ]))),
+        )),
+      );
+  }
+
+  void _openScaleIntelligence() {
+    final presets = <String, (int, int)>{
+      'Square post': (1080, 1080), 'Portrait post': (1080, 1350),
+      'Story / Reel': (1080, 1920), 'Landscape banner': (1920, 1080),
+      'Presentation': (1920, 1080), 'A4 portrait': (2480, 3508),
+    };
+    var chosen = 'Portrait post';
+    var previewWidth = presets[chosen]!.$1;
+    var previewHeight = presets[chosen]!.$2;
+    showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: studioPanel,
+      builder: (sheetContext) => StatefulBuilder(builder: (sheetContext, setSheetState) =>
+        SafeArea(child: Padding(padding: const EdgeInsets.all(18), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [const Icon(Icons.aspect_ratio, color: studioBlue), const SizedBox(width: 10),
+            const Expanded(child: Text('SCALE INTELLIGENCE', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1))),
+            IconButton(onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close))]),
+          const Text('Preview a new artboard format. Existing object proportions and normalized positions are retained.',
+            style: TextStyle(color: Colors.white54, fontSize: 10)),
+          const SizedBox(height: 12),
+          Wrap(spacing: 7, runSpacing: 7, children: [
+            for (final entry in presets.entries)
+              ChoiceChip(label: Text(entry.key), selected: chosen == entry.key,
+                onSelected: (_) => setSheetState(() { chosen = entry.key; previewWidth = entry.value.$1; previewHeight = entry.value.$2; })),
+          ]),
+          const SizedBox(height: 10),
+          Text('$previewWidth × $previewHeight px · ${layers.length} editable layers',
+            style: const TextStyle(color: Colors.white70, fontSize: 11)),
+          const SizedBox(height: 8),
+          SizedBox(width: double.infinity, child: FilledButton.icon(
+            onPressed: () {
+              _recordHistory();
+              setState(() { canvasWidth = previewWidth; canvasHeight = previewHeight; preset = chosen; });
+              Navigator.pop(sheetContext);
+              toast('Artboard changed to $chosen. Original layer objects remain editable; inspect margins before export.');
+            }, icon: const Icon(Icons.fit_screen), label: const Text('Apply new canvas size'))),
+        ]))),
+      ),
+    );
+  }
+
+  void _openDesignForensics() {
+    final objects = _creativeSnapshots().where((o) => o.visible).toList();
+    final colors = <int, int>{};
+    for (final object in objects) { colors[object.colorArgb] = (colors[object.colorArgb] ?? 0) + 1; }
+    final textLayers = layers.where((l) => l.visible && l.kind == LayerKind.text).toList();
+    final bounds = objects.isEmpty ? null : <double>[
+      objects.map((o) => o.left).reduce((a, b) => math.min(a, b).toDouble()), objects.map((o) => o.top).reduce((a, b) => math.min(a, b).toDouble()),
+      objects.map((o) => o.right).reduce((a, b) => math.max(a, b).toDouble()), objects.map((o) => o.bottom).reduce((a, b) => math.max(a, b).toDouble())];
+    showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: studioPanel,
+      builder: (sheetContext) => SafeArea(child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * .76,
+        child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [const Icon(Icons.manage_search, color: studioBlue), const SizedBox(width: 10),
+            const Expanded(child: Text('DESIGN FORENSICS', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1))),
+            IconButton(onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close))]),
+          const Text('Source-aware inspection of editable project layers. Flattened-image decomposition is not available in this scan.',
+            style: TextStyle(color: Colors.white54, fontSize: 10)),
+          const SizedBox(height: 12),
+          Text('${objects.length} visible objects · ${textLayers.length} text layers · ${colors.length} object colours',
+            style: const TextStyle(color: Colors.white70, fontSize: 12)),
+          if (bounds != null) Text('Estimated object bounds: L ${bounds[0].toStringAsFixed(3)} · T ${bounds[1].toStringAsFixed(3)} · R ${bounds[2].toStringAsFixed(3)} · B ${bounds[3].toStringAsFixed(3)}',
+            style: const TextStyle(color: Colors.white54, fontSize: 10)),
+          const SizedBox(height: 10),
+          Expanded(child: ListView(children: [
+            const Text('DOMINANT OBJECT COLOURS', style: TextStyle(color: studioBlue, fontSize: 10, letterSpacing: 1)),
+            for (final entry in colors.entries.toList()..sort((a,b) => b.value.compareTo(a.value)))
+              ListTile(dense: true, leading: Container(width: 24, height: 24, decoration: BoxDecoration(
+                color: Color(entry.key), borderRadius: BorderRadius.circular(5))),
+                title: Text('#${entry.key.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}'),
+                trailing: Text('${entry.value} objects')),
+            const Divider(color: Colors.white12),
+            const Text('TYPOGRAPHY INVENTORY', style: TextStyle(color: studioBlue, fontSize: 10, letterSpacing: 1)),
+            for (final layer in textLayers)
+              ListTile(dense: true, title: Text(layer.name), subtitle: Text('${layer.fontFamily} · ${layer.fontSize.toStringAsFixed(1)} px · ${layer.bold ? 'Bold' : 'Regular'}')),
+            const Divider(color: Colors.white12),
+            const Text('GEOMETRY INVENTORY', style: TextStyle(color: studioBlue, fontSize: 10, letterSpacing: 1)),
+            for (final object in objects)
+              ListTile(dense: true, title: Text(object.name), subtitle: Text('${object.kind} · x ${object.left.toStringAsFixed(3)} y ${object.top.toStringAsFixed(3)} · w ${object.width.toStringAsFixed(3)} h ${object.height.toStringAsFixed(3)}')),
+          ])),
+        ])))));
+  }
+
+  void _openRealityStage() {
+    final visible = layers.where((l) => l.visible).toList();
+    var scene = 'Desk presentation';
+    showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: studioPanel,
+      builder: (sheetContext) => StatefulBuilder(builder: (sheetContext, setSheetState) =>
+        SafeArea(child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * .72,
+          child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [const Icon(Icons.view_in_ar_outlined, color: studioBlue), const SizedBox(width: 10),
+              const Expanded(child: Text('REALITY STAGE', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1))),
+              IconButton(onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close))]),
+            const Text('Presentation scene preview. The source project remains unchanged.',
+              style: TextStyle(color: Colors.white54, fontSize: 10)),
+            const SizedBox(height: 12),
+            Wrap(spacing: 7, children: [
+              for (final item in ['Desk presentation', 'Gallery wall', 'Storefront sign'])
+                ChoiceChip(label: Text(item), selected: scene == item, onSelected: (_) => setSheetState(() => scene = item)),
+            ]),
+            const SizedBox(height: 14),
+            Expanded(child: Center(child: AspectRatio(aspectRatio: scene == 'Storefront sign' ? 1.7 : 1.25,
+              child: Container(decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                  colors: scene == 'Gallery wall' ? [const Color(0xFFDDD7CB), const Color(0xFF9A9184)] :
+                    scene == 'Storefront sign' ? [const Color(0xFF343B43), const Color(0xFF12171D)] :
+                    [const Color(0xFF8A6B4E), const Color(0xFF33261E)]),
+                borderRadius: BorderRadius.circular(14), boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 18, offset: Offset(0, 9))]),
+                alignment: Alignment.center,
+                child: Container(margin: const EdgeInsets.all(28), padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(color: const Color(0xFFF5F0E6), borderRadius: BorderRadius.circular(5),
+                    boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 8, offset: Offset(2, 4))]),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text(projectTitle, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 8),
+                    Text('${visible.length} source objects · ${canvasWidth} × ${canvasHeight}',
+                      style: const TextStyle(color: Colors.black54, fontSize: 9)),
+                    const SizedBox(height: 6),
+                    const Text('PRESENTATION PREVIEW', style: TextStyle(color: Colors.black45, fontSize: 8, letterSpacing: 1)),
+                  ]),
+                ),
+              ),
+            ))),
+            const Text('This is a scene concept preview, not a perspective-warped render of the actual canvas artwork.',
+              style: TextStyle(color: Colors.white54, fontSize: 10)),
+          ]))),
+        )),
+      );
+  }
+
   void _openVeltrixLabs() {
     final engines = <({String name, String group, IconData icon, String detail, VoidCallback? action})>[
       (name: 'Design DNA', group: 'CREATIVE INTELLIGENCE', icon: Icons.auto_awesome, detail: 'Analyse composition, alignment, hierarchy and visual balance.', action: _openDesignDna),
@@ -3712,12 +4020,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       (name: 'Formula Zero', group: 'CREATIVE INTELLIGENCE', icon: Icons.polyline, detail: 'Build and combine supported editable vector paths.', action: _openFormulaZero),
       (name: 'Object DNA', group: 'CREATIVE INTELLIGENCE', icon: Icons.hub_outlined, detail: 'Inspect relationships between selected design objects.', action: _openObjectDna),
       (name: 'Focus Path', group: 'CREATIVE INTELLIGENCE', icon: Icons.route, detail: 'Estimate the visual attention order of artwork.', action: _openFocusPath),
-      (name: 'Material Mind', group: 'MATERIAL & SURFACE', icon: Icons.texture, detail: 'Material recognition, physically-inspired surface controls and texture reconstruction.', action: null),
-      (name: 'Design Shield', group: 'QUALITY & PROTECTION', icon: Icons.verified_user_outlined, detail: 'Design inspection, export checks and approval-based corrections.', action: null),
-      (name: 'Layout Time Machine', group: 'HISTORY & RECOVERY', icon: Icons.history, detail: 'Named checkpoints, branching history and visual version comparison.', action: null),
-      (name: 'Scale Intelligence', group: 'RESPONSIVE DESIGN', icon: Icons.aspect_ratio, detail: 'Adapt layouts to new canvas formats while protecting object proportions.', action: null),
-      (name: 'Design Forensics', group: 'DESIGN ANALYSIS', icon: Icons.manage_search, detail: 'Investigate flattened artwork, inferred structure, colours and geometry.', action: null),
-      (name: 'Reality Stage', group: 'PRESENTATION', icon: Icons.view_in_ar_outlined, detail: 'Place protected artwork into perspective-aware real-world scenes.', action: null),
+      (name: 'Material Mind', group: 'MATERIAL & SURFACE', icon: Icons.texture, detail: 'Apply editable 2D material treatments to selected text, shapes and images.', action: _openMaterialMind),
+      (name: 'Design Shield', group: 'QUALITY & PROTECTION', icon: Icons.verified_user_outlined, detail: 'Scan measurable layout, overlap, contrast and export integrity issues.', action: _openDesignShield),
+      (name: 'Layout Time Machine', group: 'HISTORY & RECOVERY', icon: Icons.history, detail: 'Save searchable named checkpoints and restore through Undo.', action: _openLayoutTimeMachine),
+      (name: 'Scale Intelligence', group: 'RESPONSIVE DESIGN', icon: Icons.aspect_ratio, detail: 'Adapt the artboard to social, print and presentation formats.', action: _openScaleIntelligence),
+      (name: 'Design Forensics', group: 'DESIGN ANALYSIS', icon: Icons.manage_search, detail: 'Inspect editable-layer geometry, object colours and typography metadata.', action: _openDesignForensics),
+      (name: 'Reality Stage', group: 'PRESENTATION', icon: Icons.view_in_ar_outlined, detail: 'Preview presentation-scene concepts without altering the source project.', action: _openRealityStage),
     ];
     showModalBottomSheet<void>(
       context: context,
@@ -3762,10 +4070,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                                 fontSize: 13, fontWeight: FontWeight.w700)),
                               subtitle: Text(engine.detail,
                                 style: const TextStyle(fontSize: 10, color: Colors.white60)),
-                              trailing: engine.action == null
-                                ? const Text('IN DEVELOPMENT', style: TextStyle(
-                                    color: Colors.white38, fontSize: 8, letterSpacing: .5))
-                                : const Icon(Icons.chevron_right, color: Colors.white54),
+                              trailing: const Icon(Icons.chevron_right, color: Colors.white54),
                               onTap: engine.action == null ? null : () {
                                 Navigator.pop(sheetContext);
                                 engine.action!();
