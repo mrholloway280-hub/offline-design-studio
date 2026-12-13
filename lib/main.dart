@@ -1304,8 +1304,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           : isOversizedImage && rotatedWidth > side
               ? (side - rotatedWidth / 2 - imageCenterX) / side
               : isOversizedImage
-                  ? (rotatedWidth / 2 + edgeInset -
-                          imageCenterX * item.scale) / side
+                  ? (rotatedWidth / 2 + edgeInset - imageCenterX) / side
                   : math.max(
                       horizontalInset,
                       (rotatedWidth - scaledWidth) / (2 * side) +
@@ -1313,10 +1312,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final rightLimit = isText
           ? 1 - (rotatedWidth / 2 + edgeInset) / side
           : isOversizedImage && rotatedWidth > side
-              ? (rotatedWidth / 2 - imageCenterX * item.scale) / side
+              ? (rotatedWidth / 2 - imageCenterX) / side
               : isOversizedImage
-                  ? 1 - (rotatedWidth / 2 + edgeInset +
-                          imageCenterX * item.scale) / side
+                  ? 1 - (rotatedWidth / 2 + edgeInset + imageCenterX) / side
                   : 1 - (rotatedWidth + scaledWidth) / (2 * side) -
                       horizontalInset;
       final topLimit = isText
@@ -1326,8 +1324,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       imageCenterY) /
                   canvasHeightOnScreen
               : isOversizedImage
-                  ? (rotatedHeight / 2 + edgeInset -
-                          imageCenterY * item.scale) /
+                  ? (rotatedHeight / 2 + edgeInset - imageCenterY) /
                       canvasHeightOnScreen
                   : math.max(
                       verticalInset,
@@ -1337,11 +1334,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final bottomLimit = isText
           ? 1 - (rotatedHeight / 2 + edgeInset) / canvasHeightOnScreen
           : isOversizedImage && rotatedHeight > canvasHeightOnScreen
-              ? (rotatedHeight / 2 - imageCenterY * item.scale) /
+              ? (rotatedHeight / 2 - imageCenterY) /
                   canvasHeightOnScreen
               : isOversizedImage
-                  ? 1 - (rotatedHeight / 2 + edgeInset +
-                          imageCenterY * item.scale) /
+                  ? 1 - (rotatedHeight / 2 + edgeInset + imageCenterY) /
                       canvasHeightOnScreen
                   : 1 - (rotatedHeight + scaledHeight) /
                       (2 * canvasHeightOnScreen) -
