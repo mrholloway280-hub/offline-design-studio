@@ -1222,7 +1222,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Design DNA'));
+    await tester.tap(find.text('VELTRIX LABS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Design DNA').last);
     await tester.pumpAndSettle();
 
     expect(find.text('DESIGN DNA'), findsOneWidget);
@@ -1241,13 +1243,31 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('VELTRIX LABS'));
+    await tester.pumpAndSettle();
 
     for (final tool in [
       'Design DNA', 'Design Echo', 'Void Architect',
       'Formula Zero', 'Object DNA', 'Focus Path',
+      'Material Mind', 'Design Shield', 'Layout Time Machine',
+      'Scale Intelligence', 'Design Forensics', 'Reality Stage',
     ]) {
-      expect(find.text(tool), findsWidgets, reason: '$tool must be available in More tools.');
+      expect(find.text(tool), findsWidgets, reason: '$tool must be available inside VELTRIX LABS.');
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Material Mind opens and applies a reversible treatment', (tester) async {
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('VELTRIX LABS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Material Mind'));
+    await tester.pumpAndSettle();
+    expect(find.text('MATERIAL MIND'), findsOneWidget);
+    expect(find.text('Apply material treatment'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
