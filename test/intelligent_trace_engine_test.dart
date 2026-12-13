@@ -108,10 +108,8 @@ void main() {
     expect(result.elements.first.subpaths, isNotEmpty);
   });
 
-}
 
-
-test('preserves full-resolution contour nodes beyond the former 1200-node cap', () async {
+  test('preserves full-resolution contour nodes beyond the former 1200-node cap', () async {, () async {
   final source = img.Image(width: 900, height: 30);
   img.fill(source, color: img.ColorRgb8(255, 255, 255));
   for (var y = 5; y < 25; y++) {
@@ -127,4 +125,7 @@ test('preserves full-resolution contour nodes beyond the former 1200-node cap', 
   expect(result.imageHeight, 30);
   expect(result.elements, isNotEmpty);
   expect(result.elements.first.points.length, greaterThan(1200));
-});
+  expect(result.elements.first.nodes.length, greaterThan(1200));
+  });
+
+}
