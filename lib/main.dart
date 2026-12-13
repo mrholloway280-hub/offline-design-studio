@@ -1283,8 +1283,22 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       // transforms scale around the frame centre (and widthScale around its
       // left edge), so image movement limits must be measured from that
       // actual transform origin, not from half of the scaled dimensions.
-      final imageCenterX = isOversizedImage ? contentSize.width * item.widthScale / 2 : 0.0;
-      final imageCenterY = isOversizedImage ? contentSize.height / 2 : 0.0;
+      // The image is nested inside width-stretch, uniform-scale and
+      // rotation transforms. Its visible centre is therefore not simply
+      // width * widthScale / 2: uniform scale is centred on the original
+      // frame, then rotation moves that centre around the frame midpoint.
+      // Use the transformed centre offset consistently for all four pan
+      // limits so enlarging an image never collapses its drag range.
+      final frameCenterX = contentSize.width / 2;
+      final frameCenterY = contentSize.height / 2;
+      final stretchedCenterDeltaX =
+          item.scale * (item.widthScale - 1) * frameCenterX;
+      final imageCenterX = isOversizedImage
+          ? frameCenterX + stretchedCenterDeltaX * math.cos(item.rotation)
+          : 0.0;
+      final imageCenterY = isOversizedImage
+          ? frameCenterY + stretchedCenterDeltaX * math.sin(item.rotation)
+          : 0.0;
       final leftLimit = isText
           ? (rotatedWidth / 2 + edgeInset) / side
           : isOversizedImage && rotatedWidth > side
