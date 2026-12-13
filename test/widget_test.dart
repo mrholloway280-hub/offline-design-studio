@@ -496,6 +496,8 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Font Studio'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Font Studio'));
     await tester.pumpAndSettle();
 
@@ -543,6 +545,8 @@ void main() {
 
     await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.tap(find.byTooltip('More tools'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Bezier'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bezier'));
     await tester.pumpAndSettle();
