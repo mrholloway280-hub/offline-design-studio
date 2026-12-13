@@ -3700,7 +3700,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             ],
           )),
         )),
-      ));
+      );
   }
 
 
