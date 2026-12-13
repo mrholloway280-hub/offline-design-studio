@@ -187,27 +187,21 @@ class IntelligentTraceEngine {
       mask = _closeSmallGaps(mask, w, h);
     }
 
-    // Segment by both foreground coverage and source colour. A single
-    // silhouette mask merges touching red/blue/letter regions into one path;
-    // colour-aware connected components keep those regions independently editable.
+    // Sketch tracing follows the drawing's actual foreground silhouette.
+    // Do not split antialiased pencil/ink strokes into thousands of tiny
+    // colour-bucket fragments: that is slow and creates false vector pieces.
+    // Adjacent foreground pixels form one connected drawing region regardless
+    // of their slightly different sampled RGB values. Source colours are still
+    // measured per region below for editable vector styling.
     final labels = List<int>.filled(count, 0);
-    final colorKeys = List<int>.filled(count, -1);
-    for (var i = 0; i < count; i++) {
-      if (!mask[i]) continue;
-      final pixel = source.getPixel(i % w, i ~/ w);
-      if (pixel.a < 16) continue;
-      // 4 bits/channel suppresses tiny antialiasing noise while preserving
-      // distinct logo fills and outlines as separate trace regions.
-      colorKeys[i] = ((pixel.r.toInt() >> 4) << 8) |
-          ((pixel.g.toInt() >> 4) << 4) | (pixel.b.toInt() >> 4);
-    }
     final components = <List<int>>[];
     var label = 0;
     for (var i = 0; i < count; i++) {
-      if (colorKeys[i] < 0 || labels[i] != 0) continue;
+      if (!mask[i] || labels[i] != 0) continue;
+      final firstPixel = source.getPixel(i % w, i ~/ w);
+      if (firstPixel.a < 16) continue;
       label++;
-      // The component itself is also the breadth-first queue. Keeping a
-      // second queue duplicated every foreground pixel and spiked memory.
+      // Reuse the component list as the BFS queue to avoid duplicate memory.
       final component = <int>[i];
       labels[i] = label;
       var head = 0;
@@ -220,7 +214,8 @@ class IntelligentTraceEngine {
             final nx = x + dx, ny = y + dy;
             if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
             final next = ny * w + nx;
-            if (labels[next] == 0 && colorKeys[next] == colorKeys[current]) {
+            if (labels[next] == 0 && mask[next] &&
+                source.getPixel(nx, ny).a >= 16) {
               labels[next] = label;
               component.add(next);
             }
@@ -230,10 +225,10 @@ class IntelligentTraceEngine {
       components.add(component);
     }
 
-    // Keep every detected region. Sorting affects layer order only; it must
-    // never discard logo details or disconnected elements.
+    // Keep every detected stroke/region, including tiny disconnected sketch
+    // marks. No minimum-area pruning is applied to source drawing details.
     components.sort((a, b) => b.length.compareTo(a.length));
-    final minArea = math.max(3, (count * settings.minimumComponentRatio).round());
+    final minArea = 1;
     final backgroundBucket = ((backgroundR >> 3) << 10) |
         ((backgroundG >> 3) << 5) | (backgroundB >> 3);
     final foregroundColorCount = colorBuckets.where((bucket) => bucket != backgroundBucket).length;
