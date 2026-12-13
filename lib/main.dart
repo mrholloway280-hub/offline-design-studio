@@ -1917,7 +1917,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             vector.bezierShowNodes = true;
             vector.bezierPoints = element.points;
             vector.bezierSubpaths = element.subpaths;
-            vector.bezierNodes = BezierEngine.reconstructNodes(element.points, closed: element.closed);
+            vector.bezierNodes = element.nodes;
             vector.bezierClosed = element.closed;
             vector.bezierAutoRefine = true;
             vector.bezierStrokeWidth = element.isLine ? 1.8 : 2.4;
