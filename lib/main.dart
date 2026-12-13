@@ -6089,19 +6089,10 @@ class DesignCanvasLayer extends StatelessWidget {
             child: SizedBox(
               width: textSize.width,
               height: textSize.height,
-              child: GestureDetector(
-                key: ValueKey('canvas-layer-body-${layer.id}'),
-                behavior: HitTestBehavior.opaque,
-                onTap: selected ? () {} : onTap,
-                onPanStart: (_) {
-                  onDragSelect();
-                  onMoveStart();
-                },
-                onPanUpdate: (details) => onMove(details.delta),
-                onPanEnd: (_) => onMoveEnd(),
-                onPanCancel: onMoveEnd,
-                child: content,
-              ),
+              // The parent canvas-layer gesture owns every object drag.
+              // Keeping this body gesture-free prevents selection rebuilds
+              // from replacing the active pan recognizer mid-drag.
+              child: content,
             ),
           ),
           if (selected) ...[
@@ -6140,22 +6131,9 @@ class DesignCanvasLayer extends StatelessWidget {
         key: layer.selectionBoundsKey,
         clipBehavior: Clip.none,
         children: [
-          if (selected)
-            GestureDetector(
-              key: ValueKey('canvas-layer-body-${layer.id}'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () {},
-              onPanStart: (_) {
-                onDragSelect();
-                onMoveStart();
-              },
-              onPanUpdate: (details) => onMove(details.delta),
-              onPanEnd: (_) => onMoveEnd(),
-              onPanCancel: onMoveEnd,
-              child: content,
-            )
-          else
-            content,
+          // Dragging is handled by the stable outer canvas-layer gesture
+          // for both selected and unselected objects.
+          content,
           if (selected) ...[
             // Same captured pointer tracking for images, shapes and Bezier.
             Positioned(right: 0, top: 0, bottom: 0, width: 27,
@@ -6191,13 +6169,16 @@ class DesignCanvasLayer extends StatelessWidget {
         // A selected layer must not re-run selection when its resize/rotate
         // controls are tapped; the controls own their own tap gestures.
         onTap: selected ? null : onTap,
-        onPanStart: selected ? null : (_) {
-          onDragSelect();
+        // Keep one recognizer mounted before, during and after selection.
+        // Selecting an object rebuilds the canvas, but must never interrupt
+        // the active pointer sequence or leave the object unable to move again.
+        onPanStart: (_) {
+          if (!selected) onDragSelect();
           onMoveStart();
         },
-        onPanUpdate: selected ? null : (details) => onMove(details.delta),
-        onPanEnd: selected ? null : (_) => onMoveEnd(),
-        onPanCancel: selected ? null : onMoveEnd,
+        onPanUpdate: (details) => onMove(details.delta),
+        onPanEnd: (_) => onMoveEnd(),
+        onPanCancel: onMoveEnd,
         child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
           child: ColorFiltered(
             colorFilter: ColorFilter.mode(layer.blendColor, _layerBlendMode(layer.blendModeName)),

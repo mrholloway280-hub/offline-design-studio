@@ -340,6 +340,76 @@ void main() {
     expect(movedBy.dy, lessThan(-15));
   });
 
+  testWidgets('all canvas object types keep dragging through selection and can move again after release', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    for (final kind in LayerKind.values) {
+      final layer = DesignLayer(40 + kind.index, 'Drag ${kind.name}', kind,
+        x: .15, y: .15, text: kind == LayerKind.text ? 'DRAG ME' : '')
+        ..imageData = kind == LayerKind.image
+            ? 'R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='
+            : null;
+      var selected = false;
+      var moved = Offset.zero;
+
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: Center(child: SizedBox(
+          width: 320, height: 320,
+          child: StatefulBuilder(builder: (context, setState) => Stack(
+            clipBehavior: Clip.none,
+            children: [
+              DesignCanvasLayer(
+                layer: layer,
+                selected: selected,
+                canvasSide: 280,
+                canvasHeight: 280,
+                onTap: () => setState(() => selected = true),
+                onDragSelect: () => setState(() => selected = true),
+                onMoveStart: () {},
+                onMoveEnd: () {},
+                onMove: (delta) => moved += delta,
+                onResize: (_) {},
+                onWidthResize: (_) {},
+                onRotate: (_) {},
+              ),
+            ],
+          )),
+        ))),
+      ));
+      await tester.pumpAndSettle();
+
+      final body = find.byKey(ValueKey('canvas-layer-${layer.id}'));
+      final firstDrag = await tester.startGesture(tester.getCenter(body));
+      await firstDrag.moveBy(const Offset(20, 0));
+      await tester.pump();
+      await firstDrag.moveBy(const Offset(35, -24));
+      await tester.pump();
+      await firstDrag.up();
+      await tester.pumpAndSettle();
+
+      expect(selected, isTrue, reason: '${kind.name} should select while dragging.');
+      expect(moved.dx, greaterThan(20), reason: '${kind.name} should keep moving after selection.');
+      expect(moved.dy, lessThan(-10), reason: '${kind.name} should keep tracking vertical movement.');
+
+      final previous = moved;
+      final secondDrag = await tester.startGesture(tester.getCenter(body));
+      await secondDrag.moveBy(const Offset(20, 0));
+      await tester.pump();
+      await secondDrag.moveBy(const Offset(25, 18));
+      await tester.pump();
+      await secondDrag.up();
+      await tester.pumpAndSettle();
+
+      expect(moved.dx, greaterThan(previous.dx + 15),
+        reason: '${kind.name} should remain draggable after the first release.');
+      expect(moved.dy, greaterThan(previous.dy + 8),
+        reason: '${kind.name} should accept a new drag after release.');
+    }
+  });
+
   test('independent effect gradients survive project serialization', () {
     final layer = DesignLayer(31, 'Gradient effects', LayerKind.text, text: 'VELTRIX')
       ..shadowGradientEnabled = true
