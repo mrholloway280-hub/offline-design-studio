@@ -1337,16 +1337,18 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   void resizeLayer(int id, double delta) {
     final matches = layers.where((layer) => layer.id == id);
     if (matches.isEmpty || matches.first.locked) return;
+    final maxScale = matches.first.kind == LayerKind.image ? 12.0 : 8.0;
     setState(() => matches.first.scale =
-      (matches.first.scale + delta * .008).clamp(.25, 4.0));
+      (matches.first.scale + delta * .008).clamp(.05, maxScale).toDouble());
   }
 
   void stretchLayerWidth(int id, double delta, double canvasSide) {
     final matches = layers.where((layer) => layer.id == id);
     if (matches.isEmpty || matches.first.locked || canvasSide <= 0) return;
     final layer = matches.first;
+    final maxWidthScale = layer.kind == LayerKind.image ? 12.0 : 8.0;
     final nextScale = (layer.widthScale + delta * .008)
-        .clamp(.25, 4.0).toDouble();
+        .clamp(.05, maxWidthScale).toDouble();
     // The render transform is anchored to the object's left edge. Do not
     // alter x here: doing so makes the left edge drift and breaks a drag
     // back to the original width.
@@ -5861,6 +5863,48 @@ class _CapturedResizeHandleState extends State<_CapturedResizeHandle> {
   }
 }
 
+/// Retains the decoded frame across editor rebuilds (including every drag tick).
+/// Image.memory creates a new MemoryImage provider on each build; without
+/// gapless playback that can briefly clear the old frame while the new provider
+/// resolves, making a dragged image appear to disappear and then return.
+class _CanvasLayerImage extends StatefulWidget {
+  const _CanvasLayerImage({super.key, required this.imageData});
+
+  final String imageData;
+
+  @override
+  State<_CanvasLayerImage> createState() => _CanvasLayerImageState();
+}
+
+class _CanvasLayerImageState extends State<_CanvasLayerImage> {
+  late MemoryImage _provider;
+
+  @override
+  void initState() {
+    super.initState();
+    _provider = MemoryImage(base64Decode(widget.imageData));
+  }
+
+  @override
+  void didUpdateWidget(covariant _CanvasLayerImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.imageData != widget.imageData) {
+      _provider = MemoryImage(base64Decode(widget.imageData));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Image(
+    image: _provider,
+    width: 160,
+    height: 160,
+    fit: BoxFit.contain,
+    gaplessPlayback: true,
+    filterQuality: FilterQuality.medium,
+    excludeFromSemantics: true,
+  );
+}
+
 class DesignCanvasLayer extends StatelessWidget {
   const DesignCanvasLayer({super.key, required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, required this.onTap, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onWidthResize, required this.onRotate});
   final DesignLayer layer;
@@ -5901,7 +5945,7 @@ class DesignCanvasLayer extends StatelessWidget {
             imageFilter: ui.ImageFilter.blur(sigmaX: layer.blur, sigmaY: layer.blur),
             child: ColorFiltered(colorFilter: _imageFilter(layer.imageFilter),
               child: ColorFiltered(colorFilter: _adjustmentFilter(layer.brightness, layer.contrast, layer.saturation),
-                child: Image.memory(base64Decode(layer.imageData!), width: 160, height: 160, fit: BoxFit.contain))));
+                child: _CanvasLayerImage(key: ValueKey('canvas-image-${layer.id}'), imageData: layer.imageData!))));
       content = Container(
         padding: EdgeInsets.all(layer.backgroundStrokeWidth),
         decoration: BoxDecoration(
