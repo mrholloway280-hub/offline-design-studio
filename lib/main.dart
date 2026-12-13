@@ -3930,8 +3930,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     for (final object in objects) { colors[object.colorArgb] = (colors[object.colorArgb] ?? 0) + 1; }
     final textLayers = layers.where((l) => l.visible && l.kind == LayerKind.text).toList();
     final bounds = objects.isEmpty ? null : <double>[
-      objects.map((o) => o.left).reduce(math.min), objects.map((o) => o.top).reduce(math.min),
-      objects.map((o) => o.right).reduce(math.max), objects.map((o) => o.bottom).reduce(math.max)];
+      objects.map((o) => o.left).reduce((a, b) => math.min(a, b).toDouble()), objects.map((o) => o.top).reduce((a, b) => math.min(a, b).toDouble()),
+      objects.map((o) => o.right).reduce((a, b) => math.max(a, b).toDouble()), objects.map((o) => o.bottom).reduce((a, b) => math.max(a, b).toDouble())];
     showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: studioPanel,
       builder: (sheetContext) => SafeArea(child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * .76,
         child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
