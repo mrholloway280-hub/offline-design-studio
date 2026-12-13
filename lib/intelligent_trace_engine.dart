@@ -200,6 +200,15 @@ class IntelligentTraceEngine {
       if (!mask[i] || labels[i] != 0) continue;
       label++;
       // Reuse the component list as the BFS queue to avoid duplicate memory.
+      // Connectivity is colour-aware: touching red and blue artwork must remain
+      // two independently editable vectors. Compare each candidate to the
+      // component's seed colour (not only its neighbour) so gradual antialiasing
+      // cannot drift across a colour boundary and merge separate logo regions.
+      final seedPixel = source.getPixel(i % w, i ~/ w);
+      final seedR = seedPixel.r.toDouble();
+      final seedG = seedPixel.g.toDouble();
+      final seedB = seedPixel.b.toDouble();
+      const colorDistanceLimitSquared = 125 * 125;
       final component = <int>[i];
       labels[i] = label;
       var head = 0;
@@ -212,7 +221,12 @@ class IntelligentTraceEngine {
             final nx = x + dx, ny = y + dy;
             if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
             final next = ny * w + nx;
-            if (labels[next] == 0 && mask[next]) {
+            if (labels[next] != 0 || !mask[next]) continue;
+            final candidate = source.getPixel(nx, ny);
+            final dr = candidate.r.toDouble() - seedR;
+            final dg = candidate.g.toDouble() - seedG;
+            final db = candidate.b.toDouble() - seedB;
+            if (dr * dr + dg * dg + db * db <= colorDistanceLimitSquared) {
               labels[next] = label;
               component.add(next);
             }
