@@ -1840,6 +1840,37 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       if (picked == null || picked.files.single.bytes == null) return;
       final file = picked.files.single;
       if (!mounted) return;
+
+      // Require a deliberate logo-only selection before analysis. This keeps
+      // book, paper, desk and other surrounding objects outside the trace.
+      final sourceImage = img.decodeImage(file.bytes!);
+      if (sourceImage == null) {
+        toast('This image could not be opened. Please choose another image.');
+        return;
+      }
+      final selection = await showDialog<Rect>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => _LogoTraceSelectionDialog(
+          imageBytes: file.bytes!,
+          imageWidth: sourceImage.width,
+          imageHeight: sourceImage.height,
+        ),
+      );
+      if (selection == null || !mounted) return;
+      final left = (selection.left * sourceImage.width).floor().clamp(0, sourceImage.width - 1);
+      final top = (selection.top * sourceImage.height).floor().clamp(0, sourceImage.height - 1);
+      final right = (selection.right * sourceImage.width).ceil().clamp(left + 1, sourceImage.width);
+      final bottom = (selection.bottom * sourceImage.height).ceil().clamp(top + 1, sourceImage.height);
+      final cropped = img.copyCrop(
+        sourceImage,
+        x: left,
+        y: top,
+        width: right - left,
+        height: bottom - top,
+      );
+      final traceBytes = Uint8List.fromList(img.encodePng(cropped));
+
       final mode = await showModalBottomSheet<String>(
         context: context,
         backgroundColor: studioPanel,
@@ -1847,18 +1878,18 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         builder: (sheetContext) => SafeArea(child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 26),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('REFINE YOUR SKETCH', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 1)),
+            const Text('TRACE SELECTED LOGO', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 1)),
             const SizedBox(height: 7),
-            const Text('Choose how you want VELTRIX to turn this sketch into editable vector artwork.', style: TextStyle(color: studioMuted)),
+            const Text('Only the area you selected will be traced. Everything outside it is excluded.', style: TextStyle(color: studioMuted)),
             const SizedBox(height: 18),
-            _sketchModeTile(sheetContext, 'INTELLIGENT TRACE', 'Analyse the sketch, separate connected artwork elements and reconstruct editable vector paths.', Icons.auto_awesome_rounded, 'auto'),
+            _sketchModeTile(sheetContext, 'INTELLIGENT TRACE', 'Reconstruct the selected logo as one editable vector design.', Icons.auto_awesome_rounded, 'auto'),
             const SizedBox(height: 10),
-            _sketchModeTile(sheetContext, 'MANUAL TRACE', 'Keep your sketch as a reference and build or adjust the vector path yourself.', Icons.gesture_rounded, 'manual'),
+            _sketchModeTile(sheetContext, 'MANUAL TRACE', 'Keep the selected logo crop as a reference and draw the path yourself.', Icons.gesture_rounded, 'manual'),
           ]),
         )),
       );
       if (mode == null || !mounted) return;
-      final encoded = base64Encode(file.bytes!);
+      final encoded = base64Encode(traceBytes);
       if (mode == 'auto') {
         final cleanup = await showDialog<TraceCleanup>(
           context: context,
@@ -1875,78 +1906,75 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               ListTile(
                 leading: const Icon(Icons.auto_awesome_rounded, color: studioBlue),
                 title: const Text('Balanced Cleanup'),
-                subtitle: const Text('Recommended balance of smoothness and detail.'),
+                subtitle: const Text('Balances smoothness and detail.'),
                 onTap: () => Navigator.pop(dialogContext, TraceCleanup.balanced),
               ),
               ListTile(
                 leading: const Icon(Icons.center_focus_strong_rounded, color: studioBlue),
                 title: const Text('Precision Cleanup'),
-                subtitle: const Text('Reduces more small edge irregularities.'),
+                subtitle: const Text('Preserves fine contour detail.'),
                 onTap: () => Navigator.pop(dialogContext, TraceCleanup.precision),
               ),
             ]),
           ),
         );
         if (cleanup == null || !mounted) return;
-        toast('Analysing sketch…');
-        final analysis = await _traceSketch(file.bytes!, cleanup: cleanup);
+        toast('Tracing the selected logo…');
+        final analysis = await _traceSketch(traceBytes, cleanup: cleanup);
         if (!mounted) return;
         if (analysis.elements.isEmpty) {
-          toast('Could not find a clear outline. Try a darker sketch on a plain, high-contrast background, or choose Manual Trace.');
+          toast('No clear logo outline was found inside that selection. Select the logo more closely and try again.');
           return;
         }
-        toast('Preparing editable vector layers…');
-        // Build layer objects in small asynchronous batches so very detailed
-        // logos do not monopolize the UI isolate after background tracing.
-        final reference = DesignLayer(nextId++, '${file.name} — reference', LayerKind.image, x: .12, y: .18);
+
+        // One logo = one vector layer. The largest contour is the main path;
+        // every other detected contour and enclosed counter is attached to
+        // that same compound path, never emitted as a duplicate layer.
+        toast('Building one editable logo…');
+        final mainElement = analysis.elements.first;
+        final allSubpaths = <List<Offset>>[
+          ...mainElement.subpaths,
+          for (final element in analysis.elements.skip(1)) element.points,
+          for (final element in analysis.elements.skip(1))
+            ...element.subpaths,
+        ];
+        final reference = DesignLayer(nextId++, '${file.name} — selected sketch reference', LayerKind.image, x: .12, y: .18);
         reference.imageData = encoded;
         reference.opacity = .32;
-        final vectors = <DesignLayer>[];
-        for (var index = 0; index < analysis.elements.length; index++) {
-          final element = analysis.elements[index];
-          final vector = DesignLayer(
-            nextId++,
-            '${file.name} — vector element ${index + 1}',
-            LayerKind.bezier,
-            x: .12,
-            y: .18,
-            color: element.color,
-          );
-          vector.bezierReferenceLayerId = reference.id;
-          vector.bezierNeedsApproval = true;
-          // All anchors remain stored and editable. Do not draw thousands of
-          // node handles by default; they can be revealed in the node editor.
-          vector.bezierShowNodes = false;
-          vector.bezierPoints = element.points;
-          vector.bezierSubpaths = element.subpaths;
-          vector.bezierNodes = element.nodes;
-          vector.bezierClosed = element.closed;
-          vector.bezierAutoRefine = true;
-          vector.bezierStrokeWidth = element.isLine ? 1.8 : 2.4;
-          vectors.add(vector);
-          if ((index + 1) % 24 == 0) {
-            await Future<void>.delayed(Duration.zero);
-            if (!mounted) return;
-          }
-        }
+        final vector = DesignLayer(
+          nextId++,
+          '${file.name} — Logo',
+          LayerKind.bezier,
+          x: .12,
+          y: .18,
+          color: mainElement.color,
+        );
+        vector.bezierReferenceLayerId = reference.id;
+        vector.bezierNeedsApproval = true;
+        vector.bezierShowNodes = false;
+        vector.bezierPoints = mainElement.points;
+        vector.bezierSubpaths = allSubpaths;
+        vector.bezierNodes = mainElement.nodes;
+        vector.bezierClosed = mainElement.closed;
+        vector.bezierAutoRefine = true;
+        vector.bezierStrokeWidth = mainElement.isLine ? 1.8 : 2.4;
         if (!mounted) return;
         _recordHistory();
         setState(() {
           layers.insert(0, reference);
-          layers.insertAll(0, vectors.reversed.toList(growable: false));
-          final firstVector = vectors.first;
-          selectedId = firstVector.id;
-          selectedIds..clear()..add(firstVector.id);
+          layers.insert(0, vector);
+          selectedId = vector.id;
+          selectedIds..clear()..add(vector.id);
           activeTab = 1;
           inlineEditor = 'bezier';
           showContextToolbar = true;
         });
         _toolPanelSetState?.call(() {});
-        toast('Logo analysis: ${analysis.strategy.name}. Created ${analysis.elements.length} editable color-preserving regions. Review and refine before applying.');
+        toast('One logo vector created from the selected area. No surrounding page or book area was traced.');
       } else {
         _recordHistory();
         setState(() {
-          final reference = DesignLayer(nextId++, '${file.name} — tracing reference', LayerKind.image, x: .12, y: .18);
+          final reference = DesignLayer(nextId++, '${file.name} — selected tracing reference', LayerKind.image, x: .12, y: .18);
           reference.imageData = encoded;
           layers.insert(0, reference);
           final vector = DesignLayer(nextId++, 'Manual logo trace', LayerKind.bezier, x: .12, y: .18);
@@ -1962,10 +1990,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           showContextToolbar = true;
         });
         _toolPanelSetState?.call(() {});
-        toast('Manual trace ready. Your sketch is retained as a reference layer.');
+        toast('Manual trace ready. Only the selected logo crop is retained as the reference.');
       }
     } catch (error) {
-      if (mounted) toast('Could not process sketch: $error');
+      if (mounted) toast('Could not process logo: $error');
     }
   }
 
@@ -6890,4 +6918,107 @@ class _GridPainter extends CustomPainter {
   }
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// Select only the logo before tracing so surrounding paper/book content is
+// cropped out before the raster analysis ever sees it.
+class _LogoTraceSelectionDialog extends StatefulWidget {
+  const _LogoTraceSelectionDialog({
+    required this.imageBytes,
+    required this.imageWidth,
+    required this.imageHeight,
+  });
+  final Uint8List imageBytes;
+  final int imageWidth;
+  final int imageHeight;
+
+  @override
+  State<_LogoTraceSelectionDialog> createState() => _LogoTraceSelectionDialogState();
+}
+
+class _LogoTraceSelectionDialogState extends State<_LogoTraceSelectionDialog> {
+  Offset? _start;
+  Offset? _current;
+  Rect? get _selection {
+    if (_start == null || _current == null) return null;
+    return Rect.fromPoints(_start!, _current!);
+  }
+
+  Offset _clampPoint(Offset point, Size size) => Offset(
+    point.dx.clamp(0.0, size.width),
+    point.dy.clamp(0.0, size.height),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = widget.imageWidth / widget.imageHeight;
+    return AlertDialog(
+      backgroundColor: studioPanel,
+      title: const Text('SELECT THE LOGO ONLY'),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Drag around the logo itself. Keep the book, paper edges and background outside the box.',
+              style: TextStyle(color: studioMuted, fontSize: 13),
+            ),
+            const SizedBox(height: 14),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 360, maxWidth: 420),
+              child: AspectRatio(
+                aspectRatio: ratio,
+                child: LayoutBuilder(builder: (context, constraints) {
+                  final size = Size(constraints.maxWidth, constraints.maxHeight);
+                  final rect = _selection;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onPanStart: (details) {
+                      final point = _clampPoint(details.localPosition, size);
+                      setState(() { _start = point; _current = point; });
+                    },
+                    onPanUpdate: (details) {
+                      setState(() { _current = _clampPoint(details.localPosition, size); });
+                    },
+                    onPanEnd: (_) {},
+                    child: Stack(fit: StackFit.expand, children: [
+                      Image.memory(widget.imageBytes, fit: BoxFit.fill),
+                      if (rect != null && rect.width > 0 && rect.height > 0)
+                        Positioned.fromRect(
+                          rect: rect,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: studioBlue, width: 2.5),
+                              color: studioBlue.withValues(alpha: .10),
+                            ),
+                          ),
+                        ),
+                    ]),
+                  );
+                }),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('CANCEL')),
+        FilledButton(
+          onPressed: _selection == null || _selection!.width < 12 || _selection!.height < 12
+              ? null
+              : () {
+                  final rect = _selection!;
+                  final normalized = Rect.fromLTRB(
+                    rect.left / 420, rect.top / 360, rect.right / 420, rect.bottom / 360,
+                  );
+                  // Use the actual rendered preview size, not the dialog's
+                  // maximum bounds, when converting the selection to image space.
+                  Navigator.pop(context, normalized);
+                },
+          child: const Text('USE SELECTION'),
+        ),
+      ],
+    );
+  }
 }
