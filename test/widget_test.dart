@@ -498,7 +498,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Font Studio'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Font Studio'));
+    final fontStudioTool = find.text('Font Studio');
+    await tester.ensureVisible(fontStudioTool);
+    await tester.pumpAndSettle();
+    await tester.tap(fontStudioTool);
     await tester.pumpAndSettle();
 
     expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
