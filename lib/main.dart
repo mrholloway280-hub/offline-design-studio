@@ -1283,12 +1283,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       // transforms scale around the frame centre (and widthScale around its
       // left edge), so image movement limits must be measured from that
       // actual transform origin, not from half of the scaled dimensions.
-      final imageCenterX = isOversizedImage ? 80.0 * item.widthScale : 0.0;
-      final imageCenterY = isOversizedImage ? 80.0 : 0.0;
+      final imageCenterX = isOversizedImage ? contentSize.width * item.widthScale / 2 : 0.0;
+      final imageCenterY = isOversizedImage ? contentSize.height / 2 : 0.0;
       final leftLimit = isText
           ? (rotatedWidth / 2 + edgeInset) / side
           : isOversizedImage && rotatedWidth > side
-              ? (side - rotatedWidth / 2 - imageCenterX * item.scale) / side
+              ? (side - rotatedWidth / 2 - imageCenterX) / side
               : isOversizedImage
                   ? (rotatedWidth / 2 + edgeInset -
                           imageCenterX * item.scale) / side
@@ -1309,7 +1309,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           ? (rotatedHeight / 2 + edgeInset) / canvasHeightOnScreen
           : isOversizedImage && rotatedHeight > canvasHeightOnScreen
               ? (canvasHeightOnScreen - rotatedHeight / 2 -
-                      imageCenterY * item.scale) /
+                      imageCenterY) /
                   canvasHeightOnScreen
               : isOversizedImage
                   ? (rotatedHeight / 2 + edgeInset -
