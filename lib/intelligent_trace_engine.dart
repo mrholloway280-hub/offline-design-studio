@@ -203,17 +203,16 @@ class IntelligentTraceEngine {
     }
     final components = <List<int>>[];
     var label = 0;
-    final queue = <int>[];
     for (var i = 0; i < count; i++) {
       if (colorKeys[i] < 0 || labels[i] != 0) continue;
       label++;
-      final component = <int>[];
-      queue..clear()..add(i);
+      // The component itself is also the breadth-first queue. Keeping a
+      // second queue duplicated every foreground pixel and spiked memory.
+      final component = <int>[i];
       labels[i] = label;
       var head = 0;
-      while (head < queue.length) {
-        final current = queue[head++];
-        component.add(current);
+      while (head < component.length) {
+        final current = component[head++];
         final x = current % w, y = current ~/ w;
         for (var dy = -1; dy <= 1; dy++) {
           for (var dx = -1; dx <= 1; dx++) {
@@ -223,7 +222,7 @@ class IntelligentTraceEngine {
             final next = ny * w + nx;
             if (labels[next] == 0 && colorKeys[next] == colorKeys[current]) {
               labels[next] = label;
-              queue.add(next);
+              component.add(next);
             }
           }
         }
@@ -243,11 +242,64 @@ class IntelligentTraceEngine {
         : foregroundColorCount > 1
             ? LogoTraceStrategy.multicolorArtwork
             : LogoTraceStrategy.monochromeSilhouette;
-    final elements = <TraceElement>[];
-    // Reuse full-image work buffers across components. Allocating these for
-    // every colour region caused large transient memory spikes on detailed logos.
-    final holeLabels = List<int>.filled(count, 0);
+    // Find enclosed negative-space regions once for the whole image.
+    // The old implementation rescanned each component's entire bounding box;
+    // on multicolour/high-detail logos this became O(component-count * image-area).
+    // A single global flood fill is O(image-area), regardless of component count.
+    final holesByLabel = <int, List<List<Offset>>>{};
     final holeVisited = Uint8List(count);
+    final holeLabels = List<int>.filled(count, 0);
+    for (var seed = 0; seed < count; seed++) {
+      if (mask[seed] || holeVisited[seed] != 0) continue;
+      final holePixels = <int>[seed];
+      holeVisited[seed] = 1;
+      var touchesImageEdge = false;
+      final boundaryCounts = <int, int>{};
+      for (var head = 0; head < holePixels.length; head++) {
+        final current = holePixels[head];
+        final x = current % w, y = current ~/ w;
+        if (x == 0 || y == 0 || x == w - 1 || y == h - 1) {
+          touchesImageEdge = true;
+        }
+        for (final d in const [(-1, 0), (1, 0), (0, -1), (0, 1)]) {
+          final nx = x + d.$1, ny = y + d.$2;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          final next = ny * w + nx;
+          if (mask[next]) {
+            final adjacentLabel = labels[next];
+            if (adjacentLabel > 0) {
+              boundaryCounts[adjacentLabel] =
+                  (boundaryCounts[adjacentLabel] ?? 0) + 1;
+            }
+          } else if (holeVisited[next] == 0) {
+            holeVisited[next] = 1;
+            holePixels.add(next);
+          }
+        }
+      }
+      if (!touchesImageEdge && holePixels.length >= 2 && boundaryCounts.isNotEmpty) {
+        var ownerLabel = 0;
+        var strongestBoundary = -1;
+        for (final entry in boundaryCounts.entries) {
+          if (entry.value > strongestBoundary) {
+            ownerLabel = entry.key;
+            strongestBoundary = entry.value;
+          }
+        }
+        for (final pixel in holePixels) {
+          holeLabels[pixel] = 1;
+        }
+        final hole = _traceContour(holeLabels, 1, w, h, holePixels);
+        if (hole.length >= 3) {
+          holesByLabel.putIfAbsent(ownerLabel, () => <List<Offset>>[]).add(hole);
+        }
+        for (final pixel in holePixels) {
+          holeLabels[pixel] = 0;
+        }
+      }
+    }
+
+    final elements = <TraceElement>[];
     var ignored = 0;
     for (var c = 0; c < components.length; c++) {
       final pixels = components[c];
@@ -255,66 +307,14 @@ class IntelligentTraceEngine {
         ignored++;
         continue;
       }
-      // Components are sorted by area after labeling, so their list index no longer
-      // matches the original connected-component label stored in `labels`.
-      // Use a pixel's preserved label or every sorted component traces as empty.
-      final contour = _traceContour(labels, labels[pixels.first], w, h, pixels);
+      // Sorting changes list order, not the original pixel label.
+      final componentLabel = labels[pixels.first];
+      final contour = _traceContour(labels, componentLabel, w, h, pixels);
       if (contour.length < 3) {
         ignored++;
         continue;
       }
-      // Recover enclosed negative-space islands (letter counters and symbol
-      // cutouts) as additional contours instead of silently filling them.
-      var componentMinX = w, componentMinY = h, componentMaxX = 0, componentMaxY = 0;
-      for (final pixel in pixels) {
-        final px = pixel % w, py = pixel ~/ w;
-        componentMinX = math.min(componentMinX, px);
-        componentMinY = math.min(componentMinY, py);
-        componentMaxX = math.max(componentMaxX, px);
-        componentMaxY = math.max(componentMaxY, py);
-      }
-      final holeContours = <List<Offset>>[];
-      final visitedBackground = <int>[];
-      for (var hy = componentMinY; hy <= componentMaxY; hy++) {
-        for (var hx = componentMinX; hx <= componentMaxX; hx++) {
-          final seed = hy * w + hx;
-          if (mask[seed] || holeVisited[seed] != 0) continue;
-          final holePixels = <int>[];
-          final pending = <int>[seed];
-          holeVisited[seed] = 1;
-          visitedBackground.add(seed);
-          var touchesBounds = false;
-          for (var head = 0; head < pending.length; head++) {
-            final current = pending[head];
-            holePixels.add(current);
-            final x = current % w, y = current ~/ w;
-            if (x == componentMinX || x == componentMaxX ||
-                y == componentMinY || y == componentMaxY) touchesBounds = true;
-            for (final d in const [(-1, 0), (1, 0), (0, -1), (0, 1)]) {
-              final nx = x + d.$1, ny = y + d.$2;
-              if (nx < componentMinX || nx > componentMaxX ||
-                  ny < componentMinY || ny > componentMaxY) continue;
-              final next = ny * w + nx;
-              if (!mask[next] && holeVisited[next] == 0) {
-                holeVisited[next] = 1;
-                visitedBackground.add(next);
-                pending.add(next);
-              }
-            }
-          }
-          if (!touchesBounds && holePixels.length >= 2) {
-            for (final pixel in holePixels) holeLabels[pixel] = 1;
-            final hole = _traceContour(holeLabels, 1, w, h, holePixels);
-            if (hole.length >= 3) holeContours.add(hole);
-            for (final pixel in holePixels) holeLabels[pixel] = 0;
-          }
-        }
-      }
-      // Clear only pixels visited for this component so overlapping bounds in
-      // later components are still analysed independently.
-      for (final pixel in visitedBackground) {
-        holeVisited[pixel] = 0;
-      }
+      final holeContours = holesByLabel[componentLabel] ?? const <List<Offset>>[];
       final fullContour = contour;
       if (fullContour.length < 3) {
         ignored++;
