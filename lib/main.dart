@@ -348,6 +348,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   final GlobalKey canvasKey = GlobalKey();
   String projectTitle = 'Untitled design';
   int activeTab = -1;
+  bool _focusMode = false;
 
   @override
   void initState() {
@@ -360,6 +361,28 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       });
     }
     _initializeFonts();
+    _restoreFocusMode();
+  }
+
+  Future<void> _restoreFocusMode() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      setState(() => _focusMode = preferences.getBool('veltrix_focus_mode') ?? false);
+    } catch (_) {
+      // Focus mode remains available for this editor session if persistence is unavailable.
+    }
+  }
+
+  Future<void> _toggleFocusMode() async {
+    final next = !_focusMode;
+    setState(() => _focusMode = next);
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setBool('veltrix_focus_mode', next);
+    } catch (_) {
+      // A storage failure must never interrupt the editor interaction.
+    }
   }
 
   void _startNewProject() {
@@ -5651,23 +5674,55 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     if (_showWelcome) return _buildWelcomeScreen(context, size.maxWidth);
     final desktop = size.maxWidth >= 850;
     return Scaffold(backgroundColor: studioDark, body: SafeArea(child: Column(children: [
-      _TopToolbar(
-        onAdd: showAddMenu,
-        onSave: showSaveMenu,
-        onShare: showShareMenu,
-        onText: openTextTool,
-        onQuotes: addQuoteText,
-        onFonts: showFontLibrary,
-        onMore: showMoreTools,
-        onUndo: undo,
-        onDelete: selected == null ? null : () => deleteLayer(selectedId),
-        zoom: zoom,
-        zoomMode: zoomMode,
-        onZoomModeToggle: () => setState(() => zoomMode = !zoomMode),
-        onZoomReset: resetCanvasZoom,
-        onGrid: () => setState(() => grid = !grid),
-        onLayers: showLayers,
-      ),
+      if (desktop)
+        _TopToolbar(
+          onAdd: showAddMenu,
+          onSave: showSaveMenu,
+          onShare: showShareMenu,
+          onText: openTextTool,
+          onQuotes: addQuoteText,
+          onFonts: showFontLibrary,
+          onMore: showMoreTools,
+          onUndo: undo,
+          onDelete: selected == null ? null : () => deleteLayer(selectedId),
+          zoom: zoom,
+          zoomMode: zoomMode,
+          onZoomModeToggle: () => setState(() => zoomMode = !zoomMode),
+          onZoomReset: resetCanvasZoom,
+          onGrid: () => setState(() => grid = !grid),
+          onLayers: showLayers,
+        )
+      else
+        AnimatedSize(
+          duration: const Duration(milliseconds: 360),
+          curve: Curves.easeInOutCubic,
+          alignment: Alignment.topCenter,
+          child: ClipRect(child: Align(
+            heightFactor: _focusMode ? 0 : 1,
+            child: AnimatedSlide(
+              duration: const Duration(milliseconds: 360),
+              curve: Curves.easeInOutCubic,
+              offset: _focusMode ? const Offset(-1, 0) : Offset.zero,
+              child: _TopToolbar(
+                onAdd: showAddMenu,
+                onSave: showSaveMenu,
+                onShare: showShareMenu,
+                onText: openTextTool,
+                onQuotes: addQuoteText,
+                onFonts: showFontLibrary,
+                onMore: showMoreTools,
+                onUndo: undo,
+                onDelete: selected == null ? null : () => deleteLayer(selectedId),
+                zoom: zoom,
+                zoomMode: zoomMode,
+                onZoomModeToggle: () => setState(() => zoomMode = !zoomMode),
+                onZoomReset: resetCanvasZoom,
+                onGrid: () => setState(() => grid = !grid),
+                onLayers: showLayers,
+              ),
+            ),
+          )),
+        ),
       Expanded(child: desktop
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: openTextTool, onShape: openShapeTool, onImage: openImageTool)),
@@ -5676,10 +5731,33 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           ])
         : Stack(fit: StackFit.expand, children: [
             _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onClearSelection: clearCanvasSelection, onDragSelect: selectLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onWidthResize: stretchLayerWidth, onRotate: rotateLayer),
-            if (layersPanelOpen) _buildFloatingLayersPanel(),
+            if (layersPanelOpen && !_focusMode) _buildFloatingLayersPanel(),
+            if (_focusMode)
+              Positioned(left: 8, bottom: 20, child: _FloatingFocusButton(onTap: _toggleFocusMode)),
           ])),
-      if (!desktop && showContextToolbar) _buildContextToolbar(),
-      if (!desktop) _BottomBar(active: activeTab, onTap: _openToolPanel, onProjects: openProject, onAdd: showAddMenu),
+      if (!desktop)
+        AnimatedSize(
+          duration: const Duration(milliseconds: 360),
+          curve: Curves.easeInOutCubic,
+          alignment: Alignment.bottomCenter,
+          child: ClipRect(child: Align(
+            heightFactor: _focusMode ? 0 : 1,
+            child: AnimatedSlide(
+              duration: const Duration(milliseconds: 360),
+              curve: Curves.easeInOutCubic,
+              offset: _focusMode ? const Offset(-1, 0) : Offset.zero,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                if (showContextToolbar) _buildContextToolbar(),
+                _BottomBar(
+                  active: activeTab,
+                  onTap: _openToolPanel,
+                  onProjects: openProject,
+                  onToggleFocus: _toggleFocusMode,
+                ),
+              ]),
+            ),
+          )),
+        ),
     ])));
   });
   }
@@ -6510,10 +6588,10 @@ List<Color> _colors(String name) {
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.active, required this.onTap, required this.onProjects, required this.onAdd});
+  const _BottomBar({required this.active, required this.onTap, required this.onProjects, required this.onToggleFocus});
   final int active;
   final ValueChanged<int> onTap;
-  final VoidCallback onProjects, onAdd;
+  final VoidCallback onProjects, onToggleFocus;
 
   Widget _item(BuildContext context, String label, IconData icon, int tabIndex) {
     final selected = active == tabIndex;
@@ -6580,11 +6658,11 @@ class _BottomBar extends StatelessWidget {
             color: Colors.transparent,
             shape: const CircleBorder(),
             child: InkWell(
-              key: const ValueKey('bottom-nav-central-add'),
+              key: const ValueKey('bottom-nav-focus-toggle'),
               customBorder: const CircleBorder(),
-              onTap: onAdd,
+              onTap: onToggleFocus,
               child: const SizedBox(width: 54, height: 54,
-                child: Icon(Icons.add_rounded, color: Colors.white, size: 34)),
+                child: CustomPaint(painter: _VeltrixWelcomeMarkPainter())),
             ),
           ),
         )),
@@ -6593,6 +6671,39 @@ class _BottomBar extends StatelessWidget {
       _item(context, 'Layers', Icons.layers_outlined, 4),
       _item(context, 'Effects', Icons.auto_awesome_outlined, 6),
     ])),
+  );
+}
+
+class _FloatingFocusButton extends StatelessWidget {
+  const _FloatingFocusButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xE8171719),
+    shape: const CircleBorder(),
+    elevation: 10,
+    shadowColor: const Color(0x887D1421),
+    child: InkWell(
+      key: const ValueKey('veltrix-focus-restore'),
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: Container(
+        width: 48,
+        height: 48,
+        padding: const EdgeInsets.all(11),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: studioBlue.withValues(alpha: .9), width: 1.5),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF21191B), Color(0xFF0B0B0D)],
+          ),
+        ),
+        child: const CustomPaint(painter: _VeltrixWelcomeMarkPainter()),
+      ),
+    ),
   );
 }
 
