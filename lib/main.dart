@@ -1895,36 +1895,46 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           toast('Could not find a clear outline. Try a darker sketch on a plain, high-contrast background, or choose Manual Trace.');
           return;
         }
+        toast('Preparing editable vector layers…');
+        // Build layer objects in small asynchronous batches so very detailed
+        // logos do not monopolize the UI isolate after background tracing.
+        final reference = DesignLayer(nextId++, '${file.name} — reference', LayerKind.image, x: .12, y: .18);
+        reference.imageData = encoded;
+        reference.opacity = .32;
+        final vectors = <DesignLayer>[];
+        for (var index = 0; index < analysis.elements.length; index++) {
+          final element = analysis.elements[index];
+          final vector = DesignLayer(
+            nextId++,
+            '${file.name} — vector element ${index + 1}',
+            LayerKind.bezier,
+            x: .12,
+            y: .18,
+            color: element.color,
+          );
+          vector.bezierReferenceLayerId = reference.id;
+          vector.bezierNeedsApproval = true;
+          // All anchors remain stored and editable. Do not draw thousands of
+          // node handles by default; they can be revealed in the node editor.
+          vector.bezierShowNodes = false;
+          vector.bezierPoints = element.points;
+          vector.bezierSubpaths = element.subpaths;
+          vector.bezierNodes = element.nodes;
+          vector.bezierClosed = element.closed;
+          vector.bezierAutoRefine = true;
+          vector.bezierStrokeWidth = element.isLine ? 1.8 : 2.4;
+          vectors.add(vector);
+          if ((index + 1) % 24 == 0) {
+            await Future<void>.delayed(Duration.zero);
+            if (!mounted) return;
+          }
+        }
+        if (!mounted) return;
         _recordHistory();
         setState(() {
-          final reference = DesignLayer(nextId++, '${file.name} — reference', LayerKind.image, x: .12, y: .18);
-          reference.imageData = encoded;
-          reference.opacity = .32;
           layers.insert(0, reference);
-          DesignLayer? primaryVector;
-          for (var index = 0; index < analysis.elements.length; index++) {
-            final element = analysis.elements[index];
-            final vector = DesignLayer(
-              nextId++,
-              '${file.name} — vector element ${index + 1}',
-              LayerKind.bezier,
-              x: .12,
-              y: .18,
-              color: element.color,
-            );
-            vector.bezierReferenceLayerId = reference.id;
-            vector.bezierNeedsApproval = true;
-            vector.bezierShowNodes = true;
-            vector.bezierPoints = element.points;
-            vector.bezierSubpaths = element.subpaths;
-            vector.bezierNodes = element.nodes;
-            vector.bezierClosed = element.closed;
-            vector.bezierAutoRefine = true;
-            vector.bezierStrokeWidth = element.isLine ? 1.8 : 2.4;
-            layers.insert(0, vector);
-            primaryVector ??= vector;
-          }
-          final firstVector = primaryVector!;
+          layers.insertAll(0, vectors.reversed.toList(growable: false));
+          final firstVector = vectors.first;
           selectedId = firstVector.id;
           selectedIds..clear()..add(firstVector.id);
           activeTab = 1;
