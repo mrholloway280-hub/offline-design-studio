@@ -1273,27 +1273,47 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           (item.shadowEnabled ? item.shadowBlur + 3.0 : 0.0);
       final horizontalInset = edgeInset / side;
       final verticalInset = edgeInset / canvasHeightOnScreen;
+      // Images are allowed to be larger than the artboard so users can
+      // zoom/crop them to fill the canvas. When oversized, pan the image
+      // inside the viewport while keeping the artboard fully covered; do not
+      // pin its anchor to the centre (which makes a full-bleed image feel
+      // frozen). Smaller objects retain the normal fully-inside bounds.
+      final isOversizedImage = item.kind == LayerKind.image;
       final leftLimit = isText
           ? (rotatedWidth / 2 + edgeInset) / side
-          : math.max(
-              horizontalInset,
-              (rotatedWidth - scaledWidth) / (2 * side) + horizontalInset);
+          : (isOversizedImage && rotatedWidth > side)
+              ? 1 + horizontalInset -
+                  (rotatedWidth + scaledWidth) / (2 * side)
+              : math.max(
+                  horizontalInset,
+                  (rotatedWidth - scaledWidth) / (2 * side) + horizontalInset);
       final rightLimit = isText
           ? 1 - (rotatedWidth / 2 + edgeInset) / side
-          : 1 - (rotatedWidth + scaledWidth) / (2 * side) -
-              horizontalInset;
+          : (isOversizedImage && rotatedWidth > side)
+              ? (rotatedWidth - scaledWidth) / (2 * side) -
+                  horizontalInset
+              : 1 - (rotatedWidth + scaledWidth) / (2 * side) -
+                  horizontalInset;
       final topLimit = isText
           ? (rotatedHeight / 2 + edgeInset) / canvasHeightOnScreen
-          : math.max(
-              verticalInset,
-              (rotatedHeight - scaledHeight) /
-                      (2 * canvasHeightOnScreen) +
-                  verticalInset);
+          : (isOversizedImage && rotatedHeight > canvasHeightOnScreen)
+              ? 1 + verticalInset -
+                  (rotatedHeight + scaledHeight) /
+                      (2 * canvasHeightOnScreen)
+              : math.max(
+                  verticalInset,
+                  (rotatedHeight - scaledHeight) /
+                          (2 * canvasHeightOnScreen) +
+                      verticalInset);
       final bottomLimit = isText
           ? 1 - (rotatedHeight / 2 + edgeInset) / canvasHeightOnScreen
-          : 1 - (rotatedHeight + scaledHeight) /
+          : (isOversizedImage && rotatedHeight > canvasHeightOnScreen)
+              ? (rotatedHeight - scaledHeight) /
+                      (2 * canvasHeightOnScreen) -
+                  verticalInset
+              : 1 - (rotatedHeight + scaledHeight) /
                   (2 * canvasHeightOnScreen) -
-              verticalInset;
+                  verticalInset;
 
       // If an object is larger than the artboard, keep its anchor centred
       // rather than allowing repeated drags to push it farther off-canvas.
