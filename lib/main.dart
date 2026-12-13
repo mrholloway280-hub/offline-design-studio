@@ -1299,7 +1299,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final imageCenterY = isOversizedImage
           ? frameCenterY + stretchedCenterDeltaX * math.sin(item.rotation)
           : 0.0;
-      final leftLimit = isText
+      var leftLimit = isText
           ? (rotatedWidth / 2 + edgeInset) / side
           : isOversizedImage && rotatedWidth > side
               ? (side - rotatedWidth / 2 - imageCenterX) / side
@@ -1309,7 +1309,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       horizontalInset,
                       (rotatedWidth - scaledWidth) / (2 * side) +
                           horizontalInset);
-      final rightLimit = isText
+      var rightLimit = isText
           ? 1 - (rotatedWidth / 2 + edgeInset) / side
           : isOversizedImage && rotatedWidth > side
               ? (rotatedWidth / 2 - imageCenterX) / side
@@ -1317,7 +1317,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   ? 1 - (rotatedWidth / 2 + edgeInset + imageCenterX) / side
                   : 1 - (rotatedWidth + scaledWidth) / (2 * side) -
                       horizontalInset;
-      final topLimit = isText
+      var topLimit = isText
           ? (rotatedHeight / 2 + edgeInset) / canvasHeightOnScreen
           : isOversizedImage && rotatedHeight > canvasHeightOnScreen
               ? (canvasHeightOnScreen - rotatedHeight / 2 -
@@ -1331,7 +1331,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       (rotatedHeight - scaledHeight) /
                               (2 * canvasHeightOnScreen) +
                           verticalInset);
-      final bottomLimit = isText
+      var bottomLimit = isText
           ? 1 - (rotatedHeight / 2 + edgeInset) / canvasHeightOnScreen
           : isOversizedImage && rotatedHeight > canvasHeightOnScreen
               ? (rotatedHeight / 2 - imageCenterY) /
@@ -1342,6 +1342,57 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   : 1 - (rotatedHeight + scaledHeight) /
                       (2 * canvasHeightOnScreen) -
                       verticalInset;
+
+      if (isOversizedImage) {
+        // Calculate the actual four transformed frame corners using the same
+        // transform order as DesignCanvasLayer: horizontal stretch/flip about
+        // the left edge, uniform scale about the frame centre, then rotation
+        // about that centre. This avoids asymmetric guessed centre offsets,
+        // which previously produced crossed limits and pinned the image.
+        final stretch = item.widthScale * (item.flipHorizontal ? -1.0 : 1.0);
+        final center = Offset(frameCenterX, frameCenterY);
+        final corners = <Offset>[
+          Offset.zero,
+          Offset(contentSize.width, 0),
+          Offset(contentSize.width, contentSize.height),
+          Offset(0, contentSize.height),
+        ].map((point) {
+          final stretched = Offset(point.dx * stretch, point.dy);
+          final scaled = center + (stretched - center) * item.scale;
+          final relative = scaled - center;
+          final rotated = Offset(
+            relative.dx * math.cos(item.rotation) -
+                relative.dy * math.sin(item.rotation),
+            relative.dx * math.sin(item.rotation) +
+                relative.dy * math.cos(item.rotation),
+          );
+          return center + rotated;
+        }).toList();
+        final minX = corners.map((point) => point.dx).reduce(math.min);
+        final maxX = corners.map((point) => point.dx).reduce(math.max);
+        final minY = corners.map((point) => point.dy).reduce(math.min);
+        final maxY = corners.map((point) => point.dy).reduce(math.max);
+
+        // A larger image must continue covering the complete artboard while
+        // panning. A smaller image remains fully inside it. Each axis is
+        // bounded independently, so one impossible axis cannot freeze both.
+        final minLeft = maxX - minX > side
+            ? side - maxX
+            : edgeInset - minX;
+        final maxLeft = maxX - minX > side
+            ? -minX
+            : side - edgeInset - maxX;
+        final minTop = maxY - minY > canvasHeightOnScreen
+            ? canvasHeightOnScreen - maxY
+            : edgeInset - minY;
+        final maxTop = maxY - minY > canvasHeightOnScreen
+            ? -minY
+            : canvasHeightOnScreen - edgeInset - maxY;
+        leftLimit = minLeft / side;
+        rightLimit = maxLeft / side;
+        topLimit = minTop / canvasHeightOnScreen;
+        bottomLimit = maxTop / canvasHeightOnScreen;
+      }
 
       // If an object is larger than the artboard, keep its anchor centred
       // rather than allowing repeated drags to push it farther off-canvas.
