@@ -198,8 +198,6 @@ class IntelligentTraceEngine {
     var label = 0;
     for (var i = 0; i < count; i++) {
       if (!mask[i] || labels[i] != 0) continue;
-      final firstPixel = source.getPixel(i % w, i ~/ w);
-      if (firstPixel.a < 16) continue;
       label++;
       // Reuse the component list as the BFS queue to avoid duplicate memory.
       final component = <int>[i];
@@ -214,8 +212,7 @@ class IntelligentTraceEngine {
             final nx = x + dx, ny = y + dy;
             if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
             final next = ny * w + nx;
-            if (labels[next] == 0 && mask[next] &&
-                source.getPixel(nx, ny).a >= 16) {
+            if (labels[next] == 0 && mask[next]) {
               labels[next] = label;
               component.add(next);
             }
