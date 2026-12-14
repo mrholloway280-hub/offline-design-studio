@@ -1297,7 +1297,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         );
       }
 
-      final scaledWidth = contentSize.width * item.scale * item.widthScale;
+      // Text widthScale is already applied when its TextPainter layout box is
+      // measured above. Unlike images/shapes, text is not wrapped in the
+      // horizontal Transform.scale, so applying widthScale again here
+      // double-counts the width and prematurely clamps horizontal dragging.
+      final scaledWidth = contentSize.width * item.scale *
+          (isText ? 1.0 : item.widthScale);
       final scaledHeight = contentSize.height * item.scale;
       final cosine = math.cos(item.rotation).abs();
       final sine = math.sin(item.rotation).abs();
@@ -6230,12 +6235,13 @@ class _CanvasArea extends StatelessWidget {
                  // Gesture deltas are local to the scaled canvas. Convert
                  // them back to screen-equivalent movement so objects follow
                  // the finger accurately at every zoom level.
-                 // Pointer deltas are already transformed into the canvas'
-                 // local coordinate space by Flutter. Do not multiply by zoom
-                 // again: doing so makes post-zoom editing drift and hit bounds
-                 // sooner than the finger.
+                 // The artwork is wrapped in Transform.scale. Gesture
+                 // deltas are reported in the transformed local coordinate
+                 // space, so convert them back to unscaled artboard pixels.
+                 // This keeps the object under the finger after zooming.
                  onMove: (delta) => onMove(layer.id,
-                   Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side),
+                   Offset(delta.dx * zoom,
+                     delta.dy * zoom * side / canvasHeightOnScreen), side),
                  onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta, side, canvasHeightOnScreen),
                  onWidthResize: (delta) => onWidthResize(layer.id, delta, side),
                  onRotate: (delta) => onRotate(layer.id, delta))).toList())),
@@ -6474,10 +6480,10 @@ class DesignCanvasLayer extends StatelessWidget {
         textAlign: layer.textAlign,
         textDirection: Directionality.of(context),
       )..layout();
-      // Measure the text naturally first. Only wrap it when its actual width
-      // exceeds the available artboard width; centred text should not inherit
-      // the full canvas width just because it uses TextAlign.center.
-      final maxTextWidth = math.max(1.0, canvasSide * 8.0 - textPadding);
+      // Keep the rendered text frame within the artboard, matching the
+      // movement-bound and right-handle calculations. This makes the visible
+      // frame, drag limits and resize anchor use one consistent width.
+      final maxTextWidth = math.max(1.0, canvasSide - textPadding);
       final naturalTextWidth = textPainter.width;
       final textBoxWidth = (naturalTextWidth * layer.widthScale)
           .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble();
