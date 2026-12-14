@@ -1480,7 +1480,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     if (matches.isEmpty || matches.first.locked || canvasSide <= 0) return;
     final layer = matches.first;
     final maxWidthScale = layer.kind == LayerKind.image ? 12.0 : 8.0;
-    final nextScale = (layer.widthScale + delta * .05)
+    final nextScale = (layer.widthScale + delta * .005)
         .clamp(.05, maxWidthScale).toDouble();
 
     // Text layers are positioned by their centre, while the right-side
