@@ -1268,7 +1268,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         // Measure actual glyph width before applying the artboard limit.
         // A full-width layout makes short text appear as wide as the canvas,
         // leaving no horizontal travel in the movement-bound calculation.
-        final maxTextWidth = math.max(1.0, side - textPadding);
+        // Match the rendered text frame's 80% artboard width so movement
+        // bounds and visible layout agree and leave usable drag travel.
+        final maxTextWidth = math.max(1.0, side * 0.8 - textPadding);
         final naturalTextWidth = TextPainter.computeMaxIntrinsicWidth(
           text: painter.text!,
           textDirection: direction,
@@ -1528,7 +1530,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           layer.backgroundStrokeWidth * 2;
       // Match the movement-bound calculation: text wraps to the artboard
       // width so its visible bounds and draggable bounds stay in sync.
-      final maxTextWidth = math.max(1.0, canvasSide - textPadding);
+      // Reserve horizontal travel for direct manipulation while keeping
+      // the text frame centred and fully inside the artboard.
+      final maxTextWidth = math.max(1.0, canvasSide * 0.8 - textPadding);
       final oldWidth = (painter.width * layer.widthScale)
           .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble() + textPadding;
       final newWidth = (painter.width * nextScale)
