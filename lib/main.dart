@@ -3901,7 +3901,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, backgroundColor: studioPanel,
       builder: (sheetContext) => StatefulBuilder(builder: (sheetContext, setSheetState) =>
-        SafeArea(child: Padding(padding: const EdgeInsets.all(18), child: Column(
+        SafeArea(child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * .84,
+          child: SingleChildScrollView(padding: const EdgeInsets.all(18), child: Column(
           mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               const Icon(Icons.texture, color: studioBlue),
@@ -3959,7 +3960,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               },
               icon: const Icon(Icons.check), label: const Text('Apply material treatment'))),
           ],
-        ))),
+        )))),
       ),
     );
   }
