@@ -389,8 +389,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   void _startNewProject() {
+    // Enter a clean editor workspace. Adding an object is an explicit action
+    // from the NEW toolbar control, not an automatic modal on project launch.
     setState(() => _showWelcome = false);
-    showAddMenu();
   }
 
   void _openWelcomeProjects() {
