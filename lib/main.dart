@@ -6673,13 +6673,13 @@ class _BottomBar extends StatelessWidget {
             BoxShadow(color: Color(0x22F04458), blurRadius: 13, spreadRadius: -5)]),
           child: Row(children: [
             Expanded(child: Row(children: [
-              Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 5),
+              Expanded(child: Padding(padding: EdgeInsets.symmetric(vertical: shortScreen ? 2 : 7, horizontal: 5),
                 child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(32),
                   child: InkWell(key: const ValueKey('bottom-nav-projects'), borderRadius: BorderRadius.circular(32),
-                    onTap: onProjects, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: const [
-                      Icon(Icons.folder_outlined, size: 29, color: Color(0xFFFF6472)),
-                      SizedBox(height: 6),
-                      Text('Projects', style: TextStyle(fontSize: 9, letterSpacing: .35, color: Color(0xFFE8E5E7))),
+                    onTap: onProjects, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(Icons.folder_outlined, size: shortScreen ? 21 : compact ? 24 : 29, color: const Color(0xFFFF6472)),
+                      SizedBox(height: shortScreen ? 3 : 6),
+                      Text('Projects', style: TextStyle(fontSize: shortScreen ? 8 : 9, letterSpacing: .35, color: const Color(0xFFE8E5E7))),
                     ]))))),
               _divider(context), _item(context, 'Color', Icons.circle_outlined, 0), _divider(context), _item(context, 'Style', Icons.tune_rounded, 1),
             ])),
