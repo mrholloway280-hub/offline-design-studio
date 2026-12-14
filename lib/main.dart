@@ -336,7 +336,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   bool _showWelcome = true;
   Timer? _welcomeTimer;
   final List<DesignLayer> layers = [
-    DesignLayer(1, 'Headline', LayerKind.text, text: 'YOUR DESIGN\nSTARTS HERE', x: .5, y: .5),
+    DesignLayer(1, 'Headline', LayerKind.text, text: 'YOUR DESIGN\nSTARTS HERE', x: .5, y: .5, fontSize: 24),
   ];
   int selectedId = 1;
   final Set<int> selectedIds = {1};
@@ -5895,23 +5895,20 @@ class _TopToolbar extends StatelessWidget {
                 _secondaryAction('SAVE', Icons.save_outlined, onSaveProject, width: actionWidth),
                 _secondaryAction('UNDO', Icons.undo_rounded, onUndo, width: actionWidth),
                 _secondaryAction('REDO', Icons.redo_rounded, onRedo, width: actionWidth),
-                SizedBox(width: zoomWidth, child: InkWell(
-                  onTap: onZoomModeToggle, onLongPress: onZoomReset,
-                  child: Center(child: Container(
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(color: const Color(0xFF101114), borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: const Color(0xFF45383B))),
-                    child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      IconButton(tooltip: 'Zoom out', onPressed: onZoomOut, icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
-                      Tooltip(message: zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom', child: InkWell(onTap: onZoomModeToggle, onLongPress: onZoomReset,
-                        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))))),
-                      IconButton(tooltip: 'Return canvas to 100%', onPressed: onZoomReset, icon: const Icon(Icons.restart_alt_rounded, color: Color(0xFFBFC0C5), size: 17), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
-                      IconButton(tooltip: 'Zoom in', onPressed: onZoomIn, icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
-                    ])),
-                  )),
-                )),
+                SizedBox(width: zoomWidth, child: Center(child: Container(
+                  height: 36,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(color: const Color(0xFF101114), borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: const Color(0xFF45383B))),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    IconButton(tooltip: 'Zoom out', onPressed: onZoomOut, icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
+                    Tooltip(message: zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom', child: InkWell(onTap: onZoomModeToggle, onLongPress: onZoomReset,
+                      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))))),
+                    IconButton(tooltip: 'Return canvas to 100%', onPressed: onZoomReset, icon: const Icon(Icons.restart_alt_rounded, color: Color(0xFFBFC0C5), size: 17), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
+                    IconButton(tooltip: 'Zoom in', onPressed: onZoomIn, icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
+                  ])),
+                ))),
                 _secondaryAction('GRID', Icons.grid_on_rounded, onGrid, width: actionWidth),
                 _secondaryAction('LAYERS', Icons.layers_outlined, onLayers, width: actionWidth),
               ]),
