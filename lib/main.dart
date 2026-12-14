@@ -3902,7 +3902,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, backgroundColor: studioPanel,
       builder: (sheetContext) => StatefulBuilder(builder: (sheetContext, setSheetState) =>
-        SafeArea(child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * .84,
+        SafeArea(child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * .76,
           child: SingleChildScrollView(padding: const EdgeInsets.all(18), child: Column(
           mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -5653,7 +5653,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       _ => 'DESIGN TOOLS',
     };
     return Container(
-      height: MediaQuery.sizeOf(context).width < 360 ? 64 : 72,
+      height: MediaQuery.sizeOf(context).height <= 620 ? 52 : MediaQuery.sizeOf(context).width < 360 ? 60 : MediaQuery.sizeOf(context).height <= 800 ? 64 : 72,
       decoration: const BoxDecoration(
         color: Color(0xFF08051B),
         border: Border(top: BorderSide(color: Color(0xFF352126)), bottom: BorderSide(color: Color(0xFF352126))),
@@ -5864,14 +5864,14 @@ class _TopToolbar extends StatelessWidget {
     final shortScreen = MediaQuery.sizeOf(context).height <= 620;
     final headerActionWidth = (screenWidth / 7).clamp(42.0, 76.0).toDouble();
     return Container(
-      height: shortScreen ? 92 : compact ? 102 : 116,
+      height: shortScreen ? 80 : MediaQuery.sizeOf(context).height <= 800 ? 106 : compact ? 102 : 116,
       decoration: const BoxDecoration(
         color: Color(0xFF08090B),
         border: Border(bottom: BorderSide(color: Color(0xFF3A2529), width: 1)),
         boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 4))],
       ),
       child: Column(children: [
-        SizedBox(height: shortScreen ? 53 : compact ? 59 : 68, child: Row(children: [
+        SizedBox(height: shortScreen ? 43 : MediaQuery.sizeOf(context).height <= 800 ? 55 : compact ? 59 : 68, child: Row(children: [
           Expanded(child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
             _headerAction('NEW', Icons.add_rounded, onAdd, tooltip: 'Add', width: headerActionWidth),
             _headerAction('IMPORT', Icons.file_download_outlined, onSave, tooltip: 'Import image', width: headerActionWidth),
@@ -6275,7 +6275,7 @@ class DesignCanvasLayer extends StatelessWidget {
       // Measure the text naturally first. Only wrap it when its actual width
       // exceeds the available artboard width; centred text should not inherit
       // the full canvas width just because it uses TextAlign.center.
-      final maxTextWidth = math.max(1.0, canvasSide * 2.5 - textPadding);
+      final maxTextWidth = math.max(1.0, canvasSide * 8.0 - textPadding);
       final naturalTextWidth = textPainter.width;
       final textBoxWidth = (naturalTextWidth * layer.widthScale)
           .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble();
@@ -6652,20 +6652,20 @@ class _BottomBar extends StatelessWidget {
     return Expanded(child: Material(color: selected ? const Color(0x12E83E50) : Colors.transparent,
       child: InkWell(key: ValueKey('bottom-nav-$label'), onTap: () => onTap(tabIndex),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, size: 29, color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7)),
-          const SizedBox(height: 7),
+          Icon(icon, size: MediaQuery.sizeOf(context).height <= 620 ? 23 : MediaQuery.sizeOf(context).height <= 800 ? 25 : 29, color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7)),
+          SizedBox(height: MediaQuery.sizeOf(context).height <= 800 ? 4 : 7),
           Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 9, letterSpacing: .35, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7))),
         ]))));
   }
-  Widget _divider(BuildContext context) => Container(width: 1, height: MediaQuery.sizeOf(context).height <= 620 ? 42 : 58, color: const Color(0xFF252326));
+  Widget _divider(BuildContext context) => Container(width: 1, height: MediaQuery.sizeOf(context).height <= 620 ? 36 : MediaQuery.sizeOf(context).height <= 800 ? 48 : 58, color: const Color(0xFF252326));
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 380;
     final shortScreen = MediaQuery.sizeOf(context).height <= 620;
-    final coreSize = shortScreen ? 44.0 : compact ? 56.0 : 68.0;
-    return Container(height: shortScreen ? 54 : compact ? 74 : 88, margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
+    final coreSize = shortScreen ? 38.0 : compact ? 52.0 : 68.0;
+    return Container(height: shortScreen ? 48 : MediaQuery.sizeOf(context).height <= 800 ? 78 : compact ? 74 : 88, margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
       child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
         Container(decoration: BoxDecoration(color: const Color(0xFF09090B), borderRadius: BorderRadius.circular(48),
           border: Border.all(color: const Color(0xFF302A2D), width: 1.2),
