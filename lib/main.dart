@@ -5684,6 +5684,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           onFonts: showFontLibrary,
           onMore: showMoreTools,
           onUndo: undo,
+          onRedo: redo,
           onDelete: selected == null ? null : () => deleteLayer(selectedId),
           zoom: zoom,
           zoomMode: zoomMode,
@@ -5712,6 +5713,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 onFonts: showFontLibrary,
                 onMore: showMoreTools,
                 onUndo: undo,
+                onRedo: redo,
                 onDelete: selected == null ? null : () => deleteLayer(selectedId),
                 zoom: zoom,
                 zoomMode: zoomMode,
@@ -5729,12 +5731,35 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onClearSelection: clearCanvasSelection, onDragSelect: selectLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onWidthResize: stretchLayerWidth, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
-        : Stack(fit: StackFit.expand, children: [
-            _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onClearSelection: clearCanvasSelection, onDragSelect: selectLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onWidthResize: stretchLayerWidth, onRotate: rotateLayer),
-            if (layersPanelOpen && !_focusMode) _buildFloatingLayersPanel(),
-            if (_focusMode)
-              Positioned(left: 8, bottom: 20, child: _FloatingFocusButton(onTap: _toggleFocusMode)),
-          ])),
+        : Row(children: [
+            if (!_focusMode)
+              AnimatedSlide(
+                duration: const Duration(milliseconds: 320), curve: Curves.easeInOutCubic,
+                offset: _focusMode ? const Offset(-1, 0) : Offset.zero,
+                child: _OrbitNavigation(
+                  onSelect: () { clearCanvasSelection(); setState(() { activeTab = 4; showContextToolbar = false; }); },
+                  onShape: openShapeTool,
+                  onPen: () { setState(() { activeTab = 5; showContextToolbar = true; }); showMoreTools(); },
+                  onText: openTextTool,
+                  onMedia: openImageTool,
+                  onEffects: () => _openToolPanel(6),
+                ),
+              ),
+            Expanded(child: Stack(fit: StackFit.expand, children: [
+              _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onClearSelection: clearCanvasSelection, onDragSelect: selectLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onWidthResize: stretchLayerWidth, onRotate: rotateLayer),
+              if (layersPanelOpen && !_focusMode) _buildFloatingLayersPanel(),
+              if (_focusMode)
+                Positioned(left: 10, bottom: 16, child: _FloatingFocusButton(onTap: _toggleFocusMode)),
+            ])),
+            if (!_focusMode)
+              _RightObjectRail(
+                layer: selected,
+                onVisibility: () { final item = selected; if (item == null) return; _recordHistory(); setState(() => item.visible = !item.visible); },
+                onLock: () { final item = selected; if (item != null) toggleLayerLock(item.id); },
+                onDuplicate: () { final item = selected; if (item != null) duplicateLayer(item.id); },
+                onDelete: () { final item = selected; if (item != null) deleteLayer(item.id); },
+              ),
+          ]),
       if (!desktop)
         AnimatedSize(
           duration: const Duration(milliseconds: 360),
@@ -5791,9 +5816,9 @@ class _VeltrixWelcomeMarkPainter extends CustomPainter {
 class _TopToolbar extends StatelessWidget {
   const _TopToolbar({required this.onAdd, required this.onSave, required this.onShare,
     required this.onText, required this.onQuotes, required this.onFonts, required this.onMore,
-    required this.onUndo, required this.onDelete, required this.zoom, required this.zoomMode,
+    required this.onUndo, required this.onRedo, required this.onDelete, required this.zoom, required this.zoomMode,
     required this.onZoomModeToggle, required this.onZoomReset, required this.onGrid, required this.onLayers});
-  final VoidCallback onAdd, onSave, onShare, onText, onQuotes, onFonts, onMore, onUndo, onGrid, onLayers;
+  final VoidCallback onAdd, onSave, onShare, onText, onQuotes, onFonts, onMore, onUndo, onRedo, onGrid, onLayers;
   final VoidCallback? onDelete;
   final double zoom;
   final bool zoomMode;
@@ -5805,93 +5830,90 @@ class _TopToolbar extends StatelessWidget {
         child: Icon(icon, size: 29, color: color ?? studioBlue))))));
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: MediaQuery.sizeOf(context).width < 360 ? 88 : 96,
-    decoration: const BoxDecoration(
-      color: Color(0xFF111113),
-      border: Border(bottom: BorderSide(color: Color(0xFF352126), width: 1)),
-    ),
-    child: Column(children: [
-      SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 43 : 47, child: Row(children: [
-        _iconAction('Add', Icons.add_rounded, onAdd),
-        _iconAction('Save project', Icons.archive_outlined, onSave),
-        _iconAction('Share / export', Icons.share_outlined, onShare),
-        _iconAction('Add quote', Icons.format_quote_rounded, onQuotes),
-        _iconAction('Text', Icons.text_fields_rounded, onText),
-        _iconAction('Font Library', Icons.text_increase_rounded, onFonts),
-        _iconAction('More tools', Icons.more_vert_rounded, onMore),
-      ])),
-      Container(height: 1, color: const Color(0xFF352126)),
-      SizedBox(height: MediaQuery.sizeOf(context).width < 360 ? 43 : 47, child: Row(children: [
-        const SizedBox(width: 12),
-        Container(
-          width: MediaQuery.sizeOf(context).width < 360 ? 112 : 132, height: 42,
-          decoration: BoxDecoration(
-            color: const Color(0xFF151416),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF352629), width: .8),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 5),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.center,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              SizedBox(width: 34, height: 34,
-                child: CustomPaint(painter: const _VeltrixWelcomeMarkPainter())),
-              const SizedBox(width: 4),
-              const Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('VELTRIX', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
-                Text('S T U D I O', style: TextStyle(color: studioBlue, fontSize: 7, letterSpacing: 1.7, height: 1.15)),
-              ]),
+  Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 430;
+    return Container(
+      height: compact ? 116 : 126,
+      decoration: const BoxDecoration(
+        color: Color(0xFF08090B),
+        border: Border(bottom: BorderSide(color: Color(0xFF3A2529), width: 1)),
+        boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 4))],
+      ),
+      child: Column(children: [
+        SizedBox(height: compact ? 61 : 68, child: Row(children: [
+          Container(
+            width: compact ? 108 : 150,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(children: [
+              SizedBox(width: 35, height: 38, child: CustomPaint(painter: const _VeltrixWelcomeMarkPainter())),
+              const SizedBox(width: 5),
+              const Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('VELTRIX', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                  Text('S T U D I O', style: TextStyle(color: Color(0xFFE04B59), fontSize: 8, letterSpacing: 2.0)),
+                ]))),
             ]),
           ),
-        ),
-        const SizedBox(width: 7),
-        _iconAction('Undo', Icons.undo_rounded, onUndo),
-        Expanded(child: Tooltip(
-          message: zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom',
-          child: InkWell(
-            onTap: onZoomModeToggle,
-            onLongPress: onZoomReset,
-            child: SizedBox.expand(child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(zoomMode ? Icons.pan_tool_alt_rounded : Icons.zoom_in_rounded,
-                      size: 23, color: studioBlue),
-                    Text('${(zoom * 100).round()}%',
-                      style: const TextStyle(color: studioMuted,
-                        fontSize: 9, fontWeight: FontWeight.w700)),
-                  ],
-                ),
-                Positioned(
-                  right: 1,
-                  bottom: 1,
-                  child: Tooltip(
-                    message: 'Return canvas to 100%',
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: onZoomReset,
-                      child: const Padding(
-                        padding: EdgeInsets.all(2),
-                        child: Icon(Icons.restart_alt_rounded, size: 11,
-                          color: Color(0xFFC8BDD8)),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+          Expanded(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+            _headerAction('NEW', Icons.add_rounded, onAdd),
+            _headerAction('IMPORT', Icons.file_download_outlined, onSave),
+            _headerAction('SHARE', Icons.share_outlined, onShare),
+            _headerAction('QUOTES', Icons.format_quote_rounded, onQuotes),
+            _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true),
+            _headerAction('FONT', Icons.text_fields_outlined, onFonts),
+            _headerAction('MORE', Icons.grid_view_rounded, onMore),
+          ]))),
+        ])),
+        Container(height: 1, color: const Color(0xFF38272B)),
+        Expanded(child: Row(children: [
+          _secondaryAction('UNDO', Icons.undo_rounded, onUndo),
+          _secondaryAction('REDO', Icons.redo_rounded, onRedo),
+          Expanded(child: InkWell(
+            onTap: onZoomModeToggle, onLongPress: onZoomReset,
+            child: Center(child: Container(
+              height: 36, constraints: const BoxConstraints(minWidth: 112),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(color: const Color(0xFF101114), borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: const Color(0xFF45383B))),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 18),
+                const SizedBox(width: 12),
+                Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                const SizedBox(width: 12),
+                const Icon(Icons.add, color: Color(0xFFE34B55), size: 18),
+              ]),
             )),
-          ),
-        )),
-        _iconAction('Grid', Icons.grid_on_rounded, onGrid),
-        _iconAction('Layers panel', Icons.layers_rounded, onLayers),
-      ])),
-    ]),
-  );
+          )),
+          _secondaryAction('GRID', Icons.grid_on_rounded, onGrid),
+          _secondaryAction('LAYERS', Icons.layers_outlined, onLayers),
+        ])),
+      ]),
+    );
+  }
+
+  Widget _headerAction(String label, IconData icon, VoidCallback action, {bool active = false}) =>
+    InkWell(onTap: action, child: Container(
+      width: 58, height: double.infinity,
+      decoration: BoxDecoration(
+        color: active ? const Color(0x22D93448) : Colors.transparent,
+        border: Border(left: BorderSide(color: const Color(0xFF29272A), width: .7),
+          bottom: active ? const BorderSide(color: Color(0xFFE34B55), width: 2) : BorderSide.none),
+      ),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(icon, size: 23, color: active ? const Color(0xFFFF5968) : const Color(0xFFE6E2E4)),
+        const SizedBox(height: 3),
+        Text(label, style: TextStyle(fontSize: 8, letterSpacing: .6,
+          color: active ? const Color(0xFFFF5968) : const Color(0xFFE6E2E4))),
+      ]),
+    ));
+
+  Widget _secondaryAction(String label, IconData icon, VoidCallback action) =>
+    Expanded(child: InkWell(onTap: action, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      Icon(icon, size: 19, color: const Color(0xFFE34B55)),
+      const SizedBox(height: 2),
+      Text(label, style: const TextStyle(fontSize: 7, color: Color(0xFFB9B3B7), letterSpacing: .4)),
+    ]))));
+
 }
 
 class _CanvasBackgroundImage extends StatefulWidget {
@@ -6705,6 +6727,71 @@ class _FloatingFocusButton extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _OrbitNavigation extends StatelessWidget {
+  const _OrbitNavigation({required this.onSelect, required this.onShape, required this.onPen,
+    required this.onText, required this.onMedia, required this.onEffects});
+  final VoidCallback onSelect, onShape, onPen, onText, onMedia, onEffects;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 66,
+    margin: const EdgeInsets.fromLTRB(5, 10, 3, 10),
+    padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+    decoration: BoxDecoration(
+      color: const Color(0xE90B0C0F),
+      borderRadius: BorderRadius.circular(32),
+      border: Border.all(color: const Color(0xFF503038), width: 1),
+      boxShadow: const [BoxShadow(color: Color(0x553D111A), blurRadius: 14, offset: Offset(2, 0))],
+    ),
+    child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+      _orbitItem('1', 'SELECT', Icons.near_me_outlined, onSelect),
+      _orbitItem('2', 'SHAPE', Icons.hexagon_outlined, onShape),
+      _orbitItem('3', 'PEN', Icons.edit_outlined, onPen),
+      Container(width: 43, height: 43, decoration: BoxDecoration(shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFFE34B55), width: 1.6),
+        boxShadow: const [BoxShadow(color: Color(0x66D62B42), blurRadius: 12)],
+        gradient: const LinearGradient(colors: [Color(0xFF31151D), Color(0xFF0C0C0F)])),
+        child: const Center(child: CustomPaint(size: Size(25,25), painter: _VeltrixWelcomeMarkPainter()))),
+      _orbitItem('4', 'TEXT', Icons.title_rounded, onText),
+      _orbitItem('5', 'MEDIA', Icons.image_outlined, onMedia),
+      _orbitItem('6', 'FX', Icons.auto_awesome_outlined, onEffects),
+    ]),
+  );
+
+  Widget _orbitItem(String number, String label, IconData icon, VoidCallback action) =>
+    InkWell(onTap: action, borderRadius: BorderRadius.circular(15),
+      child: SizedBox(width: 56, height: 66, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Align(alignment: Alignment.centerLeft, child: Text(number, style: const TextStyle(color: Color(0xFF9B7379), fontSize: 8))),
+        Icon(icon, size: 22, color: const Color(0xFFE8E3E5)),
+        const SizedBox(height: 3),
+        Text(label, style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w600)),
+      ])));
+}
+
+class _RightObjectRail extends StatelessWidget {
+  const _RightObjectRail({required this.layer, required this.onVisibility, required this.onLock,
+    required this.onDuplicate, required this.onDelete});
+  final DesignLayer? layer;
+  final VoidCallback onVisibility, onLock, onDuplicate, onDelete;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 43, margin: const EdgeInsets.fromLTRB(2, 12, 5, 12),
+    decoration: BoxDecoration(color: const Color(0xE90B0C0F), borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: const Color(0xFF493239))),
+    child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+      _railIcon(Icons.visibility_outlined, 'Visibility', onVisibility, enabled: layer != null),
+      _railIcon(layer?.locked == true ? Icons.lock_outline : Icons.lock_open_outlined, 'Lock', onLock, enabled: layer != null),
+      _railIcon(Icons.content_copy_rounded, 'Duplicate', onDuplicate, enabled: layer != null),
+      _railIcon(Icons.delete_outline_rounded, 'Delete', onDelete, enabled: layer != null),
+    ]),
+  );
+
+  Widget _railIcon(IconData icon, String label, VoidCallback action, {required bool enabled}) =>
+    IconButton(tooltip: label, onPressed: enabled ? action : null, icon: Icon(icon, size: 20,
+      color: enabled ? const Color(0xFFE8E3E5) : const Color(0xFF555156)), padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 38, minHeight: 42));
 }
 
 class _DesktopTools extends StatelessWidget {
