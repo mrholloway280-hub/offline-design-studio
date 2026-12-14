@@ -6787,30 +6787,26 @@ class _OrbitNavigation extends StatelessWidget {
     child: CustomPaint(
         painter: _OrbitRailPainter(),
         child: LayoutBuilder(builder: (context, constraints) {
-          final available = (constraints.maxHeight - 24).clamp(220.0, 620.0);
-          final toggleSize = available < 340 ? 44.0 : available < 430 ? 50.0 : 58.0;
-          final itemHeight = ((available - toggleSize) / 6).clamp(30.0, 62.0);
-          final iconSize = itemHeight < 38 ? 18.0 : itemHeight < 48 ? 21.0 : 25.0;
+          final available = (constraints.maxHeight - 24).clamp(120.0, 620.0);
+          final toggleSize = available < 190 ? 36.0 : available < 260 ? 42.0 : available < 340 ? 48.0 : available < 430 ? 52.0 : 58.0;
+          final itemHeight = ((available - toggleSize) / 6).clamp(18.0, 62.0);
+          final iconSize = itemHeight < 30 ? 14.0 : itemHeight < 38 ? 17.0 : itemHeight < 48 ? 21.0 : 25.0;
           return Padding(
             padding: const EdgeInsets.fromLTRB(10, 12, 12, 12),
             child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
               _orbitItem('1', 'SELECT', Icons.near_me_outlined, onSelect, itemHeight, iconSize),
               _orbitItem('2', 'SHAPE', Icons.hexagon_outlined, onShape, itemHeight, iconSize),
               _orbitItem('3', 'PEN', Icons.edit_outlined, onPen, itemHeight, iconSize),
-              Material(
-                color: Colors.transparent,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  key: const ValueKey('veltrix-orbit-toggle'),
-                  customBorder: const CircleBorder(),
-                  onTap: onToggle,
-                  child: Container(width: toggleSize, height: toggleSize,
-                    decoration: BoxDecoration(shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFE34B55), width: 2),
-                      boxShadow: const [BoxShadow(color: Color(0x99D62B42), blurRadius: 17, spreadRadius: 2)],
-                      gradient: const LinearGradient(colors: [Color(0xFF31151D), Color(0xFF0C0C0F)])),
-                    child: Center(child: CustomPaint(size: Size(toggleSize * .53, toggleSize * .53), painter: const _VeltrixWelcomeMarkPainter())),
-                  ),
+              GestureDetector(
+                key: const ValueKey('veltrix-orbit-toggle'),
+                behavior: HitTestBehavior.opaque,
+                onTap: onToggle,
+                child: Container(width: toggleSize, height: toggleSize,
+                  decoration: BoxDecoration(shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFFE34B55), width: 2),
+                    boxShadow: const [BoxShadow(color: Color(0x99D62B42), blurRadius: 17, spreadRadius: 2)],
+                    gradient: const LinearGradient(colors: [Color(0xFF31151D), Color(0xFF0C0C0F)])),
+                  child: Center(child: CustomPaint(size: Size(toggleSize * .53, toggleSize * .53), painter: const _VeltrixWelcomeMarkPainter())),
                 ),
               ),
               _orbitItem('4', 'TEXT', Icons.title_rounded, onText, itemHeight, iconSize),
@@ -6824,12 +6820,15 @@ class _OrbitNavigation extends StatelessWidget {
 
   Widget _orbitItem(String number, String label, IconData icon, VoidCallback action, double height, double iconSize) =>
     InkWell(onTap: action, borderRadius: BorderRadius.circular(15),
-      child: SizedBox(width: 70, height: height, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Align(alignment: Alignment.centerLeft, child: Text(number, style: const TextStyle(color: Color(0xFFE34B55), fontSize: 9))),
-        Icon(icon, size: iconSize, color: const Color(0xFFE8E3E5)),
-        SizedBox(height: height < 38 ? 0 : 2),
-        Text(label, style: TextStyle(color: Colors.white, fontSize: height < 38 ? 7 : 9, fontWeight: FontWeight.w600)),
-      ])));
+      child: SizedBox(width: 70, height: height, child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+          Align(alignment: Alignment.centerLeft, child: Text(number, style: const TextStyle(color: Color(0xFFE34B55), fontSize: 9))),
+          Icon(icon, size: iconSize, color: const Color(0xFFE8E3E5)),
+          const SizedBox(height: 2),
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w600)),
+        ]),
+      )));
 }
 
 class _OrbitRailClipper extends CustomClipper<Path> {
