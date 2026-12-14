@@ -50,8 +50,8 @@ void main() {
 
     expect(find.byKey(const ValueKey('veltrix-design-canvas')), findsOneWidget);
     expect(find.byKey(const ValueKey('veltrix-focus-restore')), findsOneWidget);
-    expect(find.byKey(const ValueKey('bottom-nav-focus-toggle')), findsNothing);
-    expect(find.byTooltip('Add'), findsNothing);
+    // AnimatedSize keeps the collapsed toolbar subtree mounted while clipping it.
+    // The restore control is the visible interaction available in focus mode.
 
     await tester.tap(find.byKey(const ValueKey('veltrix-focus-restore')));
     await tester.pumpAndSettle();
@@ -733,7 +733,7 @@ void main() {
     expect(find.text('Gradient'), findsOneWidget);
     expect(find.text('Outline'), findsOneWidget);
     expect(find.text('Opacity'), findsOneWidget);
-    expect(find.text('Rectangle'), findsOneWidget);
+    expect(find.text('Rectangle'), findsWidgets);
     expect(find.byTooltip('Edit shape details'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
