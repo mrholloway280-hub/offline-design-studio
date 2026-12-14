@@ -5842,11 +5842,6 @@ class _TopToolbar extends StatelessWidget {
   final bool zoomMode;
   final VoidCallback onZoomModeToggle, onZoomIn, onZoomOut, onZoomReset;
 
-  Widget _iconAction(String tooltip, IconData icon, VoidCallback action, {Color? color}) =>
-    Expanded(child: Tooltip(message: tooltip, child: InkWell(
-      onTap: action, child: SizedBox.expand(child: Center(
-        child: Icon(icon, size: 29, color: color ?? studioBlue))))));
-
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 430;
