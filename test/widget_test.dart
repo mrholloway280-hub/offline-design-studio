@@ -146,11 +146,11 @@ void main() {
     final before = tester.getTopLeft(object);
     // Stay within the artboard's available right-edge travel while still
     // proving that the layer follows a free two-axis drag.
-    await tester.drag(object, const Offset(40, -40));
+    await tester.drag(object, const Offset(60, -60));
     await tester.pumpAndSettle();
     final after = tester.getTopLeft(object);
 
-    expect(after.dx, greaterThan(before.dx + 10),
+    expect(after.dx, greaterThan(before.dx + 20),
       reason: 'The text layer must move horizontally while remaining inside the artboard.');
     expect(after.dy, lessThan(before.dy - 20));
   });
