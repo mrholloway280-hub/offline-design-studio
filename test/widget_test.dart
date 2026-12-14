@@ -338,7 +338,7 @@ void main() {
     expect(find.text('VELTRIX TEXT'), findsOneWidget);
   });
 
-  testWidgets('layers remain docked on the right side of the editor', (tester) async {
+  testWidgets('mobile editor keeps creation tools and removes the right-side layers dock', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -347,9 +347,14 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.pumpAndSettle();
 
-    expect(find.text('LAYERS · 1'), findsOneWidget);
-    expect(find.text('Headline'), findsOneWidget);
+    // The mobile workspace must not reserve a permanent right-hand Layers panel.
+    expect(find.text('LAYERS · 1'), findsNothing);
     expect(find.byTooltip('Close layers panel'), findsNothing);
+    // Creation and editing navigation remains available in the compact workspace.
+    expect(find.text('Style'), findsWidgets);
+    expect(find.text('Shapes'), findsWidgets);
+    expect(find.text('Layers'), findsWidgets);
+    expect(find.text('YOUR DESIGN\\nSTARTS HERE'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
