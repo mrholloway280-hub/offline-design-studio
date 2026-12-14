@@ -1269,7 +1269,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         // A full-width layout makes short text appear as wide as the canvas,
         // leaving no horizontal travel in the movement-bound calculation.
         final maxTextWidth = math.max(1.0, side - textPadding);
-        final naturalTextWidth = painter.computeMaxIntrinsicWidth(double.infinity);
+        final naturalTextWidth = TextPainter.computeMaxIntrinsicWidth(
+          text: painter.text!,
+          textDirection: direction,
+        );
         painter.layout(maxWidth: math.min(naturalTextWidth, maxTextWidth));
         contentSize = Size(
           painter.width + textPadding,
