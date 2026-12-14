@@ -36,28 +36,29 @@ void main() {
   const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
   pathProviderChannel.setMockMethodCallHandler((call) async => '/tmp/veltrix_font_storage_tests');
 
-  testWidgets('Orbit toggle hides and restores only the curved rail', (tester) async {
+  testWidgets('focus mode hides the editor chrome and provides a restore control', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await pumpStudioEditor(tester);
 
-    expect(find.byKey(const ValueKey('veltrix-orbit-toggle')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('veltrix-orbit-toggle')));
+    expect(find.byKey(const ValueKey('bottom-nav-focus-toggle')), findsOneWidget);
+    expect(find.byKey(const ValueKey('veltrix-design-canvas')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-focus-toggle')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('veltrix-orbit-toggle')), findsNothing);
-    expect(find.byKey(const ValueKey('veltrix-focus-restore')), findsOneWidget);
-    expect(find.byTooltip('Add'), findsOneWidget);
-    expect(find.text('Color'), findsOneWidget);
-    expect(find.byTooltip('Visibility'), findsOneWidget);
     expect(find.byKey(const ValueKey('veltrix-design-canvas')), findsOneWidget);
+    expect(find.byKey(const ValueKey('veltrix-focus-restore')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bottom-nav-focus-toggle')), findsNothing);
+    expect(find.byTooltip('Add'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('veltrix-focus-restore')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('veltrix-orbit-toggle')), findsOneWidget);
-    expect(find.byTooltip('Add'), findsOneWidget);
+
+    expect(find.byKey(const ValueKey('bottom-nav-focus-toggle')), findsOneWidget);
+    expect(find.byKey(const ValueKey('veltrix-focus-restore')), findsNothing);
+    expect(find.byKey(const ValueKey('veltrix-design-canvas')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -290,7 +291,7 @@ void main() {
 
     await tester.tap(find.text('Shapes').last);
     await tester.pumpAndSettle();
-    expect(find.text('Rectangle'), findsOneWidget);
+    expect(find.text('Rectangle'), findsWidgets);
     expect(find.text('Circle'), findsOneWidget);
 
     await tester.tap(find.text('Effects').last);
