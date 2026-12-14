@@ -5897,6 +5897,33 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
         : Row(children: [
+            Expanded(
+              child: _CanvasArea(
+                repaintKey: canvasKey,
+                layers: layers,
+                selectedId: exportingCanvas ? -1 : selectedId,
+                zoom: zoom,
+                zoomMode: zoomMode,
+                grid: grid && !exportingCanvas,
+                backgroundColors: canvasBackgroundColors,
+                backgroundImageData: canvasBackgroundImageData,
+                canvasWidth: canvasWidth,
+                canvasHeight: canvasHeight,
+                onSelect: openSelectedTools,
+                onClearSelection: clearCanvasSelection,
+                onDragSelect: selectLayer,
+                onZoomStart: _beginCanvasZoom,
+                onZoomScaleUpdate: _applyCanvasZoomScale,
+                onMove: moveLayer,
+                onMoveStart: _recordHistory,
+                onMoveEnd: endLayerMove,
+                onResize: resizeLayer,
+                onWidthResize: stretchLayerWidth,
+                onRotate: rotateLayer,
+                verticalGuideX: exportingCanvas ? null : verticalGuideX,
+                horizontalGuideY: exportingCanvas ? null : horizontalGuideY,
+              ),
+            ),
             SizedBox(
               width: _focusMode ? 0 : 146,
               child: _focusMode ? const SizedBox.shrink() : _buildDockedLayersPanel(),
