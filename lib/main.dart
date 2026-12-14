@@ -5742,7 +5742,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         : Row(children: [
             AnimatedSize(
               duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
-              child: SizedBox(width: (_focusMode || _orbitHidden) ? 0 : 96, child: ClipRect(child: Align(
+              child: SizedBox(width: (_focusMode || _orbitHidden) ? 0 : 96, child: _orbitHidden ? const SizedBox.shrink() : ClipRect(child: Align(
                 widthFactor: (_focusMode || _orbitHidden) ? 0 : 1,
                 child: AnimatedSlide(
                   duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
