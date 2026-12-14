@@ -5679,6 +5679,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         _TopToolbar(
           onAdd: showAddMenu,
           onSave: importImage,
+          onSaveProject: showSaveMenu,
           onShare: showShareMenu,
           onText: openTextTool,
           onQuotes: addQuoteText,
@@ -5710,6 +5711,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               child: _TopToolbar(
                 onAdd: showAddMenu,
                 onSave: importImage,
+                onSaveProject: showSaveMenu,
                 onShare: showShareMenu,
                 onText: openTextTool,
                 onQuotes: addQuoteText,
@@ -5835,9 +5837,9 @@ class _VeltrixWelcomeMarkPainter extends CustomPainter {
 class _TopToolbar extends StatelessWidget {
   const _TopToolbar({required this.onAdd, required this.onSave, required this.onShare,
     required this.onText, required this.onQuotes, required this.onFonts, required this.onMore,
-    required this.onUndo, required this.onRedo, required this.onDelete, required this.zoom, required this.zoomMode,
+    required this.onSaveProject, required this.onUndo, required this.onRedo, required this.onDelete, required this.zoom, required this.zoomMode,
     required this.onZoomModeToggle, required this.onZoomIn, required this.onZoomOut, required this.onZoomReset, required this.onGrid, required this.onLayers});
-  final VoidCallback onAdd, onSave, onShare, onText, onQuotes, onFonts, onMore, onUndo, onRedo, onGrid, onLayers;
+  final VoidCallback onAdd, onSave, onSaveProject, onShare, onText, onQuotes, onFonts, onMore, onUndo, onRedo, onGrid, onLayers;
   final VoidCallback? onDelete;
   final double zoom;
   final bool zoomMode;
@@ -5845,7 +5847,10 @@ class _TopToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 430;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final compact = screenWidth <= 430;
+    final logoWidth = compact ? 108.0 : 150.0;
+    final headerActionWidth = ((screenWidth - logoWidth - 8) / 7).clamp(34.0, 58.0).toDouble();
     return Container(
       height: compact ? 116 : 126,
       decoration: const BoxDecoration(
@@ -5869,24 +5874,25 @@ class _TopToolbar extends StatelessWidget {
             ]),
           ),
           Expanded(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
-            _headerAction('NEW', Icons.add_rounded, onAdd),
-            _headerAction('IMPORT', Icons.file_download_outlined, onSave),
-            _headerAction('SHARE', Icons.share_outlined, onShare),
-            _headerAction('QUOTES', Icons.format_quote_rounded, onQuotes),
-            _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true),
-            _headerAction('FONT', Icons.text_fields_outlined, onFonts),
-            _headerAction('MORE', Icons.grid_view_rounded, onMore),
+            _headerAction('NEW', Icons.add_rounded, onAdd, tooltip: 'Add', width: headerActionWidth),
+            _headerAction('IMPORT', Icons.file_download_outlined, onSave, tooltip: 'Import image', width: headerActionWidth),
+            _headerAction('SHARE', Icons.share_outlined, onShare, tooltip: 'Share / export', width: headerActionWidth),
+            _headerAction('QUOTES', Icons.format_quote_rounded, onQuotes, tooltip: 'Add quote', width: headerActionWidth),
+            _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true, tooltip: 'Text', width: headerActionWidth),
+            _headerAction('FONT', Icons.text_fields_outlined, onFonts, tooltip: 'Font Library', width: headerActionWidth),
+            _headerAction('MORE', Icons.grid_view_rounded, onMore, tooltip: 'More tools', width: headerActionWidth),
           ]))),
         ])),
         Container(height: 1, color: const Color(0xFF38272B)),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
           final actionWidth = compact ? 56.0 : 78.0;
-          final zoomWidth = compact ? 104.0 : 132.0;
+          final zoomWidth = compact ? 148.0 : 164.0;
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
-              width: math.max(constraints.maxWidth, actionWidth * 4 + zoomWidth),
+              width: math.max(constraints.maxWidth, actionWidth * 5 + zoomWidth),
               child: Row(children: [
+                _secondaryAction('SAVE', Icons.save_outlined, onSaveProject, width: actionWidth),
                 _secondaryAction('UNDO', Icons.undo_rounded, onUndo, width: actionWidth),
                 _secondaryAction('REDO', Icons.redo_rounded, onRedo, width: actionWidth),
                 SizedBox(width: zoomWidth, child: InkWell(
@@ -5898,9 +5904,10 @@ class _TopToolbar extends StatelessWidget {
                       border: Border.all(color: const Color(0xFF45383B))),
                     child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
                       IconButton(tooltip: 'Zoom out', onPressed: onZoomOut, icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
-                      InkWell(onTap: onZoomModeToggle, onLongPress: onZoomReset,
+                      Tooltip(message: zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom', child: InkWell(onTap: onZoomModeToggle, onLongPress: onZoomReset,
                         child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
                           child: Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)))),
+                      IconButton(tooltip: 'Return canvas to 100%', onPressed: onZoomReset, icon: const Icon(Icons.restart_alt_rounded, color: Color(0xFFBFC0C5), size: 17), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
                       IconButton(tooltip: 'Zoom in', onPressed: onZoomIn, icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
                     ])),
                   )),
@@ -5915,9 +5922,10 @@ class _TopToolbar extends StatelessWidget {
     );
   }
 
-  Widget _headerAction(String label, IconData icon, VoidCallback action, {bool active = false}) =>
-    InkWell(onTap: action, child: Container(
-      width: 58, height: double.infinity,
+  Widget _headerAction(String label, IconData icon, VoidCallback action, {
+    bool active = false, String? tooltip, required double width,
+  }) => Tooltip(message: tooltip ?? label, child: InkWell(onTap: action, child: Container(
+      width: width, height: double.infinity,
       decoration: BoxDecoration(
         color: active ? const Color(0x22D93448) : Colors.transparent,
         border: Border(left: BorderSide(color: const Color(0xFF29272A), width: .7),
@@ -5929,14 +5937,19 @@ class _TopToolbar extends StatelessWidget {
         Text(label, style: TextStyle(fontSize: 8, letterSpacing: .6,
           color: active ? const Color(0xFFFF5968) : const Color(0xFFE6E2E4))),
       ]),
-    ));
+    )));
 
-  Widget _secondaryAction(String label, IconData icon, VoidCallback action, {required double width}) =>
-    SizedBox(width: width, child: InkWell(onTap: action, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+  Widget _secondaryAction(String label, IconData icon, VoidCallback action, {required double width}) {
+    final tooltip = switch (label) {
+      'SAVE' => 'Save project', 'UNDO' => 'Undo', 'REDO' => 'Redo',
+      'GRID' => 'Grid', 'LAYERS' => 'Layers panel', _ => label,
+    };
+    return SizedBox(width: width, child: Tooltip(message: tooltip, child: InkWell(onTap: action, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, size: 19, color: const Color(0xFFE34B55)),
       const SizedBox(height: 2),
       Text(label, style: const TextStyle(fontSize: 7, color: Color(0xFFB9B3B7), letterSpacing: .4)),
-    ])));
+    ]))));
+  }
 
 }
 
