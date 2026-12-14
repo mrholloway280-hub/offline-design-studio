@@ -5832,7 +5832,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return LayoutBuilder(builder: (context, size) {
     if (_showWelcome) return _buildWelcomeScreen(context, size.maxWidth);
     final desktop = size.maxWidth >= 850;
-    return Scaffold(backgroundColor: studioDark, body: SafeArea(child: Column(children: [
+    return Scaffold(backgroundColor: studioDark, body: SafeArea(child: Stack(children: [
+      Column(children: [
       if (desktop)
         _TopToolbar(
           onAdd: showAddMenu,
@@ -5952,6 +5953,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             ),
           )),
         ),
+      ]),
+      if (_focusMode)
+        Positioned(bottom: 18, left: 0, right: 0,
+          child: Center(child: _FloatingFocusButton(onTap: _toggleFocusMode))),
     ])));
   });
   }
