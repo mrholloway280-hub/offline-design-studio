@@ -11,6 +11,7 @@ Future<void> pumpStudioEditor(WidgetTester tester) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('startup opens the VELTRIX home screen and New Project enters the editor', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
@@ -336,22 +337,19 @@ void main() {
     expect(find.text('VELTRIX TEXT'), findsOneWidget);
   });
 
-  testWidgets('layers panel opens from the top-right toolbar control', (tester) async {
+  testWidgets('layers remain docked on the right side of the editor', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
-    final layersButton = find.byTooltip('Layers panel');
-    await tester.ensureVisible(layersButton);
-    await tester.pumpAndSettle();
-    await tester.tap(layersButton);
     await tester.pumpAndSettle();
 
-    expect(find.text('LAYERS  ·  1'), findsOneWidget);
+    expect(find.text('LAYERS · 1'), findsOneWidget);
     expect(find.text('Headline'), findsOneWidget);
-    expect(find.byTooltip('Close layers panel'), findsOneWidget);
+    expect(find.byTooltip('Close layers panel'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('image canvas layers respond to direct drag gestures', (tester) async {
