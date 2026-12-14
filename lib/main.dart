@@ -3321,6 +3321,118 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void showLayers() => setState(() => layersPanelOpen = !layersPanelOpen);
 
+  // PixelLab-style permanent layer dock: layers stay visible on the
+  // right edge instead of showing a separate stack of object-action icons.
+  Widget _buildDockedLayersPanel() => Container(
+    margin: const EdgeInsets.fromLTRB(2, 8, 5, 8),
+    decoration: BoxDecoration(
+      color: const Color(0xF20B0C0F),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: const Color(0xFF493239)),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Column(children: [
+      fw.Padding(
+        padding: const EdgeInsets.fromLTRB(8, 12, 6, 10),
+        child: Row(children: [
+          const Icon(Icons.layers_rounded, color: studioAccent, size: 16),
+          const SizedBox(width: 5),
+          Expanded(child: Text('LAYERS ${layers.length}',
+            maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900,
+              letterSpacing: .5, color: Colors.white))),
+        ]),
+      ),
+      const Divider(height: 1, color: Colors.white12),
+      Expanded(child: layers.isEmpty
+        ? const Center(child: Text('No layers', textAlign: TextAlign.center,
+            style: TextStyle(color: studioMuted, fontSize: 9)))
+        : ListView.builder(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            itemCount: layers.length,
+            itemBuilder: (context, index) {
+              final item = layers[layers.length - 1 - index];
+              final active = item.id == selectedId;
+              final icon = item.kind == LayerKind.text ? Icons.title
+                : item.kind == LayerKind.shape ? Icons.category_outlined
+                : item.kind == LayerKind.bezier ? Icons.gesture_rounded
+                : Icons.image_outlined;
+              return Material(
+                color: active ? studioAccent.withValues(alpha: .16) : Colors.transparent,
+                child: InkWell(
+                  onTap: () => selectLayer(item.id),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(5, 8, 3, 7),
+                    child: Column(children: [
+                      Row(children: [
+                        Icon(icon, size: 15,
+                          color: active ? studioAccent : studioMuted),
+                        const SizedBox(width: 4),
+                        Expanded(child: Text(item.name,
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 9,
+                            fontWeight: active ? FontWeight.w800 : FontWeight.w500,
+                            color: item.visible ? Colors.white : studioMuted))),
+                      ]),
+                      const SizedBox(height: 5),
+                      Row(children: [
+                        Expanded(child: Text(item.kind.name.toUpperCase(),
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 7, letterSpacing: .5,
+                            color: studioMuted))),
+                        InkWell(
+                          onTap: () {
+                            _recordHistory();
+                            setState(() => item.visible = !item.visible);
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(3),
+                            child: Icon(item.visible ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                              size: 13, color: item.visible ? Colors.white70 : studioMuted),
+                          ),
+                        ),
+                        InkWell(
+                          onTap: () => toggleLayerLock(item.id),
+                          child: Padding(
+                            padding: const EdgeInsets.all(3),
+                            child: Icon(item.locked ? Icons.lock_outline
+                              : Icons.lock_open_outlined,
+                              size: 12, color: item.locked ? studioAccent : Colors.white70),
+                          ),
+                        ),
+                      ]),
+                    ]),
+                  ),
+                ),
+              );
+            },
+          )),
+      const Divider(height: 1, color: Colors.white12),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
+        child: Column(children: [
+          IconButton(
+            tooltip: 'Duplicate selected layer',
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 32, height: 30),
+            padding: EdgeInsets.zero,
+            onPressed: selected == null ? null : () => duplicateLayer(selectedId),
+            icon: const Icon(Icons.content_copy_rounded, size: 15),
+          ),
+          IconButton(
+            tooltip: 'Delete selected layer',
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 32, height: 30),
+            padding: EdgeInsets.zero,
+            onPressed: selected == null ? null : () => deleteLayer(selectedId),
+            icon: const Icon(Icons.delete_outline_rounded, size: 15),
+          ),
+        ]),
+      ),
+    ]),
+  );
+
   Widget _buildFloatingLayersPanel() => Positioned(
     top: 10, right: 10,
     child: Material(
@@ -5780,51 +5892,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
         : Row(children: [
-            AnimatedSize(
-              duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
-              child: SizedBox(width: (_focusMode || _orbitHidden) ? 0 : 96, child: _orbitHidden ? const SizedBox.shrink() : ClipRect(child: Align(
-                widthFactor: (_focusMode || _orbitHidden) ? 0 : 1,
-                child: AnimatedSlide(
-                  duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
-                  offset: (_focusMode || _orbitHidden) ? const Offset(-1, 0) : Offset.zero,
-                  child: _OrbitNavigation(
-                    onToggle: () => setState(() => _orbitHidden = true),
-                    onSelect: () { clearCanvasSelection(); setState(() { activeTab = 4; showContextToolbar = false; }); },
-                    onShape: openShapeTool,
-                    onPen: () { setState(() { activeTab = 5; showContextToolbar = true; }); showMoreTools(); },
-                    onText: openTextTool,
-                    onMedia: openImageTool,
-                    onEffects: () => _openToolPanel(6),
-                  ),
-                ),
-              ))),
-            ),
-            Expanded(child: Stack(fit: StackFit.expand, children: [
-              _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onClearSelection: clearCanvasSelection, onDragSelect: selectLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onWidthResize: stretchLayerWidth, onRotate: rotateLayer),
-              if (layersPanelOpen && !_focusMode) _buildFloatingLayersPanel(),
-              if (_focusMode)
-                Positioned(left: 10, bottom: 16, child: _FloatingFocusButton(onTap: _toggleFocusMode)),
-              if (_orbitHidden && !_focusMode)
-                Positioned(left: 8, top: 0, bottom: 0, child: Center(
-                  child: _FloatingFocusButton(onTap: () => setState(() => _orbitHidden = false)),
-                )),
-            ])),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
-              child: SizedBox(width: _focusMode ? 0 : 48, child: ClipRect(child: Align(
-                widthFactor: _focusMode ? 0 : 1,
-                child: AnimatedSlide(
-                  duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
-                  offset: _focusMode ? const Offset(1, 0) : Offset.zero,
-                  child: _RightObjectRail(
-                    layer: selected,
-                    onVisibility: () { final item = selected; if (item == null) return; _recordHistory(); setState(() => item.visible = !item.visible); },
-                    onLock: () { final item = selected; if (item != null) toggleLayerLock(item.id); },
-                    onDuplicate: () { final item = selected; if (item != null) duplicateLayer(item.id); },
-                    onDelete: () { final item = selected; if (item != null) deleteLayer(item.id); },
-                  ),
-                ),
-              ))),
+            SizedBox(
+              width: _focusMode ? 0 : 146,
+              child: _focusMode ? const SizedBox.shrink() : _buildDockedLayersPanel(),
             ),
           ])),
       if (!desktop)
