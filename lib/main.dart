@@ -1268,9 +1268,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         // Measure actual glyph width before applying the artboard limit.
         // A full-width layout makes short text appear as wide as the canvas,
         // leaving no horizontal travel in the movement-bound calculation.
-        // Match the rendered text frame's 80% artboard width so movement
+        // Match the rendered text frame's 90% artboard width so movement
         // bounds and visible layout agree and leave usable drag travel.
-        final maxTextWidth = math.max(1.0, side * 0.7 - textPadding);
+        final maxTextWidth = math.max(1.0, side * 0.9 - textPadding);
         final naturalTextWidth = TextPainter.computeMaxIntrinsicWidth(
           text: painter.text!,
           textDirection: direction,
@@ -1528,11 +1528,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final textPadding = 10.0 +
           (layer.backgroundEnabled ? layer.backgroundPadding * 2 : 0) +
           layer.backgroundStrokeWidth * 2;
-      // Match the movement-bound calculation: text wraps to the artboard
-      // width so its visible bounds and draggable bounds stay in sync.
-      // Reserve horizontal travel for direct manipulation while keeping
-      // the text frame centred and fully inside the artboard.
-      final maxTextWidth = math.max(1.0, canvasSide * 0.7 - textPadding);
+      // Match the movement-bound calculation: text wraps to 90% of the artboard
+      // so the right resize handle has room to grow while preserving a safe
+      // margin for movement and keeping the frame inside the artboard.
+      final maxTextWidth = math.max(1.0, canvasSide * 0.9 - textPadding);
       final oldWidth = (painter.width * layer.widthScale)
           .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble() + textPadding;
       final newWidth = (painter.width * nextScale)
@@ -6487,7 +6486,7 @@ class DesignCanvasLayer extends StatelessWidget {
       // Keep the rendered text frame within the artboard, matching the
       // movement-bound and right-handle calculations. This makes the visible
       // frame, drag limits and resize anchor use one consistent width.
-      final maxTextWidth = math.max(1.0, canvasSide * 0.7 - textPadding);
+      final maxTextWidth = math.max(1.0, canvasSide * 0.9 - textPadding);
       final naturalTextWidth = textPainter.width;
       final textBoxWidth = (naturalTextWidth * layer.widthScale)
           .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble();
