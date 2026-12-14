@@ -5937,14 +5937,16 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             )),
           ])
         : Row(children: [
-            // Keep the primary creation tools on the left on phone layouts too.
-            // The Layers dock remains a separate object-management panel on the right.
+            // Phone editor: keep the curved creation rail on the left.
+            // Layers remain available from the top/bottom Layers controls, not as a
+            // permanent right-hand dock that steals canvas width.
             SizedBox(
-              width: 58,
-              child: _DesktopTools(
+              width: 82,
+              child: _MobileToolRail(
                 onText: openTextTool,
                 onShape: openShapeTool,
                 onImage: openImageTool,
+                onMore: showMoreTools,
               ),
             ),
             Expanded(
@@ -5973,10 +5975,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 verticalGuideX: exportingCanvas ? null : verticalGuideX,
                 horizontalGuideY: exportingCanvas ? null : horizontalGuideY,
               ),
-            ),
-            SizedBox(
-              width: _focusMode ? 0 : 146,
-              child: _focusMode ? const SizedBox.shrink() : _buildDockedLayersPanel(),
             ),
           ])),
       if (!desktop)
@@ -7087,6 +7085,63 @@ class _RightObjectRail extends StatelessWidget {
   Widget _railIcon(IconData icon, String label, VoidCallback action, {required bool enabled}) =>
     IconButton(tooltip: label, onPressed: enabled ? action : null, icon: Icon(icon, size: 20,
       color: enabled ? const Color(0xFFE8E3E5) : const Color(0xFF555156)), padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 38, minHeight: 42));
+}
+
+class _MobileToolRail extends StatelessWidget {
+  const _MobileToolRail({
+    required this.onText,
+    required this.onShape,
+    required this.onImage,
+    required this.onMore,
+  });
+
+  final VoidCallback onText, onShape, onImage, onMore;
+
+  Widget _tool(IconData icon, String label, VoidCallback onTap) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(18),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 3),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 23, color: Colors.white),
+        const SizedBox(height: 5),
+        Text(label, maxLines: 1, style: const TextStyle(
+          color: Colors.white, fontSize: 9, fontWeight: FontWeight.w600,
+          letterSpacing: .3)),
+      ]),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.fromLTRB(5, 8, 3, 8),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.centerLeft, end: Alignment.centerRight,
+        colors: [Color(0xFF100B10), Color(0xFF08090D), Color(0xFF171014)],
+      ),
+      borderRadius: const BorderRadius.horizontal(
+        left: Radius.circular(42), right: Radius.circular(28)),
+      border: Border.all(color: const Color(0xFF63323A), width: 1),
+      boxShadow: const [BoxShadow(color: Color(0x443B1018), blurRadius: 14)],
+    ),
+    child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+      _tool(Icons.category_outlined, 'SHAPE', onShape),
+      _tool(Icons.title_rounded, 'TEXT', onText),
+      Material(
+        color: const Color(0xFF1A0D13),
+        shape: const CircleBorder(side: BorderSide(color: Color(0xFFE34B55), width: 1.5)),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onMore,
+          child: const SizedBox(width: 52, height: 52, child: Icon(
+            Icons.auto_awesome, color: Color(0xFFFF6670), size: 27)),
+        ),
+      ),
+      _tool(Icons.image_outlined, 'MEDIA', onImage),
+      _tool(Icons.auto_awesome_outlined, 'MORE', onMore),
+    ]),
+  );
 }
 
 class _DesktopTools extends StatelessWidget {
