@@ -5896,13 +5896,13 @@ class _TopToolbar extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(color: const Color(0xFF101114), borderRadius: BorderRadius.circular(22),
                       border: Border.all(color: const Color(0xFF45383B))),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
                       IconButton(tooltip: 'Zoom out', onPressed: onZoomOut, icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
                       InkWell(onTap: onZoomModeToggle, onLongPress: onZoomReset,
                         child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
                           child: Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)))),
                       IconButton(tooltip: 'Zoom in', onPressed: onZoomIn, icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
-                    ]),
+                    ])),
                   )),
                 )),
                 _secondaryAction('GRID', Icons.grid_on_rounded, onGrid, width: actionWidth),
@@ -6769,7 +6769,7 @@ class _OrbitNavigation extends StatelessWidget {
       border: Border.all(color: const Color(0xFF503038), width: 1),
       boxShadow: const [BoxShadow(color: Color(0x553D111A), blurRadius: 14, offset: Offset(2, 0))],
     ),
-    child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+    child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
       _orbitItem('1', 'SELECT', Icons.near_me_outlined, onSelect),
       _orbitItem('2', 'SHAPE', Icons.hexagon_outlined, onShape),
       _orbitItem('3', 'PEN', Icons.edit_outlined, onPen),
@@ -6781,7 +6781,7 @@ class _OrbitNavigation extends StatelessWidget {
       _orbitItem('4', 'TEXT', Icons.title_rounded, onText),
       _orbitItem('5', 'MEDIA', Icons.image_outlined, onMedia),
       _orbitItem('6', 'FX', Icons.auto_awesome_outlined, onEffects),
-    ]),
+    ])),
   );
 
   Widget _orbitItem(String number, String label, IconData icon, VoidCallback action) =>
