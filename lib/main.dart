@@ -5653,7 +5653,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       _ => 'DESIGN TOOLS',
     };
     return Container(
-      height: MediaQuery.sizeOf(context).width < 360 ? 78 : 84,
+      height: MediaQuery.sizeOf(context).width < 360 ? 64 : 72,
       decoration: const BoxDecoration(
         color: Color(0xFF08051B),
         border: Border(top: BorderSide(color: Color(0xFF352126)), bottom: BorderSide(color: Color(0xFF352126))),
@@ -6275,7 +6275,7 @@ class DesignCanvasLayer extends StatelessWidget {
       // Measure the text naturally first. Only wrap it when its actual width
       // exceeds the available artboard width; centred text should not inherit
       // the full canvas width just because it uses TextAlign.center.
-      final maxTextWidth = math.max(1.0, canvasSide * 1.5 - textPadding);
+      final maxTextWidth = math.max(1.0, canvasSide * 2.5 - textPadding);
       final naturalTextWidth = textPainter.width;
       final textBoxWidth = (naturalTextWidth * layer.widthScale)
           .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble();
@@ -6664,8 +6664,8 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 380;
     final shortScreen = MediaQuery.sizeOf(context).height <= 620;
-    final coreSize = shortScreen ? 52.0 : compact ? 62.0 : 72.0;
-    return Container(height: shortScreen ? 70 : compact ? 82 : 96, margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
+    final coreSize = shortScreen ? 44.0 : compact ? 56.0 : 68.0;
+    return Container(height: shortScreen ? 54 : compact ? 74 : 88, margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
       child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
         Container(decoration: BoxDecoration(color: const Color(0xFF09090B), borderRadius: BorderRadius.circular(48),
           border: Border.all(color: const Color(0xFF302A2D), width: 1.2),
