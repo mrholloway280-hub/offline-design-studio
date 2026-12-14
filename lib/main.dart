@@ -6784,9 +6784,7 @@ class _OrbitNavigation extends StatelessWidget {
     decoration: const BoxDecoration(boxShadow: [
       BoxShadow(color: Color(0x553D111A), blurRadius: 14, offset: Offset(2, 0)),
     ]),
-    child: ClipPath(
-      clipper: _OrbitRailClipper(),
-      child: CustomPaint(
+    child: CustomPaint(
         painter: _OrbitRailPainter(),
         child: LayoutBuilder(builder: (context, constraints) {
           final available = (constraints.maxHeight - 24).clamp(220.0, 620.0);
@@ -6821,7 +6819,6 @@ class _OrbitNavigation extends StatelessWidget {
             ]),
           );
         }),
-      ),
     ),
   );
 
