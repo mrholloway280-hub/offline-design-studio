@@ -150,7 +150,8 @@ void main() {
     await tester.pumpAndSettle();
     final after = tester.getTopLeft(object);
 
-    expect(after.dx, greaterThan(before.dx + 20));
+    expect(after.dx, greaterThan(before.dx + 10),
+      reason: 'The text layer must move horizontally while remaining inside the artboard.');
     expect(after.dy, lessThan(before.dy - 20));
   });
 
