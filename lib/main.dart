@@ -5736,33 +5736,47 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
           ])
         : Row(children: [
-            if (!_focusMode)
-              AnimatedSlide(
-                duration: const Duration(milliseconds: 320), curve: Curves.easeInOutCubic,
-                offset: _focusMode ? const Offset(-1, 0) : Offset.zero,
-                child: _OrbitNavigation(
-                  onSelect: () { clearCanvasSelection(); setState(() { activeTab = 4; showContextToolbar = false; }); },
-                  onShape: openShapeTool,
-                  onPen: () { setState(() { activeTab = 5; showContextToolbar = true; }); showMoreTools(); },
-                  onText: openTextTool,
-                  onMedia: openImageTool,
-                  onEffects: () => _openToolPanel(6),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
+              child: SizedBox(width: _focusMode ? 0 : 72, child: ClipRect(child: Align(
+                widthFactor: _focusMode ? 0 : 1,
+                child: AnimatedSlide(
+                  duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
+                  offset: _focusMode ? const Offset(-1, 0) : Offset.zero,
+                  child: _OrbitNavigation(
+                    onSelect: () { clearCanvasSelection(); setState(() { activeTab = 4; showContextToolbar = false; }); },
+                    onShape: openShapeTool,
+                    onPen: () { setState(() { activeTab = 5; showContextToolbar = true; }); showMoreTools(); },
+                    onText: openTextTool,
+                    onMedia: openImageTool,
+                    onEffects: () => _openToolPanel(6),
+                  ),
                 ),
-              ),
+              ))),
+            ),
             Expanded(child: Stack(fit: StackFit.expand, children: [
               _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onClearSelection: clearCanvasSelection, onDragSelect: selectLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onWidthResize: stretchLayerWidth, onRotate: rotateLayer),
               if (layersPanelOpen && !_focusMode) _buildFloatingLayersPanel(),
               if (_focusMode)
                 Positioned(left: 10, bottom: 16, child: _FloatingFocusButton(onTap: _toggleFocusMode)),
             ])),
-            if (!_focusMode)
-              _RightObjectRail(
-                layer: selected,
-                onVisibility: () { final item = selected; if (item == null) return; _recordHistory(); setState(() => item.visible = !item.visible); },
-                onLock: () { final item = selected; if (item != null) toggleLayerLock(item.id); },
-                onDuplicate: () { final item = selected; if (item != null) duplicateLayer(item.id); },
-                onDelete: () { final item = selected; if (item != null) deleteLayer(item.id); },
-              ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
+              child: SizedBox(width: _focusMode ? 0 : 48, child: ClipRect(child: Align(
+                widthFactor: _focusMode ? 0 : 1,
+                child: AnimatedSlide(
+                  duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
+                  offset: _focusMode ? const Offset(1, 0) : Offset.zero,
+                  child: _RightObjectRail(
+                    layer: selected,
+                    onVisibility: () { final item = selected; if (item == null) return; _recordHistory(); setState(() => item.visible = !item.visible); },
+                    onLock: () { final item = selected; if (item != null) toggleLayerLock(item.id); },
+                    onDuplicate: () { final item = selected; if (item != null) duplicateLayer(item.id); },
+                    onDelete: () { final item = selected; if (item != null) deleteLayer(item.id); },
+                  ),
+                ),
+              ))),
+            ),
           ])),
       if (!desktop)
         AnimatedSize(
