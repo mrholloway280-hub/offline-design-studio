@@ -1550,6 +1550,18 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   void bringSelectedToFront() => _moveLayerToEdge(selectedId, 0);
   void sendSelectedToBack() => _moveLayerToEdge(selectedId, layers.length - 1);
 
+  void _reorderLayers(int oldIndex, int newIndex) {
+    if (oldIndex < 0 || oldIndex >= layers.length) return;
+    if (newIndex > oldIndex) newIndex -= 1;
+    if (newIndex < 0 || newIndex >= layers.length || newIndex == oldIndex) return;
+    _recordHistory();
+    setState(() {
+      final moved = layers.removeAt(oldIndex);
+      layers.insert(newIndex, moved);
+    });
+    _toolPanelSetState?.call(() {});
+  }
+
   void _moveLayerToEdge(int id, int destination) {
     if (selected == null || selected!.locked) return;
     final index = layers.indexWhere((item) => item.id == id);
@@ -5895,7 +5907,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         ? Row(children: [
             SizedBox(width: 68, child: _DesktopTools(onText: openTextTool, onShape: openShapeTool, onImage: openImageTool)),
             Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onClearSelection: clearCanvasSelection, onDragSelect: selectLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onWidthResize: stretchLayerWidth, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
-            SizedBox(width: 245, child: _DesktopLayers(layers: layers, selectedId: selectedId, onSelect: openSelectedTools)),
+            SizedBox(width: 270, child: _DesktopLayers(
+              layers: layers, selectedId: selectedId, onSelect: openSelectedTools,
+              onReorder: _reorderLayers,
+              onVisibility: (id) { final item = layers.firstWhere((layer) => layer.id == id); _recordHistory(); setState(() => item.visible = !item.visible); },
+              onLock: toggleLayerLock, onDuplicate: duplicateLayer, onDelete: deleteLayer,
+            )),
           ])
         : Row(children: [
             Expanded(
@@ -7041,20 +7058,111 @@ class _DesktopTools extends StatelessWidget {
 }
 
 class _DesktopLayers extends StatelessWidget {
-  const _DesktopLayers({required this.layers, required this.selectedId, required this.onSelect});
+  const _DesktopLayers({
+    required this.layers, required this.selectedId, required this.onSelect,
+    required this.onReorder, required this.onVisibility, required this.onLock,
+    required this.onDuplicate, required this.onDelete,
+  });
   final List<DesignLayer> layers;
   final int selectedId;
   final ValueChanged<int> onSelect;
+  final void Function(int, int) onReorder;
+  final ValueChanged<int> onVisibility, onLock, onDuplicate, onDelete;
+
   @override
   Widget build(BuildContext context) => Material(
-    color: const Color(0xFF100B26),
+    color: const Color(0xFF0B0C10),
     child: Column(children: [
-      const ListTile(title: Text('LAYERS')),
-      Expanded(child: ListView(children: layers.map((item) => ListTile(
-        selected: item.id == selectedId,
-        title: Text(item.name),
-        onTap: () => onSelect(item.id),
-      )).toList())),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(14, 13, 10, 11),
+        child: Row(children: [
+          const Icon(Icons.layers_rounded, size: 18, color: studioAccent),
+          const SizedBox(width: 8),
+          Expanded(child: Text('LAYERS', style: const TextStyle(
+            color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900,
+            letterSpacing: 1.2))),
+          Text('${layers.length}', style: const TextStyle(color: studioMuted, fontSize: 11)),
+        ]),
+      ),
+      const Divider(height: 1, color: Colors.white12),
+      Expanded(child: layers.isEmpty
+        ? const Center(child: Text('Your layers will appear here',
+            style: TextStyle(color: studioMuted, fontSize: 11)))
+        : ReorderableListView.builder(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            itemCount: layers.length,
+            onReorder: onReorder,
+            buildDefaultDragHandles: false,
+            itemBuilder: (context, index) {
+              final item = layers[index];
+              final active = item.id == selectedId;
+              final kindIcon = switch (item.kind) {
+                LayerKind.text => Icons.title,
+                LayerKind.shape => Icons.category_outlined,
+                LayerKind.bezier => Icons.gesture_rounded,
+                LayerKind.image => Icons.image_outlined,
+              };
+              return Container(
+                key: ValueKey(item.id),
+                margin: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: active ? studioAccent.withValues(alpha: .15) : const Color(0xFF15171C),
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: active ? studioAccent.withValues(alpha: .65) : Colors.white10),
+                ),
+                child: Row(children: [
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: const Padding(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 13),
+                      child: Icon(Icons.drag_indicator_rounded, size: 17, color: studioMuted)),
+                  ),
+                  Icon(kindIcon, size: 17, color: active ? studioAccent : studioMuted),
+                  const SizedBox(width: 8),
+                  Expanded(child: InkWell(
+                    onTap: () => onSelect(item.id),
+                    child: Padding(padding: const EdgeInsets.symmetric(vertical: 11),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11, fontWeight: active ? FontWeight.w800 : FontWeight.w500,
+                            color: item.visible ? Colors.white : studioMuted)),
+                        const SizedBox(height: 2),
+                        Text(item.kind.name.toUpperCase(), style: const TextStyle(
+                          fontSize: 8, letterSpacing: .8, color: studioMuted)),
+                      ]),
+                    ),
+                  )),
+                  IconButton(
+                    tooltip: item.visible ? 'Hide layer' : 'Show layer',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => onVisibility(item.id),
+                    icon: Icon(item.visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                      size: 16, color: item.visible ? Colors.white70 : studioMuted),
+                  ),
+                  IconButton(
+                    tooltip: item.locked ? 'Unlock layer' : 'Lock layer',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => onLock(item.id),
+                    icon: Icon(item.locked ? Icons.lock_outline : Icons.lock_open_outlined,
+                      size: 15, color: item.locked ? studioAccent : Colors.white70),
+                  ),
+                ]),
+              );
+            },
+          )),
+      const Divider(height: 1, color: Colors.white12),
+      Padding(padding: const EdgeInsets.all(8), child: Row(children: [
+        Expanded(child: OutlinedButton.icon(
+          onPressed: selectedId < 0 ? null : () => onDuplicate(selectedId),
+          icon: const Icon(Icons.copy_rounded, size: 14),
+          label: const Text('Duplicate', style: TextStyle(fontSize: 10)),
+        )),
+        const SizedBox(width: 7),
+        Expanded(child: OutlinedButton.icon(
+          onPressed: selectedId < 0 ? null : () => onDelete(selectedId),
+          icon: const Icon(Icons.delete_outline_rounded, size: 14),
+          label: const Text('Delete', style: TextStyle(fontSize: 10)),
+        )),
+      ])),
     ]),
   );
 }
