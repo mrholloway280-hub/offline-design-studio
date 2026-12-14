@@ -5878,28 +5878,38 @@ class _TopToolbar extends StatelessWidget {
           ]))),
         ])),
         Container(height: 1, color: const Color(0xFF38272B)),
-        Expanded(child: Row(children: [
-          _secondaryAction('UNDO', Icons.undo_rounded, onUndo),
-          _secondaryAction('REDO', Icons.redo_rounded, onRedo),
-          Expanded(child: InkWell(
-            onTap: onZoomModeToggle, onLongPress: onZoomReset,
-            child: Center(child: Container(
-              height: 36, constraints: const BoxConstraints(minWidth: 112),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(color: const Color(0xFF101114), borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0xFF45383B))),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                IconButton(tooltip: 'Zoom out', onPressed: onZoomOut, icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
-                InkWell(onTap: onZoomModeToggle, onLongPress: onZoomReset,
-                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 5),
-                    child: Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)))),
-                IconButton(tooltip: 'Zoom in', onPressed: onZoomIn, icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
+        Expanded(child: LayoutBuilder(builder: (context, constraints) {
+          final actionWidth = compact ? 56.0 : 78.0;
+          final zoomWidth = compact ? 104.0 : 132.0;
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: math.max(constraints.maxWidth, actionWidth * 4 + zoomWidth),
+              child: Row(children: [
+                _secondaryAction('UNDO', Icons.undo_rounded, onUndo, width: actionWidth),
+                _secondaryAction('REDO', Icons.redo_rounded, onRedo, width: actionWidth),
+                SizedBox(width: zoomWidth, child: InkWell(
+                  onTap: onZoomModeToggle, onLongPress: onZoomReset,
+                  child: Center(child: Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(color: const Color(0xFF101114), borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: const Color(0xFF45383B))),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(tooltip: 'Zoom out', onPressed: onZoomOut, icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
+                      InkWell(onTap: onZoomModeToggle, onLongPress: onZoomReset,
+                        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)))),
+                      IconButton(tooltip: 'Zoom in', onPressed: onZoomIn, icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
+                    ]),
+                  )),
+                )),
+                _secondaryAction('GRID', Icons.grid_on_rounded, onGrid, width: actionWidth),
+                _secondaryAction('LAYERS', Icons.layers_outlined, onLayers, width: actionWidth),
               ]),
-            )),
-          )),
-          _secondaryAction('GRID', Icons.grid_on_rounded, onGrid),
-          _secondaryAction('LAYERS', Icons.layers_outlined, onLayers),
-        ])),
+            ),
+          );
+        })),
       ]),
     );
   }
@@ -5920,8 +5930,8 @@ class _TopToolbar extends StatelessWidget {
       ]),
     ));
 
-  Widget _secondaryAction(String label, IconData icon, VoidCallback action) =>
-    Expanded(child: InkWell(onTap: action, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+  Widget _secondaryAction(String label, IconData icon, VoidCallback action, {required double width}) =>
+    SizedBox(width: width, child: InkWell(onTap: action, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, size: 19, color: const Color(0xFFE34B55)),
       const SizedBox(height: 2),
       Text(label, style: const TextStyle(fontSize: 7, color: Color(0xFFB9B3B7), letterSpacing: .4)),
