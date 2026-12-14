@@ -5763,7 +5763,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 onDuplicate: () { final item = selected; if (item != null) duplicateLayer(item.id); },
                 onDelete: () { final item = selected; if (item != null) deleteLayer(item.id); },
               ),
-          ]),
+          ])),
       if (!desktop)
         AnimatedSize(
           duration: const Duration(milliseconds: 360),
@@ -5916,7 +5916,7 @@ class _TopToolbar extends StatelessWidget {
       Icon(icon, size: 19, color: const Color(0xFFE34B55)),
       const SizedBox(height: 2),
       Text(label, style: const TextStyle(fontSize: 7, color: Color(0xFFB9B3B7), letterSpacing: .4)),
-    ]))));
+    ])));
 
 }
 
