@@ -5896,7 +5896,9 @@ class _TopToolbar extends StatelessWidget {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final compact = screenWidth <= 430;
     final shortScreen = MediaQuery.sizeOf(context).height <= 620;
-    final headerActionWidth = (screenWidth / 7).clamp(42.0, 76.0).toDouble();
+    // Keep each primary action comfortably tappable on phones. On narrow
+    // screens the complete action row scrolls instead of squeezing labels.
+    final headerActionWidth = compact ? 58.0 : 76.0;
     return Container(
       height: shortScreen ? 80 : MediaQuery.sizeOf(context).height <= 800 ? 106 : compact ? 102 : 116,
       decoration: const BoxDecoration(
@@ -5905,17 +5907,27 @@ class _TopToolbar extends StatelessWidget {
         boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 4))],
       ),
       child: Column(children: [
-        SizedBox(height: shortScreen ? 43 : MediaQuery.sizeOf(context).height <= 800 ? 55 : compact ? 59 : 68, child: Row(children: [
-          Expanded(child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            _headerAction('NEW', Icons.add_rounded, onAdd, tooltip: 'Add', width: headerActionWidth),
-            _headerAction('IMPORT', Icons.file_download_outlined, onSave, tooltip: 'Import image', width: headerActionWidth),
-            _headerAction('SHARE', Icons.share_outlined, onShare, tooltip: 'Share / export', width: headerActionWidth),
-            _headerAction('QUOTES', Icons.format_quote_rounded, onQuotes, tooltip: 'Add quote', width: headerActionWidth),
-            _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true, tooltip: 'Text', width: headerActionWidth),
-            _headerAction('FONT', Icons.text_fields_outlined, onFonts, tooltip: 'Font Library', width: headerActionWidth),
-            _headerAction('MORE', Icons.grid_view_rounded, onMore, tooltip: 'More tools', width: headerActionWidth),
-          ])),
-        ])),
+        SizedBox(
+          height: shortScreen ? 43 : MediaQuery.sizeOf(context).height <= 800 ? 55 : compact ? 59 : 68,
+          child: LayoutBuilder(builder: (context, constraints) {
+            final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 7);
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: rowWidth,
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                  _headerAction('NEW', Icons.add_rounded, onAdd, tooltip: 'Add', width: headerActionWidth),
+                  _headerAction('IMPORT', Icons.file_download_outlined, onSave, tooltip: 'Import image', width: headerActionWidth),
+                  _headerAction('SHARE', Icons.share_outlined, onShare, tooltip: 'Share / export', width: headerActionWidth),
+                  _headerAction('QUOTES', Icons.format_quote_rounded, onQuotes, tooltip: 'Add quote', width: headerActionWidth),
+                  _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true, tooltip: 'Text', width: headerActionWidth),
+                  _headerAction('FONT', Icons.text_fields_outlined, onFonts, tooltip: 'Font Library', width: headerActionWidth),
+                  _headerAction('MORE', Icons.grid_view_rounded, onMore, tooltip: 'More tools', width: headerActionWidth),
+                ]),
+              ),
+            );
+          }),
+        ),
         Container(height: 1, color: const Color(0xFF38272B)),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
           final actionWidth = compact ? 56.0 : 78.0;
@@ -6819,7 +6831,10 @@ class _OrbitNavigation extends StatelessWidget {
                     border: Border.all(color: const Color(0xFFE34B55), width: 2),
                     boxShadow: const [BoxShadow(color: Color(0x99D62B42), blurRadius: 17, spreadRadius: 2)],
                     gradient: const LinearGradient(colors: [Color(0xFF31151D), Color(0xFF0C0C0F)])),
-                  child: Center(child: CustomPaint(size: Size(toggleSize * .53, toggleSize * .53), painter: const _VeltrixWelcomeMarkPainter())),
+                  // Keep the Orbit control functional without repeating the
+                  // studio logo inside the editor navigation.
+                  child: Center(child: Icon(Icons.keyboard_double_arrow_left_rounded,
+                    size: toggleSize * .48, color: const Color(0xFFE8E3E5))),
                 ),
               ),
               _orbitItem('4', 'TEXT', Icons.title_rounded, onText, itemHeight, iconSize),
