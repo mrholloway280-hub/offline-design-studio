@@ -35,6 +35,31 @@ void main() {
   const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
   pathProviderChannel.setMockMethodCallHandler((call) async => '/tmp/veltrix_font_storage_tests');
 
+  testWidgets('Orbit toggle hides and restores only the curved rail', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await pumpStudioEditor(tester);
+
+    expect(find.byKey(const ValueKey('veltrix-orbit-toggle')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('veltrix-orbit-toggle')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('veltrix-orbit-toggle')), findsNothing);
+    expect(find.byKey(const ValueKey('veltrix-focus-restore')), findsOneWidget);
+    expect(find.byTooltip('Add'), findsOneWidget);
+    expect(find.text('Color'), findsOneWidget);
+    expect(find.byTooltip('Visibility'), findsOneWidget);
+    expect(find.byKey(const ValueKey('veltrix-design-canvas')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('veltrix-focus-restore')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('veltrix-orbit-toggle')), findsOneWidget);
+    expect(find.byTooltip('Add'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Save menu separates device save, project file and image export formats', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
