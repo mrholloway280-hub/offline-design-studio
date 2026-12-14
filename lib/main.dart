@@ -1273,7 +1273,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           text: painter.text!,
           textDirection: direction,
         );
-        painter.layout(maxWidth: math.min(naturalTextWidth, maxTextWidth));
+        final textBoxWidth = (naturalTextWidth * item.widthScale)
+            .clamp(math.min(24.0, maxTextWidth), maxTextWidth)
+            .toDouble();
+        painter.layout(maxWidth: textBoxWidth);
         contentSize = Size(
           painter.width + textPadding,
           painter.height + textPadding,
@@ -1518,7 +1521,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final textPadding = 10.0 +
           (layer.backgroundEnabled ? layer.backgroundPadding * 2 : 0) +
           layer.backgroundStrokeWidth * 2;
-      final maxTextWidth = math.max(1.0, canvasSide * 8.0 - textPadding);
+      // Match the movement-bound calculation: text wraps to the artboard
+      // width so its visible bounds and draggable bounds stay in sync.
+      final maxTextWidth = math.max(1.0, canvasSide - textPadding);
       final oldWidth = (painter.width * layer.widthScale)
           .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble() + textPadding;
       final newWidth = (painter.width * nextScale)
@@ -6225,8 +6230,12 @@ class _CanvasArea extends StatelessWidget {
                  // Gesture deltas are local to the scaled canvas. Convert
                  // them back to screen-equivalent movement so objects follow
                  // the finger accurately at every zoom level.
+                 // Pointer deltas are already transformed into the canvas'
+                 // local coordinate space by Flutter. Do not multiply by zoom
+                 // again: doing so makes post-zoom editing drift and hit bounds
+                 // sooner than the finger.
                  onMove: (delta) => onMove(layer.id,
-                   Offset(delta.dx * zoom, delta.dy * zoom * side / canvasHeightOnScreen), side),
+                   Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side),
                  onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta, side, canvasHeightOnScreen),
                  onWidthResize: (delta) => onWidthResize(layer.id, delta, side),
                  onRotate: (delta) => onRotate(layer.id, delta))).toList())),
