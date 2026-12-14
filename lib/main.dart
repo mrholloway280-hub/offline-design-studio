@@ -349,6 +349,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   String projectTitle = 'Untitled design';
   int activeTab = -1;
   bool _focusMode = false;
+  bool _orbitHidden = false;
 
   @override
   void initState() {
@@ -5741,12 +5742,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         : Row(children: [
             AnimatedSize(
               duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
-              child: SizedBox(width: _focusMode ? 0 : 72, child: ClipRect(child: Align(
-                widthFactor: _focusMode ? 0 : 1,
+              child: SizedBox(width: (_focusMode || _orbitHidden) ? 0 : 96, child: ClipRect(child: Align(
+                widthFactor: (_focusMode || _orbitHidden) ? 0 : 1,
                 child: AnimatedSlide(
                   duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
-                  offset: _focusMode ? const Offset(-1, 0) : Offset.zero,
+                  offset: (_focusMode || _orbitHidden) ? const Offset(-1, 0) : Offset.zero,
                   child: _OrbitNavigation(
+                    onToggle: () => setState(() => _orbitHidden = true),
                     onSelect: () { clearCanvasSelection(); setState(() { activeTab = 4; showContextToolbar = false; }); },
                     onShape: openShapeTool,
                     onPen: () { setState(() { activeTab = 5; showContextToolbar = true; }); showMoreTools(); },
@@ -5762,6 +5764,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               if (layersPanelOpen && !_focusMode) _buildFloatingLayersPanel(),
               if (_focusMode)
                 Positioned(left: 10, bottom: 16, child: _FloatingFocusButton(onTap: _toggleFocusMode)),
+              if (_orbitHidden && !_focusMode)
+                Positioned(left: 8, top: 0, bottom: 0, child: Center(
+                  child: _FloatingFocusButton(onTap: () => setState(() => _orbitHidden = false)),
+                )),
             ])),
             AnimatedSize(
               duration: const Duration(milliseconds: 340), curve: Curves.easeInOutCubic,
