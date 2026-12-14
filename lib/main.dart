@@ -5677,7 +5677,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       if (desktop)
         _TopToolbar(
           onAdd: showAddMenu,
-          onSave: showSaveMenu,
+          onSave: importImage,
           onShare: showShareMenu,
           onText: openTextTool,
           onQuotes: addQuoteText,
@@ -5689,6 +5689,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           zoom: zoom,
           zoomMode: zoomMode,
           onZoomModeToggle: () => setState(() => zoomMode = !zoomMode),
+          onZoomIn: () => _updateCanvasZoom(zoom + .1),
+          onZoomOut: () => _updateCanvasZoom(zoom - .1),
           onZoomReset: resetCanvasZoom,
           onGrid: () => setState(() => grid = !grid),
           onLayers: showLayers,
@@ -5706,7 +5708,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               offset: _focusMode ? const Offset(-1, 0) : Offset.zero,
               child: _TopToolbar(
                 onAdd: showAddMenu,
-                onSave: showSaveMenu,
+                onSave: importImage,
                 onShare: showShareMenu,
                 onText: openTextTool,
                 onQuotes: addQuoteText,
@@ -5718,6 +5720,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 zoom: zoom,
                 zoomMode: zoomMode,
                 onZoomModeToggle: () => setState(() => zoomMode = !zoomMode),
+                onZoomIn: () => _updateCanvasZoom(zoom + .1),
+                onZoomOut: () => _updateCanvasZoom(zoom - .1),
                 onZoomReset: resetCanvasZoom,
                 onGrid: () => setState(() => grid = !grid),
                 onLayers: showLayers,
@@ -5817,12 +5821,12 @@ class _TopToolbar extends StatelessWidget {
   const _TopToolbar({required this.onAdd, required this.onSave, required this.onShare,
     required this.onText, required this.onQuotes, required this.onFonts, required this.onMore,
     required this.onUndo, required this.onRedo, required this.onDelete, required this.zoom, required this.zoomMode,
-    required this.onZoomModeToggle, required this.onZoomReset, required this.onGrid, required this.onLayers});
+    required this.onZoomModeToggle, required this.onZoomIn, required this.onZoomOut, required this.onZoomReset, required this.onGrid, required this.onLayers});
   final VoidCallback onAdd, onSave, onShare, onText, onQuotes, onFonts, onMore, onUndo, onRedo, onGrid, onLayers;
   final VoidCallback? onDelete;
   final double zoom;
   final bool zoomMode;
-  final VoidCallback onZoomModeToggle, onZoomReset;
+  final VoidCallback onZoomModeToggle, onZoomIn, onZoomOut, onZoomReset;
 
   Widget _iconAction(String tooltip, IconData icon, VoidCallback action, {Color? color}) =>
     Expanded(child: Tooltip(message: tooltip, child: InkWell(
@@ -5876,11 +5880,11 @@ class _TopToolbar extends StatelessWidget {
               decoration: BoxDecoration(color: const Color(0xFF101114), borderRadius: BorderRadius.circular(22),
                 border: Border.all(color: const Color(0xFF45383B))),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 18),
-                const SizedBox(width: 12),
-                Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                const SizedBox(width: 12),
-                const Icon(Icons.add, color: Color(0xFFE34B55), size: 18),
+                IconButton(tooltip: 'Zoom out', onPressed: onZoomOut, icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
+                InkWell(onTap: onZoomModeToggle, onLongPress: onZoomReset,
+                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)))),
+                IconButton(tooltip: 'Zoom in', onPressed: onZoomIn, icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
               ]),
             )),
           )),
