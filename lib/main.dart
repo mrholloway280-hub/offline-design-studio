@@ -336,7 +336,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   bool _showWelcome = true;
   Timer? _welcomeTimer;
   final List<DesignLayer> layers = [
-    DesignLayer(1, 'Headline', LayerKind.text, text: 'YOUR DESIGN\nSTARTS HERE', x: .5, y: .5, fontSize: 24),
+    DesignLayer(1, 'Headline', LayerKind.text, text: 'YOUR DESIGN\nSTARTS HERE', x: .5, y: .5, fontSize: 18),
   ];
   int selectedId = 1;
   final Set<int> selectedIds = {1};
