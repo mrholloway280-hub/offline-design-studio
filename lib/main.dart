@@ -6767,44 +6767,95 @@ class _FloatingFocusButton extends StatelessWidget {
 }
 
 class _OrbitNavigation extends StatelessWidget {
-  const _OrbitNavigation({required this.onSelect, required this.onShape, required this.onPen,
+  const _OrbitNavigation({required this.onToggle, required this.onSelect, required this.onShape, required this.onPen,
     required this.onText, required this.onMedia, required this.onEffects});
-  final VoidCallback onSelect, onShape, onPen, onText, onMedia, onEffects;
+  final VoidCallback onToggle, onSelect, onShape, onPen, onText, onMedia, onEffects;
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 66,
-    margin: const EdgeInsets.fromLTRB(5, 10, 3, 10),
-    padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
-    decoration: BoxDecoration(
-      color: const Color(0xE90B0C0F),
-      borderRadius: BorderRadius.circular(32),
-      border: Border.all(color: const Color(0xFF503038), width: 1),
-      boxShadow: const [BoxShadow(color: Color(0x553D111A), blurRadius: 14, offset: Offset(2, 0))],
+    width: 96,
+    margin: const EdgeInsets.fromLTRB(2, 10, 0, 10),
+    decoration: const BoxDecoration(boxShadow: [
+      BoxShadow(color: Color(0x553D111A), blurRadius: 14, offset: Offset(2, 0)),
+    ]),
+    child: ClipPath(
+      clipper: _OrbitRailClipper(),
+      child: CustomPaint(
+        painter: _OrbitRailPainter(),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 12, 12, 12),
+          child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+            _orbitItem('1', 'SELECT', Icons.near_me_outlined, onSelect),
+            _orbitItem('2', 'SHAPE', Icons.hexagon_outlined, onShape),
+            _orbitItem('3', 'PEN', Icons.edit_outlined, onPen),
+            Material(
+              color: Colors.transparent,
+              shape: const CircleBorder(),
+              child: InkWell(
+                key: const ValueKey('veltrix-orbit-toggle'),
+                customBorder: const CircleBorder(),
+                onTap: onToggle,
+                child: Container(width: 58, height: 58,
+                  decoration: BoxDecoration(shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFFE34B55), width: 2),
+                    boxShadow: const [BoxShadow(color: Color(0x99D62B42), blurRadius: 17, spreadRadius: 2)],
+                    gradient: const LinearGradient(colors: [Color(0xFF31151D), Color(0xFF0C0C0F)])),
+                  child: const Center(child: CustomPaint(size: Size(31,31), painter: _VeltrixWelcomeMarkPainter())),
+                ),
+              ),
+            ),
+            _orbitItem('4', 'TEXT', Icons.title_rounded, onText),
+            _orbitItem('5', 'MEDIA', Icons.image_outlined, onMedia),
+            _orbitItem('6', 'FX', Icons.auto_awesome_outlined, onEffects),
+          ]),
+        ),
+      ),
     ),
-    child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-      _orbitItem('1', 'SELECT', Icons.near_me_outlined, onSelect),
-      _orbitItem('2', 'SHAPE', Icons.hexagon_outlined, onShape),
-      _orbitItem('3', 'PEN', Icons.edit_outlined, onPen),
-      Container(width: 43, height: 43, decoration: BoxDecoration(shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFE34B55), width: 1.6),
-        boxShadow: const [BoxShadow(color: Color(0x66D62B42), blurRadius: 12)],
-        gradient: const LinearGradient(colors: [Color(0xFF31151D), Color(0xFF0C0C0F)])),
-        child: const Center(child: CustomPaint(size: Size(25,25), painter: _VeltrixWelcomeMarkPainter()))),
-      _orbitItem('4', 'TEXT', Icons.title_rounded, onText),
-      _orbitItem('5', 'MEDIA', Icons.image_outlined, onMedia),
-      _orbitItem('6', 'FX', Icons.auto_awesome_outlined, onEffects),
-    ])),
   );
 
   Widget _orbitItem(String number, String label, IconData icon, VoidCallback action) =>
     InkWell(onTap: action, borderRadius: BorderRadius.circular(15),
-      child: SizedBox(width: 56, height: 66, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Align(alignment: Alignment.centerLeft, child: Text(number, style: const TextStyle(color: Color(0xFF9B7379), fontSize: 8))),
-        Icon(icon, size: 22, color: const Color(0xFFE8E3E5)),
+      child: SizedBox(width: 70, height: 62, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Align(alignment: Alignment.centerLeft, child: Text(number, style: const TextStyle(color: Color(0xFFE34B55), fontSize: 9))),
+        Icon(icon, size: 25, color: const Color(0xFFE8E3E5)),
         const SizedBox(height: 3),
-        Text(label, style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w600)),
+        Text(label, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w600)),
       ])));
+}
+
+class _OrbitRailClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size s) => Path()
+    ..moveTo(s.width * .08, 0)
+    ..cubicTo(s.width * .72, 0, s.width, s.height * .12, s.width * .92, s.height * .28)
+    ..cubicTo(s.width * .88, s.height * .39, s.width * .60, s.height * .43, s.width * .52, s.height * .50)
+    ..cubicTo(s.width * .60, s.height * .57, s.width * .88, s.height * .61, s.width * .92, s.height * .72)
+    ..cubicTo(s.width, s.height * .88, s.width * .72, s.height, s.width * .08, s.height)
+    ..cubicTo(0, s.height, 0, s.height * .78, s.width * .06, s.height * .68)
+    ..cubicTo(s.width * .40, s.height * .58, s.width * .40, s.height * .42, s.width * .06, s.height * .32)
+    ..cubicTo(0, s.height * .22, 0, 0, s.width * .08, 0)
+    ..close();
+
+  @override
+  bool shouldReclip(covariant _OrbitRailClipper oldClipper) => false;
+}
+
+class _OrbitRailPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _OrbitRailClipper().getClip(size);
+    canvas.drawPath(path, Paint()..color = const Color(0xF00B0C0F));
+    canvas.drawPath(path, Paint()..color = const Color(0xFF503038)
+      ..style = PaintingStyle.stroke..strokeWidth = 1.2);
+    final divider = Paint()..color = const Color(0x665A343D)..strokeWidth = 1;
+    canvas.drawLine(Offset(size.width * .12, size.height * .17),
+      Offset(size.width * .83, size.height * .28), divider);
+    canvas.drawLine(Offset(size.width * .12, size.height * .83),
+      Offset(size.width * .83, size.height * .72), divider);
+  }
+
+  @override
+  bool shouldRepaint(covariant _OrbitRailPainter oldDelegate) => false;
 }
 
 class _RightObjectRail extends StatelessWidget {
