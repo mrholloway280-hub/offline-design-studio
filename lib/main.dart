@@ -1480,7 +1480,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     if (matches.isEmpty || matches.first.locked || canvasSide <= 0) return;
     final layer = matches.first;
     final maxWidthScale = layer.kind == LayerKind.image ? 12.0 : 8.0;
-    final nextScale = (layer.widthScale + delta * .008)
+    final nextScale = (layer.widthScale + delta * .02)
         .clamp(.05, maxWidthScale).toDouble();
     // The render transform is anchored to the object's left edge. Do not
     // alter x here: doing so makes the left edge drift and breaks a drag
@@ -5861,16 +5861,17 @@ class _TopToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final compact = screenWidth <= 430;
+    final shortScreen = MediaQuery.sizeOf(context).height <= 620;
     final headerActionWidth = (screenWidth / 7).clamp(42.0, 76.0).toDouble();
     return Container(
-      height: compact ? 106 : 116,
+      height: shortScreen ? 92 : compact ? 102 : 116,
       decoration: const BoxDecoration(
         color: Color(0xFF08090B),
         border: Border(bottom: BorderSide(color: Color(0xFF3A2529), width: 1)),
         boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 4))],
       ),
       child: Column(children: [
-        SizedBox(height: compact ? 61 : 68, child: Row(children: [
+        SizedBox(height: shortScreen ? 53 : compact ? 59 : 68, child: Row(children: [
           Expanded(child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
             _headerAction('NEW', Icons.add_rounded, onAdd, tooltip: 'Add', width: headerActionWidth),
             _headerAction('IMPORT', Icons.file_download_outlined, onSave, tooltip: 'Import image', width: headerActionWidth),
@@ -6396,7 +6397,7 @@ class DesignCanvasLayer extends StatelessWidget {
             // Keep the resize grip comfortably inside the text frame so
             // it remains hit-testable on narrow phone canvases and can be
             // dragged in both directions without being clipped by the artboard.
-            Positioned(right: 80, top: 32, bottom: 32, width: 27,
+            Positioned(right: 0, top: 32, bottom: 32, width: 27,
               child: _CapturedResizeHandle(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 onStart: onMoveStart,
@@ -6658,12 +6659,13 @@ class _BottomBar extends StatelessWidget {
               color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7))),
         ]))));
   }
-  Widget _divider() => Container(width: 1, height: 58, color: const Color(0xFF252326));
+  Widget _divider() => Container(width: 1, height: MediaQuery.sizeOf(context).height <= 620 ? 42 : 58, color: const Color(0xFF252326));
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 380;
-    final coreSize = compact ? 62.0 : 72.0;
-    return Container(height: compact ? 86 : 96, margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
+    final shortScreen = MediaQuery.sizeOf(context).height <= 620;
+    final coreSize = shortScreen ? 52.0 : compact ? 62.0 : 72.0;
+    return Container(height: shortScreen ? 70 : compact ? 82 : 96, margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
       child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
         Container(decoration: BoxDecoration(color: const Color(0xFF09090B), borderRadius: BorderRadius.circular(48),
           border: Border.all(color: const Color(0xFF302A2D), width: 1.2),
