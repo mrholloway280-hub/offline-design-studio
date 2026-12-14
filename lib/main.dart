@@ -1482,10 +1482,44 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     final maxWidthScale = layer.kind == LayerKind.image ? 12.0 : 8.0;
     final nextScale = (layer.widthScale + delta * .05)
         .clamp(.05, maxWidthScale).toDouble();
-    // The render transform is anchored to the object's left edge. Do not
-    // alter x here: doing so makes the left edge drift and breaks a drag
-    // back to the original width.
-    setState(() => layer.widthScale = nextScale);
+
+    // Text layers are positioned by their centre, while the right-side
+    // handle is expected to resize from a fixed left edge. Compensate the
+    // centre anchor by half the rendered width change so the left edge stays
+    // stationary as the text box grows or shrinks.
+    var anchorCorrection = 0.0;
+    if (layer.kind == LayerKind.text && nextScale != layer.widthScale) {
+      final displayText = layer.uppercase ? layer.text.toUpperCase() : layer.text;
+      final style = TextStyle(
+        fontSize: layer.fontSize,
+        height: 1,
+        fontWeight: layer.bold ? FontWeight.w800 : FontWeight.w400,
+        fontStyle: layer.italic ? FontStyle.italic : FontStyle.normal,
+        fontFamily: layer.fontFamily,
+        letterSpacing: layer.letterSpacing,
+      );
+      final painter = TextPainter(
+        text: TextSpan(text: displayText, style: style),
+        textAlign: layer.textAlign,
+        textDirection: Directionality.of(context),
+      )..layout();
+      final textPadding = 10.0 +
+          (layer.backgroundEnabled ? layer.backgroundPadding * 2 : 0) +
+          layer.backgroundStrokeWidth * 2;
+      final maxTextWidth = math.max(1.0, canvasSide * 8.0 - textPadding);
+      final oldWidth = (painter.width * layer.widthScale)
+          .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble() + textPadding;
+      final newWidth = (painter.width * nextScale)
+          .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble() + textPadding;
+      anchorCorrection = (newWidth - oldWidth) / (2 * canvasSide);
+    }
+
+    setState(() {
+      layer.widthScale = nextScale;
+      if (anchorCorrection != 0) {
+        layer.x = (layer.x + anchorCorrection).clamp(0.0, 1.0).toDouble();
+      }
+    });
   }
 
   void rotateLayer(int id, double angleDeltaRadians) {
