@@ -1480,7 +1480,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     if (matches.isEmpty || matches.first.locked || canvasSide <= 0) return;
     final layer = matches.first;
     final maxWidthScale = layer.kind == LayerKind.image ? 12.0 : 8.0;
-    final nextScale = (layer.widthScale + delta * .02)
+    final nextScale = (layer.widthScale + delta * .05)
         .clamp(.05, maxWidthScale).toDouble();
     // The render transform is anchored to the object's left edge. Do not
     // alter x here: doing so makes the left edge drift and breaks a drag
