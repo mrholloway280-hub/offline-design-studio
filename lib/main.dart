@@ -6274,7 +6274,7 @@ class DesignCanvasLayer extends StatelessWidget {
       // Measure the text naturally first. Only wrap it when its actual width
       // exceeds the available artboard width; centred text should not inherit
       // the full canvas width just because it uses TextAlign.center.
-      final maxTextWidth = math.max(1.0, canvasSide - textPadding);
+      final maxTextWidth = math.max(1.0, canvasSide * 1.5 - textPadding);
       final naturalTextWidth = textPainter.width;
       final textBoxWidth = (naturalTextWidth * layer.widthScale)
           .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble();
@@ -6653,7 +6653,7 @@ class _BottomBar extends StatelessWidget {
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, size: 29, color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7)),
           const SizedBox(height: 7),
-          Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 9, letterSpacing: .35, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7))),
         ]))));
@@ -6662,8 +6662,8 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 380;
-    final coreSize = compact ? 66.0 : 76.0;
-    return Container(height: compact ? 94 : 104, margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
+    final coreSize = compact ? 62.0 : 72.0;
+    return Container(height: compact ? 86 : 96, margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
       child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
         Container(decoration: BoxDecoration(color: const Color(0xFF09090B), borderRadius: BorderRadius.circular(48),
           border: Border.all(color: const Color(0xFF302A2D), width: 1.2),
@@ -6677,7 +6677,7 @@ class _BottomBar extends StatelessWidget {
                     onTap: onProjects, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: const [
                       Icon(Icons.folder_outlined, size: 29, color: Color(0xFFFF6472)),
                       SizedBox(height: 6),
-                      Text('PROJECTS', style: TextStyle(fontSize: 9, letterSpacing: .35, color: Color(0xFFE8E5E7))),
+                      Text('Projects', style: TextStyle(fontSize: 9, letterSpacing: .35, color: Color(0xFFE8E5E7))),
                     ]))))),
               _divider(), _item(context, 'Color', Icons.circle_outlined, 0), _divider(), _item(context, 'Style', Icons.tune_rounded, 1),
             ])),
