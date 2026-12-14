@@ -6788,44 +6788,50 @@ class _OrbitNavigation extends StatelessWidget {
       clipper: _OrbitRailClipper(),
       child: CustomPaint(
         painter: _OrbitRailPainter(),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 12, 12, 12),
-          child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            _orbitItem('1', 'SELECT', Icons.near_me_outlined, onSelect),
-            _orbitItem('2', 'SHAPE', Icons.hexagon_outlined, onShape),
-            _orbitItem('3', 'PEN', Icons.edit_outlined, onPen),
-            Material(
-              color: Colors.transparent,
-              shape: const CircleBorder(),
-              child: InkWell(
-                key: const ValueKey('veltrix-orbit-toggle'),
-                customBorder: const CircleBorder(),
-                onTap: onToggle,
-                child: Container(width: 58, height: 58,
-                  decoration: BoxDecoration(shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFE34B55), width: 2),
-                    boxShadow: const [BoxShadow(color: Color(0x99D62B42), blurRadius: 17, spreadRadius: 2)],
-                    gradient: const LinearGradient(colors: [Color(0xFF31151D), Color(0xFF0C0C0F)])),
-                  child: const Center(child: CustomPaint(size: Size(31,31), painter: _VeltrixWelcomeMarkPainter())),
+        child: LayoutBuilder(builder: (context, constraints) {
+          final available = (constraints.maxHeight - 24).clamp(220.0, 620.0);
+          final toggleSize = available < 340 ? 44.0 : available < 430 ? 50.0 : 58.0;
+          final itemHeight = ((available - toggleSize) / 6).clamp(30.0, 62.0);
+          final iconSize = itemHeight < 38 ? 18.0 : itemHeight < 48 ? 21.0 : 25.0;
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(10, 12, 12, 12),
+            child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+              _orbitItem('1', 'SELECT', Icons.near_me_outlined, onSelect, itemHeight, iconSize),
+              _orbitItem('2', 'SHAPE', Icons.hexagon_outlined, onShape, itemHeight, iconSize),
+              _orbitItem('3', 'PEN', Icons.edit_outlined, onPen, itemHeight, iconSize),
+              Material(
+                color: Colors.transparent,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  key: const ValueKey('veltrix-orbit-toggle'),
+                  customBorder: const CircleBorder(),
+                  onTap: onToggle,
+                  child: Container(width: toggleSize, height: toggleSize,
+                    decoration: BoxDecoration(shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFFE34B55), width: 2),
+                      boxShadow: const [BoxShadow(color: Color(0x99D62B42), blurRadius: 17, spreadRadius: 2)],
+                      gradient: const LinearGradient(colors: [Color(0xFF31151D), Color(0xFF0C0C0F)])),
+                    child: Center(child: CustomPaint(size: Size(toggleSize * .53, toggleSize * .53), painter: const _VeltrixWelcomeMarkPainter())),
+                  ),
                 ),
               ),
-            ),
-            _orbitItem('4', 'TEXT', Icons.title_rounded, onText),
-            _orbitItem('5', 'MEDIA', Icons.image_outlined, onMedia),
-            _orbitItem('6', 'FX', Icons.auto_awesome_outlined, onEffects),
-          ]),
-        ),
+              _orbitItem('4', 'TEXT', Icons.title_rounded, onText, itemHeight, iconSize),
+              _orbitItem('5', 'MEDIA', Icons.image_outlined, onMedia, itemHeight, iconSize),
+              _orbitItem('6', 'FX', Icons.auto_awesome_outlined, onEffects, itemHeight, iconSize),
+            ]),
+          );
+        }),
       ),
     ),
   );
 
-  Widget _orbitItem(String number, String label, IconData icon, VoidCallback action) =>
+  Widget _orbitItem(String number, String label, IconData icon, VoidCallback action, double height, double iconSize) =>
     InkWell(onTap: action, borderRadius: BorderRadius.circular(15),
-      child: SizedBox(width: 70, height: 62, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      child: SizedBox(width: 70, height: height, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Align(alignment: Alignment.centerLeft, child: Text(number, style: const TextStyle(color: Color(0xFFE34B55), fontSize: 9))),
-        Icon(icon, size: 25, color: const Color(0xFFE8E3E5)),
-        const SizedBox(height: 3),
-        Text(label, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w600)),
+        Icon(icon, size: iconSize, color: const Color(0xFFE8E3E5)),
+        SizedBox(height: height < 38 ? 0 : 2),
+        Text(label, style: TextStyle(color: Colors.white, fontSize: height < 38 ? 7 : 9, fontWeight: FontWeight.w600)),
       ])));
 }
 
@@ -6834,8 +6840,8 @@ class _OrbitRailClipper extends CustomClipper<Path> {
   Path getClip(Size s) => Path()
     ..moveTo(s.width * .08, 0)
     ..cubicTo(s.width * .72, 0, s.width, s.height * .12, s.width * .92, s.height * .28)
-    ..cubicTo(s.width * .88, s.height * .39, s.width * .60, s.height * .43, s.width * .52, s.height * .50)
-    ..cubicTo(s.width * .60, s.height * .57, s.width * .88, s.height * .61, s.width * .92, s.height * .72)
+    ..cubicTo(s.width * .88, s.height * .39, s.width * .60, s.height * .43, s.width * .40, s.height * .50)
+    ..cubicTo(s.width * .48, s.height * .57, s.width * .88, s.height * .61, s.width * .92, s.height * .72)
     ..cubicTo(s.width, s.height * .88, s.width * .72, s.height, s.width * .08, s.height)
     ..cubicTo(0, s.height, 0, s.height * .78, s.width * .06, s.height * .68)
     ..cubicTo(s.width * .40, s.height * .58, s.width * .40, s.height * .42, s.width * .06, s.height * .32)
