@@ -5915,6 +5915,16 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             )),
           ])
         : Row(children: [
+            // Keep the primary creation tools on the left on phone layouts too.
+            // The Layers dock remains a separate object-management panel on the right.
+            SizedBox(
+              width: 58,
+              child: _DesktopTools(
+                onText: openTextTool,
+                onShape: openShapeTool,
+                onImage: openImageTool,
+              ),
+            ),
             Expanded(
               child: _CanvasArea(
                 repaintKey: canvasKey,
