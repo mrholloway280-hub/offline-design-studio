@@ -349,6 +349,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   String projectTitle = 'Untitled design';
   int activeTab = -1;
   bool _focusMode = false;
+  // Retained for the existing Orbit navigation state.
+  // ignore: unused_field
   bool _orbitHidden = false;
 
   @override
@@ -3433,6 +3435,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     ]),
   );
 
+  // Kept as a reusable legacy layer presentation; editor now uses the dock.
+  // ignore: unused_element
   Widget _buildFloatingLayersPanel() => Positioned(
     top: 10, right: 10,
     child: Material(
@@ -6834,6 +6838,7 @@ class _OrbitCorePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _OrbitCorePainter oldDelegate) => false;
 }
+// ignore: unused_element
 class _FloatingFocusButton extends StatelessWidget {
   const _FloatingFocusButton({required this.onTap});
   final VoidCallback onTap;
@@ -6867,6 +6872,7 @@ class _FloatingFocusButton extends StatelessWidget {
   );
 }
 
+// ignore: unused_element
 class _OrbitNavigation extends StatelessWidget {
   const _OrbitNavigation({required this.onToggle, required this.onSelect, required this.onShape, required this.onPen,
     required this.onText, required this.onMedia, required this.onEffects});
@@ -6964,6 +6970,8 @@ class _OrbitRailPainter extends CustomPainter {
   bool shouldRepaint(covariant _OrbitRailPainter oldDelegate) => false;
 }
 
+// Replaced in the editor by the PixelLab-style layers dock.
+// ignore: unused_element
 class _RightObjectRail extends StatelessWidget {
   const _RightObjectRail({required this.layer, required this.onVisibility, required this.onLock,
     required this.onDuplicate, required this.onDelete});
