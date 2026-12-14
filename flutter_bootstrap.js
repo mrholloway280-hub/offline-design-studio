@@ -42,6 +42,6 @@ _flutter.buildConfig = {"engineRevision":"95122026668d749d712dbdb069255e7385e502
 
 _flutter.loader.load({
   serviceWorkerSettings: {
-    serviceWorkerVersion: "315957345" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
+    serviceWorkerVersion: "3680293691" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
   }
 });
