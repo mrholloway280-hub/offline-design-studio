@@ -5540,7 +5540,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
           addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
-          addTool('Rotate', Icons.rotate_right, () => transformSelected(rotationDelta: math.pi / 12));
+
           addTool('Flip', Icons.flip, () => _updateToolPanel(() => layer.flipHorizontal = !layer.flipHorizontal));
           addTool('Brighten', Icons.brightness_high, () => _updateToolPanel(() => layer.brightness = (layer.brightness + .1).clamp(-1.0, 1.0).toDouble()));
           addTool('Dim', Icons.brightness_low, () => _updateToolPanel(() => layer.brightness = (layer.brightness - .1).clamp(-1.0, 1.0).toDouble()));
@@ -5640,6 +5640,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         addTool('Portrait', Icons.crop_portrait, () => _updateToolPanel(() { canvasWidth = 1080; canvasHeight = 1350; }));
         addTool('Story', Icons.phone_android, () => _updateToolPanel(() { canvasWidth = 1080; canvasHeight = 1920; }));
         break;
+    }
+    if (layer != null && !layer.locked) {
+      addTool('Rotate', Icons.rotate_right_rounded, () {
+        _recordHistory();
+        setState(() => layer.rotation += math.pi / 12);
+      });
     }
     final toolTitle = switch (activeTab) {
       0 => 'CANVAS TOOLS', 1 => 'TEXT TOOLS', 2 => 'SHAPE TOOLS',
@@ -5855,10 +5861,9 @@ class _TopToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final compact = screenWidth <= 430;
-    final logoWidth = compact ? 108.0 : 150.0;
-    final headerActionWidth = ((screenWidth - logoWidth - 8) / 7).clamp(34.0, 58.0).toDouble();
+    final headerActionWidth = (screenWidth / 7).clamp(42.0, 76.0).toDouble();
     return Container(
-      height: compact ? 116 : 126,
+      height: compact ? 106 : 116,
       decoration: const BoxDecoration(
         color: Color(0xFF08090B),
         border: Border(bottom: BorderSide(color: Color(0xFF3A2529), width: 1)),
@@ -5866,20 +5871,7 @@ class _TopToolbar extends StatelessWidget {
       ),
       child: Column(children: [
         SizedBox(height: compact ? 61 : 68, child: Row(children: [
-          Container(
-            width: compact ? 108 : 150,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(children: [
-              SizedBox(width: 35, height: 38, child: CustomPaint(painter: const _VeltrixWelcomeMarkPainter())),
-              const SizedBox(width: 5),
-              const Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('VELTRIX', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
-                  Text('S T U D I O', style: TextStyle(color: Color(0xFFE04B59), fontSize: 8, letterSpacing: 2.0)),
-                ]))),
-            ]),
-          ),
-          Expanded(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+          Expanded(child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
             _headerAction('NEW', Icons.add_rounded, onAdd, tooltip: 'Add', width: headerActionWidth),
             _headerAction('IMPORT', Icons.file_download_outlined, onSave, tooltip: 'Import image', width: headerActionWidth),
             _headerAction('SHARE', Icons.share_outlined, onShare, tooltip: 'Share / export', width: headerActionWidth),
@@ -5887,7 +5879,7 @@ class _TopToolbar extends StatelessWidget {
             _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true, tooltip: 'Text', width: headerActionWidth),
             _headerAction('FONT', Icons.text_fields_outlined, onFonts, tooltip: 'Font Library', width: headerActionWidth),
             _headerAction('MORE', Icons.grid_view_rounded, onMore, tooltip: 'More tools', width: headerActionWidth),
-          ]))),
+          ])),
         ])),
         Container(height: 1, color: const Color(0xFF38272B)),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
@@ -6284,14 +6276,12 @@ class DesignCanvasLayer extends StatelessWidget {
       // the full canvas width just because it uses TextAlign.center.
       final maxTextWidth = math.max(1.0, canvasSide - textPadding);
       final naturalTextWidth = textPainter.width;
-      final constrainedTextWidth = math.min(naturalTextWidth, maxTextWidth);
-      if (naturalTextWidth > maxTextWidth) {
-        textPainter.layout(maxWidth: maxTextWidth);
-      }
-      textContentSize = Size(
-        constrainedTextWidth + textPadding,
-        textPainter.height + textPadding,
-      );
+      final textBoxWidth = (naturalTextWidth * layer.widthScale)
+          .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble();
+      // PixelLab-style text-box resizing: line width changes with the right
+      // handle, allowing words to wrap instead of horizontally compressing.
+      textPainter.layout(maxWidth: textBoxWidth);
+      textContentSize = Size(textBoxWidth + textPadding, textPainter.height + textPadding);
       content = Container(padding: const EdgeInsets.all(5),
         foregroundDecoration: selected ? BoxDecoration(
           border: Border.all(color: studioBlue, width: 2),
@@ -6356,8 +6346,7 @@ class DesignCanvasLayer extends StatelessWidget {
     // states. Selection controls are overlays inside this reserved frame, so
     // dismissing the nodes can never change the artwork's canvas coordinates.
     final layerLeft = isText && textSize != null
-        ? layer.x * canvasSide - textSize.width / 2 - 27 -
-            27 * (layer.widthScale - 1)
+        ? layer.x * canvasSide - textSize.width / 2 - 27
         : layer.x * canvasSide;
     final layerTop = isText && textSize != null
         ? layer.y * canvasHeight - textSize.height / 2 - 32
@@ -6486,7 +6475,7 @@ class DesignCanvasLayer extends StatelessWidget {
             child: Transform.scale(
             scale: layer.scale,
             child: Transform.scale(
-              scaleX: layer.widthScale * (layer.flipHorizontal ? -1 : 1),
+              scaleX: (isText ? 1.0 : layer.widthScale) * (layer.flipHorizontal ? -1 : 1),
               alignment: Alignment.centerLeft,
               child: selectionContent,
             )),
@@ -6657,88 +6646,75 @@ class _BottomBar extends StatelessWidget {
   final int active;
   final ValueChanged<int> onTap;
   final VoidCallback onProjects, onToggleFocus;
-
   Widget _item(BuildContext context, String label, IconData icon, int tabIndex) {
     final selected = active == tabIndex;
-    return Expanded(child: InkWell(
-      key: ValueKey('bottom-nav-$label'),
-      onTap: () => onTap(tabIndex),
-      child: Column(children: [
-        AnimatedContainer(duration: const Duration(milliseconds: 180), height: 3, width: 42,
-          decoration: BoxDecoration(color: selected ? studioBlue : Colors.transparent,
-            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)))),
-        const Spacer(),
-        Icon(icon, size: 35, color: selected ? studioBlue : const Color(0xFFE1DDDE)),
-        const SizedBox(height: 7),
-        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 11, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? studioBlue : const Color(0xFFE1DDDE))),
-        const Spacer(),
-      ]),
-    ));
+    return Expanded(child: Material(color: selected ? const Color(0x12E83E50) : Colors.transparent,
+      child: InkWell(key: ValueKey('bottom-nav-$label'), onTap: () => onTap(tabIndex),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(icon, size: 29, color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7)),
+          const SizedBox(height: 7),
+          Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 9, letterSpacing: .35, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7))),
+        ]))));
   }
-
+  Widget _divider() => Container(width: 1, height: 58, color: const Color(0xFF252326));
   @override
-  Widget build(BuildContext context) => Container(
-    height: MediaQuery.sizeOf(context).width < 360 ? 112 : 128,
-    margin: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-    decoration: BoxDecoration(
-      color: const Color(0xFF171719),
-      border: Border.all(color: const Color(0xFF302629), width: 1),
-      borderRadius: BorderRadius.circular(17),
-      boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 14, offset: Offset(0, 4))],
-    ),
-    child: SafeArea(top: false, child: Row(children: [
-      SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 66 : 82, child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
-        child: Material(
-          color: const Color(0xFF21191B),
-          borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            key: const ValueKey('bottom-nav-projects'),
-            borderRadius: BorderRadius.circular(12),
-            onTap: onProjects,
-            child: Column(children: const [
-              Spacer(),
-              Icon(Icons.folder_special_outlined, size: 35, color: studioBlue),
-              SizedBox(height: 7),
-              Text('Projects', textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: studioBlue)),
-              Spacer(),
-            ]),
-          ),
-        ),
-      )),
-      _item(context, 'Color', Icons.contrast_rounded, 0),
-      _item(context, 'Style', Icons.text_fields_rounded, 1),
-      SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 58 : 70,
-        child: Center(child: Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: [Color(0xFFE34B55), Color(0xFF941B29)]),
-            boxShadow: const [BoxShadow(color: Color(0x668C1826), blurRadius: 12, offset: Offset(0, 3))],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            shape: const CircleBorder(),
-            child: InkWell(
-              key: const ValueKey('bottom-nav-focus-toggle'),
-              customBorder: const CircleBorder(),
-              onTap: onToggleFocus,
-              child: const SizedBox(width: 54, height: 54,
-                child: CustomPaint(painter: _VeltrixWelcomeMarkPainter())),
-            ),
-          ),
-        )),
-      ),
-      _item(context, 'Shapes', Icons.hexagon_outlined, 2),
-      _item(context, 'Layers', Icons.layers_outlined, 4),
-      _item(context, 'Effects', Icons.auto_awesome_outlined, 6),
-    ])),
-  );
+  Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 380;
+    final coreSize = compact ? 66.0 : 76.0;
+    return Container(height: compact ? 94 : 104, margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
+      child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+        Container(decoration: BoxDecoration(color: const Color(0xFF09090B), borderRadius: BorderRadius.circular(48),
+          border: Border.all(color: const Color(0xFF302A2D), width: 1.2),
+          boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 16, offset: Offset(0, 5)),
+            BoxShadow(color: Color(0x22F04458), blurRadius: 13, spreadRadius: -5)]),
+          child: Row(children: [
+            Expanded(child: Row(children: [
+              Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 5),
+                child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(32),
+                  child: InkWell(key: const ValueKey('bottom-nav-projects'), borderRadius: BorderRadius.circular(32),
+                    onTap: onProjects, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: const [
+                      Icon(Icons.folder_outlined, size: 29, color: Color(0xFFFF6472)),
+                      SizedBox(height: 6),
+                      Text('PROJECTS', style: TextStyle(fontSize: 9, letterSpacing: .35, color: Color(0xFFE8E5E7))),
+                    ]))))),
+              _divider(), _item(context, 'Color', Icons.circle_outlined, 0), _divider(), _item(context, 'Style', Icons.tune_rounded, 1),
+            ])),
+            SizedBox(width: coreSize + 10),
+            Expanded(child: Row(children: [
+              _item(context, 'Shapes', Icons.hexagon_outlined, 2), _divider(),
+              _item(context, 'Layers', Icons.layers_outlined, 4), _divider(), _item(context, 'Effects', Icons.auto_awesome_outlined, 6),
+            ])),
+          ])),
+        Positioned(top: compact ? -8 : -11, child: GestureDetector(key: const ValueKey('bottom-nav-focus-toggle'), onTap: onToggleFocus,
+          child: SizedBox(width: coreSize + 8, height: coreSize + 8,
+            child: CustomPaint(painter: _OrbitCorePainter(),
+              child: Center(child: Icon(Icons.send_rounded, size: compact ? 25 : 29, color: const Color(0xFFFF596B))))))),
+      ]));
+  }
 }
-
+class _OrbitCorePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.shortestSide / 2 - 3;
+    canvas.drawCircle(center, radius, Paint()..color = const Color(0xFF08090B));
+    canvas.drawCircle(center, radius, Paint()..color = const Color(0xFF33272B)..style = PaintingStyle.stroke..strokeWidth = 1.2);
+    final glow = Paint()..color = const Color(0x99E83E50)..style = PaintingStyle.stroke..strokeWidth = 2.2
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    canvas.drawCircle(center, radius * .72, glow);
+    canvas.drawCircle(center, radius * .72, Paint()..color = const Color(0xFFE34B5B)..style = PaintingStyle.stroke..strokeWidth = 2);
+    final dots = Paint()..color = const Color(0xFFB7B2B5);
+    for (var i = 0; i < 24; i++) {
+      final angle = -math.pi / 2 + i * math.pi * 2 / 24;
+      final point = Offset(center.dx + math.cos(angle) * radius * .86, center.dy + math.sin(angle) * radius * .86);
+      canvas.drawCircle(point, i % 6 == 0 ? 2.2 : 1.45, dots);
+    }
+  }
+  @override
+  bool shouldRepaint(covariant _OrbitCorePainter oldDelegate) => false;
+}
 class _FloatingFocusButton extends StatelessWidget {
   const _FloatingFocusButton({required this.onTap});
   final VoidCallback onTap;
