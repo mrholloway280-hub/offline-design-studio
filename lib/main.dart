@@ -1264,7 +1264,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           ),
           textAlign: item.textAlign,
           textDirection: direction,
-        )..layout(maxWidth: math.max(1.0, side - textPadding));
+        );
+        // Measure actual glyph width before applying the artboard limit.
+        // A full-width layout makes short text appear as wide as the canvas,
+        // leaving no horizontal travel in the movement-bound calculation.
+        final maxTextWidth = math.max(1.0, side - textPadding);
+        final naturalTextWidth = painter.computeMaxIntrinsicWidth(double.infinity);
+        painter.layout(maxWidth: math.min(naturalTextWidth, maxTextWidth));
         contentSize = Size(
           painter.width + textPadding,
           painter.height + textPadding,
@@ -6213,7 +6219,11 @@ class _CanvasArea extends StatelessWidget {
              IgnorePointer(ignoring: zoomMode, child: Stack(children: visible.reversed.map((layer) =>
                DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen,
                  onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id),
-                 onMove: (delta) => onMove(layer.id, Offset(delta.dx, delta.dy * side / canvasHeightOnScreen), side),
+                 // Gesture deltas are local to the scaled canvas. Convert
+                 // them back to screen-equivalent movement so objects follow
+                 // the finger accurately at every zoom level.
+                 onMove: (delta) => onMove(layer.id,
+                   Offset(delta.dx * zoom, delta.dy * zoom * side / canvasHeightOnScreen), side),
                  onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta, side, canvasHeightOnScreen),
                  onWidthResize: (delta) => onWidthResize(layer.id, delta, side),
                  onRotate: (delta) => onRotate(layer.id, delta))).toList())),
@@ -6578,7 +6588,9 @@ class DesignCanvasLayer extends StatelessWidget {
             // Keep the resize grip comfortably inside the text frame so
             // it remains hit-testable on narrow phone canvases and can be
             // dragged in both directions without being clipped by the artboard.
-            Positioned(right: 0, top: 32, bottom: 32, width: 27,
+            // Align the hit target with the text body's right edge, not
+            // the outer selection frame, keeping it inside narrow phone canvases.
+            Positioned(right: 27, top: 32, bottom: 32, width: 27,
               child: _CapturedResizeHandle(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 onStart: onMoveStart,
