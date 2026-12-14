@@ -6659,7 +6659,7 @@ class _BottomBar extends StatelessWidget {
               color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7))),
         ]))));
   }
-  Widget _divider() => Container(width: 1, height: MediaQuery.sizeOf(context).height <= 620 ? 42 : 58, color: const Color(0xFF252326));
+  Widget _divider(BuildContext context) => Container(width: 1, height: MediaQuery.sizeOf(context).height <= 620 ? 42 : 58, color: const Color(0xFF252326));
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 380;
@@ -6681,12 +6681,12 @@ class _BottomBar extends StatelessWidget {
                       SizedBox(height: 6),
                       Text('Projects', style: TextStyle(fontSize: 9, letterSpacing: .35, color: Color(0xFFE8E5E7))),
                     ]))))),
-              _divider(), _item(context, 'Color', Icons.circle_outlined, 0), _divider(), _item(context, 'Style', Icons.tune_rounded, 1),
+              _divider(context), _item(context, 'Color', Icons.circle_outlined, 0), _divider(context), _item(context, 'Style', Icons.tune_rounded, 1),
             ])),
             SizedBox(width: coreSize + 10),
             Expanded(child: Row(children: [
-              _item(context, 'Shapes', Icons.hexagon_outlined, 2), _divider(),
-              _item(context, 'Layers', Icons.layers_outlined, 4), _divider(), _item(context, 'Effects', Icons.auto_awesome_outlined, 6),
+              _item(context, 'Shapes', Icons.hexagon_outlined, 2), _divider(context),
+              _item(context, 'Layers', Icons.layers_outlined, 4), _divider(context), _item(context, 'Effects', Icons.auto_awesome_outlined, 6),
             ])),
           ])),
         Positioned(top: compact ? -8 : -11, child: GestureDetector(key: const ValueKey('bottom-nav-focus-toggle'), onTap: onToggleFocus,
