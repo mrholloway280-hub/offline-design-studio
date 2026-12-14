@@ -6797,10 +6797,10 @@ class _OrbitNavigation extends StatelessWidget {
               _orbitItem('1', 'SELECT', Icons.near_me_outlined, onSelect, itemHeight, iconSize),
               _orbitItem('2', 'SHAPE', Icons.hexagon_outlined, onShape, itemHeight, iconSize),
               _orbitItem('3', 'PEN', Icons.edit_outlined, onPen, itemHeight, iconSize),
-              GestureDetector(
+              Listener(
                 key: const ValueKey('veltrix-orbit-toggle'),
                 behavior: HitTestBehavior.opaque,
-                onTap: onToggle,
+                onPointerUp: (_) => onToggle(),
                 child: Container(width: toggleSize, height: toggleSize,
                   decoration: BoxDecoration(shape: BoxShape.circle,
                     border: Border.all(color: const Color(0xFFE34B55), width: 2),
