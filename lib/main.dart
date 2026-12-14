@@ -5653,7 +5653,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       _ => 'DESIGN TOOLS',
     };
     return Container(
-      height: MediaQuery.sizeOf(context).height <= 620 ? 52 : MediaQuery.sizeOf(context).width < 360 ? 60 : MediaQuery.sizeOf(context).height <= 800 ? 64 : 72,
+      height: 84,
       decoration: const BoxDecoration(
         color: Color(0xFF08051B),
         border: Border(top: BorderSide(color: Color(0xFF352126)), bottom: BorderSide(color: Color(0xFF352126))),
@@ -5927,12 +5927,12 @@ class _TopToolbar extends StatelessWidget {
         border: Border(left: BorderSide(color: const Color(0xFF29272A), width: .7),
           bottom: active ? const BorderSide(color: Color(0xFFE34B55), width: 2) : BorderSide.none),
       ),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(icon, size: 23, color: active ? const Color(0xFFFF5968) : const Color(0xFFE6E2E4)),
         const SizedBox(height: 3),
         Text(label, style: TextStyle(fontSize: 8, letterSpacing: .6,
           color: active ? const Color(0xFFFF5968) : const Color(0xFFE6E2E4))),
-      ]),
+      ]))),
     )));
 
   Widget _secondaryAction(String label, IconData icon, VoidCallback action, {required double width}) {
@@ -5940,11 +5940,11 @@ class _TopToolbar extends StatelessWidget {
       'SAVE' => 'Save project', 'UNDO' => 'Undo', 'REDO' => 'Redo',
       'GRID' => 'Grid', 'LAYERS' => 'Layers panel', _ => label,
     };
-    return SizedBox(width: width, child: Tooltip(message: tooltip, child: InkWell(onTap: action, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+    return SizedBox(width: width, child: Tooltip(message: tooltip, child: InkWell(onTap: action, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, size: 19, color: const Color(0xFFE34B55)),
       const SizedBox(height: 2),
       Text(label, style: const TextStyle(fontSize: 7, color: Color(0xFFB9B3B7), letterSpacing: .4)),
-    ]))));
+    ]))))));
   }
 
 }
@@ -6303,7 +6303,8 @@ class DesignCanvasLayer extends StatelessWidget {
                 ]) : null,
             boxShadow: layer.shadowEnabled ? [BoxShadow(color: (layer.shadowGradientEnabled ? layer.shadowGradientStart : layer.shadowColor).withValues(alpha: layer.shadowOpacity.clamp(0, 1)), blurRadius: layer.shadowBlur, offset: const Offset(3, 3))] : null,
           ) : null,
-          child: Stack(children: [
+          child: SizedBox(width: textBoxWidth, height: textPainter.height,
+            child: Stack(fit: StackFit.expand, children: [
             if (layer.shadowEnabled && layer.shadowGradientEnabled)
               ShaderMask(
                 shaderCallback: (bounds) => LinearGradient(colors: [
@@ -6337,7 +6338,7 @@ class DesignCanvasLayer extends StatelessWidget {
                 blendMode: BlendMode.srcIn,
                 child: Text(displayText, textAlign: layer.textAlign, style: textStyle.copyWith(color: Colors.white))),
             if (!layer.gradientEnabled) Text(displayText, textAlign: layer.textAlign, style: textStyle),
-          ]),
+          ])),
         ));
     }
 
@@ -6651,13 +6652,13 @@ class _BottomBar extends StatelessWidget {
     final selected = active == tabIndex;
     return Expanded(child: Material(color: selected ? const Color(0x12E83E50) : Colors.transparent,
       child: InkWell(key: ValueKey('bottom-nav-$label'), onTap: () => onTap(tabIndex),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, size: MediaQuery.sizeOf(context).height <= 620 ? 23 : MediaQuery.sizeOf(context).height <= 800 ? 25 : 29, color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7)),
           SizedBox(height: MediaQuery.sizeOf(context).height <= 800 ? 4 : 7),
           Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 9, letterSpacing: .35, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7))),
-        ]))));
+        ]))))));
   }
   Widget _divider(BuildContext context) => Container(width: 1, height: MediaQuery.sizeOf(context).height <= 620 ? 36 : MediaQuery.sizeOf(context).height <= 800 ? 48 : 58, color: const Color(0xFF252326));
   @override
@@ -6676,11 +6677,11 @@ class _BottomBar extends StatelessWidget {
               Expanded(child: Padding(padding: EdgeInsets.symmetric(vertical: shortScreen ? 2 : 7, horizontal: 5),
                 child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(32),
                   child: InkWell(key: const ValueKey('bottom-nav-projects'), borderRadius: BorderRadius.circular(32),
-                    onTap: onProjects, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    onTap: onProjects, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                       Icon(Icons.folder_outlined, size: shortScreen ? 21 : compact ? 24 : 29, color: const Color(0xFFFF6472)),
                       SizedBox(height: shortScreen ? 3 : 6),
                       Text('Projects', style: TextStyle(fontSize: shortScreen ? 8 : 9, letterSpacing: .35, color: const Color(0xFFE8E5E7))),
-                    ]))))),
+                    ]))))))),
               _divider(context), _item(context, 'Color', Icons.circle_outlined, 0), _divider(context), _item(context, 'Style', Icons.tune_rounded, 1),
             ])),
             SizedBox(width: coreSize + 10),
