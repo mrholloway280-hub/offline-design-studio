@@ -6401,7 +6401,10 @@ class DesignCanvasLayer extends StatelessWidget {
             )),
             // The compact visible handle captures its pointer globally,
             // so the finger can leave the 27px node and still drag back cleanly.
-            Positioned(right: 54, top: 32, bottom: 32, width: 27,
+            // Keep the resize grip comfortably inside the text frame so
+            // it remains hit-testable on narrow phone canvases and can be
+            // dragged in both directions without being clipped by the artboard.
+            Positioned(right: 80, top: 32, bottom: 32, width: 27,
               child: _CapturedResizeHandle(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 onStart: onMoveStart,
