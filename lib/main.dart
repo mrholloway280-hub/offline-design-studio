@@ -5923,7 +5923,7 @@ class _TopToolbar extends StatelessWidget {
         Text(label, style: TextStyle(fontSize: 8, letterSpacing: .6,
           color: active ? const Color(0xFFFF5968) : const Color(0xFFE6E2E4))),
       ]),
-    ));
+    )));
 
   Widget _secondaryAction(String label, IconData icon, VoidCallback action) =>
     Expanded(child: InkWell(onTap: action, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
