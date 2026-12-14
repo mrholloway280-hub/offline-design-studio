@@ -3340,7 +3340,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         child: Row(children: [
           const Icon(Icons.layers_rounded, color: studioAccent, size: 16),
           const SizedBox(width: 5),
-          Expanded(child: Text('LAYERS ${layers.length}',
+          Expanded(child: Text('LAYERS · ${layers.length}',
             maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900,
               letterSpacing: .5, color: Colors.white))),
