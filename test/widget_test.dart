@@ -95,6 +95,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('editor toolbar and canvas remain usable across compact phone sizes', (tester) async {
+    for (final size in [const Size(320, 568), const Size(360, 800), const Size(430, 932)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('veltrix-design-canvas')), findsOneWidget,
+        reason: 'The editor canvas must remain available at $size.');
+      expect(find.byTooltip('Add'), findsOneWidget);
+      expect(find.byTooltip('Save project'), findsOneWidget);
+      expect(find.byTooltip('Share / export'), findsOneWidget);
+      expect(find.byTooltip('More tools'), findsOneWidget);
+      expect(tester.takeException(), isNull,
+        reason: 'The editor must not overflow or throw at $size.');
+    }
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  });
+
   testWidgets('opens the premium compact mobile editor workspace', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
@@ -123,7 +144,9 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     final object = find.text('YOUR DESIGN\nSTARTS HERE');
     final before = tester.getTopLeft(object);
-    await tester.drag(object, const Offset(90, -70));
+    // Stay within the artboard's available right-edge travel while still
+    // proving that the layer follows a free two-axis drag.
+    await tester.drag(object, const Offset(40, -40));
     await tester.pumpAndSettle();
     final after = tester.getTopLeft(object);
 
