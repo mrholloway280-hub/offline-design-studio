@@ -1270,7 +1270,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         // leaving no horizontal travel in the movement-bound calculation.
         // Match the rendered text frame's 80% artboard width so movement
         // bounds and visible layout agree and leave usable drag travel.
-        final maxTextWidth = math.max(1.0, side - textPadding);
+        final maxTextWidth = math.max(1.0, side * 0.7 - textPadding);
         final naturalTextWidth = TextPainter.computeMaxIntrinsicWidth(
           text: painter.text!,
           textDirection: direction,
@@ -1532,7 +1532,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       // width so its visible bounds and draggable bounds stay in sync.
       // Reserve horizontal travel for direct manipulation while keeping
       // the text frame centred and fully inside the artboard.
-      final maxTextWidth = math.max(1.0, canvasSide - textPadding);
+      final maxTextWidth = math.max(1.0, canvasSide * 0.7 - textPadding);
       final oldWidth = (painter.width * layer.widthScale)
           .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble() + textPadding;
       final newWidth = (painter.width * nextScale)
@@ -6487,7 +6487,7 @@ class DesignCanvasLayer extends StatelessWidget {
       // Keep the rendered text frame within the artboard, matching the
       // movement-bound and right-handle calculations. This makes the visible
       // frame, drag limits and resize anchor use one consistent width.
-      final maxTextWidth = math.max(1.0, canvasSide - textPadding);
+      final maxTextWidth = math.max(1.0, canvasSide * 0.7 - textPadding);
       final naturalTextWidth = textPainter.width;
       final textBoxWidth = (naturalTextWidth * layer.widthScale)
           .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble();
