@@ -126970,18 +126970,20 @@ A.aTQ.prototype={
 $0(){this.a.x.a_(0)},
 $S:0}
 A.aRw.prototype={
-$0(){var s,r,q,p,o=this.b,n=o===B.aE
-if(n)s="New text"
-else s=o===B.b6?"New shape":"Image placeholder"
+$0(){var s,r,q,p,o,n,m=this.b,l=m===B.aE
+if(l)s="New text"
+else s=m===B.b6?"New shape":"Image placeholder"
 r=this.a
 q=r.y++
-p=A.mm(q,s,o,B.cY,30,n?"DOUBLE TAP TO EDIT":"",0.06,0.58)
-B.d.eP(r.f,0,p)
-o=p.a
-r.r=o
+p=l?0.5:0.06
+o=l?0.5:0.58
+n=A.mm(q,s,m,B.cY,30,l?"DOUBLE TAP TO EDIT":"",p,o)
+B.d.eP(r.f,0,n)
+m=n.a
+r.r=m
 r=r.w
 r.a_(0)
-r.G(0,o)},
+r.G(0,m)},
 $S:0}
 A.aTO.prototype={
 $0(){var s=this.a,r=s.gbC(0)
