@@ -6795,35 +6795,68 @@ class _BottomBar extends StatelessWidget {
     final compact = MediaQuery.sizeOf(context).width < 380;
     final shortScreen = MediaQuery.sizeOf(context).height <= 620;
     final coreSize = shortScreen ? 38.0 : compact ? 52.0 : 68.0;
-    return Container(height: shortScreen ? 48 : MediaQuery.sizeOf(context).height <= 800 ? 78 : compact ? 74 : 88, margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
-      child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-        Container(decoration: BoxDecoration(color: const Color(0xFF09090B), borderRadius: BorderRadius.circular(48),
-          border: Border.all(color: const Color(0xFF302A2D), width: 1.2),
-          boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 16, offset: Offset(0, 5)),
-            BoxShadow(color: Color(0x22F04458), blurRadius: 13, spreadRadius: -5)]),
-          child: Row(children: [
-            Expanded(child: Row(children: [
-              Expanded(child: Padding(padding: EdgeInsets.symmetric(vertical: shortScreen ? 2 : 7, horizontal: 5),
-                child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(32),
-                  child: InkWell(key: const ValueKey('bottom-nav-projects'), borderRadius: BorderRadius.circular(32),
-                    onTap: onProjects, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+    return Container(
+      height: shortScreen ? 48 : MediaQuery.sizeOf(context).height <= 800 ? 78 : compact ? 74 : 88,
+      margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(child: Row(children: [
+            Expanded(child: Padding(
+              padding: EdgeInsets.symmetric(vertical: shortScreen ? 2 : 7, horizontal: 5),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: const ValueKey('bottom-nav-projects'),
+                  onTap: onProjects,
+                  child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
                       Icon(Icons.folder_outlined, size: shortScreen ? 21 : compact ? 24 : 29, color: const Color(0xFFFF6472)),
                       SizedBox(height: shortScreen ? 3 : 6),
                       Text('Projects', style: TextStyle(fontSize: shortScreen ? 8 : 9, letterSpacing: .35, color: const Color(0xFFE8E5E7))),
-                    ]))))))),
-              _divider(context), _item(context, 'Color', Icons.circle_outlined, 0), _divider(context), _item(context, 'Style', Icons.tune_rounded, 1),
-            ])),
-            SizedBox(width: coreSize + 10),
-            Expanded(child: Row(children: [
-              _item(context, 'Shapes', Icons.hexagon_outlined, 2), _divider(context),
-              _item(context, 'Layers', Icons.layers_outlined, 4), _divider(context), _item(context, 'Effects', Icons.auto_awesome_outlined, 6),
-            ])),
+                    ],
+                  ))),
+                ),
+              ),
+            )),
+            _divider(context),
+            _item(context, 'Color', Icons.circle_outlined, 0),
+            _divider(context),
+            _item(context, 'Style', Icons.tune_rounded, 1),
           ])),
-        Positioned(top: compact ? -8 : -11, child: GestureDetector(key: const ValueKey('bottom-nav-focus-toggle'), onTap: onToggleFocus,
-          child: SizedBox(width: coreSize + 8, height: coreSize + 8,
-            child: CustomPaint(painter: _OrbitCorePainter(),
-              child: Center(child: Icon(Icons.send_rounded, size: compact ? 25 : 29, color: const Color(0xFFFF596B))))))),
-      ]));
+          SizedBox(
+            width: coreSize + 10,
+            child: Center(
+              child: GestureDetector(
+                key: const ValueKey('bottom-nav-focus-toggle'),
+                onTap: onToggleFocus,
+                child: SizedBox(
+                  width: coreSize,
+                  height: coreSize,
+                  child: CustomPaint(
+                    painter: _OrbitCorePainter(),
+                    child: Center(child: Icon(
+                      Icons.send_rounded,
+                      size: compact ? 25 : 29,
+                      color: const Color(0xFFFF596B),
+                    )),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(child: Row(children: [
+            _item(context, 'Shapes', Icons.hexagon_outlined, 2),
+            _divider(context),
+            _item(context, 'Layers', Icons.layers_outlined, 4),
+            _divider(context),
+            _item(context, 'Effects', Icons.auto_awesome_outlined, 6),
+          ])),
+        ],
+      ),
+    );
   }
 }
 class _OrbitCorePainter extends CustomPainter {
