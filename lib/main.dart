@@ -1220,7 +1220,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     final index = layers.indexWhere((item) => item.id == id);
     if (index < 0) return;
     final layer = layers[index];
-    if (layer.kind != LayerKind.image || layer.imageData == null || layer.imageData!.isEmpty) return;
+    if (layer.kind != LayerKind.image || layer.imageData == null || layer.imageData!.isEmpty) {
+      toast('Eraser is currently supported for image layers only. Text and shape erasing is not ready yet.');
+      return;
+    }
     final source = base64Decode(layer.imageData!);
     final edited = await showDialog<Uint8List>(
       context: context,
@@ -4517,6 +4520,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               heading('TEXT STUDIO', 'Edit content, size and colour'),
               fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Wrap(spacing: 7, runSpacing: 7, children: [
                 actionChip('Edit text', Icons.edit, editText),
+              actionChip('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id)),
                 actionChip('Duplicate', Icons.copy, () => duplicateLayer(layer.id)),
                 actionChip('Delete', Icons.delete_outline, () => deleteLayer(layer.id)),
               ])),
@@ -4617,6 +4621,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           )),
           if (layer != null && layer.kind == LayerKind.shape) ...[
             fw.Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 7), child: Wrap(spacing: 7, runSpacing: 7, children: [
+              actionChip('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id)),
               actionChip('Duplicate', Icons.copy, () => duplicateLayer(layer.id)),
               actionChip('Delete', Icons.delete_outline, () => deleteLayer(layer.id)),
               for (final shape in ['Rectangle', 'Circle', 'Triangle', 'Star', 'Polygon'])
@@ -5665,7 +5670,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool('Backward', Icons.flip_to_back, () => changeLayerOrder(layer.id, 1));
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
           addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
-          if (layer.kind == LayerKind.image) addTool('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id));
+          addTool('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id));
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
         }
         break;
