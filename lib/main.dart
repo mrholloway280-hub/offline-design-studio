@@ -360,13 +360,28 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     super.initState();
     _showWelcome = !widget.startInEditor;
     if (_showWelcome) {
+      // Keep the first launch frame independent of storage/plugin startup.
+      // The welcome screen must render before optional font and preference
+      // restoration begins, so a slow device or unavailable storage channel
+      // cannot prevent the app from opening.
       _welcomeTimer = Timer(const Duration(seconds: 3), () {
         if (!mounted) return;
         setState(() => _showWelcome = false);
+        _startDeferredStartupTasks();
+      });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _startDeferredStartupTasks();
       });
     }
+  }
+
+  void _startDeferredStartupTasks() {
+    if (!mounted) return;
+    // Both operations handle their own failures and are intentionally kept
+    // off the first-frame path.
     _initializeFonts();
-    _restoreFocusMode();
+    unawaited(_restoreFocusMode());
   }
 
   Future<void> _restoreFocusMode() async {
