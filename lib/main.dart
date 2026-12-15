@@ -1214,7 +1214,23 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       if (selectedId >= 0) selectedIds.add(selectedId);
     });
     _toolPanelSetState?.call(() {});
-    toast('Object deleted. Use Undo to restore it.');
+  }
+
+  Future<void> _openEraser(int id) async {
+    final index = layers.indexWhere((item) => item.id == id);
+    if (index < 0) return;
+    final layer = layers[index];
+    if (layer.kind != LayerKind.image || layer.imageData == null || layer.imageData!.isEmpty) return;
+    final source = base64Decode(layer.imageData!);
+    final edited = await showDialog<Uint8List>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _ImageEraserDialog(imageBytes: source),
+    );
+    if (!mounted || edited == null || edited.isEmpty) return;
+    _recordHistory();
+    setState(() => layer.imageData = base64Encode(edited));
+    _toolPanelSetState?.call(() {});
   }
 
   void duplicateLayer(int id) {
@@ -5621,7 +5637,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           });
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
           addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
-          addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
+          addTool('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id));
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
         }
         break;
@@ -5661,10 +5677,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         // regardless of whether the selected object is text, a shape, or an image.
         if (layer != null) {
           addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
-          addTool('Eraser', Icons.auto_fix_high_rounded, () {
-            deleteLayer(layer.id);
-            toast('Selected object erased. Use Undo to restore it.');
-          });
+          if (layer.kind == LayerKind.image) addTool('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id));
         }
         // Put Canvas size first so it is reachable without horizontal scrolling.
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
@@ -7719,6 +7732,144 @@ class _LogoTraceSelectionDialogState extends State<_LogoTraceSelectionDialog> {
           child: const Text('USE SELECTION'),
         ),
       ],
+    );
+  }
+}
+
+
+class _ImageEraserDialog extends StatefulWidget {
+  const _ImageEraserDialog({required this.imageBytes});
+  final Uint8List imageBytes;
+
+  @override
+  State<_ImageEraserDialog> createState() => _ImageEraserDialogState();
+}
+
+class _ImageEraserDialogState extends State<_ImageEraserDialog> {
+  late img.Image _working;
+  late Uint8List _previewBytes;
+  final List<Uint8List> _undo = [];
+  double _brushSize = 34;
+  double _hardness = .85;
+  Offset? _lastPoint;
+  bool _changed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _working = img.decodeImage(widget.imageBytes)!;
+    _previewBytes = Uint8List.fromList(img.encodePng(_working));
+  }
+
+  void _eraseAt(Offset point, Size size) {
+    final cx = (point.dx / size.width * _working.width).round().clamp(0, _working.width - 1);
+    final cy = (point.dy / size.height * _working.height).round().clamp(0, _working.height - 1);
+    final radius = (_brushSize / size.width * _working.width / 2).clamp(1.0, _working.width.toDouble());
+    final r = radius.ceil();
+    for (var y = math.max(0, cy - r); y <= math.min(_working.height - 1, cy + r); y++) {
+      for (var x = math.max(0, cx - r); x <= math.min(_working.width - 1, cx + r); x++) {
+        final distance = math.sqrt(math.pow(x - cx, 2) + math.pow(y - cy, 2));
+        if (distance > radius) continue;
+        final pixel = _working.getPixel(x, y);
+        final edge = (1 - distance / radius).clamp(0.0, 1.0);
+        final remainingAlpha = (pixel.a * (1 - (edge * _hardness))).round();
+        _working.setPixelRgba(x, y, pixel.r.toInt(), pixel.g.toInt(), pixel.b.toInt(), remainingAlpha);
+      }
+    }
+    _changed = true;
+  }
+
+  void _beginStroke(Offset point, Size size) {
+    _undo.add(Uint8List.fromList(img.encodePng(_working)));
+    _lastPoint = point;
+    _eraseAt(point, size);
+    setState(() => _previewBytes = Uint8List.fromList(img.encodePng(_working)));
+  }
+
+  void _continueStroke(Offset point, Size size) {
+    final previous = _lastPoint;
+    if (previous == null) return;
+    final distance = (point - previous).distance;
+    final steps = math.max(1, (distance / math.max(2, _brushSize / 5)).ceil());
+    for (var i = 1; i <= steps; i++) {
+      _eraseAt(Offset.lerp(previous, point, i / steps)!, size);
+    }
+    _lastPoint = point;
+    setState(() => _previewBytes = Uint8List.fromList(img.encodePng(_working)));
+  }
+
+  void _undoStroke() {
+    if (_undo.isEmpty) return;
+    setState(() {
+      _working = img.decodeImage(_undo.removeLast())!;
+      _previewBytes = Uint8List.fromList(img.encodePng(_working));
+      _changed = _undo.isNotEmpty;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = _working.width / _working.height;
+    return Dialog.fullscreen(
+      backgroundColor: const Color(0xFF202020),
+      child: SafeArea(child: Column(children: [
+        Container(height: 64, color: const Color(0xFF3479DF), child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            const Icon(Icons.auto_fix_high_rounded, color: Colors.white, size: 30),
+            IconButton(onPressed: _undoStroke, tooltip: 'Undo stroke',
+              icon: const Icon(Icons.undo_rounded, color: Colors.white, size: 28)),
+            IconButton(onPressed: () => setState(() {
+              _working = img.decodeImage(widget.imageBytes)!;
+              _previewBytes = Uint8List.fromList(img.encodePng(_working));
+              _undo.clear(); _changed = false;
+            }), tooltip: 'Reset eraser',
+              icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 27)),
+            IconButton(onPressed: () => Navigator.pop(context, _changed ? Uint8List.fromList(img.encodePng(_working)) : null),
+              tooltip: 'Apply erasing', icon: const Icon(Icons.check_rounded, color: Colors.white, size: 31)),
+          ],
+        )),
+        Container(color: const Color(0xFF29343A), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Column(children: [
+            Row(children: [
+              const Icon(Icons.circle, size: 11, color: Colors.white),
+              Expanded(child: Slider(value: _brushSize, min: 4, max: 140,
+                onChanged: (v) => setState(() => _brushSize = v))),
+              const SizedBox(width: 10),
+              const Icon(Icons.blur_on, color: Colors.tealAccent, size: 18),
+              Expanded(child: Slider(value: _hardness, min: .05, max: 1,
+                onChanged: (v) => setState(() => _hardness = v))),
+            ]),
+          ])),
+        Expanded(child: Container(color: const Color(0xFF202020), alignment: Alignment.center,
+          padding: const EdgeInsets.all(18),
+          child: LayoutBuilder(builder: (context, constraints) {
+            final maxWidth = constraints.maxWidth;
+            final maxHeight = constraints.maxHeight;
+            var width = maxWidth;
+            var height = width / ratio;
+            if (height > maxHeight) { height = maxHeight; width = height * ratio; }
+            final canvasSize = Size(width, height);
+            return Center(child: SizedBox(width: width, height: height,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onPanStart: (d) => _beginStroke(d.localPosition, canvasSize),
+                onPanUpdate: (d) => _continueStroke(d.localPosition, canvasSize),
+                onPanEnd: (_) => _lastPoint = null,
+                child: Image.memory(_previewBytes, fit: BoxFit.fill, gaplessPlayback: true),
+              ),
+            ));
+          }),
+        )),
+        Container(color: const Color(0xFF29343A), padding: const EdgeInsets.fromLTRB(12, 5, 18, 12),
+          child: Row(children: [
+            const Icon(Icons.swap_vert, color: Colors.white, size: 28),
+            const SizedBox(width: 12),
+            Expanded(child: Slider(value: _brushSize, min: 4, max: 140,
+              onChanged: (v) => setState(() => _brushSize = v))),
+            Text(_brushSize.round().toString(), style: const TextStyle(color: Colors.white, fontSize: 11)),
+          ])),
+      ])),
     );
   }
 }
