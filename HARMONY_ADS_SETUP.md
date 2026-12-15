@@ -68,5 +68,6 @@ AdMob API refresh tokens or owner credentials in the mobile app.
 ## Layout
 
 The banner is inserted below the editor bottom navigation inside the app's
-safe-area body. It cannot overlay the canvas or controls. If no banner loads,
-the widget returns zero height and the editor remains clean.
+safe-area body. It cannot overlay the canvas or controls. A compact bottom slot
+is reserved so the canvas does not jump when an ad loads; when no ad fills, the
+slot remains an unadorned app-background area with no placeholder creative.
