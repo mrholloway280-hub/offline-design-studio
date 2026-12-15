@@ -24,6 +24,7 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
   bool _loading = false;
   bool _disposed = false;
   bool _privacyOptionsRequired = false;
+  double _reservedHeight = 56;
   int _loadGeneration = 0;
   double _lastWidth = 0;
 
@@ -85,6 +86,9 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
         _loading = false;
         return;
       }
+      if (mounted && !_disposed && generation == _loadGeneration) {
+        setState(() => _reservedHeight = size.height.toDouble() + 4);
+      }
       final next = BannerAd(
         adUnitId: unitId,
         request: const AdRequest(),
@@ -128,6 +132,7 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
       _loadGeneration++;
       _banner?.dispose();
       _banner = null;
+      _reservedHeight = 56;
       _loading = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && HarmonyAdsService.canRequestAds) {
@@ -141,9 +146,7 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
   @override
   Widget build(BuildContext context) {
     final ad = _banner;
-    if (!HarmonyAdsConfig.isNativeMobile || (ad == null && !_privacyOptionsRequired)) {
-      return const SizedBox.shrink();
-    }
+    if (!HarmonyAdsConfig.isNativeMobile) return const SizedBox.shrink();
     return SafeArea(
       top: false,
       left: false,
@@ -151,7 +154,7 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
       child: Container(
         key: const ValueKey('harmony-ads-bottom-slot'),
         width: double.infinity,
-        height: (ad?.size.height.toDouble() ?? 40) + 4,
+        height: ad?.size.height.toDouble() != null ? ad!.size.height.toDouble() + 4 : _reservedHeight,
         alignment: Alignment.center,
         color: const Color(0xFF101012),
         child: Row(
