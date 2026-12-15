@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
-import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'harmony_ads_config.dart';
@@ -46,16 +45,6 @@ abstract final class HarmonyAdsService {
         const Duration(seconds: 8),
         onTimeout: () {},
       );
-      if (defaultTargetPlatform == TargetPlatform.iOS) {
-        try {
-          final status = await AppTrackingTransparency.trackingAuthorizationStatus;
-          if (status == TrackingStatus.notDetermined) {
-            await AppTrackingTransparency.requestTrackingAuthorization();
-          }
-        } catch (error) {
-          debugPrint('Harmony Ads tracking authorization unavailable: $error');
-        }
-      }
       if (defaultTargetPlatform == TargetPlatform.iOS) {
         try {
           final trackingStatus =
