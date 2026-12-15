@@ -24,7 +24,6 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
   bool _loading = false;
   bool _disposed = false;
   bool _privacyOptionsRequired = false;
-  double _reservedHeight = 56;
   int _loadGeneration = 0;
   double _lastWidth = 0;
 
@@ -86,9 +85,6 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
         _loading = false;
         return;
       }
-      if (mounted && !_disposed && generation == _loadGeneration) {
-        setState(() => _reservedHeight = size.height.toDouble() + 4);
-      }
       final next = BannerAd(
         adUnitId: unitId,
         request: const AdRequest(),
@@ -132,7 +128,6 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
       _loadGeneration++;
       _banner?.dispose();
       _banner = null;
-      _reservedHeight = 56;
       _loading = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && HarmonyAdsService.canRequestAds) {
@@ -146,13 +141,15 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
   @override
   Widget build(BuildContext context) {
     final ad = _banner;
-    if (!HarmonyAdsConfig.isNativeMobile) return const SizedBox.shrink();
+    if (!HarmonyAdsConfig.isNativeMobile || (ad == null && !_privacyOptionsRequired)) {
+      return const SizedBox.shrink();
+    }
     // The editor Scaffold body is already wrapped in SafeArea. Do not apply
     // the iOS home-indicator inset twice.
     return Container(
         key: const ValueKey('harmony-ads-bottom-slot'),
         width: double.infinity,
-        height: ad == null ? _reservedHeight : ad.size.height.toDouble() + 4,
+        height: ad == null ? 40 : ad.size.height.toDouble() + 4,
         alignment: Alignment.center,
         color: const Color(0xFF101012),
         child: Row(
