@@ -188,6 +188,7 @@ jobs:
         run: |
           flutter build apk --release --target-platform android-x64
           cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/app-x86_64-smoke.apk
+      # Keep emulator boot, app launch, and shutdown bounded; preserve logcat on failure.
       - name: Enable KVM or configure supported software emulation
         shell: bash
         run: |
