@@ -151,7 +151,7 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
       child: Container(
         key: const ValueKey('harmony-ads-bottom-slot'),
         width: double.infinity,
-        height: ad.size.height.toDouble() + 4,
+        height: (ad?.size.height.toDouble() ?? 40) + 4,
         alignment: Alignment.center,
         color: const Color(0xFF101012),
         child: Row(
