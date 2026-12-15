@@ -9,6 +9,7 @@ import 'bezier_engine.dart';
 import 'intelligent_trace_engine.dart';
 import 'creative_intelligence.dart';
 import 'creative_intelligence_engines.dart';
+import 'harmony_ads/harmony_ads_banner.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -75,7 +76,7 @@ class DesignStudioApp extends StatelessWidget {
   final bool startInEditor;
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'VELTRIX STUDIO — Create Without Limits.',
+    title: 'LUMINA PIXEL — Create Without Limits.',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(useMaterial3: true, brightness: Brightness.dark,
       scaffoldBackgroundColor: studioDark,
@@ -5918,6 +5919,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             ),
           )),
         ),
+        if (!desktop) const HarmonyAdsBanner(),
       ]),
       if (_focusMode)
         Positioned(bottom: 18, left: 0, right: 0,
