@@ -5679,7 +5679,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         // regardless of whether the selected object is text, a shape, or an image.
         if (layer != null) {
           addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
-          if (layer.kind == LayerKind.image) addTool('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id));
+          addTool('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id));
         }
         // Put Canvas size first so it is reachable without horizontal scrolling.
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
