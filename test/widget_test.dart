@@ -1023,19 +1023,21 @@ void main() {
     await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
     await tester.pumpAndSettle();
 
+    final rail = find.byKey(const ValueKey('mobile-tool-rail'));
     final toggle = find.byKey(const ValueKey('mobile-tool-rail-toggle'));
+    Finder railText(String value) => find.descendant(of: rail, matching: find.text(value));
     expect(toggle, findsOneWidget);
-    expect(find.text('SHAPE'), findsOneWidget);
-    expect(find.text('TEXT'), findsOneWidget);
-    expect(find.text('MEDIA'), findsOneWidget);
-    expect(find.text('MORE'), findsOneWidget);
+    expect(railText('SHAPE'), findsOneWidget);
+    expect(railText('TEXT'), findsOneWidget);
+    expect(railText('MEDIA'), findsOneWidget);
+    expect(railText('FX'), findsOneWidget);
 
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(find.text('SHAPE'), findsNothing);
-    expect(find.text('TEXT'), findsNothing);
-    expect(find.text('MEDIA'), findsNothing);
-    expect(find.text('MORE'), findsNothing);
+    expect(railText('SHAPE'), findsNothing);
+    expect(railText('TEXT'), findsNothing);
+    expect(railText('MEDIA'), findsNothing);
+    expect(railText('FX'), findsNothing);
     expect(toggle, findsOneWidget);
     expect(tester.widget<Icon>(find.descendant(
       of: toggle, matching: find.byIcon(Icons.auto_awesome),
@@ -1043,10 +1045,10 @@ void main() {
 
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(find.text('SHAPE'), findsOneWidget);
-    expect(find.text('TEXT'), findsOneWidget);
-    expect(find.text('MEDIA'), findsOneWidget);
-    expect(find.text('MORE'), findsOneWidget);
+    expect(railText('SHAPE'), findsOneWidget);
+    expect(railText('TEXT'), findsOneWidget);
+    expect(railText('MEDIA'), findsOneWidget);
+    expect(railText('FX'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
