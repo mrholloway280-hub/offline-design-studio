@@ -181,6 +181,30 @@ jobs:
             echo "APK exceeds the requested 50 MB limit." >&2
             exit 1
           fi
+      # Build a matching x86_64 release and launch it in a real Android
+      # emulator. Compilation alone cannot catch a process that dies on startup.
+      - name: Build x86_64 Android startup-smoke APK
+        run: |
+          flutter build apk --release --target-platform android-x64
+          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/app-x86_64-smoke.apk
+      - name: Install and launch app in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb install build/app/outputs/flutter-apk/app-x86_64-smoke.apk
+            adb logcat -c
+            adb shell am force-stop com.mrholloway280.offline_design_studio || true
+            adb shell am start -n com.mrholloway280.offline_design_studio/.MainActivity
+            sleep 15
+            if ! adb shell pidof com.mrholloway280.offline_design_studio; then
+              echo "LUMINA PIXEL exited during the Android startup smoke test."
+              adb logcat -d -v time
+              exit 1
+            fi
+            echo "LUMINA PIXEL remained running after launch."
       - uses: actions/upload-artifact@v4
         with:
           name: veltrix-studio-android-arm64-apk
