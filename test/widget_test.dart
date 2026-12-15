@@ -1014,6 +1014,42 @@ void main() {
     expect(find.text('No personal fonts yet. Import a whole fonts folder, select multiple files, or choose a ZIP archive.'), findsOneWidget);
   });
 
+  testWidgets('mobile centre rail toggle hides tools and remains tappable to restore them', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
+    await tester.pumpAndSettle();
+
+    final toggle = find.byKey(const ValueKey('mobile-tool-rail-toggle'));
+    expect(toggle, findsOneWidget);
+    expect(find.text('SHAPE'), findsOneWidget);
+    expect(find.text('TEXT'), findsOneWidget);
+    expect(find.text('MEDIA'), findsOneWidget);
+    expect(find.text('MORE'), findsOneWidget);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('SHAPE'), findsNothing);
+    expect(find.text('TEXT'), findsNothing);
+    expect(find.text('MEDIA'), findsNothing);
+    expect(find.text('MORE'), findsNothing);
+    expect(toggle, findsOneWidget);
+    expect(tester.widget<Icon>(find.descendant(
+      of: toggle, matching: find.byIcon(Icons.auto_awesome),
+    )).color, Colors.transparent);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('SHAPE'), findsOneWidget);
+    expect(find.text('TEXT'), findsOneWidget);
+    expect(find.text('MEDIA'), findsOneWidget);
+    expect(find.text('MORE'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Quantum Opal theme renders on phone, tablet and desktop layouts', (tester) async {
     final sizes = [
       const Size(360, 800),
