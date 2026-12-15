@@ -1,73 +1,80 @@
 # LUMINA PIXEL — Harmony Ads setup
 
-## Implemented provider
+## Official SDK and app configuration
 
-Harmony Ads uses Google's official Flutter Google Mobile Ads SDK on Android and
-iOS. The shared Dart service and bottom banner are in:
+The existing Flutter app uses Google's official `google_mobile_ads` Flutter plugin,
+which bridges to the native Google Mobile Ads SDK on Android and iOS. The
+dependencies are declared in `pubspec.yaml`; do not add a second native SDK
+dependency alongside the plugin.
 
-- `lib/harmony_ads/harmony_ads_config.dart`
-- `lib/harmony_ads/harmony_ads_service.dart`
-- `lib/harmony_ads/harmony_ads_banner.dart`
+The publisher-supplied native app IDs are configured separately:
 
-The plugin does not support web or desktop. Those platforms render no ad slot.
+- Android manifest: `ca-app-pub-1560027779835012~1903209105`
+- iOS Info.plist: `ca-app-pub-1560027779835012~9474577364`
 
-## Safe development configuration
+The banner IDs are platform-separated in
+`lib/harmony_ads/harmony_ads_config.dart`:
 
-The repository currently uses Google's public sample AdMob app IDs in the
-native project files and public test banner unit IDs in Dart. These are test
-identifiers, not LUMINA PIXEL publisher credentials. Keep test IDs during
-development and device testing.
+- Android production: `ca-app-pub-1560027779835012/7392027866`
+- iOS production: `ca-app-pub-1560027779835012/4824885919`
 
-## Production credentials still required
+## Development and production
 
-Create/verify an AdMob publisher account and register separate Android and iOS
-apps. Replace:
+Development is the default and uses Google's official test banner units.
+Keep this mode for local development, CI, and device testing.
 
-- Android app ID in `android/app/src/main/AndroidManifest.xml`
-- iOS app ID in `ios/Runner/Info.plist`
-- Android banner unit ID using
-  `--dart-define=ADMOB_ANDROID_BANNER_ID=ca-app-pub-.../... `
-- iOS banner unit ID using
-  `--dart-define=ADMOB_IOS_BANNER_ID=ca-app-pub-.../... `
+For a production build, explicitly set:
 
-Do not publish with Google's sample test IDs. Do not use live IDs for local
-testing. The current native app IDs are sample test IDs so native SDK startup
-does not fail due to a missing app ID.
+```sh
+flutter build appbundle --dart-define=ADMOB_ENV=production
+flutter build ipa --dart-define=ADMOB_ENV=production
+```
 
-## Refresh and offline behaviour
+Optional per-platform overrides are available through
+`ADMOB_ANDROID_BANNER_ID` and `ADMOB_IOS_BANNER_ID`. The native App IDs above
+are the publisher-provided IDs for the corresponding registered apps.
 
-AdMob refresh is configured in the AdMob ad-unit settings. The SDK respects
-the provider's configured refresh cadence while the banner is visible. Harmony
-Ads deliberately does not run a client-side 60-second timer or rotate ads
-itself; configure 60 seconds in AdMob only if that cadence is offered and
-permitted for the account, region, format and policy. Otherwise leave the
-provider's permitted setting in control.
+## Placement and lifecycle
 
-No ad creative is persisted by this app. An already-loaded SDK banner may
-remain mounted while the device briefly loses connectivity, but Harmony Ads
-does not claim offline impressions, manufacture impression callbacks, or
-persist expired cached ads. A fresh provider request is attempted on
-reconnection/resume when no banner is currently loaded. Only provider
+The compact adaptive banner is docked only below the editor workspace, in
+normal layout flow. The editor's SafeArea owns system inset handling; the ad
+widget does not add a second home-indicator inset. No fullscreen, popup, or
+floating ads are implemented. The slot collapses when no ad is available,
+except for the compact privacy-options affordance when required.
+
+## Refresh and offline
+
+AdMob refresh is configured in the AdMob ad-unit settings. Harmony Ads does
+not run a client-side refresh timer. Configure a 60-second cadence only if
+AdMob offers and permits it for this account, region and format.
+
+The app does not persist ad creatives or claim offline impressions. A
+previously loaded SDK view may remain visible briefly through connectivity
+loss; no offline impression or revenue is fabricated. A new request is
+attempted on reconnection/resume when no banner is loaded. Only provider
 callbacks are authoritative for impressions and paid events.
 
-## Privacy and reporting
+## Consent and tracking
 
-The Google UMP consent update/form flow runs before ad requests. A privacy
-options entry point can be exposed using
-`HarmonyAdsService.privacyOptionsRequired()` and
-`HarmonyAdsService.showPrivacyOptions()` when the AdMob account config
-requires it. iOS includes the App Tracking Transparency usage explanation;
-tracking authorization is not forced, and non-personalized/limited ads remain
-subject to Google's consent and policy handling.
+Google UMP consent information and required consent form handling run before
+requests. A privacy-options entry point is shown when UMP reports it is
+required. iOS includes the ATT purpose string and requests authorization only
+when the status is undetermined; declining tracking does not block ordinary
+app use. Verify the published privacy policy, UMP message configuration,
+Data Safety/App Privacy disclosures and regional settings in the publisher
+console before release.
 
-No owner revenue dashboard or local earnings ledger is fabricated. Verified
-impressions, estimated earnings and finalized payouts must be read from the
-AdMob reporting API using a secured server-side owner account. Do not place
-AdMob API refresh tokens or owner credentials in the mobile app.
+## Revenue dashboard
 
-## Layout
+No revenue dashboard is included in the client. Estimated/finalized earnings,
+valid impressions, clicks and eCPM must be fetched server-side through the
+AdMob reporting API with owner authentication. Never ship service-account
+keys, OAuth refresh tokens or administrative credentials in the app. Backend
+and dashboard remain a separate release item.
 
-The banner is inserted below the editor bottom navigation inside the app's
-safe-area body. It cannot overlay the canvas or controls. A compact bottom slot
-is reserved so the canvas does not jump when an ad loads; when no ad fills, the
-slot remains an unadorned app-background area with no placeholder creative.
+## Release validation still required
+
+Build and widget tests can run in CI, but physical Android/iOS devices,
+real consent geography, live ad eligibility, actual impressions, offline
+radio transitions and device safe-area behaviour must be validated on
+representative hardware. Never click live ads during testing.
