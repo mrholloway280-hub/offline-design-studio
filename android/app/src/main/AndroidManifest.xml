@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="VELTRIX STUDIO"
+        android:label="LUMINA PIXEL"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- Google sample app ID for development only; replace with LUMINA PIXEL AdMob app ID before release. -->
