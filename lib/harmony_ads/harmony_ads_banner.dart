@@ -31,8 +31,10 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     if (HarmonyAdsConfig.isNativeMobile) {
-      _connectivitySubscription =
-          Connectivity().onConnectivityChanged.listen(_onConnectivityChanged);
+      _connectivitySubscription = Connectivity().onConnectivityChanged.listen(
+        _onConnectivityChanged,
+        onError: (Object error) => debugPrint('Harmony Ads connectivity monitor: $error'),
+      );
       unawaited(_initializeAndLoad());
     }
   }
@@ -76,8 +78,7 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
         _loading = false;
         return;
       }
-      final size =
-          await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
+      final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
       if (size == null || _disposed || !mounted || generation != _loadGeneration) {
         _loading = false;
         return;
