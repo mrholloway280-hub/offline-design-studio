@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'harmony_ads_config.dart';
@@ -53,6 +54,17 @@ abstract final class HarmonyAdsService {
           }
         } catch (error) {
           debugPrint('Harmony Ads tracking authorization unavailable: $error');
+        }
+      }
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        try {
+          final trackingStatus =
+              await AppTrackingTransparency.trackingAuthorizationStatus;
+          if (trackingStatus == TrackingStatus.notDetermined) {
+            await AppTrackingTransparency.requestTrackingAuthorization();
+          }
+        } catch (error) {
+          debugPrint('Harmony Ads ATT request unavailable: $error');
         }
       }
       _canRequestAds =
