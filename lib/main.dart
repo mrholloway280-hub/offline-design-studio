@@ -415,8 +415,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             child: Column(children: [
               const Spacer(flex: 2),
               FittedBox(fit: BoxFit.scaleDown, child: RichText(text: const TextSpan(children: [
-                TextSpan(text: 'VELTRIX', style: TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w800, letterSpacing: 7)),
-                TextSpan(text: ' STUDIO', style: TextStyle(color: Color(0xFFB7C0D8), fontSize: 34, fontWeight: FontWeight.w300, letterSpacing: 5)),
+                TextSpan(text: 'LUMINA PIXEL', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: 4)),
               ]))),
               const SizedBox(height: 18),
               const Text('C R E A T E   W I T H O U T   L I M I T S', textAlign: TextAlign.center,
