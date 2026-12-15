@@ -75,7 +75,7 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
     _loading = true;
     final generation = ++_loadGeneration;
     try {
-      final width = (MediaQuery.sizeOf(context).width - 44).truncate().clamp(250, 1200);
+      final width = (MediaQuery.sizeOf(context).width - 44).truncate().clamp(250, 1200).toInt();
       if (width <= 0) {
         _loading = false;
         return;
