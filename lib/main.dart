@@ -6995,7 +6995,7 @@ class _MobileToolRail extends StatelessWidget {
     onTap: onTap,
     borderRadius: BorderRadius.circular(18),
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 3),
+      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 3),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 23, color: Colors.white),
         const SizedBox(height: 5),
