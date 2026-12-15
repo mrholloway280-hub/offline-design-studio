@@ -147,11 +147,9 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
   Widget build(BuildContext context) {
     final ad = _banner;
     if (!HarmonyAdsConfig.isNativeMobile) return const SizedBox.shrink();
-    return SafeArea(
-      top: false,
-      left: false,
-      right: false,
-      child: Container(
+    // The editor Scaffold body is already wrapped in SafeArea. Do not apply
+    // the iOS home-indicator inset twice.
+    return Container(
         key: const ValueKey('harmony-ads-bottom-slot'),
         width: double.infinity,
         height: ad == null ? _reservedHeight : ad.size.height.toDouble() + 4,
@@ -178,8 +176,7 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
               ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   @override
