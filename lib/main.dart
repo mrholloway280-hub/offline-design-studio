@@ -5829,7 +5829,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             // Keep a fixed rail hit-area so the transparent centre toggle
             // stays in exactly the same place and remains tappable when hidden.
             SizedBox(
-              width: 82,
+              width: 112,
               child: _MobileToolRail(
                 hidden: _mobileRailHidden,
                 onToggleVisibility: () => setState(() => _mobileRailHidden = !_mobileRailHidden),
@@ -7007,60 +7007,109 @@ class _MobileToolRail extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.fromLTRB(5, 8, 3, 8),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.centerLeft, end: Alignment.centerRight,
-        colors: [Color(0xFF100B10), Color(0xFF08090D), Color(0xFF171014)],
-      ),
-      borderRadius: const BorderRadius.horizontal(
-        left: Radius.circular(42), right: Radius.circular(28)),
-      border: Border.all(color: const Color(0xFF63323A), width: 1),
-      boxShadow: const [BoxShadow(color: Color(0x443B1018), blurRadius: 14)],
-    ),
-    child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-      if (!hidden) ...[
-        _tool(Icons.category_outlined, 'SHAPE', onShape),
-        _tool(Icons.title_rounded, 'TEXT', onText),
-      ],
-      // Keep a real 52x52 hit target in both states; transparent icons
-      // must not be responsible for defining the button's hit-test area.
-      Semantics(
-        button: true,
-        label: hidden ? 'Show tools' : 'Hide tools',
-        child: GestureDetector(
-          key: const ValueKey('mobile-tool-rail-toggle'),
-          behavior: HitTestBehavior.opaque,
-          onTap: onToggleVisibility,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeInOut,
-            width: 52,
-            height: 52,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: hidden ? Colors.transparent : const Color(0xFF1A0D13),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: hidden ? Colors.transparent : const Color(0xFFE34B55),
-                width: 1.5,
-              ),
-            ),
-            child: Icon(
-              Icons.auto_awesome,
-              color: hidden ? Colors.transparent : const Color(0xFFFF6670),
-              size: 27,
-            ),
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _MobileRailPainter(),
+    child: ClipPath(
+      clipper: _CurvedMobileRailClipper(),
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(5, 8, 3, 8),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [Color(0xFF100B10), Color(0xFF08090D), Color(0xFF171014)],
           ),
         ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            if (!hidden) _tool(Icons.near_me_outlined, 'SELECT', () {}),
+            if (!hidden) _tool(Icons.category_outlined, 'SHAPE', onShape),
+            if (!hidden) _tool(Icons.edit_outlined, 'PEN', onMore),
+            // The large illuminated centre control is always anchored and
+            // tappable. Its face becomes fully transparent while collapsed.
+            Semantics(
+              button: true,
+              label: hidden ? 'Show tools' : 'Hide tools',
+              child: GestureDetector(
+                key: const ValueKey('mobile-tool-rail-toggle'),
+                behavior: HitTestBehavior.opaque,
+                onTap: onToggleVisibility,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeInOut,
+                  width: 72,
+                  height: 72,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: hidden ? Colors.transparent : const Color(0xFF170D13),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: hidden ? Colors.transparent : const Color(0xFFFF5968),
+                      width: hidden ? 0 : 2.2,
+                    ),
+                    boxShadow: hidden ? const [] : const [
+                      BoxShadow(color: Color(0x88F02D48), blurRadius: 19, spreadRadius: 2),
+                      BoxShadow(color: Color(0x553A101B), blurRadius: 9),
+                    ],
+                  ),
+                  child: Icon(
+                    Icons.auto_awesome,
+                    color: hidden ? Colors.transparent : const Color(0xFFFF6678),
+                    size: 38,
+                  ),
+                ),
+              ),
+            ),
+            if (!hidden) _tool(Icons.title_rounded, 'TEXT', onText),
+            if (!hidden) _tool(Icons.image_outlined, 'MEDIA', onImage),
+            if (!hidden) _tool(Icons.auto_awesome_outlined, 'FX', onMore),
+          ],
+        ),
       ),
-      if (!hidden) ...[
-        _tool(Icons.image_outlined, 'MEDIA', onImage),
-        _tool(Icons.auto_awesome_outlined, 'MORE', onMore),
-      ],
-    ]),
+    ),
   );
+}
+
+class _CurvedMobileRailClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final w = size.width;
+    final h = size.height;
+    return Path()
+      ..moveTo(w * .12, 0)
+      ..cubicTo(w * .88, 0, w * .98, h * .10, w * .77, h * .27)
+      ..cubicTo(w * .61, h * .39, w * .61, h * .43, w * .78, h * .48)
+      ..cubicTo(w * .94, h * .52, w * .94, h * .58, w * .77, h * .64)
+      ..cubicTo(w * .58, h * .71, w * .63, h * .80, w * .90, h * .86)
+      ..cubicTo(w * 1.02, h * .91, w * .91, h, w * .12, h)
+      ..cubicTo(w * .01, h, 0, h * .94, 0, h * .84)
+      ..lineTo(0, h * .12)
+      ..cubicTo(0, h * .04, w * .03, 0, w * .12, 0)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant _CurvedMobileRailClipper oldClipper) => false;
+}
+
+class _MobileRailPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _CurvedMobileRailClipper().getClip(size);
+    canvas.drawPath(path, Paint()
+      ..color = const Color(0xFF63323A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2);
+    canvas.drawPath(path, Paint()
+      ..color = const Color(0x33F04458)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+  }
+
+  @override
+  bool shouldRepaint(covariant _MobileRailPainter oldDelegate) => false;
 }
 
 class _DesktopTools extends StatelessWidget {
