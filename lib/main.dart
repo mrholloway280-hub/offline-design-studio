@@ -349,6 +349,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   String projectTitle = 'Untitled design';
   int activeTab = -1;
   bool _focusMode = false;
+  bool _mobileRailHidden = false;
   // Retained for the existing Orbit navigation state.
   // ignore: unused_field
   bool _orbitHidden = false;
@@ -5825,18 +5826,20 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             )),
           ])
         : Row(children: [
-            // Phone editor: keep the curved creation rail on the left.
-            // Layers remain available from the top/bottom Layers controls, not as a
-            // permanent right-hand dock that steals canvas width.
-            SizedBox(
-              width: 82,
-              child: _MobileToolRail(
-                onText: openTextTool,
-                onShape: openShapeTool,
-                onImage: openImageTool,
-                onMore: showMoreTools,
-              ),
-            ),
+             // Keep the rail's centre control anchored while its tools collapse.
+             AnimatedContainer(
+               duration: const Duration(milliseconds: 280),
+               curve: Curves.easeInOutCubic,
+               width: _mobileRailHidden ? 58 : 82,
+               child: _MobileToolRail(
+                 hidden: _mobileRailHidden,
+                 onToggleVisibility: () => setState(() => _mobileRailHidden = !_mobileRailHidden),
+                 onText: openTextTool,
+                 onShape: openShapeTool,
+                 onImage: openImageTool,
+                 onMore: showMoreTools,
+               ),
+             ),
             Expanded(
               child: _CanvasArea(
                 repaintKey: canvasKey,
@@ -6977,12 +6980,16 @@ class _RightObjectRail extends StatelessWidget {
 
 class _MobileToolRail extends StatelessWidget {
   const _MobileToolRail({
+    required this.hidden,
+    required this.onToggleVisibility,
     required this.onText,
     required this.onShape,
     required this.onImage,
     required this.onMore,
   });
 
+  final bool hidden;
+  final VoidCallback onToggleVisibility;
   final VoidCallback onText, onShape, onImage, onMore;
 
   Widget _tool(IconData icon, String label, VoidCallback onTap) => InkWell(
@@ -7014,20 +7021,28 @@ class _MobileToolRail extends StatelessWidget {
       boxShadow: const [BoxShadow(color: Color(0x443B1018), blurRadius: 14)],
     ),
     child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-      _tool(Icons.category_outlined, 'SHAPE', onShape),
-      _tool(Icons.title_rounded, 'TEXT', onText),
+      if (!hidden) ...[
+        _tool(Icons.category_outlined, 'SHAPE', onShape),
+        _tool(Icons.title_rounded, 'TEXT', onText),
+      ],
       Material(
-        color: const Color(0xFF1A0D13),
-        shape: const CircleBorder(side: BorderSide(color: Color(0xFFE34B55), width: 1.5)),
+        color: hidden ? Colors.transparent : const Color(0xFF1A0D13),
+        shape: CircleBorder(side: BorderSide(
+          color: hidden ? Colors.transparent : const Color(0xFFE34B55),
+          width: 1.5)),
         child: InkWell(
           customBorder: const CircleBorder(),
-          onTap: onMore,
-          child: const SizedBox(width: 52, height: 52, child: Icon(
-            Icons.auto_awesome, color: Color(0xFFFF6670), size: 27)),
+          onTap: onToggleVisibility,
+          child: SizedBox(width: 52, height: 52, child: Icon(
+            Icons.auto_awesome,
+            color: hidden ? Colors.transparent : const Color(0xFFFF6670),
+            size: 27)),
         ),
       ),
-      _tool(Icons.image_outlined, 'MEDIA', onImage),
-      _tool(Icons.auto_awesome_outlined, 'MORE', onMore),
+      if (!hidden) ...[
+        _tool(Icons.image_outlined, 'MEDIA', onImage),
+        _tool(Icons.auto_awesome_outlined, 'MORE', onMore),
+      ],
     ]),
   );
 }
