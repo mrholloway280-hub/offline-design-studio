@@ -159,29 +159,25 @@ jobs:
         shell: bash
         run: |
           rm -f assets/fonts/vx_*.ttf assets/fonts/offline_font_catalog.json assets/fonts/VELTRIX_FONT_LICENSES.txt
-      - name: Build universal Android APK for 32-bit and 64-bit devices with retry for Maven rate limits
+      - name: Build compact per-ABI Android APKs (32-bit and 64-bit) with retry for Maven rate limits
         shell: bash
         run: |
           set -euo pipefail
           for attempt in 1 2 3; do
-            echo "Building ARM64 release APK (attempt $attempt/3)"
-            if flutter build apk --release; then
-              break
-            fi
-            if [ "$attempt" -eq 3 ]; then
-              echo "Android APK build failed after 3 attempts." >&2
-              exit 1
-            fi
+            echo "Building split APKs for ARM32, ARM64 and x86_64 (attempt $attempt/3)"
+            if flutter build apk --release --split-per-abi; then break; fi
+            if [ "$attempt" -eq 3 ]; then echo "Android per-ABI APK build failed after 3 attempts." >&2; exit 1; fi
             echo "Build failed; waiting 45 seconds before retrying dependency downloads."
             sleep 45
           done
-          APK="build/app/outputs/flutter-apk/app-release.apk"
-          SIZE=$(stat -c%s "$APK")
-          echo "Universal APK size: $((SIZE / 1024 / 1024)) MB"
-          if [ "$SIZE" -gt 52428800 ]; then
-            echo "APK exceeds the requested 50 MB limit." >&2
-            exit 1
-          fi
+          APK_DIR="build/app/outputs/flutter-apk"
+          for ABI in armeabi-v7a arm64-v8a x86_64; do
+            APK="$APK_DIR/app-$ABI-release.apk"
+            if [ ! -s "$APK" ]; then echo "Missing APK for $ABI: $APK" >&2; exit 1; fi
+            SIZE=$(stat -c%s "$APK")
+            echo "$ABI APK size: $((SIZE / 1024 / 1024)) MB"
+            if [ "$SIZE" -gt 52428800 ]; then echo "$ABI APK exceeds the requested 50 MB limit." >&2; exit 1; fi
+          done
       # Build a matching x86_64 release and launch it in a real Android
       # emulator. Compilation alone cannot catch a process that dies on startup.
       - name: Build x86_64 Android startup-smoke APK
@@ -234,17 +230,22 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
-          name: lumina-pixel-universal-android-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: lumina-pixel-android-apk-per-abi
+          path: |
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-x86_64-release.apk
           if-no-files-found: error
       - name: Publish compact APK and separate offline font pack
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-test-${{ github.run_number }}
           name: LUMINA PIXEL Android Test #${{ github.run_number }}
-          body: Universal Android APK for supported 32-bit and 64-bit Android devices, under 50 MB. The 1,000+ offline fonts are provided separately as an importable ZIP pack.
+          body: Separate Android APKs for ARM32, ARM64 and x86_64 devices. Install the APK matching your device architecture; each APK is checked against the 50 MB limit. The 1,000+ offline fonts are provided separately as an importable ZIP pack.
           files: |
-            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-x86_64-release.apk
             veltrix-offline-font-pack.zip
           prerelease: true
           make_latest: false
