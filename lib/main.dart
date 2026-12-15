@@ -7009,13 +7009,16 @@ class _MobileToolRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     key: const ValueKey('mobile-tool-rail'),
-    painter: _MobileRailPainter(),
+    // In focus/collapsed mode remove the complete curved silhouette and glow,
+    // not just its tools. The fixed-width parent and transparent centre hit
+    // target remain in place so the rail can be restored with one tap.
+    painter: hidden ? null : _MobileRailPainter(),
     child: ClipPath(
       clipper: _CurvedMobileRailClipper(),
       child: Container(
         margin: const EdgeInsets.fromLTRB(5, 8, 3, 8),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
+        decoration: BoxDecoration(
+          gradient: hidden ? null : const LinearGradient(
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
             colors: [Color(0xFF100B10), Color(0xFF08090D), Color(0xFF171014)],
