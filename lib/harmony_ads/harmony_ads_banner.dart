@@ -23,6 +23,7 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   bool _loading = false;
   bool _disposed = false;
+  bool _privacyOptionsRequired = false;
   int _loadGeneration = 0;
   double _lastWidth = 0;
 
@@ -41,9 +42,10 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
 
   Future<void> _initializeAndLoad() async {
     final allowed = await HarmonyAdsService.initialize();
-    if (!_disposed && mounted && allowed) {
-      await _loadBanner();
-    }
+    final privacyRequired = await HarmonyAdsService.privacyOptionsRequired();
+    if (_disposed || !mounted) return;
+    setState(() => _privacyOptionsRequired = privacyRequired);
+    if (allowed) await _loadBanner();
   }
 
   void _onConnectivityChanged(List<ConnectivityResult> results) {
@@ -73,7 +75,7 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
     _loading = true;
     final generation = ++_loadGeneration;
     try {
-      final width = MediaQuery.sizeOf(context).width.truncate();
+      final width = (MediaQuery.sizeOf(context).width - 44).truncate().clamp(250, 1200);
       if (width <= 0) {
         _loading = false;
         return;
@@ -139,7 +141,7 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
   @override
   Widget build(BuildContext context) {
     final ad = _banner;
-    if (!HarmonyAdsConfig.isNativeMobile || ad == null) {
+    if (!HarmonyAdsConfig.isNativeMobile || (ad == null && !_privacyOptionsRequired)) {
       return const SizedBox.shrink();
     }
     return SafeArea(
@@ -152,10 +154,26 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
         height: ad.size.height.toDouble() + 4,
         alignment: Alignment.center,
         color: const Color(0xFF101012),
-        child: SizedBox(
-          width: ad.size.width.toDouble(),
-          height: ad.size.height.toDouble(),
-          child: AdWidget(key: const ValueKey('harmony-ads-banner'), ad: ad),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (ad != null)
+              SizedBox(
+                width: ad.size.width.toDouble(),
+                height: ad.size.height.toDouble(),
+                child: AdWidget(key: const ValueKey('harmony-ads-banner'), ad: ad),
+              ),
+            if (_privacyOptionsRequired)
+              IconButton(
+                key: const ValueKey('harmony-ads-privacy-options'),
+                tooltip: 'Ad privacy options',
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+                onPressed: HarmonyAdsService.showPrivacyOptions,
+                icon: const Icon(Icons.privacy_tip_outlined, size: 17, color: Colors.white54),
+              ),
+          ],
         ),
       ),
     );
