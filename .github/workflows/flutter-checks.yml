@@ -188,6 +188,16 @@ jobs:
         run: |
           flutter build apk --release --target-platform android-x64
           cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/app-x86_64-smoke.apk
+      - name: Enable KVM or configure supported software emulation
+        shell: bash
+        run: |
+          if [ -e /dev/kvm ]; then
+            sudo chmod 666 /dev/kvm
+            echo "KVM hardware acceleration is available."
+          else
+            echo "KVM is unavailable; enabling the Android emulator's supported TCG fallback."
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+          fi
       - name: Install and launch app in Android emulator
         timeout-minutes: 15
         env:
