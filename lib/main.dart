@@ -5941,6 +5941,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         ),
         if (!desktop) const HarmonyAdsBanner(),
       ]),
+      // The mobile top-right LAYERS action toggles this overlay. The state
+      // previously changed, but the panel was never added to the active Stack.
+      if (!desktop && layersPanelOpen) _buildFloatingLayersPanel(),
       if (_focusMode)
         Positioned(bottom: 18, left: 0, right: 0,
           child: Center(child: _FloatingFocusButton(onTap: _toggleFocusMode))),
