@@ -1159,8 +1159,14 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     setState(() {
       final label = kind == LayerKind.text ? 'New text' :
           kind == LayerKind.shape ? 'New shape' : 'Image placeholder';
+      // New text is anchored at the exact centre of the artboard. The canvas
+      // renderer positions text layers by their centre, so this keeps the
+      // first typed line visible in the middle rather than near an edge.
+      final isText = kind == LayerKind.text;
       final item = DesignLayer(nextId++, label, kind,
-        text: kind == LayerKind.text ? 'DOUBLE TAP TO EDIT' : '');
+        x: isText ? .5 : .06,
+        y: isText ? .5 : .58,
+        text: isText ? 'DOUBLE TAP TO EDIT' : '');
       layers.insert(0, item);
       selectedId = item.id;
       selectedIds..clear()..add(item.id);
