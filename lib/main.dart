@@ -5825,48 +5825,76 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               onLock: toggleLayerLock, onDuplicate: duplicateLayer, onDelete: deleteLayer,
             )),
           ])
-        : Row(children: [
-            // Keep a fixed rail hit-area so the transparent centre toggle
-            // stays in exactly the same place and remains tappable when hidden.
-            SizedBox(
-              width: 112,
-              child: _MobileToolRail(
-                hidden: _mobileRailHidden,
-                onToggleVisibility: () => setState(() => _mobileRailHidden = !_mobileRailHidden),
-                onText: openTextTool,
-                onShape: openShapeTool,
-                onImage: openImageTool,
-                onMore: showMoreTools,
-              ),
-            ),
-            Expanded(
-              child: _CanvasArea(
-                repaintKey: canvasKey,
-                layers: layers,
-                selectedId: exportingCanvas ? -1 : selectedId,
-                zoom: zoom,
-                zoomMode: zoomMode,
-                grid: grid && !exportingCanvas,
-                backgroundColors: canvasBackgroundColors,
-                backgroundImageData: canvasBackgroundImageData,
-                canvasWidth: canvasWidth,
-                canvasHeight: canvasHeight,
-                onSelect: openSelectedTools,
-                onClearSelection: clearCanvasSelection,
-                onDragSelect: selectLayer,
-                onZoomStart: _beginCanvasZoom,
-                onZoomScaleUpdate: _applyCanvasZoomScale,
-                onMove: moveLayer,
-                onMoveStart: _recordHistory,
-                onMoveEnd: endLayerMove,
-                onResize: resizeLayer,
-                onWidthResize: stretchLayerWidth,
-                onRotate: rotateLayer,
-                verticalGuideX: exportingCanvas ? null : verticalGuideX,
-                horizontalGuideY: exportingCanvas ? null : horizontalGuideY,
-              ),
-            ),
-          ])),
+        : Stack(
+            fit: StackFit.expand,
+            children: [
+              Row(children: [
+                // Animate the rail's layout width to zero in focus mode so
+                // the canvas receives the released space. Canvas coordinates
+                // and layer data are untouched; only the viewport is resized.
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 360),
+                  curve: Curves.easeInOutCubic,
+                  width: _mobileRailHidden ? 0 : 112,
+                  child: _mobileRailHidden
+                      ? const SizedBox.shrink()
+                      : _MobileToolRail(
+                          hidden: false,
+                          onToggleVisibility: () => setState(() => _mobileRailHidden = true),
+                          onText: openTextTool,
+                          onShape: openShapeTool,
+                          onImage: openImageTool,
+                          onMore: showMoreTools,
+                        ),
+                ),
+                Expanded(
+                  child: _CanvasArea(
+                    repaintKey: canvasKey,
+                    layers: layers,
+                    selectedId: exportingCanvas ? -1 : selectedId,
+                    zoom: zoom,
+                    zoomMode: zoomMode,
+                    grid: grid && !exportingCanvas,
+                    backgroundColors: canvasBackgroundColors,
+                    backgroundImageData: canvasBackgroundImageData,
+                    canvasWidth: canvasWidth,
+                    canvasHeight: canvasHeight,
+                    onSelect: openSelectedTools,
+                    onClearSelection: clearCanvasSelection,
+                    onDragSelect: selectLayer,
+                    onZoomStart: _beginCanvasZoom,
+                    onZoomScaleUpdate: _applyCanvasZoomScale,
+                    onMove: moveLayer,
+                    onMoveStart: _recordHistory,
+                    onMoveEnd: endLayerMove,
+                    onResize: resizeLayer,
+                    onWidthResize: stretchLayerWidth,
+                    onRotate: rotateLayer,
+                    verticalGuideX: exportingCanvas ? null : verticalGuideX,
+                    horizontalGuideY: exportingCanvas ? null : horizontalGuideY,
+                  ),
+                ),
+              ]),
+              // Keep the transparent toggle at the exact same screen
+              // position while the rail is collapsed. It floats over the
+              // expanded canvas without reserving any layout width.
+              if (_mobileRailHidden)
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: 112,
+                  child: _MobileToolRail(
+                    hidden: true,
+                    onToggleVisibility: () => setState(() => _mobileRailHidden = false),
+                    onText: openTextTool,
+                    onShape: openShapeTool,
+                    onImage: openImageTool,
+                    onMore: showMoreTools,
+                  ),
+                ),
+            ],
+          )),
       if (!desktop)
         AnimatedSize(
           duration: const Duration(milliseconds: 360),
