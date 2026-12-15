@@ -5637,7 +5637,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           });
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
           addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
-          addTool('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id));
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
         }
         break;
@@ -5646,10 +5645,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         if (layer != null && layer.kind == LayerKind.image) {
           addTool('Replace', Icons.swap_horiz, replaceSelectedImage);
           addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
-          addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
+          addTool('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id));
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
-          addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
-          addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
 
           addTool('Flip', Icons.flip, () => _updateToolPanel(() => layer.flipHorizontal = !layer.flipHorizontal));
@@ -5668,7 +5665,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool('Backward', Icons.flip_to_back, () => changeLayerOrder(layer.id, 1));
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
           addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
-          addTool('Eraser', Icons.auto_fix_high_rounded, () { deleteLayer(layer.id); toast('Selected layer erased. Use Undo to restore it.'); });
+          if (layer.kind == LayerKind.image) addTool('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id));
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
         }
         break;
