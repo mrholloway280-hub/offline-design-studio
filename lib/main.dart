@@ -5650,7 +5650,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         if (layer != null && layer.kind == LayerKind.image) {
           addTool('Replace', Icons.swap_horiz, replaceSelectedImage);
           addTool('Blend', Icons.layers_outlined, () => setState(() => inlineEditor = 'blend'));
-          addTool('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id));
           addTool('Duplicate', Icons.copy, () => duplicateLayer(layer.id));
           addTool('Delete', Icons.delete_outline, () => deleteLayer(layer.id));
 
@@ -5750,6 +5749,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         addTool('Portrait', Icons.crop_portrait, () => _updateToolPanel(() { canvasWidth = 1080; canvasHeight = 1350; }));
         addTool('Story', Icons.phone_android, () => _updateToolPanel(() { canvasWidth = 1080; canvasHeight = 1920; }));
         break;
+    }
+    // Universal selected-object action: keep Eraser visible in the contextual shelf
+    // regardless of whether the active object is text, a shape, or an image.
+    if (layer != null) {
+      addTool('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id));
     }
     if (layer != null && !layer.locked) {
       addTool('Rotate', Icons.rotate_right_rounded, () {
