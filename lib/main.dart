@@ -7763,8 +7763,8 @@ class _ImageEraserDialogState extends State<_ImageEraserDialog> {
     final cy = (point.dy / size.height * _working.height).round().clamp(0, _working.height - 1);
     final radius = (_brushSize / size.width * _working.width / 2).clamp(1.0, _working.width.toDouble());
     final r = radius.ceil();
-    for (var y = math.max(0, cy - r); y <= math.min(_working.height - 1, cy + r); y++) {
-      for (var x = math.max(0, cx - r); x <= math.min(_working.width - 1, cx + r); x++) {
+    for (var y = (cy - r).clamp(0, _working.height - 1).toInt(); y <= (cy + r).clamp(0, _working.height - 1).toInt(); y++) {
+      for (var x = (cx - r).clamp(0, _working.width - 1).toInt(); x <= (cx + r).clamp(0, _working.width - 1).toInt(); x++) {
         final distance = math.sqrt(math.pow(x - cx, 2) + math.pow(y - cy, 2));
         if (distance > radius) continue;
         final pixel = _working.getPixel(x, y);
