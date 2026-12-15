@@ -5826,20 +5826,19 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             )),
           ])
         : Row(children: [
-             // Keep the rail's centre control anchored while its tools collapse.
-             AnimatedContainer(
-               duration: const Duration(milliseconds: 280),
-               curve: Curves.easeInOutCubic,
-               width: _mobileRailHidden ? 58 : 82,
-               child: _MobileToolRail(
-                 hidden: _mobileRailHidden,
-                 onToggleVisibility: () => setState(() => _mobileRailHidden = !_mobileRailHidden),
-                 onText: openTextTool,
-                 onShape: openShapeTool,
-                 onImage: openImageTool,
-                 onMore: showMoreTools,
-               ),
-             ),
+            // Keep a fixed rail hit-area so the transparent centre toggle
+            // stays in exactly the same place and remains tappable when hidden.
+            SizedBox(
+              width: 82,
+              child: _MobileToolRail(
+                hidden: _mobileRailHidden,
+                onToggleVisibility: () => setState(() => _mobileRailHidden = !_mobileRailHidden),
+                onText: openTextTool,
+                onShape: openShapeTool,
+                onImage: openImageTool,
+                onMore: showMoreTools,
+              ),
+            ),
             Expanded(
               child: _CanvasArea(
                 repaintKey: canvasKey,
@@ -7025,18 +7024,35 @@ class _MobileToolRail extends StatelessWidget {
         _tool(Icons.category_outlined, 'SHAPE', onShape),
         _tool(Icons.title_rounded, 'TEXT', onText),
       ],
-      Material(
-        color: hidden ? Colors.transparent : const Color(0xFF1A0D13),
-        shape: CircleBorder(side: BorderSide(
-          color: hidden ? Colors.transparent : const Color(0xFFE34B55),
-          width: 1.5)),
-        child: InkWell(
-          customBorder: const CircleBorder(),
+      // Keep a real 52x52 hit target in both states; transparent icons
+      // must not be responsible for defining the button's hit-test area.
+      Semantics(
+        button: true,
+        label: hidden ? 'Show tools' : 'Hide tools',
+        child: GestureDetector(
+          key: const ValueKey('mobile-tool-rail-toggle'),
+          behavior: HitTestBehavior.opaque,
           onTap: onToggleVisibility,
-          child: SizedBox(width: 52, height: 52, child: Icon(
-            Icons.auto_awesome,
-            color: hidden ? Colors.transparent : const Color(0xFFFF6670),
-            size: 27)),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeInOut,
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: hidden ? Colors.transparent : const Color(0xFF1A0D13),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: hidden ? Colors.transparent : const Color(0xFFE34B55),
+                width: 1.5,
+              ),
+            ),
+            child: Icon(
+              Icons.auto_awesome,
+              color: hidden ? Colors.transparent : const Color(0xFFFF6670),
+              size: 27,
+            ),
+          ),
         ),
       ),
       if (!hidden) ...[
