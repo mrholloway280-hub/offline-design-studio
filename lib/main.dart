@@ -7008,6 +7008,7 @@ class _MobileToolRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
+    key: const ValueKey('mobile-tool-rail'),
     painter: _MobileRailPainter(),
     child: ClipPath(
       clipper: _CurvedMobileRailClipper(),
