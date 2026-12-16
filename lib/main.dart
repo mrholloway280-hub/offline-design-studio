@@ -184,6 +184,7 @@ class DesignLayer {
   double scale = 1;
   // Independent horizontal stretch controlled by the right-middle node.
   double widthScale = 1;
+  List<Map<String, dynamic>> eraseStrokes = [];
   // Stable render key used by the text rotation handle to measure the layer centre.
   final GlobalKey selectionBoundsKey = GlobalKey();
 
@@ -222,6 +223,7 @@ class DesignLayer {
     'imageFilter': imageFilter, 'brightness': brightness, 'contrast': contrast,
     'saturation': saturation, 'blur': blur, 'flipHorizontal': flipHorizontal,
     'rotation': rotation, 'scale': scale, 'widthScale': widthScale,
+    'eraseStrokes': eraseStrokes,
   };
 
   factory DesignLayer.fromJson(Map<String, dynamic> json) {
@@ -273,6 +275,7 @@ class DesignLayer {
      ..rotation = (json['rotation'] as num?)?.toDouble() ?? 0
      ..scale = (json['scale'] as num?)?.toDouble() ?? 1
       ..widthScale = (json['widthScale'] as num?)?.toDouble() ?? 1
+     ..eraseStrokes = ((json['eraseStrokes'] as List?) ?? []).map((v) => Map<String, dynamic>.from(v as Map)).toList()
      ..bold = json['bold'] as bool? ?? true
      ..italic = json['italic'] as bool? ?? false
      ..fontFamily = json['fontFamily'] as String? ?? 'Roboto'
@@ -1220,19 +1223,21 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     final index = layers.indexWhere((item) => item.id == id);
     if (index < 0) return;
     final layer = layers[index];
-    if (layer.kind != LayerKind.image || layer.imageData == null || layer.imageData!.isEmpty) {
-      toast('Eraser is currently supported for image layers only. Text and shape erasing is not ready yet.');
-      return;
+    if (layer.locked) { toast('Unlock this layer before erasing.'); return; }
+    if (layer.kind == LayerKind.image) {
+      if (layer.imageData == null || layer.imageData!.isEmpty) return;
+      final edited = await showDialog<Uint8List>(context: context, barrierDismissible: false,
+        builder: (_) => _ImageEraserDialog(imageBytes: base64Decode(layer.imageData!)));
+      if (!mounted || edited == null || edited.isEmpty) return;
+      _recordHistory();
+      setState(() => layer.imageData = base64Encode(edited));
+    } else {
+      final strokes = await showDialog<List<Map<String, dynamic>>>(context: context, barrierDismissible: false,
+        builder: (_) => _VectorEraserDialog(layer: layer));
+      if (!mounted || strokes == null || strokes.isEmpty) return;
+      _recordHistory();
+      setState(() => layer.eraseStrokes = [...layer.eraseStrokes, ...strokes]);
     }
-    final source = base64Decode(layer.imageData!);
-    final edited = await showDialog<Uint8List>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => _ImageEraserDialog(imageBytes: source),
-    );
-    if (!mounted || edited == null || edited.isEmpty) return;
-    _recordHistory();
-    setState(() => layer.imageData = base64Encode(edited));
     _toolPanelSetState?.call(() {});
   }
 
@@ -3572,7 +3577,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   List<CreativeObjectSnapshot> _creativeSnapshots() {
     return layers.map((layer) {
-      final isText = layer.kind == LayerKind.text;
+      if (layer.eraseStrokes.isNotEmpty && layer.kind != LayerKind.image) {
+      content = ClipPath(clipper: _LayerEraserClipper(layer.eraseStrokes), child: content);
+    }
+
+    final isText = layer.kind == LayerKind.text;
       final displayText = layer.uppercase ? layer.text.toUpperCase() : layer.text;
       final painter = TextPainter(
         text: TextSpan(text: displayText, style: TextStyle(
@@ -7740,6 +7749,70 @@ class _LogoTraceSelectionDialogState extends State<_LogoTraceSelectionDialog> {
       ],
     );
   }
+}
+
+
+
+class _LayerEraserClipper extends CustomClipper<Path> {
+  _LayerEraserClipper(this.strokes);
+  final List<Map<String,dynamic>> strokes;
+  @override Path getClip(Size size) {
+    final removed=Path();
+    for(final stroke in strokes){
+      final pts=(stroke['points'] as List? ?? []).map((v){final p=Map<String,dynamic>.from(v as Map);return Offset((p['x'] as num).toDouble()*size.width,(p['y'] as num).toDouble()*size.height);}).toList();
+      if(pts.isEmpty)continue;
+      final radius=((stroke['width'] as num?)?.toDouble() ?? .1)*size.shortestSide/2;
+      if(pts.length==1)removed.addOval(Rect.fromCircle(center:pts.first,radius:radius));
+      for(var i=1;i<pts.length;i++){final a=pts[i-1],b=pts[i],d=(b-a).distance;final steps=math.max(1,(d/math.max(1,radius)).ceil());for(var j=0;j<=steps;j++){removed.addOval(Rect.fromCircle(center:Offset.lerp(a,b,j/steps)!,radius:radius));}}
+    }
+    return Path.combine(PathOperation.difference,Path()..addRect(Offset.zero&size),removed);
+  }
+  @override bool shouldReclip(covariant _LayerEraserClipper old)=>!identical(strokes,old.strokes);
+}
+class _VectorEraserDialog extends StatefulWidget {
+  const _VectorEraserDialog({required this.layer}); final DesignLayer layer;
+  @override State<_VectorEraserDialog> createState()=>_VectorEraserDialogState();
+}
+class _VectorEraserDialogState extends State<_VectorEraserDialog> {
+  final List<Map<String,dynamic>> strokes=[];List<Offset> active=[];double brush=.12;
+  Offset norm(Offset p,Size s)=>Offset((p.dx/s.width).clamp(0.0,1.0),(p.dy/s.height).clamp(0.0,1.0));
+  void start(Offset p,Size s)=>setState(()=>active=[norm(p,s)]);
+  void move(Offset p,Size s)=>setState(()=>active.add(norm(p,s)));
+  void finish(){if(active.isEmpty)return;setState((){strokes.add({'width':brush,'points':active.map((p)=>{'x':p.dx,'y':p.dy}).toList()});active=[];});}
+  @override Widget build(BuildContext context)=>AlertDialog(backgroundColor:const Color(0xFF171719),title:const Text('Eraser',style:TextStyle(color:Colors.white)),
+    content:SizedBox(width:330,child:Column(mainAxisSize:MainAxisSize.min,children:[
+      const Text('Erase parts of this object while keeping its text or vector properties editable.',style:TextStyle(color:Colors.white70,fontSize:12)),
+      const SizedBox(height:12),AspectRatio(aspectRatio:1,child:LayoutBuilder(builder:(context,c){final size=Size(c.maxWidth,c.maxHeight);return GestureDetector(
+        onPanStart:(d)=>start(d.localPosition,size),onPanUpdate:(d)=>move(d.localPosition,size),onPanEnd:(_)=>finish(),
+        child:CustomPaint(size:size,painter:_VectorEraserPreviewPainter(layer:widget.layer,strokes:strokes,active:active,brush:brush)));})),
+      Row(children:[const Text('Brush',style:TextStyle(color:Colors.white70)),Expanded(child:Slider(value:brush,min:.025,max:.32,onChanged:(v)=>setState(()=>brush=v))),Text((brush*100).round().toString()+'%',style:const TextStyle(color:Colors.white70))]),
+      Row(children:[TextButton(onPressed:strokes.isEmpty?null:()=>setState(()=>strokes.removeLast()),child:const Text('UNDO')),
+        TextButton(onPressed:strokes.isEmpty?null:()=>setState(()=>strokes.clear()),child:const Text('RESET')),const Spacer(),
+        TextButton(onPressed:()=>Navigator.pop(context),child:const Text('CANCEL')),
+        FilledButton(onPressed:strokes.isEmpty?null:()=>Navigator.pop(context,strokes),child:const Text('APPLY'))]),
+    ])));
+}
+class _VectorEraserPreviewPainter extends CustomPainter {
+  _VectorEraserPreviewPainter({required this.layer,required this.strokes,required this.active,required this.brush});
+  final DesignLayer layer;final List<Map<String,dynamic>> strokes;final List<Offset> active;final double brush;
+  @override void paint(Canvas canvas,Size size){
+    canvas.drawRect(Offset.zero&size,Paint()..color=const Color(0xFF29292D));canvas.save();canvas.scale(size.width/180,size.height/180);
+    if(layer.kind==LayerKind.shape){_ShapePainter(type:layer.shapeType,color:layer.color,selected:false,strokeWidth:layer.shapeStrokeWidth,strokeColor:layer.shapeStrokeColor,
+      gradientEnabled:layer.shapeGradientEnabled,cornerRadius:layer.shapeRadius,gradientStart:layer.gradientStart,gradientEnd:layer.gradientEnd,
+      gradientStartOpacity:layer.gradientStartOpacity,gradientEndOpacity:layer.gradientEndOpacity,blendModeName:layer.shapeBlendMode).paint(canvas,const Size(180,180));}
+    else if(layer.kind==LayerKind.bezier){_BezierPainter(points:layer.bezierPoints,subpaths:layer.bezierSubpaths,nodes:const [],color:layer.color,closed:layer.bezierClosed,
+      autoRefine:layer.bezierAutoRefine,showNodes:false,strokeWidth:layer.bezierStrokeWidth,edgeSmooth:layer.bezierEdgeSmooth).paint(canvas,const Size(180,180));}
+    else{final p=TextPainter(text:TextSpan(text:layer.uppercase?layer.text.toUpperCase():layer.text,style:TextStyle(color:layer.color,fontSize:layer.fontSize.clamp(8,48),
+      fontWeight:layer.bold?FontWeight.w800:FontWeight.w400,fontStyle:layer.italic?FontStyle.italic:FontStyle.normal,fontFamily:layer.fontFamily)),
+      textDirection:TextDirection.ltr,textAlign:layer.textAlign)..layout(maxWidth:170);p.paint(canvas,Offset(5,(180-p.height)/2));}
+    canvas.restore();
+    for(final stroke in strokes){final pts=(stroke['points'] as List).map((v){final p=Map<String,dynamic>.from(v as Map);return Offset((p['x'] as num).toDouble()*size.width,(p['y'] as num).toDouble()*size.height);}).toList();
+      final w=(stroke['width'] as num).toDouble()*size.shortestSide;final p=Paint()..color=const Color(0xFFEF5350).withValues(alpha:.7)..strokeWidth=w..strokeCap=StrokeCap.round;
+      if(pts.length==1)canvas.drawCircle(pts.first,w/2,p);else canvas.drawPoints(ui.PointMode.polygon,pts,p);}
+    if(active.isNotEmpty){final pts=active.map((p)=>Offset(p.dx*size.width,p.dy*size.height)).toList();final w=brush*size.shortestSide;final p=Paint()..color=const Color(0xFFEF5350).withValues(alpha:.8)..strokeWidth=w..strokeCap=StrokeCap.round;
+      if(pts.length==1)canvas.drawCircle(pts.first,w/2,p);else canvas.drawPoints(ui.PointMode.polygon,pts,p);}
+  }
+  @override bool shouldRepaint(covariant _VectorEraserPreviewPainter old)=>true;
 }
 
 
