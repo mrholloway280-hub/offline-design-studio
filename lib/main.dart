@@ -7784,7 +7784,7 @@ class _VectorEraserDialogState extends State<_VectorEraserDialog> {
       const Text('Erase parts of this object while keeping its text or vector properties editable.',style:TextStyle(color:Colors.white70,fontSize:12)),
       const SizedBox(height:12),AspectRatio(aspectRatio:1,child:LayoutBuilder(builder:(context,c){final size=Size(c.maxWidth,c.maxHeight);return GestureDetector(
         onPanStart:(d)=>start(d.localPosition,size),onPanUpdate:(d)=>move(d.localPosition,size),onPanEnd:(_)=>finish(),
-        child:CustomPaint(size:size,painter:_VectorEraserPreviewPainter(layer:widget.layer,strokes:strokes,active:active,brush:brush)));})),
+        child:CustomPaint(size:size,painter:_VectorEraserPreviewPainter(layer:widget.layer,strokes:[...widget.layer.eraseStrokes,...strokes],active:active,brush:brush)));})),
       Row(children:[const Text('Brush',style:TextStyle(color:Colors.white70)),Expanded(child:Slider(value:brush,min:.025,max:.32,onChanged:(v)=>setState(()=>brush=v))),Text((brush*100).round().toString()+'%',style:const TextStyle(color:Colors.white70))]),
       Row(children:[TextButton(onPressed:strokes.isEmpty?null:()=>setState(()=>strokes.removeLast()),child:const Text('UNDO')),
         TextButton(onPressed:strokes.isEmpty?null:()=>setState(()=>strokes.clear()),child:const Text('RESET')),const Spacer(),
@@ -7802,7 +7802,7 @@ class _VectorEraserPreviewPainter extends CustomPainter {
       gradientStartOpacity:layer.gradientStartOpacity,gradientEndOpacity:layer.gradientEndOpacity,blendModeName:layer.shapeBlendMode).paint(canvas,const Size(180,180));}
     else if(layer.kind==LayerKind.bezier){_BezierPainter(points:layer.bezierPoints,subpaths:layer.bezierSubpaths,nodes:const [],color:layer.color,closed:layer.bezierClosed,
       autoRefine:layer.bezierAutoRefine,showNodes:false,strokeWidth:layer.bezierStrokeWidth,edgeSmooth:layer.bezierEdgeSmooth).paint(canvas,const Size(180,180));}
-    else{final p=TextPainter(text:TextSpan(text:layer.uppercase?layer.text.toUpperCase():layer.text,style:TextStyle(color:layer.color,fontSize:layer.fontSize.clamp(8,48),
+    else{final p=TextPainter(text:TextSpan(text:layer.uppercase?layer.text.toUpperCase():layer.text,style:TextStyle(color:layer.color,fontSize:layer.fontSize.clamp(8,48).toDouble(),
       fontWeight:layer.bold?FontWeight.w800:FontWeight.w400,fontStyle:layer.italic?FontStyle.italic:FontStyle.normal,fontFamily:layer.fontFamily)),
       textDirection:TextDirection.ltr,textAlign:layer.textAlign)..layout(maxWidth:170);p.paint(canvas,Offset(5,(180-p.height)/2));}
     canvas.restore();
