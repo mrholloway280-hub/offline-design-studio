@@ -3577,11 +3577,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   List<CreativeObjectSnapshot> _creativeSnapshots() {
     return layers.map((layer) {
-      if (layer.eraseStrokes.isNotEmpty && layer.kind != LayerKind.image) {
-      content = ClipPath(clipper: _LayerEraserClipper(layer.eraseStrokes), child: content);
-    }
-
-    final isText = layer.kind == LayerKind.text;
+      final isText = layer.kind == LayerKind.text;
       final displayText = layer.uppercase ? layer.text.toUpperCase() : layer.text;
       final painter = TextPainter(
         text: TextSpan(text: displayText, style: TextStyle(
@@ -6520,6 +6516,10 @@ class DesignCanvasLayer extends StatelessWidget {
             if (!layer.gradientEnabled) Text(displayText, textAlign: layer.textAlign, style: textStyle),
           ])),
         ));
+    }
+
+    if (layer.eraseStrokes.isNotEmpty && layer.kind != LayerKind.image) {
+      content = ClipPath(clipper: _LayerEraserClipper(layer.eraseStrokes), child: content);
     }
 
     final isText = layer.kind == LayerKind.text;
