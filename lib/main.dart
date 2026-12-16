@@ -1260,13 +1260,20 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     if (layer.locked) { toast('Unlock this layer before erasing.'); return; }
     if (layer.kind == LayerKind.image) {
       if (layer.imageData == null || layer.imageData!.isEmpty) return;
+      final imageBytes = await compute(_decodeBase64Image, layer.imageData!,
+        debugLabel: 'Prepare image for eraser');
+      if (!mounted) return;
       final result = await showDialog<Map<String, dynamic>>(context: context, barrierDismissible: false,
-        builder: (_) => _ImageEraserDialog(imageBytes: base64Decode(layer.imageData!), initialBlur: layer.blur));
+        builder: (_) => _ImageEraserDialog(imageBytes: imageBytes, initialBlur: layer.blur));
       if (!mounted || result == null) return;
       final edited = result['image'] as Uint8List?;
+      final encodedEdited = edited != null && edited.isNotEmpty
+          ? await compute(_encodeBase64Image, edited, debugLabel: 'Save erased image')
+          : null;
+      if (!mounted) return;
       _recordHistory();
       setState(() {
-        if (edited != null && edited.isNotEmpty) layer.imageData = base64Encode(edited);
+        if (encodedEdited != null) layer.imageData = encodedEdited;
         layer.blur = (result['blur'] as num?)?.toDouble() ?? layer.blur;
       });
     } else {
@@ -2407,8 +2414,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         toast('Background images must be 20 MB or smaller.');
         return;
       }
+      final encoded = await compute(_encodeBase64Image, bytes,
+        debugLabel: 'Prepare canvas background');
+      if (!mounted) return;
       _recordHistory();
-      setState(() => canvasBackgroundImageData = base64Encode(bytes));
+      setState(() => canvasBackgroundImageData = encoded);
       toast('Canvas background uploaded.');
     } catch (error) {
       toast('Could not upload background: $error');
@@ -2428,9 +2438,17 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final picked = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
       if (picked == null || picked.files.single.bytes == null) return;
       final file = picked.files.single;
+      final imageBytes = file.bytes!;
+      if (imageBytes.lengthInBytes > 20 * 1024 * 1024) {
+        toast('Replacement images must be 20 MB or smaller to keep editing responsive.');
+        return;
+      }
+      final encoded = await compute(_encodeBase64Image, imageBytes,
+        debugLabel: 'Prepare replacement image');
+      if (!mounted || selected == null || selected!.kind != LayerKind.image) return;
       _recordHistory();
       setState(() {
-        selected!.imageData = base64Encode(file.bytes!);
+        selected!.imageData = encoded;
         selected!.name = file.name;
       });
       _toolPanelSetState?.call(() {});
