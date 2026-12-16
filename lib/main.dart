@@ -84,10 +84,10 @@ Uint8List _cropImageToPng(Map<String, Object?> payload) {
   final bytes = payload['bytes'] as Uint8List;
   final source = img.decodeImage(bytes);
   if (source == null) throw const FormatException('Unsupported or damaged image.');
-  final left = (payload['left'] as int).clamp(0, source.width - 1);
-  final top = (payload['top'] as int).clamp(0, source.height - 1);
-  final right = (payload['right'] as int).clamp(left + 1, source.width);
-  final bottom = (payload['bottom'] as int).clamp(top + 1, source.height);
+  final left = (payload['left'] as int).clamp(0, source.width - 1).toInt();
+  final top = (payload['top'] as int).clamp(0, source.height - 1).toInt();
+  final right = (payload['right'] as int).clamp(left + 1, source.width).toInt();
+  final bottom = (payload['bottom'] as int).clamp(top + 1, source.height).toInt();
   final cropped = img.copyCrop(source, x: left, y: top,
     width: right - left, height: bottom - top);
   return Uint8List.fromList(img.encodePng(cropped));
