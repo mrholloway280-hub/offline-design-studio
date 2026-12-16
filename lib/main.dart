@@ -1226,17 +1226,25 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     if (layer.locked) { toast('Unlock this layer before erasing.'); return; }
     if (layer.kind == LayerKind.image) {
       if (layer.imageData == null || layer.imageData!.isEmpty) return;
-      final edited = await showDialog<Uint8List>(context: context, barrierDismissible: false,
-        builder: (_) => _ImageEraserDialog(imageBytes: base64Decode(layer.imageData!)));
-      if (!mounted || edited == null || edited.isEmpty) return;
+      final result = await showDialog<Map<String, dynamic>>(context: context, barrierDismissible: false,
+        builder: (_) => _ImageEraserDialog(imageBytes: base64Decode(layer.imageData!), initialBlur: layer.blur));
+      if (!mounted || result == null) return;
+      final edited = result['image'] as Uint8List?;
       _recordHistory();
-      setState(() => layer.imageData = base64Encode(edited));
+      setState(() {
+        if (edited != null && edited.isNotEmpty) layer.imageData = base64Encode(edited);
+        layer.blur = (result['blur'] as num?)?.toDouble() ?? layer.blur;
+      });
     } else {
-      final strokes = await showDialog<List<Map<String, dynamic>>>(context: context, barrierDismissible: false,
+      final result = await showDialog<Map<String, dynamic>>(context: context, barrierDismissible: false,
         builder: (_) => _VectorEraserDialog(layer: layer));
-      if (!mounted || strokes == null || strokes.isEmpty) return;
+      if (!mounted || result == null) return;
+      final strokes = (result['strokes'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       _recordHistory();
-      setState(() => layer.eraseStrokes = [...layer.eraseStrokes, ...strokes]);
+      setState(() {
+        layer.eraseStrokes = [...layer.eraseStrokes, ...strokes];
+        layer.blur = (result['blur'] as num?)?.toDouble() ?? layer.blur;
+      });
     }
     _toolPanelSetState?.call(() {});
   }
@@ -6398,7 +6406,7 @@ class DesignCanvasLayer extends StatelessWidget {
         ? Container(width: 120, height: 90, color: const Color(0xFFE7E7E7),
             child: const Icon(Icons.add_photo_alternate_outlined, color: Colors.black45, size: 38))
         : ImageFiltered(
-            imageFilter: ui.ImageFilter.blur(sigmaX: layer.blur, sigmaY: layer.blur),
+            imageFilter: ui.ImageFilter.blur(sigmaX: 0, sigmaY: 0),
             child: ColorFiltered(colorFilter: _imageFilter(layer.imageFilter),
               child: ColorFiltered(colorFilter: _adjustmentFilter(layer.brightness, layer.contrast, layer.saturation),
                 child: _CanvasLayerImage(key: ValueKey('canvas-image-${layer.id}'), imageData: layer.imageData!))));
@@ -6518,9 +6526,12 @@ class DesignCanvasLayer extends StatelessWidget {
         ));
     }
 
-    final Widget layerContent = layer.eraseStrokes.isNotEmpty && layer.kind != LayerKind.image
+    final Widget erasedContent = layer.eraseStrokes.isNotEmpty && layer.kind != LayerKind.image
         ? ClipPath(clipper: _LayerEraserClipper(layer.eraseStrokes), child: content)
         : content;
+    final Widget layerContent = layer.blur > 0
+        ? ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: layer.blur, sigmaY: layer.blur), child: erasedContent)
+        : erasedContent;
 
     final isText = layer.kind == LayerKind.text;
     final textSize = textContentSize;
@@ -7774,7 +7785,8 @@ class _VectorEraserDialog extends StatefulWidget {
   @override State<_VectorEraserDialog> createState()=>_VectorEraserDialogState();
 }
 class _VectorEraserDialogState extends State<_VectorEraserDialog> {
-  final List<Map<String,dynamic>> strokes=[];List<Offset> active=[];double brush=.12;
+  final List<Map<String,dynamic>> strokes=[];List<Offset> active=[];double brush=.12;late double objectBlur;
+  @override void initState(){super.initState();objectBlur=widget.layer.blur;}
   Offset norm(Offset p,Size s)=>Offset((p.dx/s.width).clamp(0.0,1.0),(p.dy/s.height).clamp(0.0,1.0));
   void start(Offset p,Size s)=>setState(()=>active=[norm(p,s)]);
   void move(Offset p,Size s)=>setState(()=>active.add(norm(p,s)));
@@ -7785,11 +7797,12 @@ class _VectorEraserDialogState extends State<_VectorEraserDialog> {
       const SizedBox(height:12),AspectRatio(aspectRatio:1,child:LayoutBuilder(builder:(context,c){final size=Size(c.maxWidth,c.maxHeight);return GestureDetector(
         onPanStart:(d)=>start(d.localPosition,size),onPanUpdate:(d)=>move(d.localPosition,size),onPanEnd:(_)=>finish(),
         child:CustomPaint(size:size,painter:_VectorEraserPreviewPainter(layer:widget.layer,strokes:[...widget.layer.eraseStrokes,...strokes],active:active,brush:brush)));})),
-      Row(children:[const Text('Brush',style:TextStyle(color:Colors.white70)),Expanded(child:Slider(value:brush,min:.025,max:.32,onChanged:(v)=>setState(()=>brush=v))),Text((brush*100).round().toString()+'%',style:const TextStyle(color:Colors.white70))]),
+      Row(children:[const Icon(Icons.brush,color:Colors.white70,size:18),const SizedBox(width:7),const SizedBox(width:76,child:Text('ERASE SIZE',style:TextStyle(color:Colors.white70,fontSize:10))),Expanded(child:Slider(value:brush,min:.025,max:.32,onChanged:(v)=>setState(()=>brush=v))),Text((brush*100).round().toString()+'%',style:const TextStyle(color:Colors.white70,fontSize:10))]),
+      Row(children:[const Icon(Icons.blur_on,color:Colors.tealAccent,size:18),const SizedBox(width:7),const SizedBox(width:76,child:Text('OBJECT BLUR',style:TextStyle(color:Colors.white70,fontSize:10))),Expanded(child:Slider(value:objectBlur.clamp(0,12).toDouble(),min:0,max:12,onChanged:(v)=>setState(()=>objectBlur=v))),Text(objectBlur.toStringAsFixed(1),style:const TextStyle(color:Colors.white70,fontSize:10))]),
       Row(children:[TextButton(onPressed:strokes.isEmpty?null:()=>setState(()=>strokes.removeLast()),child:const Text('UNDO')),
         TextButton(onPressed:strokes.isEmpty?null:()=>setState(()=>strokes.clear()),child:const Text('RESET')),const Spacer(),
         TextButton(onPressed:()=>Navigator.pop(context),child:const Text('CANCEL')),
-        FilledButton(onPressed:strokes.isEmpty?null:()=>Navigator.pop(context,strokes),child:const Text('APPLY'))]),
+        FilledButton(onPressed:()=>Navigator.pop(context,{'strokes':strokes,'blur':objectBlur}),child:const Text('APPLY'))]),
     ])));
 }
 class _VectorEraserPreviewPainter extends CustomPainter {
@@ -7817,8 +7830,9 @@ class _VectorEraserPreviewPainter extends CustomPainter {
 
 
 class _ImageEraserDialog extends StatefulWidget {
-  const _ImageEraserDialog({required this.imageBytes});
+  const _ImageEraserDialog({required this.imageBytes, required this.initialBlur});
   final Uint8List imageBytes;
+  final double initialBlur;
 
   @override
   State<_ImageEraserDialog> createState() => _ImageEraserDialogState();
@@ -7830,6 +7844,7 @@ class _ImageEraserDialogState extends State<_ImageEraserDialog> {
   final List<Uint8List> _undo = [];
   double _brushSize = 34;
   double _hardness = .85;
+  late double _objectBlur;
   Offset? _lastPoint;
   bool _changed = false;
 
@@ -7838,6 +7853,7 @@ class _ImageEraserDialogState extends State<_ImageEraserDialog> {
     super.initState();
     _working = img.decodeImage(widget.imageBytes)!;
     _previewBytes = Uint8List.fromList(img.encodePng(_working));
+    _objectBlur = widget.initialBlur;
   }
 
   void _eraseAt(Offset point, Size size) {
@@ -7904,8 +7920,8 @@ class _ImageEraserDialogState extends State<_ImageEraserDialog> {
               _undo.clear(); _changed = false;
             }), tooltip: 'Reset eraser',
               icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 27)),
-            IconButton(onPressed: () => Navigator.pop(context, _changed ? Uint8List.fromList(img.encodePng(_working)) : null),
-              tooltip: 'Apply erasing', icon: const Icon(Icons.check_rounded, color: Colors.white, size: 31)),
+            IconButton(onPressed: () => Navigator.pop(context, {'image': _changed ? Uint8List.fromList(img.encodePng(_working)) : null, 'blur': _objectBlur}),
+              tooltip: 'Apply erasing and blur', icon: const Icon(Icons.check_rounded, color: Colors.white, size: 31)),
           ],
         )),
         Container(color: const Color(0xFF29343A), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -7940,13 +7956,27 @@ class _ImageEraserDialogState extends State<_ImageEraserDialog> {
             ));
           }),
         )),
-        Container(color: const Color(0xFF29343A), padding: const EdgeInsets.fromLTRB(12, 5, 18, 12),
-          child: Row(children: [
-            const Icon(Icons.swap_vert, color: Colors.white, size: 28),
-            const SizedBox(width: 12),
-            Expanded(child: Slider(value: _brushSize, min: 4, max: 140,
-              onChanged: (v) => setState(() => _brushSize = v))),
-            Text(_brushSize.round().toString(), style: const TextStyle(color: Colors.white, fontSize: 11)),
+        Container(color: const Color(0xFF29343A), padding: const EdgeInsets.fromLTRB(12, 7, 12, 10),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              const Icon(Icons.brush, color: Colors.white, size: 18),
+              const SizedBox(width: 8),
+              const SizedBox(width: 76, child: Text('ERASE SIZE', style: TextStyle(color: Colors.white70, fontSize: 10))),
+              Expanded(child: Slider(value: _brushSize, min: 4, max: 140,
+                onChanged: (v) => setState(() => _brushSize = v))),
+              SizedBox(width: 32, child: Text(_brushSize.round().toString(), style: const TextStyle(color: Colors.white, fontSize: 10))),
+            ]),
+            Row(children: [
+              const Icon(Icons.blur_on, color: Colors.tealAccent, size: 18),
+              const SizedBox(width: 8),
+              const SizedBox(width: 76, child: Text('OBJECT BLUR', style: TextStyle(color: Colors.white70, fontSize: 10))),
+              Expanded(child: Slider(value: _objectBlur.clamp(0, 12).toDouble(), min: 0, max: 12,
+                onChanged: (v) => setState(() => _objectBlur = v))),
+              SizedBox(width: 32, child: Text(_objectBlur.toStringAsFixed(1), style: const TextStyle(color: Colors.white, fontSize: 10))),
+            ]),
+            SizedBox(width: double.infinity, child: FilledButton.icon(
+              onPressed: () => Navigator.pop(context, {'image': _changed ? Uint8List.fromList(img.encodePng(_working)) : null, 'blur': _objectBlur}),
+              icon: const Icon(Icons.check), label: const Text('APPLY CHANGES'))),
           ])),
       ])),
     );
