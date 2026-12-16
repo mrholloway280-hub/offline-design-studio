@@ -15,7 +15,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image/image.dart' as img;
 import 'package:share_plus/share_plus.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show compute, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart' as fw;
@@ -67,6 +67,40 @@ String svgColorHex(Color color) {
   String channel(int value) => value.toRadixString(16).padLeft(2, '0');
   return '${channel(color.red)}${channel(color.green)}${channel(color.blue)}${channel(color.alpha)}';
 }
+
+
+// Keep expensive raster and serialization work off the UI isolate on native
+// platforms. Flutter's compute() uses a worker isolate on Android/iOS/desktop.
+Uint8List _decodeBase64Image(String value) => base64Decode(value);
+String _encodeBase64Image(Uint8List bytes) => base64Encode(bytes);
+
+Map<String, int> _readImageDimensions(Uint8List bytes) {
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null) throw const FormatException('Unsupported or damaged image.');
+  return {'width': decoded.width, 'height': decoded.height};
+}
+
+Uint8List _cropImageToPng(Map<String, Object?> payload) {
+  final bytes = payload['bytes'] as Uint8List;
+  final source = img.decodeImage(bytes);
+  if (source == null) throw const FormatException('Unsupported or damaged image.');
+  final left = (payload['left'] as int).clamp(0, source.width - 1);
+  final top = (payload['top'] as int).clamp(0, source.height - 1);
+  final right = (payload['right'] as int).clamp(left + 1, source.width);
+  final bottom = (payload['bottom'] as int).clamp(top + 1, source.height);
+  final cropped = img.copyCrop(source, x: left, y: top,
+    width: right - left, height: bottom - top);
+  return Uint8List.fromList(img.encodePng(cropped));
+}
+
+Uint8List _encodeJpegInWorker(Uint8List pngBytes) {
+  final decoded = img.decodeImage(pngBytes);
+  if (decoded == null) throw const FormatException('Could not decode the exported image.');
+  return Uint8List.fromList(img.encodeJpg(decoded, quality: 92));
+}
+
+String _encodeProjectJsonInWorker(Map<String, Object?> value) =>
+    const JsonEncoder.withIndent('  ').convert(value);
 
 
 
@@ -1858,11 +1892,15 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final saved = prefs.getStringList('studio_projects_v1') ?? <String>[];
       final document = _projectDocument();
       final id = DateTime.now().millisecondsSinceEpoch.toString();
+      final serializedEntry = await compute(_encodeProjectJsonInWorker,
+        <String, Object?>{'id': id, 'title': projectTitle,
+          'savedAt': DateTime.now().toIso8601String(), 'document': document},
+        debugLabel: 'Serialize editable design project');
       saved.removeWhere((entry) {
         try { return (jsonDecode(entry) as Map<String, dynamic>)['id'] == id; }
         catch (_) { return false; }
       });
-      saved.insert(0, jsonEncode({'id': id, 'title': projectTitle, 'savedAt': DateTime.now().toIso8601String(), 'document': document}));
+      saved.insert(0, serializedEntry);
       if (saved.length > 50) saved.removeRange(50, saved.length);
       await prefs.setStringList('studio_projects_v1', saved);
       toast('Project saved on this device.');
@@ -1971,10 +2009,18 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final picked = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
       if (picked == null || picked.files.single.bytes == null) return;
       final file = picked.files.single;
+      final imageBytes = file.bytes!;
+      if (imageBytes.lengthInBytes > 20 * 1024 * 1024) {
+        toast('Images must be 20 MB or smaller to keep editing responsive.');
+        return;
+      }
+      final encodedImage = await compute(_encodeBase64Image, imageBytes,
+        debugLabel: 'Prepare imported image');
+      if (!mounted) return;
       _recordHistory();
       setState(() {
         final item = DesignLayer(nextId++, file.name, LayerKind.image, x: .12, y: .18);
-        item.imageData = base64Encode(file.bytes!);
+        item.imageData = encodedImage;
         layers.insert(0, item);
         selectedId = item.id;
         selectedIds..clear()..add(item.id);
@@ -1992,33 +2038,35 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
       // Require a deliberate logo-only selection before analysis. This keeps
       // book, paper, desk and other surrounding objects outside the trace.
-      final sourceImage = img.decodeImage(file.bytes!);
-      if (sourceImage == null) {
-        toast('This image could not be opened. Please choose another image.');
+      final sourceBytes = file.bytes!;
+      if (sourceBytes.lengthInBytes > 20 * 1024 * 1024) {
+        toast('Trace images must be 20 MB or smaller to keep the editor responsive.');
         return;
       }
+      final dimensions = await compute(_readImageDimensions, sourceBytes,
+        debugLabel: 'Inspect logo image dimensions');
+      if (!mounted) return;
+      final imageWidth = dimensions['width']!;
+      final imageHeight = dimensions['height']!;
       final selection = await showDialog<Rect>(
         context: context,
         barrierDismissible: false,
         builder: (_) => _LogoTraceSelectionDialog(
-          imageBytes: file.bytes!,
-          imageWidth: sourceImage.width,
-          imageHeight: sourceImage.height,
+          imageBytes: sourceBytes,
+          imageWidth: imageWidth,
+          imageHeight: imageHeight,
         ),
       );
       if (selection == null || !mounted) return;
-      final left = (selection.left * sourceImage.width).floor().clamp(0, sourceImage.width - 1).toInt();
-      final top = (selection.top * sourceImage.height).floor().clamp(0, sourceImage.height - 1).toInt();
-      final right = (selection.right * sourceImage.width).ceil().clamp(left + 1, sourceImage.width).toInt();
-      final bottom = (selection.bottom * sourceImage.height).ceil().clamp(top + 1, sourceImage.height).toInt();
-      final cropped = img.copyCrop(
-        sourceImage,
-        x: left,
-        y: top,
-        width: right - left,
-        height: bottom - top,
-      );
-      final traceBytes = Uint8List.fromList(img.encodePng(cropped));
+      final left = (selection.left * imageWidth).floor().clamp(0, imageWidth - 1).toInt();
+      final top = (selection.top * imageHeight).floor().clamp(0, imageHeight - 1).toInt();
+      final right = (selection.right * imageWidth).ceil().clamp(left + 1, imageWidth).toInt();
+      final bottom = (selection.bottom * imageHeight).ceil().clamp(top + 1, imageHeight).toInt();
+      final traceBytes = await compute(_cropImageToPng, <String, Object?>{
+        'bytes': sourceBytes, 'left': left, 'top': top,
+        'right': right, 'bottom': bottom,
+      }, debugLabel: 'Crop logo image for tracing');
+      if (!mounted) return;
 
       final mode = await showModalBottomSheet<String>(
         context: context,
@@ -2409,9 +2457,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   Future<void> exportJpg() async {
     try {
       final pngBytes = await _captureCanvasBytes();
-      final decoded = img.decodeImage(pngBytes);
-      if (decoded == null) throw Exception('Could not decode the exported image.');
-      final bytes = Uint8List.fromList(img.encodeJpg(decoded, quality: 92));
+      final bytes = await compute(_encodeJpegInWorker, pngBytes,
+        debugLabel: 'Encode exported JPG');
       final savedPath = await FilePicker.platform.saveFile(
         dialogTitle: 'Export design as JPG',
         fileName: '${projectTitle.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')}.jpg',
@@ -6134,33 +6181,50 @@ class _CanvasBackgroundImage extends StatefulWidget {
 }
 
 class _CanvasBackgroundImageState extends State<_CanvasBackgroundImage> {
-  late MemoryImage _provider;
+  MemoryImage? _provider;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
     super.initState();
-    _provider = MemoryImage(base64Decode(widget.imageData));
+    _loadImage(widget.imageData);
+  }
+
+  Future<void> _loadImage(String data) async {
+    final generation = ++_loadGeneration;
+    try {
+      final bytes = await compute(_decodeBase64Image, data,
+        debugLabel: 'Decode canvas background bytes');
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() => _provider = MemoryImage(bytes));
+    } catch (_) {
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _provider = null);
+      }
+    }
   }
 
   @override
   void didUpdateWidget(covariant _CanvasBackgroundImage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.imageData != widget.imageData) {
-      _provider = MemoryImage(base64Decode(widget.imageData));
-    }
+    if (oldWidget.imageData != widget.imageData) _loadImage(widget.imageData);
   }
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: Image(
-      key: const ValueKey('veltrix-locked-canvas-background'),
-      image: _provider,
-      fit: BoxFit.cover,
-      filterQuality: FilterQuality.high,
-      gaplessPlayback: true,
-      excludeFromSemantics: true,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final provider = _provider;
+    if (provider == null) return const SizedBox.expand();
+    return RepaintBoundary(
+      child: Image(
+        key: const ValueKey('veltrix-locked-canvas-background'),
+        image: provider,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.high,
+        gaplessPlayback: true,
+        excludeFromSemantics: true,
+      ),
+    );
+  }
 }
 
 class _CanvasArea extends StatelessWidget {
@@ -6341,32 +6405,52 @@ class _CanvasLayerImage extends StatefulWidget {
 }
 
 class _CanvasLayerImageState extends State<_CanvasLayerImage> {
-  late MemoryImage _provider;
+  MemoryImage? _provider;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
     super.initState();
-    _provider = MemoryImage(base64Decode(widget.imageData));
+    _loadImage(widget.imageData);
+  }
+
+  Future<void> _loadImage(String data) async {
+    final generation = ++_loadGeneration;
+    try {
+      final bytes = await compute(_decodeBase64Image, data,
+        debugLabel: 'Decode canvas image bytes');
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() => _provider = MemoryImage(bytes));
+    } catch (_) {
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _provider = null);
+      }
+    }
   }
 
   @override
   void didUpdateWidget(covariant _CanvasLayerImage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.imageData != widget.imageData) {
-      _provider = MemoryImage(base64Decode(widget.imageData));
-    }
+    if (oldWidget.imageData != widget.imageData) _loadImage(widget.imageData);
   }
 
   @override
-  Widget build(BuildContext context) => Image(
-    image: _provider,
-    width: 160,
-    height: 160,
-    fit: BoxFit.contain,
-    gaplessPlayback: true,
-    filterQuality: FilterQuality.medium,
-    excludeFromSemantics: true,
-  );
+  Widget build(BuildContext context) {
+    final provider = _provider;
+    if (provider == null) {
+      return const SizedBox(width: 160, height: 160,
+        child: ColoredBox(color: Color(0xFFE7E7E7)));
+    }
+    return Image(
+      image: provider,
+      width: 160,
+      height: 160,
+      fit: BoxFit.contain,
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
+    );
+  }
 }
 
 class DesignCanvasLayer extends StatelessWidget {
