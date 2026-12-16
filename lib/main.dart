@@ -6518,9 +6518,9 @@ class DesignCanvasLayer extends StatelessWidget {
         ));
     }
 
-    if (layer.eraseStrokes.isNotEmpty && layer.kind != LayerKind.image) {
-      content = ClipPath(clipper: _LayerEraserClipper(layer.eraseStrokes), child: content);
-    }
+    final Widget layerContent = layer.eraseStrokes.isNotEmpty && layer.kind != LayerKind.image
+        ? ClipPath(clipper: _LayerEraserClipper(layer.eraseStrokes), child: content)
+        : content;
 
     final isText = layer.kind == LayerKind.text;
     final textSize = textContentSize;
@@ -6559,7 +6559,7 @@ class DesignCanvasLayer extends StatelessWidget {
                   if (!selected) onDragSelect();
                 },
                 onPanCancel: onMoveEnd,
-                child: content,
+                child: layerContent,
               ),
             ),
           ),
