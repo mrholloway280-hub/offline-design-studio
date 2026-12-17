@@ -2957,8 +2957,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   border: Border.all(color: const Color(0xFF999999), width: 1.2),
                 ),
                 child: Stack(fit: StackFit.expand, children: [
-                  if (checkerboard) const CustomPaint(painter: _TransparencyCheckerboardPainter()),
-                  DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: colors))),
+                  if (checkerboard)
+                    CustomPaint(painter: _TransparencyCheckerboardPainter(color: colors.last)),
+                  if (!checkerboard)
+                    DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: colors))),
                 ]),
               )),
               SliderTheme(
@@ -8358,7 +8360,9 @@ class _ColorWheelPainter extends CustomPainter {
 }
 
 class _TransparencyCheckerboardPainter extends CustomPainter {
-  const _TransparencyCheckerboardPainter();
+  const _TransparencyCheckerboardPainter({required this.color});
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -8374,8 +8378,19 @@ class _TransparencyCheckerboardPainter extends CustomPainter {
         );
       }
     }
+    // Composite the selected colour over the checkerboard from fully
+    // transparent on the left to fully opaque on the right.
+    final solidColor = color.withValues(alpha: 1);
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = LinearGradient(
+          colors: [solidColor.withValues(alpha: 0), solidColor],
+        ).createShader(Offset.zero & size),
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _TransparencyCheckerboardPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _TransparencyCheckerboardPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
