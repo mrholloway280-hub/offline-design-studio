@@ -2979,7 +2979,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   ),
                   Row(children: [
                     const SizedBox(width: 55, child: Text('Opacity', style: TextStyle(color: Color(0xFF444444), fontSize: 11))),
-                    Expanded(child: Slider(value: alpha.clamp(0.0, 1.0), onChanged: (v) => refresh(() => alpha = v))),
+                    Expanded(child: Slider(value: alpha.clamp(0.0, 1.0).toDouble(), onChanged: (v) => refresh(() => alpha = v))),
                     Text('${(alpha * 100).round()}%', style: const TextStyle(color: Color(0xFF444444), fontSize: 11)),
                   ]),
                   Row(mainAxisAlignment: MainAxisAlignment.end, children: [
