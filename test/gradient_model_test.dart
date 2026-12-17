@@ -14,7 +14,7 @@ void main() {
         rotation: .75,
         stops: [
           StudioGradientStop(id: 'a', color: const Color(0x00112233), position: 0),
-          StudioGradientStop(id: 'b', color: const Color(0x80445566), position: .37),
+          StudioGradientStop(id: 'b', color: const Color(0x80445566), position: .37, midpoint: .72),
           StudioGradientStop(id: 'c', color: const Color(0xFF778899), position: 1),
         ],
       );
@@ -29,6 +29,7 @@ void main() {
       expect(restored.rotation, .75);
       expect(restored.stops, hasLength(3));
       expect(restored.stops[1].position, .37);
+      expect(restored.stops[1].midpoint, .72);
       expect(restored.stops[0].color.alpha, 0);
       expect(restored.stops[1].color.alpha, 128);
     });
