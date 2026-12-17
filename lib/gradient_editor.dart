@@ -124,6 +124,7 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
                 return GestureDetector(
                   onPanStart: (d) { _dragPoint = _nearestPoint(d.localPosition, rect); _lastPointer = d.localPosition; },
                   onPanUpdate: (d) {
+                    if (_dragPoint < 0) return;
                     final p = Offset((d.localPosition.dx / rect.width).clamp(-.5, 1.5), (d.localPosition.dy / rect.height).clamp(-.5, 1.5));
                     final delta = Offset(d.delta.dx / rect.width, d.delta.dy / rect.height);
                     updateLive(() {
@@ -209,11 +210,15 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
 
   int _dragPoint = 0;
   int _nearestPoint(Offset p, Rect rect) {
-    if (config.type != StudioGradientType.linear) return 2;
+    if (config.type != StudioGradientType.linear) {
+      final center = Offset(config.center.dx * rect.width, config.center.dy * rect.height);
+      return (p - center).distance <= 24 ? 2 : -1;
+    }
     final a = Offset(config.start.dx * rect.width, config.start.dy * rect.height);
     final b = Offset(config.end.dx * rect.width, config.end.dy * rect.height);
     final mid = Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
     if ((p - mid).distance < 18) return 2;
+    if ((p - a).distance > 24 && (p - b).distance > 24) return -1;
     return (p - a).distance <= (p - b).distance ? 0 : 1;
   }
 
