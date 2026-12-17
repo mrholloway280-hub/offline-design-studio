@@ -208,7 +208,6 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
   }
 
   int _dragPoint = 0;
-  Offset _lastPointer = Offset.zero;
   int _nearestPoint(Offset p, Rect rect) {
     if (config.type != StudioGradientType.linear) return 2;
     final a = Offset(config.start.dx * rect.width, config.start.dy * rect.height);
