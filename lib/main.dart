@@ -2561,6 +2561,27 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;');
 
+  String _svgGradientDefinition(String id, StudioGradientConfig? config, Color start, Color end) {
+    final spec = config ?? StudioGradientConfig(stops: [
+      StudioGradientStop(id: 'legacy-start', color: start, position: 0),
+      StudioGradientStop(id: 'legacy-end', color: end, position: 1),
+    ]);
+    final ordered = [...spec.stops]..sort((a, b) => a.position.compareTo(b.position));
+    final stops = ordered.map((stop) =>
+      '<stop offset="${(stop.position * 100).toStringAsFixed(3)}%" stop-color="#${svgColorHex(stop.color)}" stop-opacity="${stop.color.opacity.toStringAsFixed(4)}"/>'
+    ).join();
+    if (spec.type == StudioGradientType.radial) {
+      return '<radialGradient id="$id" cx="${spec.center.dx * 100}%" cy="${spec.center.dy * 100}%" r="${spec.radius * 100}%" gradientUnits="objectBoundingBox">$stops</radialGradient>';
+    }
+    if (spec.type == StudioGradientType.conic) {
+      // SVG 1.1 has no native conic-gradient primitive. Preserve the stop
+      // colours in a standards-compliant linear fallback rather than emitting
+      // invalid SVG markup; PNG/JPG retain the true conic rendering.
+      return '<linearGradient id="$id" x1="0%" y1="0%" x2="100%" y2="0%">$stops</linearGradient>';
+    }
+    return '<linearGradient id="$id" x1="${spec.start.dx * 100}%" y1="${spec.start.dy * 100}%" x2="${spec.end.dx * 100}%" y2="${spec.end.dy * 100}%" gradientUnits="objectBoundingBox">$stops</linearGradient>';
+  }
+
   Future<void> exportSvg() async {
     try {
       final elements = <String>[];
@@ -2596,7 +2617,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           String fill = '#${svgColorHex(layer.color)}';
           if (layer.gradientEnabled) {
             final gradientId = 'text-gradient-${layer.id}';
-            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#${svgColorHex(layer.gradientStart)}" stop-opacity="${layer.gradientStart.opacity}"/><stop offset="1" stop-color="#${svgColorHex(layer.gradientEnd)}" stop-opacity="${layer.gradientEnd.opacity}"/></linearGradient>');
+            definitions.add(_svgGradientDefinition(gradientId, layer.gradientConfig, layer.gradientStart, layer.gradientEnd));
             fill = 'url(#$gradientId)';
           }
           final stroke = layer.outlineWidth > 0
@@ -2677,7 +2698,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           String fill = '#${svgColorHex(layer.color)}';
           if (layer.shapeGradientEnabled) {
             final gradientId = 'shape-gradient-${layer.id}';
-            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${svgColorHex(layer.gradientStart)}" stop-opacity="${layer.gradientStart.opacity}"/><stop offset="1" stop-color="#${svgColorHex(layer.gradientEnd)}" stop-opacity="${layer.gradientEnd.opacity}"/></linearGradient>');
+            definitions.add(_svgGradientDefinition(gradientId, layer.gradientConfig, layer.gradientStart, layer.gradientEnd));
             fill = 'url(#$gradientId)';
           }
           final stroke = layer.shapeStrokeWidth > 0
@@ -4829,7 +4850,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               if (onGradient != null) { onGradient(colors); return; }
               final item = selected;
               if (item != null && item.kind == LayerKind.text) {
-                _updateToolPanel(() { item.gradientEnabled = true; item.gradientStart = colors[0]; item.gradientEnd = colors[1]; item.gradientStartOpacity = colors[0].opacity; item.gradientEndOpacity = colors[1].opacity; });
+                _updateToolPanel(() { item.gradientEnabled = true; item.gradientConfig = null;
+                item.gradientStart = colors[0]; item.gradientEnd = colors[1]; item.gradientStartOpacity = colors[0].opacity; item.gradientEndOpacity = colors[1].opacity; });
               } else if (item != null && item.kind == LayerKind.shape) {
                 _updateToolPanel(() { item.shapeGradientEnabled = true; item.gradientStart = colors[0]; item.gradientEnd = colors[1]; item.gradientStartOpacity = colors[0].opacity; item.gradientEndOpacity = colors[1].opacity; });
               } else if (activeTab == 0) {
@@ -5680,6 +5702,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       void applyShapeGradient(List<Color> colors) {
         _updateToolPanel(() {
           layer.shapeGradientEnabled = true;
+          layer.gradientConfig = null;
           layer.gradientStart = colors[0];
           layer.gradientEnd = colors[1];
           layer.gradientStartOpacity = colors[0].opacity;
