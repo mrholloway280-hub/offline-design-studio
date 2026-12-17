@@ -122,7 +122,7 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
                 final rect = Offset.zero & Size(constraints.maxWidth, constraints.maxHeight);
                 Offset local(Offset p) => Offset(p.dx * rect.width, p.dy * rect.height);
                 return GestureDetector(
-                  onPanStart: (d) { _dragPoint = _nearestPoint(d.localPosition, rect); _lastPointer = d.localPosition; },
+                  onPanStart: (d) { _dragPoint = _nearestPoint(d.localPosition, rect); },
                   onPanUpdate: (d) {
                     if (_dragPoint < 0) return;
                     final p = Offset((d.localPosition.dx / rect.width).clamp(-.5, 1.5), (d.localPosition.dy / rect.height).clamp(-.5, 1.5));
@@ -134,7 +134,6 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
                         else { config.start = clampPoint(config.start + delta); config.end = clampPoint(config.end + delta); }
                       } else { config.center = p; }
                     });
-                    _lastPointer = d.localPosition;
                   },
                   child: CustomPaint(
                     painter: _GradientPreviewPainter(config.copy(), _dragPoint),
