@@ -5879,12 +5879,14 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 startWithGradient: true,
                 onColor: (colour) => _updateToolPanel(() {
                   layer.color = colour;
+                  layer.gradientConfig = null;
                   if (layer.kind == LayerKind.text) layer.gradientEnabled = false;
                   if (layer.kind == LayerKind.shape) layer.shapeGradientEnabled = false;
                 }),
                 onGradient: (colors) {
                   _updateToolPanel(() {
                     layer.color = colors.first;
+                    layer.gradientConfig = null;
                     if (layer.kind == LayerKind.text) {
                       layer.gradientEnabled = true;
                       layer.gradientStart = colors[0]; layer.gradientEnd = colors[1];
@@ -5920,6 +5922,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   });
                 }),
               icon: const Icon(Icons.gradient, size: 16), label: const Text('Gradient'))),
+            const SizedBox(width: 7),
+            Expanded(child: OutlinedButton.icon(
+              onPressed: () => _openAdvancedGradientEditor(layer),
+              icon: const Icon(Icons.tune, size: 16),
+              label: const Text('Advanced'),
+            )),
           ])),
           closeEditor(),
         ]),
