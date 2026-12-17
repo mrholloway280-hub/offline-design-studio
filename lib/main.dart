@@ -99,6 +99,48 @@ Uint8List _encodeJpegInWorker(Uint8List pngBytes) {
   return Uint8List.fromList(img.encodeJpg(decoded, quality: 92));
 }
 
+Uint8List _eraseImageStrokeInWorker(Map<String, Object?> payload) {
+  final decoded = img.decodeImage(payload['bytes'] as Uint8List);
+  if (decoded == null) throw const FormatException('Could not decode the image for erasing.');
+  final points = (payload['points'] as List).map((v) => (v as List).cast<num>()).toList();
+  final canvasWidth = (payload['canvasWidth'] as num).toDouble();
+  final brushSize = (payload['brushSize'] as num).toDouble();
+  final hardness = (payload['hardness'] as num).toDouble().clamp(0.0, 1.0);
+  final radius = (brushSize / canvasWidth * decoded.width / 2).clamp(1.0, decoded.width.toDouble());
+  final radiusSquared = radius * radius;
+  void eraseAt(double nx, double ny) {
+    final cx = (nx * decoded.width).round().clamp(0, decoded.width - 1);
+    final cy = (ny * decoded.height).round().clamp(0, decoded.height - 1);
+    final r = radius.ceil();
+    for (var y = (cy-r).clamp(0, decoded.height-1); y <= (cy+r).clamp(0, decoded.height-1); y++) {
+      final dy = y-cy;
+      for (var x = (cx-r).clamp(0, decoded.width-1); x <= (cx+r).clamp(0, decoded.width-1); x++) {
+        final dx = x-cx;
+        final d2 = (dx*dx+dy*dy).toDouble();
+        if (d2 > radiusSquared) continue;
+        final edge = (1-math.sqrt(d2)/radius).clamp(0.0,1.0);
+        final pixel = decoded.getPixel(x,y);
+        decoded.setPixelRgba(x,y,pixel.r.toInt(),pixel.g.toInt(),pixel.b.toInt(),
+          (pixel.a*(1-edge*hardness)).round());
+      }
+    }
+  }
+  if (points.isNotEmpty) {
+    var previous=points.first;
+    eraseAt(previous[0].toDouble(),previous[1].toDouble());
+    for (final point in points.skip(1)) {
+      final dx=(point[0]-previous[0]).toDouble(), dy=(point[1]-previous[1]).toDouble();
+      final distance=math.sqrt(dx*dx*decoded.width*decoded.width+dy*dy*decoded.height*decoded.height);
+      final steps=math.max(1,(distance/math.max(1.0,radius*.45)).ceil());
+      for(var i=1;i<=steps;i++){final t=i/steps;eraseAt(
+        (previous[0]+(point[0]-previous[0])*t).toDouble(),
+        (previous[1]+(point[1]-previous[1])*t).toDouble());}
+      previous=point;
+    }
+  }
+  return Uint8List.fromList(img.encodePng(decoded));
+}
+
 
 
 
@@ -2090,7 +2132,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         )),
       );
       if (mode == null || !mounted) return;
-      final encoded = base64Encode(traceBytes);
+      final encoded = await compute(_encodeBase64Image, traceBytes, debugLabel: 'Prepare traced logo reference');
       if (mode == 'auto') {
         final cleanup = await showDialog<TraceCleanup>(
           context: context,
@@ -2398,7 +2440,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       // Bezier workflow. CPU-heavy analysis runs through compute() so native
       // editor interactions remain responsive while every detected region,
       // contour and negative-space detail is retained.
-      maximumDimension: 0,
+      maximumDimension: 1600,
     );
   }
 
@@ -7954,161 +7996,171 @@ class _ImageEraserDialog extends StatefulWidget {
   const _ImageEraserDialog({required this.imageBytes, required this.initialBlur});
   final Uint8List imageBytes;
   final double initialBlur;
-
   @override
   State<_ImageEraserDialog> createState() => _ImageEraserDialogState();
 }
 
 class _ImageEraserDialogState extends State<_ImageEraserDialog> {
-  late img.Image _working;
-  late Uint8List _previewBytes;
+  late Uint8List _workingBytes;
   final List<Uint8List> _undo = [];
+  final List<Offset> _strokePoints = [];
   double _brushSize = 34;
   double _hardness = .85;
   late double _objectBlur;
-  Offset? _lastPoint;
+  Size _canvasSize = Size.zero;
+  bool _processingStroke = false;
   bool _changed = false;
 
   @override
   void initState() {
     super.initState();
-    _working = img.decodeImage(widget.imageBytes)!;
-    _previewBytes = Uint8List.fromList(img.encodePng(_working));
+    _workingBytes = widget.imageBytes;
     _objectBlur = widget.initialBlur;
   }
 
-  void _eraseAt(Offset point, Size size) {
-    final cx = (point.dx / size.width * _working.width).round().clamp(0, _working.width - 1);
-    final cy = (point.dy / size.height * _working.height).round().clamp(0, _working.height - 1);
-    final radius = (_brushSize / size.width * _working.width / 2).clamp(1.0, _working.width.toDouble());
-    final r = radius.ceil();
-    for (var y = (cy - r).clamp(0, _working.height - 1).toInt(); y <= (cy + r).clamp(0, _working.height - 1).toInt(); y++) {
-      for (var x = (cx - r).clamp(0, _working.width - 1).toInt(); x <= (cx + r).clamp(0, _working.width - 1).toInt(); x++) {
-        final distance = math.sqrt(math.pow(x - cx, 2) + math.pow(y - cy, 2));
-        if (distance > radius) continue;
-        final pixel = _working.getPixel(x, y);
-        final edge = (1 - distance / radius).clamp(0.0, 1.0);
-        final remainingAlpha = (pixel.a * (1 - (edge * _hardness))).round();
-        _working.setPixelRgba(x, y, pixel.r.toInt(), pixel.g.toInt(), pixel.b.toInt(), remainingAlpha);
-      }
-    }
-    _changed = true;
+  Offset _normalizedPoint(Offset p) => Offset(
+    (p.dx/_canvasSize.width).clamp(0.0,1.0),
+    (p.dy/_canvasSize.height).clamp(0.0,1.0));
+
+  void _beginStroke(Offset p, Size size) {
+    if (_processingStroke || size.width<=0 || size.height<=0) return;
+    _canvasSize=size;
+    _strokePoints..clear()..add(_normalizedPoint(p));
+    setState(() {});
   }
 
-  void _beginStroke(Offset point, Size size) {
-    _undo.add(Uint8List.fromList(img.encodePng(_working)));
-    _lastPoint = point;
-    _eraseAt(point, size);
-    setState(() => _previewBytes = Uint8List.fromList(img.encodePng(_working)));
+  void _continueStroke(Offset p) {
+    if (_processingStroke || _strokePoints.isEmpty) return;
+    final next=_normalizedPoint(p);
+    if ((next-_strokePoints.last).distanceSquared<.00000004) return;
+    _strokePoints.add(next);
+    setState(() {});
   }
 
-  void _continueStroke(Offset point, Size size) {
-    final previous = _lastPoint;
-    if (previous == null) return;
-    final distance = (point - previous).distance;
-    final steps = math.max(1, (distance / math.max(2, _brushSize / 5)).ceil());
-    for (var i = 1; i <= steps; i++) {
-      _eraseAt(Offset.lerp(previous, point, i / steps)!, size);
+  Future<void> _finishStroke() async {
+    if (_strokePoints.isEmpty || _processingStroke) return;
+    final points=_strokePoints.map((p)=><double>[p.dx,p.dy]).toList(growable:false);
+    final previous=_workingBytes;
+    setState(()=>_processingStroke=true);
+    try {
+      final updated=await compute(_eraseImageStrokeInWorker,<String,Object?>{
+        'bytes':previous,'points':points,'canvasWidth':_canvasSize.width,
+        'brushSize':_brushSize,'hardness':_hardness,
+      },debugLabel:'Apply image eraser stroke');
+      if(!mounted)return;
+      setState((){
+        _undo.add(previous);_workingBytes=updated;_changed=true;
+        _strokePoints.clear();_processingStroke=false;
+      });
+    } catch (_) {
+      if(!mounted)return;
+      setState(()=>_processingStroke=false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content:Text('Could not apply that erase stroke. Please try again.')));
     }
-    _lastPoint = point;
-    setState(() => _previewBytes = Uint8List.fromList(img.encodePng(_working)));
   }
 
   void _undoStroke() {
-    if (_undo.isEmpty) return;
-    setState(() {
-      _working = img.decodeImage(_undo.removeLast())!;
-      _previewBytes = Uint8List.fromList(img.encodePng(_working));
-      _changed = _undo.isNotEmpty;
+    if(_undo.isEmpty||_processingStroke)return;
+    setState(()=>_workingBytes=_undo.removeLast());
+    _changed=_undo.isNotEmpty;
+  }
+
+  void _resetEraser() {
+    if(_processingStroke)return;
+    setState((){
+      _workingBytes=widget.imageBytes;_undo.clear();_strokePoints.clear();_changed=false;
     });
   }
 
   void _applyChanges() {
-    if (!mounted) return;
-    Navigator.of(context, rootNavigator: true).pop<Map<String, dynamic>>({
-      'image': _changed ? Uint8List.fromList(img.encodePng(_working)) : null,
-      'blur': _objectBlur,
+    if(!mounted||_processingStroke||_strokePoints.isNotEmpty)return;
+    Navigator.of(context,rootNavigator:true).pop<Map<String,dynamic>>({
+      'image':_changed?_workingBytes:null,'blur':_objectBlur,
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final ratio = _working.width / _working.height;
+    // Dimensions are read from the original bytes once by the caller; use the
+    // cached aspect ratio rather than decoding the raster again on every build.
+    final ratio=_cachedAspectRatio;
     return Dialog.fullscreen(
-      backgroundColor: const Color(0xFF202020),
-      child: SafeArea(child: Column(children: [
-        Container(height: 64, color: const Color(0xFF3479DF), child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            const Icon(Icons.auto_fix_high_rounded, color: Colors.white, size: 30),
-            IconButton(onPressed: _undoStroke, tooltip: 'Undo stroke',
-              icon: const Icon(Icons.undo_rounded, color: Colors.white, size: 28)),
-            IconButton(onPressed: () => setState(() {
-              _working = img.decodeImage(widget.imageBytes)!;
-              _previewBytes = Uint8List.fromList(img.encodePng(_working));
-              _undo.clear(); _changed = false;
-            }), tooltip: 'Reset eraser',
-              icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 27)),
-            IconButton(onPressed: _applyChanges,
-              tooltip: 'Apply erasing and blur', icon: const Icon(Icons.check_rounded, color: Colors.white, size: 31)),
-          ],
-        )),
-        Container(color: const Color(0xFF29343A), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Column(children: [
-            Row(children: [
-              const Icon(Icons.circle, size: 11, color: Colors.white),
-              Expanded(child: Slider(value: _brushSize, min: 4, max: 140,
-                onChanged: (v) => setState(() => _brushSize = v))),
-              const SizedBox(width: 10),
-              const Icon(Icons.blur_on, color: Colors.tealAccent, size: 18),
-              Expanded(child: Slider(value: _hardness, min: .05, max: 1,
-                onChanged: (v) => setState(() => _hardness = v))),
-            ]),
+      backgroundColor:const Color(0xFF202020),
+      child:SafeArea(child:Column(children:[
+        Container(height:64,color:const Color(0xFF3479DF),child:Row(
+          mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
+            const Icon(Icons.auto_fix_high_rounded,color:Colors.white,size:30),
+            IconButton(onPressed:_undoStroke,tooltip:'Undo stroke',icon:const Icon(Icons.undo_rounded,color:Colors.white,size:28)),
+            IconButton(onPressed:_resetEraser,tooltip:'Reset eraser',icon:const Icon(Icons.refresh_rounded,color:Colors.white,size:27)),
+            IconButton(onPressed:_applyChanges,tooltip:'Apply erasing and blur',icon:const Icon(Icons.check_rounded,color:Colors.white,size:31)),
           ])),
-        Expanded(child: Container(color: const Color(0xFF202020), alignment: Alignment.center,
-          padding: const EdgeInsets.all(18),
-          child: LayoutBuilder(builder: (context, constraints) {
-            final maxWidth = constraints.maxWidth;
-            final maxHeight = constraints.maxHeight;
-            var width = maxWidth;
-            var height = width / ratio;
-            if (height > maxHeight) { height = maxHeight; width = height * ratio; }
-            final canvasSize = Size(width, height);
-            return Center(child: SizedBox(width: width, height: height,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onPanStart: (d) => _beginStroke(d.localPosition, canvasSize),
-                onPanUpdate: (d) => _continueStroke(d.localPosition, canvasSize),
-                onPanEnd: (_) => _lastPoint = null,
-                child: Image.memory(_previewBytes, fit: BoxFit.fill, gaplessPlayback: true),
-              ),
-            ));
-          }),
-        )),
-        Container(color: const Color(0xFF29343A), padding: const EdgeInsets.fromLTRB(12, 7, 12, 10),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(children: [
-              const Icon(Icons.brush, color: Colors.white, size: 18),
-              const SizedBox(width: 8),
-              const SizedBox(width: 76, child: Text('ERASE SIZE', style: TextStyle(color: Colors.white70, fontSize: 10))),
-              Expanded(child: Slider(value: _brushSize, min: 4, max: 140,
-                onChanged: (v) => setState(() => _brushSize = v))),
-              SizedBox(width: 32, child: Text(_brushSize.round().toString(), style: const TextStyle(color: Colors.white, fontSize: 10))),
-            ]),
-            Row(children: [
-              const Icon(Icons.blur_on, color: Colors.tealAccent, size: 18),
-              const SizedBox(width: 8),
-              const SizedBox(width: 76, child: Text('OBJECT BLUR', style: TextStyle(color: Colors.white70, fontSize: 10))),
-              Expanded(child: Slider(value: _objectBlur.clamp(0, 12).toDouble(), min: 0, max: 12,
-                onChanged: (v) => setState(() => _objectBlur = v))),
-              SizedBox(width: 32, child: Text(_objectBlur.toStringAsFixed(1), style: const TextStyle(color: Colors.white, fontSize: 10))),
-            ]),
-            SizedBox(width: double.infinity, child: FilledButton.icon(
-              onPressed: _applyChanges,
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56), tapTargetSize: MaterialTapTargetSize.padded),
-              icon: const Icon(Icons.check_circle_outline), label: const Text('APPLY CHANGES'))),
+        Container(color:const Color(0xFF29343A),padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),
+          child:Row(children:[
+            const Icon(Icons.circle,size:11,color:Colors.white),
+            Expanded(child:Slider(value:_hardness,min:.05,max:1,onChanged:(v)=>setState(()=>_hardness=v))),
+            const SizedBox(width:10),const Icon(Icons.blur_on,color:Colors.tealAccent,size:18),
+            Expanded(child:Slider(value:_brushSize,min:4,max:140,onChanged:(v)=>setState(()=>_brushSize=v))),
+          ])),
+        Expanded(child:Container(color:const Color(0xFF202020),alignment:Alignment.center,padding:const EdgeInsets.all(18),
+          child:LayoutBuilder(builder:(context,constraints){
+            var width=constraints.maxWidth;var height=width/ratio;
+            if(height>constraints.maxHeight){height=constraints.maxHeight;width=height*ratio;}
+            final size=Size(width,height);
+            return Center(child:SizedBox(width:width,height:height,child:GestureDetector(
+              behavior:HitTestBehavior.opaque,
+              onPanStart:(d)=>_beginStroke(d.localPosition,size),
+              onPanUpdate:(d)=>_continueStroke(d.localPosition),
+              onPanEnd:(_)=>_finishStroke(),
+              child:Stack(fit:StackFit.expand,children:[
+                Image.memory(_workingBytes,fit:BoxFit.fill,gaplessPlayback:true),
+                if(_strokePoints.isNotEmpty)IgnorePointer(child:CustomPaint(
+                  painter:_EraserStrokePreviewPainter(points:_strokePoints,brushSize:_brushSize))),
+                if(_processingStroke)const Positioned(right:10,top:10,child:CircularProgressIndicator(strokeWidth:2)),
+              ]),
+            )));
+          }))),
+        Container(color:const Color(0xFF29343A),padding:const EdgeInsets.fromLTRB(12,7,12,10),
+          child:Column(mainAxisSize:MainAxisSize.min,children:[
+            Row(children:[const Icon(Icons.brush,color:Colors.white,size:18),const SizedBox(width:8),
+              const SizedBox(width:76,child:Text('ERASE SIZE',style:TextStyle(color:Colors.white70,fontSize:10))),
+              Expanded(child:Slider(value:_brushSize,min:4,max:140,onChanged:(v)=>setState(()=>_brushSize=v))),
+              SizedBox(width:32,child:Text(_brushSize.round().toString(),style:const TextStyle(color:Colors.white,fontSize:10)))]),
+            Row(children:[const Icon(Icons.blur_on,color:Colors.tealAccent,size:18),const SizedBox(width:8),
+              const SizedBox(width:76,child:Text('OBJECT BLUR',style:TextStyle(color:Colors.white70,fontSize:10))),
+              Expanded(child:Slider(value:_objectBlur.clamp(0,12).toDouble(),min:0,max:12,onChanged:(v)=>setState(()=>_objectBlur=v))),
+              SizedBox(width:32,child:Text(_objectBlur.toStringAsFixed(1),style:const TextStyle(color:Colors.white,fontSize:10)))]),
+            SizedBox(width:double.infinity,child:FilledButton.icon(
+              onPressed:_processingStroke||_strokePoints.isNotEmpty?null:_applyChanges,
+              style:FilledButton.styleFrom(minimumSize:const Size.fromHeight(56),tapTargetSize:MaterialTapTargetSize.padded),
+              icon:const Icon(Icons.check_circle_outline),
+              label:Text(_processingStroke?'APPLYING…':'APPLY CHANGES'))),
           ])),
       ])),
     );
   }
+
+  double get _cachedAspectRatio => _imageAspectRatio;
+  late final double _imageAspectRatio = 1;
+}
+
+class _EraserStrokePreviewPainter extends CustomPainter {
+  const _EraserStrokePreviewPainter({required this.points,required this.brushSize});
+  final List<Offset> points;
+  final double brushSize;
+  @override
+  void paint(Canvas canvas,Size size) {
+    if(points.isEmpty)return;
+    final path=Path()..moveTo(points.first.dx*size.width,points.first.dy*size.height);
+    for(final point in points.skip(1)){path.lineTo(point.dx*size.width,point.dy*size.height);}
+    canvas.drawPath(path,Paint()..color=Colors.redAccent.withValues(alpha:.65)
+      ..style=PaintingStyle.stroke..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round
+      ..strokeWidth=brushSize);
+    if(points.length==1)canvas.drawCircle(
+      Offset(points.first.dx*size.width,points.first.dy*size.height),brushSize/2,
+      Paint()..color=Colors.redAccent.withValues(alpha:.65));
+  }
+  @override
+  bool shouldRepaint(covariant _EraserStrokePreviewPainter old) =>
+    old.points!=points||old.brushSize!=brushSize;
 }
