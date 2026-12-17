@@ -192,6 +192,13 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
               Expanded(child: Text('Position  ${(active.position * 100).round()}%', style: const TextStyle(color: Colors.white70, fontSize: 11))),
               SizedBox(width: 190, child: Slider(min: 0, max: 1, value: active.position, onChangeStart: (_) => checkpoint(), onChanged: moveStop)),
             ]),
+            if (selected < config.stops.length - 1)
+              Row(children: [
+                Expanded(child: Text('Blend midpoint  ${(active.midpoint * 100).round()}%', style: const TextStyle(color: Colors.white70, fontSize: 11))),
+                SizedBox(width: 190, child: Slider(min: .05, max: .95, value: active.midpoint.clamp(.05, .95), onChangeStart: (_) => checkpoint(), onChanged: (v) => updateLive(() => active.midpoint = v))),
+              ])
+            else
+              const Align(alignment: Alignment.centerLeft, child: Text('Last stop has no following transition', style: TextStyle(color: Colors.white38, fontSize: 10))),
             Row(children: [
               TextButton(onPressed: () => Navigator.pop(context), child: const Text('CANCEL')),
               const Spacer(),
