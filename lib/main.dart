@@ -3141,9 +3141,24 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 68, height: 68,
-                    decoration: BoxDecoration(color: current, shape: BoxShape.circle,
-                      border: Border.all(color: Colors.black38, width: 1.5))),
+                  Container(
+                    width: 68,
+                    height: 68,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.black38, width: 1.5),
+                    ),
+                    child: Stack(fit: StackFit.expand, children: [
+                      CustomPaint(
+                        painter: _TransparencyCheckerboardPainter(
+                          color: current,
+                          showRamp: false,
+                        ),
+                      ),
+                      ColoredBox(color: current),
+                    ]),
+                  ),
                   const SizedBox(height: 16),
                   Container(height: 52, padding: const EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(color: const Color(0xFFF5F5F5),
@@ -6053,6 +6068,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           if (layer.kind == LayerKind.text || layer.kind == LayerKind.image || layer.kind == LayerKind.bezier) {
             layer.gradientEnabled = false;
           }
+          // Images render solid transparency through the layer opacity
+          // channel instead of tinting or destructively changing photo pixels.
+          if (layer.kind == LayerKind.image) {
+            layer.opacity = colour.opacity.clamp(0.0, 1.0).toDouble();
+          }
           if (layer.kind == LayerKind.shape) layer.shapeGradientEnabled = false;
         });
       }
@@ -6866,7 +6886,7 @@ class _CapturedResizeHandle extends StatefulWidget {
   });
 
   final VoidCallback onStart;
-  final ValueChanged<double> onDelta;
+  final ValueChanged<Offset> onDelta;
   final VoidCallback onEnd;
   final Widget child;
 
@@ -6882,7 +6902,7 @@ class _CapturedResizeHandleState extends State<_CapturedResizeHandle> {
     if (event is PointerMoveEvent && event.pointer == _activePointer) {
       final previous = _lastPosition;
       _lastPosition = event.position;
-      if (previous != null) widget.onDelta(event.position.dx - previous.dx);
+      if (previous != null) widget.onDelta(event.position - previous);
     } else if ((event is PointerUpEvent || event is PointerCancelEvent) &&
         event.pointer == _activePointer) {
       GestureBinding.instance.pointerRouter.removeRoute(event.pointer, _routePointer);
@@ -7241,7 +7261,7 @@ class DesignCanvasLayer extends StatelessWidget {
               child: _CapturedResizeHandle(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 onStart: onMoveStart,
-                onDelta: onWidthResize,
+                onDelta: (delta) => onWidthResize(delta.dx),
                 onEnd: onMoveEnd,
                 child: Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
               )),
@@ -7280,16 +7300,15 @@ class DesignCanvasLayer extends StatelessWidget {
               child: _CapturedResizeHandle(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 onStart: onMoveStart,
-                onDelta: onWidthResize,
+                onDelta: (delta) => onWidthResize(delta.dx),
                 onEnd: onMoveEnd,
                 child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
               )),
-            Positioned(right: -7, bottom: -7, child: GestureDetector(
+            Positioned(right: -7, bottom: -7, child: _CapturedResizeHandle(
               key: ValueKey('layer-handle-resize-corner-${layer.id}'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () {},
-              onPanStart: (_) => onMoveStart(),
-              onPanUpdate: (details) => onResize(details.delta.dy),
+              onStart: onMoveStart,
+              onDelta: (delta) => onResize(delta.dy),
+              onEnd: onMoveEnd,
               child: _TransformHandle(icon: Icons.open_in_full_rounded))),
             Positioned(left: -7, top: -27, child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -8673,9 +8692,13 @@ class _ColorWheelPainter extends CustomPainter {
 }
 
 class _TransparencyCheckerboardPainter extends CustomPainter {
-  const _TransparencyCheckerboardPainter({required this.color});
+  const _TransparencyCheckerboardPainter({
+    required this.color,
+    this.showRamp = true,
+  });
 
   final Color color;
+  final bool showRamp;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -8691,16 +8714,18 @@ class _TransparencyCheckerboardPainter extends CustomPainter {
         );
       }
     }
-    // Composite the selected colour over the checkerboard from fully
-    // transparent on the left to fully opaque on the right.
-    final solidColor = color.withValues(alpha: 1);
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = LinearGradient(
-          colors: [solidColor.withValues(alpha: 0), solidColor],
-        ).createShader(Offset.zero & size),
-    );
+    if (showRamp) {
+      // Composite the selected colour over the checkerboard from fully
+      // transparent on the left to fully opaque on the right.
+      final solidColor = color.withValues(alpha: 1);
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..shader = LinearGradient(
+            colors: [solidColor.withValues(alpha: 0), solidColor],
+          ).createShader(Offset.zero & size),
+      );
+    }
   }
 
   @override
