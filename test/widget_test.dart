@@ -803,7 +803,7 @@ void main() {
     expect(find.text('Image resized to 1280 × 720 px.'), findsOneWidget);
   });
 
-  testWidgets('Shape fill color opens inline and returns to shape controls', (tester) async {
+  testWidgets('Shape Color Theory symbol opens the colour wheel and returns to shape controls', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -817,12 +817,13 @@ void main() {
     await tester.tap(find.byTooltip('Open Color Theory'));
     await tester.pumpAndSettle();
 
-    expect(find.text('OBJECT COLOR'), findsOneWidget);
-    expect(find.text('COLOR'), findsOneWidget);
-    expect(find.text('GRADIENT'), findsOneWidget);
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(CustomPaint), findsWidgets);
+    expect(find.text('CANCEL'), findsOneWidget);
+    expect(find.text('OK'), findsOneWidget);
     expect(find.byType(BottomSheet), findsNothing);
 
-    await tester.tap(find.byTooltip('Close color studio'));
+    await tester.tap(find.text('CANCEL'));
     await tester.pumpAndSettle();
     expect(find.text('SHAPE TOOLS'), findsOneWidget);
     expect(find.byTooltip('Open Color Theory'), findsOneWidget);
