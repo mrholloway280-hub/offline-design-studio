@@ -3181,7 +3181,37 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                         icon: const Icon(Icons.edit, color: Colors.white),
                         style: IconButton.styleFrom(backgroundColor: const Color(0xFF707070))),
                     ])),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    key: const ValueKey('color-theory-transparent'),
+                    onPressed: () => refresh(() {
+                      // PixelLab-style transparent choice: preserve a true zero
+                      // alpha value and let the normal OK/apply callback commit it.
+                      opacity = 0;
+                      syncHex(draft());
+                    }),
+                    icon: const Icon(Icons.grid_on, size: 17),
+                    label: const Text('TRANSPARENT'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF333333),
+                      side: BorderSide(
+                        color: opacity == 0 ? const Color(0xFF008577) : const Color(0xFFB8B8B8),
+                        width: opacity == 0 ? 2 : 1,
+                      ),
+                      backgroundColor: opacity == 0 ? const Color(0xFFE4F4F1) : Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                    ),
+                  ),
+                  if (opacity == 0)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 4),
+                      child: Text('TRANSPARENT SELECTED',
+                        key: ValueKey('color-theory-transparent-selected'),
+                        style: TextStyle(color: Color(0xFF008577), fontSize: 10,
+                          fontWeight: FontWeight.w800, letterSpacing: .5)),
+                    ),
+                  const SizedBox(height: 12),
                   GestureDetector(
                     onPanDown: (d) => _updateColorWheel(d.localPosition, Size(wheelSize, wheelSize),
                       (h,s) => refresh(() { hue=h; saturation=s; syncHex(draft()); })),
