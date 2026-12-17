@@ -772,7 +772,7 @@ void main() {
     expect(find.text('CANCEL'), findsOneWidget);
     expect(find.text('OK'), findsOneWidget);
     expect(find.byType(CustomPaint), findsWidgets);
-    expect(find.byType(Slider), findsNWidgets(3));
+    expect(find.descendant(of: find.byType(Dialog), matching: find.byType(Slider)), findsNWidgets(3));
 
     await tester.tap(find.text('CANCEL'));
     await tester.pumpAndSettle();
