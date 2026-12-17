@@ -2916,8 +2916,27 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           final current = draft();
           final size = MediaQuery.of(context).size;
           final wheelSize = math.min(size.width - 86, size.height * .39).clamp(190.0, 330.0).toDouble();
-          Widget sliderTrack(Widget child) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2), child: child);
+          Widget gradientSlider(double value, double min, double max, List<Color> colors,
+              ValueChanged<double> changed) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+            child: SizedBox(height: 42, child: Stack(alignment: Alignment.center, children: [
+              Positioned(left: 12, right: 12, child: Container(height: 22,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: colors),
+                  border: Border.all(color: const Color(0xFF999999), width: 1.2),
+                ))),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 22, activeTrackColor: Colors.transparent,
+                  inactiveTrackColor: Colors.transparent, thumbColor: Colors.white,
+                  overlayColor: Colors.transparent,
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 11),
+                  overlayShape: const RoundSliderOverlayShape(overlayRadius: 15),
+                ),
+                child: Slider(value: value.clamp(min, max).toDouble(), min: min, max: max,
+                  onChanged: changed),
+              ),
+            ])));
           return Dialog(
             backgroundColor: Colors.white,
             insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -2977,12 +2996,17 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       child: CustomPaint(painter: _ColorWheelPainter(hue: hue, saturation: saturation))),
                   ),
                   const SizedBox(height: 12),
-                  sliderTrack(Slider(value: hue.clamp(0,360).toDouble(), min: 0, max: 360,
-                    activeColor: current, onChanged: (v) => refresh(() { hue=v; syncHex(draft()); }))),
-                  sliderTrack(Slider(value: brightness.clamp(0,1).toDouble(), min: 0, max: 1,
-                    activeColor: Colors.black87, onChanged: (v) => refresh(() { brightness=v; syncHex(draft()); }))),
-                  sliderTrack(Slider(value: opacity.clamp(0,1).toDouble(), min: 0, max: 1,
-                    activeColor: Colors.black54, onChanged: (v) => refresh(() { opacity=v; syncHex(draft()); }))),
+                  gradientSlider(hue, 0, 360, const [
+                    Color(0xFFFF0000), Color(0xFFFFFF00), Color(0xFF00FF00),
+                    Color(0xFF00FFFF), Color(0xFF0000FF), Color(0xFFFF00FF),
+                    Color(0xFFFF0000),
+                  ], (v) => refresh(() { hue=v; syncHex(draft()); })),
+                  gradientSlider(brightness, 0, 1,
+                    [Colors.black, HSVColor.fromAHSV(1, hue, saturation, 1).toColor()],
+                    (v) => refresh(() { brightness=v; syncHex(draft()); })),
+                  gradientSlider(opacity, 0, 1,
+                    [current.withValues(alpha: 0), current.withValues(alpha: 1)],
+                    (v) => refresh(() { opacity=v; syncHex(draft()); })),
                   const SizedBox(height: 12),
                   Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                     TextButton(onPressed: () => Navigator.of(dialogContext).pop(),
