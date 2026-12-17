@@ -99,9 +99,6 @@ Uint8List _encodeJpegInWorker(Uint8List pngBytes) {
   return Uint8List.fromList(img.encodeJpg(decoded, quality: 92));
 }
 
-String _encodeProjectJsonInWorker(Map<String, Object?> value) =>
-    const JsonEncoder.withIndent('  ').convert(value);
-
 
 
 
