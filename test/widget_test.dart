@@ -769,13 +769,14 @@ void main() {
 
     await tester.tap(find.byTooltip('Open Color Theory'));
     await tester.pumpAndSettle();
-    expect(find.text('HUE'), findsOneWidget);
-    expect(find.text('SAT'), findsOneWidget);
-    expect(find.text('LIGHT'), findsOneWidget);
+    expect(find.text('CANCEL'), findsOneWidget);
+    expect(find.text('OK'), findsOneWidget);
+    expect(find.byType(CustomPaint), findsWidgets);
+    expect(find.byType(Slider), findsNWidgets(3));
 
-    await tester.tap(find.byTooltip('Close color studio'));
+    await tester.tap(find.text('CANCEL'));
     await tester.pumpAndSettle();
-    expect(find.text('BACKGROUND COLOR'), findsNothing);
+    expect(find.text('BACKGROUND COLOR'), findsOneWidget);
 
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
