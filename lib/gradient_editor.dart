@@ -54,7 +54,7 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
   }
 
   void addStop() {
-    if (config.stops.length >= 16) return;
+    if (config.stops.length >= 32) return;
     final position = config.stops.length == 2 ? .5 : (active.position + (config.stops.length < 8 ? .12 : .04)).clamp(.02, .98);
     final color = active.color;
     change(() {
@@ -113,19 +113,21 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
                 final rect = Offset.zero & Size(constraints.maxWidth, constraints.maxHeight);
                 Offset local(Offset p) => Offset(p.dx * rect.width, p.dy * rect.height);
                 return GestureDetector(
-                  onPanStart: (d) => _dragPoint = _nearestPoint(d.localPosition, rect),
+                  onPanStart: (d) { _dragPoint = _nearestPoint(d.localPosition, rect); _lastPointer = d.localPosition; },
                   onPanUpdate: (d) {
                     final p = Offset((d.localPosition.dx / rect.width).clamp(-.5, 1.5), (d.localPosition.dy / rect.height).clamp(-.5, 1.5));
+                    final delta = Offset(d.delta.dx / rect.width, d.delta.dy / rect.height);
                     change(() {
                       if (config.type == StudioGradientType.linear) {
-                        if (_dragPoint == 0) config.start = p; else config.end = p;
-                      } else {
-                        config.center = p;
-                      }
+                        if (_dragPoint == 0) config.start = p;
+                        else if (_dragPoint == 1) config.end = p;
+                        else { config.start = clampPoint(config.start + delta); config.end = clampPoint(config.end + delta); }
+                      } else { config.center = p; }
                     });
+                    _lastPointer = d.localPosition;
                   },
                   child: CustomPaint(
-                    painter: _GradientPreviewPainter(config, _dragPoint),
+                    painter: _GradientPreviewPainter(config.copy(), _dragPoint),
                     child: Stack(children: [
                       if (config.type == StudioGradientType.linear) ...[
                         _point(local(config.start), Colors.white, 'A'),
@@ -156,7 +158,7 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
             if (config.type == StudioGradientType.conic)
               Row(children: [const SizedBox(width: 55, child: Text('Rotate', style: TextStyle(color: Colors.white70, fontSize: 11))), Expanded(child: Slider(min: -3.14159, max: 3.14159, value: config.rotation.clamp(-3.14159, 3.14159), onChanged: (v) => change(() => config.rotation = v)))]),
             const SizedBox(height: 8),
-            Align(alignment: Alignment.centerLeft, child: Text('COLOUR STOPS  •  ${config.stops.length}/16', style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold))),
+            Align(alignment: Alignment.centerLeft, child: Text('COLOUR STOPS  •  ${config.stops.length}/32', style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold))),
             const SizedBox(height: 7),
             SizedBox(height: 44, child: LayoutBuilder(builder: (context, box) => Stack(clipBehavior: Clip.none, children: [
               Positioned(left: 0, right: 0, top: 13, child: Container(height: 18, decoration: BoxDecoration(gradient: config.toGradient(), borderRadius: BorderRadius.circular(5), border: Border.all(color: Colors.white24)))),
@@ -183,11 +185,11 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
               TextButton(onPressed: () => Navigator.pop(context), child: const Text('CANCEL')),
               const Spacer(),
               OutlinedButton.icon(onPressed: () => change(() {
+                for (final stop in config.stops) { stop.position = 1 - stop.position; }
                 config.stops.sort((a,b) => a.position.compareTo(b.position));
-                for (var i = 0; i < config.stops.length; i++) {
-                  config.stops[i].position = config.stops[i].position.clamp(0.0, 1.0);
-                }
-                config.start = clampPoint(config.start); config.end = clampPoint(config.end); config.center = clampPoint(config.center);
+                config.start = clampPoint(Offset(1 - config.end.dx, 1 - config.end.dy));
+                config.end = clampPoint(Offset(1 - config.start.dx, 1 - config.start.dy));
+                config.rotation = config.rotation + 3.141592653589793;
               }), icon: const Icon(Icons.swap_horiz), label: const Text('Reverse')),
               const SizedBox(width: 8),
               FilledButton(onPressed: () => Navigator.pop(context, config.copy()), child: const Text('APPLY')),
@@ -199,10 +201,13 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
   }
 
   int _dragPoint = 0;
+  Offset _lastPointer = Offset.zero;
   int _nearestPoint(Offset p, Rect rect) {
     if (config.type != StudioGradientType.linear) return 2;
     final a = Offset(config.start.dx * rect.width, config.start.dy * rect.height);
     final b = Offset(config.end.dx * rect.width, config.end.dy * rect.height);
+    final mid = Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
+    if ((p - mid).distance < 18) return 2;
     return (p - a).distance <= (p - b).distance ? 0 : 1;
   }
 
@@ -234,6 +239,9 @@ class _GradientPreviewPainter extends CustomPainter {
       final b = Offset(config.end.dx * size.width, config.end.dy * size.height);
       canvas.drawLine(a, b, Paint()..color = Colors.white..strokeWidth = 2);
       for (final p in [a,b]) canvas.drawCircle(p, 9, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2);
+      final mid = Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
+      canvas.drawCircle(mid, 7, Paint()..color = const Color(0xFFFFD166));
+      canvas.drawCircle(mid, 7, Paint()..color = Colors.black..style = PaintingStyle.stroke..strokeWidth = 1.5);
     } else {
       final c = Offset(config.center.dx * size.width, config.center.dy * size.height);
       canvas.drawCircle(c, 10, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2);
