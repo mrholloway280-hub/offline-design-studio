@@ -2897,27 +2897,122 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     bool forBackground = false,
     bool startWithGradient = false,
   }) {
-    final hsv = HSVColor.fromColor(initialColor);
-    setState(() {
-      _colorStudioColor = initialColor;
-      _colorStudioStart = initialColor;
-      _colorStudioEnd = hsv.withHue((hsv.hue + 115) % 360).toColor();
-      _colorStudioHue = hsv.hue;
-      _colorStudioSaturation = hsv.saturation;
-      _colorStudioBrightness = hsv.value;
-      _colorStudioOpacity = initialColor.opacity;
-      _colorStudioActiveStop = 0;
-      _colorStudioTab = startWithGradient ? 1 : 0;
-      _colorTheoryOpen = false;
-      _colorStudioForBackground = forBackground;
-      _colorStudioReturnEditor = inlineEditor;
-      if (forBackground) activeTab = 0;
-      _inlineColorChanged = onColor;
-      _inlineGradientChanged = onGradient;
-      quickTool = null;
-      inlineEditor = 'colorStudio';
-      showContextToolbar = true;
+    showDialog<Color>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        final startHsv = HSVColor.fromColor(initialColor);
+        double hue = startHsv.hue, saturation = startHsv.saturation;
+        double brightness = startHsv.value, opacity = initialColor.opacity;
+        bool editingHex = false;
+        final hexController = TextEditingController(
+          text: '#\${initialColor.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
+        );
+        Color draft() => HSVColor.fromAHSV(opacity, hue, saturation, brightness).toColor();
+        void syncHex(Color c) {
+          hexController.text = '#\${c.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
+        }
+        return StatefulBuilder(builder: (context, refresh) {
+          final current = draft();
+          final size = MediaQuery.of(context).size;
+          final wheelSize = math.min(size.width - 86, size.height * .39).clamp(190.0, 330.0);
+          Widget sliderTrack(Widget child) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2), child: child);
+          return Dialog(
+            backgroundColor: Colors.white,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 620, maxHeight: size.height * .9),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Container(width: 68, height: 68,
+                    decoration: BoxDecoration(color: current, shape: BoxShape.circle,
+                      border: Border.all(color: Colors.black38, width: 1.5))),
+                  const SizedBox(height: 16),
+                  Container(height: 52, padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(color: const Color(0xFFF5F5F5),
+                      border: Border.all(color: const Color(0xFFD7D7D7))),
+                    child: Row(children: [
+                      Expanded(child: editingHex
+                        ? TextField(controller: hexController, autofocus: true,
+                            style: const TextStyle(color: Color(0xFF555555), fontSize: 14),
+                            decoration: const InputDecoration(border: InputBorder.none, isDense: true, hintText: '#RRGGBB'),
+                            onSubmitted: (value) {
+                              final raw = value.trim().replaceAll('#', '');
+                              if (raw.length == 6 || raw.length == 8) {
+                                final parsed = int.tryParse(raw, radix: 16);
+                                if (parsed != null) {
+                                  final c = raw.length == 6 ? Color(0xFF000000 | parsed) : Color(parsed);
+                                  final hsv = HSVColor.fromColor(c);
+                                  refresh(() { hue=hsv.hue; saturation=hsv.saturation; brightness=hsv.value; opacity=c.opacity; editingHex=false; });
+                                }
+                              }
+                            })
+                        : Text(
+                          '#\${current.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}  -  (\${current.alpha},\${current.red},\${current.green},\${current.blue})',
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFF666666), fontSize: 13))),
+                      IconButton(tooltip: 'Sample selected layer colour',
+                        onPressed: () {
+                          final c = selected?.color ?? initialColor;
+                          final hsv = HSVColor.fromColor(c);
+                          refresh(() { hue=hsv.hue; saturation=hsv.saturation; brightness=hsv.value; opacity=c.opacity; syncHex(c); });
+                        },
+                        icon: const Icon(Icons.colorize, color: Colors.white),
+                        style: IconButton.styleFrom(backgroundColor: const Color(0xFF707070))),
+                      IconButton(tooltip: 'Edit hexadecimal colour',
+                        onPressed: () => refresh(() => editingHex = !editingHex),
+                        icon: const Icon(Icons.edit, color: Colors.white),
+                        style: IconButton.styleFrom(backgroundColor: const Color(0xFF707070))),
+                    ])),
+                  const SizedBox(height: 16),
+                  GestureDetector(
+                    onPanDown: (d) => _updateColorWheel(d.localPosition, Size(wheelSize, wheelSize),
+                      (h,s) => refresh(() { hue=h; saturation=s; syncHex(draft()); })),
+                    onPanUpdate: (d) => _updateColorWheel(d.localPosition, Size(wheelSize, wheelSize),
+                      (h,s) => refresh(() { hue=h; saturation=s; syncHex(draft()); })),
+                    child: SizedBox(width: wheelSize, height: wheelSize,
+                      child: CustomPaint(painter: _ColorWheelPainter(hue: hue, saturation: saturation))),
+                  ),
+                  const SizedBox(height: 12),
+                  sliderTrack(Slider(value: hue.clamp(0,360), min: 0, max: 360,
+                    activeColor: current, onChanged: (v) => refresh(() { hue=v; syncHex(draft()); }))),
+                  sliderTrack(Slider(value: brightness.clamp(0,1), min: 0, max: 1,
+                    activeColor: Colors.black87, onChanged: (v) => refresh(() { brightness=v; syncHex(draft()); }))),
+                  sliderTrack(Slider(value: opacity.clamp(0,1), min: 0, max: 1,
+                    activeColor: Colors.black54, onChanged: (v) => refresh(() { opacity=v; syncHex(draft()); }))),
+                  const SizedBox(height: 12),
+                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                    TextButton(onPressed: () => Navigator.of(dialogContext).pop(),
+                      child: const Text('CANCEL', style: TextStyle(color: Color(0xFF008577)))),
+                    const SizedBox(width: 18),
+                    TextButton(onPressed: () => Navigator.of(dialogContext).pop(draft()),
+                      child: const Text('OK', style: TextStyle(color: Color(0xFF008577), fontWeight: FontWeight.w700))),
+                  ]),
+                ]),
+              ),
+            ),
+          );
+        });
+      },
+    ).then((picked) {
+      if (picked == null) return;
+      if (startWithGradient && onGradient != null) {
+        onGradient([picked, _colorStudioEnd]);
+      } else {
+        onColor(picked);
+      }
     });
+  }
+
+  void _updateColorWheel(Offset point, Size size, void Function(double, double) update) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final delta = point - center;
+    final radius = size.width / 2;
+    final angle = (math.atan2(delta.dy, delta.dx) * 180 / math.pi + 360) % 360;
+    update(angle, (delta.distance / radius).clamp(0.0, 1.0));
   }
 
   Widget _buildInlineColorStudio() {
@@ -8164,4 +8259,30 @@ class _EraserStrokePreviewPainter extends CustomPainter {
   }
   @override
   bool shouldRepaint(covariant _EraserStrokePreviewPainter old) => true;
+}
+
+
+class _ColorWheelPainter extends CustomPainter {
+  const _ColorWheelPainter({required this.hue, required this.saturation});
+  final double hue;
+  final double saturation;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width/2, size.height/2);
+    final radius = size.width/2 - 2;
+    final rect = Rect.fromCircle(center:center, radius:radius);
+    canvas.drawCircle(center, radius, Paint()..shader=const SweepGradient(colors:[
+      Color(0xFFFF0000),Color(0xFFFFFF00),Color(0xFF00FF00),Color(0xFF00FFFF),
+      Color(0xFF0000FF),Color(0xFFFF00FF),Color(0xFFFF0000),
+    ]).createShader(rect));
+    canvas.drawCircle(center, radius, Paint()..shader=RadialGradient(
+      colors:[Colors.white,Colors.white.withValues(alpha:0)], stops:const [0,1]).createShader(rect));
+    canvas.drawCircle(center,radius,Paint()..style=PaintingStyle.stroke..strokeWidth=1.5..color=Colors.black54);
+    final marker=Offset(center.dx+math.cos(hue*math.pi/180)*radius*saturation,
+      center.dy+math.sin(hue*math.pi/180)*radius*saturation);
+    canvas.drawCircle(marker,7,Paint()..color=Colors.white);
+    canvas.drawCircle(marker,5.5,Paint()..style=PaintingStyle.stroke..strokeWidth=2..color=Colors.black54);
+  }
+  @override
+  bool shouldRepaint(covariant _ColorWheelPainter old) => old.hue!=hue || old.saturation!=saturation;
 }
