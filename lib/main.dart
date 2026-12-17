@@ -5848,7 +5848,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     shape: const CircleBorder(side: BorderSide(color: studioBorder)),
                     child: InkWell(
                       customBorder: const CircleBorder(),
-                      onTap: () => _showColorStudio(
+                      onTap: () => _showWheelColorPicker(
                         initialColor: layer.color,
                         onColor: (color) {
                           _recordHistory();
@@ -6058,7 +6058,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 shape: const CircleBorder(side: BorderSide(color: studioBorder)),
                 child: InkWell(
                   customBorder: const CircleBorder(),
-                  onTap: () => _showColorStudio(
+                  onTap: () => _showWheelColorPicker(
                     initialColor: layer.color,
                     onColor: applySolidColor,
                     onGradient: applyGradientColors,
