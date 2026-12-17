@@ -5713,6 +5713,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       }
 
       void applyShapeGradient(List<Color> colors) {
+        if (colors.length < 2) return;
+        _recordHistory();
         _updateToolPanel(() {
           layer.shapeGradientEnabled = true;
           layer.gradientConfig = null;
@@ -5795,34 +5797,75 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             const SizedBox(height: 5),
             Row(
               children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _showColorStudio(
-                      initialColor: layer.color,
-                      onColor: (color) => _updateToolPanel(() {
-                        layer.color = color;
-                        layer.shapeGradientEnabled = false;
-                      }),
-                      onGradient: applyShapeGradient,
+                Tooltip(
+                  message: 'Open Color Theory',
+                  child: Material(
+                    color: layer.color.withValues(alpha: .18),
+                    shape: const CircleBorder(side: BorderSide(color: studioBorder)),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => _showColorStudio(
+                        initialColor: layer.color,
+                        onColor: (color) {
+                          _recordHistory();
+                          _updateToolPanel(() {
+                            layer.color = color;
+                            layer.shapeGradientEnabled = false;
+                            layer.gradientConfig = null;
+                          });
+                        },
+                        onGradient: applyShapeGradient,
+                      ),
+                      child: SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Center(
+                          child: Container(
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              color: layer.color,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white70, width: 1.3),
+                            ),
+                            child: const Align(
+                              alignment: Alignment.bottomRight,
+                              child: Icon(Icons.colorize, size: 10, color: Colors.white),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                    icon: const Icon(Icons.palette_outlined, size: 15),
-                    label: const Text('Fill color', style: TextStyle(fontSize: 10)),
                   ),
                 ),
-                const SizedBox(width: 7),
+                const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => _showColorStudio(
                       initialColor: layer.gradientStart,
                       startWithGradient: true,
-                      onColor: (color) => _updateToolPanel(() {
-                        layer.color = color;
-                        layer.shapeGradientEnabled = false;
-                      }),
+                      onColor: (color) {
+                        _recordHistory();
+                        _updateToolPanel(() {
+                          layer.color = color;
+                          layer.shapeGradientEnabled = false;
+                          layer.gradientConfig = null;
+                        });
+                      },
                       onGradient: applyShapeGradient,
                     ),
-                    icon: const Icon(Icons.gradient, size: 15),
-                    label: const Text('Gradient', style: TextStyle(fontSize: 10)),
+                    icon: const Icon(Icons.gradient, size: 16),
+                    label: const Text('Gradient', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
+                  ),
+                ),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _openAdvancedGradientEditor(layer),
+                    icon: const Icon(Icons.tune, size: 16),
+                    label: const Text('Advanced', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
                   ),
                 ),
               ],
