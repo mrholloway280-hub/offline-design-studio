@@ -8730,5 +8730,5 @@ class _TransparencyCheckerboardPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TransparencyCheckerboardPainter oldDelegate) =>
-      oldDelegate.color != color;
+      oldDelegate.color != color || oldDelegate.showRamp != showRamp;
 }
