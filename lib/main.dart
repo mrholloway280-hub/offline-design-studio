@@ -2924,7 +2924,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     required Color initialColor,
     required ValueChanged<Color> onColor,
     ValueChanged<List<Color>>? onGradient,
-    bool forBackground = false,
     bool startWithGradient = false,
   }) {
     showDialog<Color>(
