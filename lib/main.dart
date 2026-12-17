@@ -5817,7 +5817,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               onPressed: () => _showColorStudio(
                 initialColor: layer.color,
                 startWithGradient: true,
-                onColor: (colour) => _updateToolPanel(() => layer.color = colour),
+                onColor: (colour) => _updateToolPanel(() {
+                  layer.color = colour;
+                  if (layer.kind == LayerKind.text) layer.gradientEnabled = false;
+                  if (layer.kind == LayerKind.shape) layer.shapeGradientEnabled = false;
+                }),
                 onGradient: (colors) {
                   _updateToolPanel(() {
                     layer.color = colors.first;
@@ -5837,7 +5841,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             Expanded(child: OutlinedButton.icon(
               onPressed: () => _showColorStudio(
                 initialColor: layer.color,
-                onColor: (colour) => _updateToolPanel(() => layer.color = colour),
+                onColor: (colour) => _updateToolPanel(() {
+                  layer.color = colour;
+                  if (layer.kind == LayerKind.text) layer.gradientEnabled = false;
+                  if (layer.kind == LayerKind.shape) layer.shapeGradientEnabled = false;
+                }),
                 onGradient: (colors) {
                   _updateToolPanel(() {
                     layer.color = colors.first;
