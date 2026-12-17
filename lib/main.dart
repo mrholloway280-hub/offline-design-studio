@@ -6980,7 +6980,7 @@ class DesignCanvasLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget content;
+    Widget content;
     Size? textContentSize;
     if (layer.kind == LayerKind.bezier) {
       content = SizedBox(width: 180, height: 180, child: CustomPaint(
