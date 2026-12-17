@@ -2897,6 +2897,36 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     bool forBackground = false,
     bool startWithGradient = false,
   }) {
+    final hsv = HSVColor.fromColor(initialColor);
+    setState(() {
+      _colorStudioColor = initialColor;
+      _colorStudioStart = initialColor;
+      _colorStudioEnd = hsv.withHue((hsv.hue + 115) % 360).toColor();
+      _colorStudioHue = hsv.hue;
+      _colorStudioSaturation = hsv.saturation;
+      _colorStudioBrightness = hsv.value;
+      _colorStudioOpacity = initialColor.opacity;
+      _colorStudioActiveStop = 0;
+      _colorStudioTab = startWithGradient ? 1 : 0;
+      _colorTheoryOpen = false;
+      _colorStudioForBackground = forBackground;
+      _colorStudioReturnEditor = inlineEditor;
+      if (forBackground) activeTab = 0;
+      _inlineColorChanged = onColor;
+      _inlineGradientChanged = onGradient;
+      quickTool = null;
+      inlineEditor = 'colorStudio';
+      showContextToolbar = true;
+    });
+  }
+
+  void _showWheelColorPicker({
+    required Color initialColor,
+    required ValueChanged<Color> onColor,
+    ValueChanged<List<Color>>? onGradient,
+    bool forBackground = false,
+    bool startWithGradient = false,
+  }) {
     showDialog<Color>(
       context: context,
       barrierDismissible: false,
@@ -3271,7 +3301,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     tooltip: 'Open Color Theory',
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
-                    onPressed: () => setState(() => _colorTheoryOpen = !_colorTheoryOpen),
+                    onPressed: () => _showWheelColorPicker(
+                      initialColor: _colorStudioTab == 0 ? _colorStudioColor : getActiveStop(),
+                      onColor: _colorStudioTab == 0 ? applyColor : applyStopColor,
+                      onGradient: applyGradient,
+                    ),
                     icon: const Icon(Icons.add_circle_outline, color: studioAccent, size: 23),
                   ),
                 ),
