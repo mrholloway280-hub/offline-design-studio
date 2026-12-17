@@ -3127,7 +3127,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     }
 
     void applyStopColor(Color color) {
-      final adjusted = color.withValues(alpha: _colorStudioOpacity);
+      // The wheel picker already returns the chosen colour with its selected
+      // alpha. Do not replace that alpha with the previous slider value here:
+      // doing so made transparent gradient stops look correct in the picker
+      // but remain opaque on the canvas after pressing OK.
+      final adjusted = color;
       final start = _colorStudioActiveStop == 0 ? adjusted : _colorStudioStart;
       final end = _colorStudioActiveStop == 1 ? adjusted : _colorStudioEnd;
       setState(() {
@@ -3140,6 +3144,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         _colorStudioHue = hsv.hue;
         _colorStudioSaturation = hsv.saturation;
         _colorStudioBrightness = hsv.value;
+        _colorStudioOpacity = adjusted.opacity;
       });
       _inlineGradientChanged?.call([start, end]);
     }
