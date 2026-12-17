@@ -736,7 +736,7 @@ void main() {
 
     expect(find.text('SHAPE TOOLS'), findsOneWidget);
     expect(find.text('Radius'), findsOneWidget);
-    expect(find.text('Fill color'), findsOneWidget);
+    expect(find.byTooltip('Open Color Theory'), findsOneWidget);
     expect(find.text('Gradient'), findsOneWidget);
     expect(find.text('Outline'), findsOneWidget);
     expect(find.text('Opacity'), findsOneWidget);
@@ -814,7 +814,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rectangle'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Fill color'));
+    await tester.tap(find.byTooltip('Open Color Theory'));
     await tester.pumpAndSettle();
 
     expect(find.text('OBJECT COLOR'), findsOneWidget);
@@ -825,7 +825,7 @@ void main() {
     await tester.tap(find.byTooltip('Close color studio'));
     await tester.pumpAndSettle();
     expect(find.text('SHAPE TOOLS'), findsOneWidget);
-    expect(find.text('Fill color'), findsOneWidget);
+    expect(find.byTooltip('Open Color Theory'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
