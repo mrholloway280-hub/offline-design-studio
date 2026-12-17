@@ -8365,11 +8365,11 @@ class _TransparencyCheckerboardPainter extends CustomPainter {
     const cell = 8.0;
     final light = Paint()..color = const Color(0xFFFFFFFF);
     final dark = Paint()..color = const Color(0xFFD0D0D0);
-    for (var y = 0; y < size.height; y += cell) {
-      for (var x = 0; x < size.width; x += cell) {
+    for (double y = 0; y < size.height; y += cell) {
+      for (double x = 0; x < size.width; x += cell) {
         final isDark = ((x ~/ cell) + (y ~/ cell)).isOdd;
         canvas.drawRect(
-          Rect.fromLTWH(x.toDouble(), y.toDouble(), cell, cell),
+          Rect.fromLTWH(x, y, cell, cell),
           isDark ? dark : light,
         );
       }
