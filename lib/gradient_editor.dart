@@ -185,7 +185,12 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
               IconButton(onPressed: removeStop, tooltip: 'Remove selected stop', icon: const Icon(Icons.remove_circle_outline, color: Colors.white)),
               IconButton(onPressed: () => setState(() => selected = (selected - 1 + config.stops.length) % config.stops.length), tooltip: 'Previous stop', icon: const Icon(Icons.chevron_left, color: Colors.white)),
               IconButton(onPressed: () => setState(() => selected = (selected + 1) % config.stops.length), tooltip: 'Next stop', icon: const Icon(Icons.chevron_right, color: Colors.white)),
-              Expanded(child: OutlinedButton.icon(onPressed: editColor, icon: const Icon(Icons.color_lens_outlined, size: 16), label: const Text('Edit selected colour'))),
+              IconButton(
+                onPressed: editColor,
+                tooltip: 'Open Color Theory for selected stop',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.palette_outlined, color: Colors.white, size: 21),
+              ),
             ]),
             Row(children: [
               Expanded(child: Text('Position  ${(active.position * 100).round()}%', style: const TextStyle(color: Colors.white70, fontSize: 11))),
