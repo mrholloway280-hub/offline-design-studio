@@ -3135,20 +3135,25 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     }
 
     void updateOpacity(double value) {
+      final opacity = value.clamp(0.0, 1.0).toDouble();
       setState(() {
-        _colorStudioOpacity = value;
+        _colorStudioOpacity = opacity;
         if (_colorStudioTab == 0) {
-          _colorStudioColor = _colorStudioColor.withValues(alpha: value);
-        } else if (_colorStudioActiveStop == 0) {
-          _colorStudioStart = _colorStudioStart.withValues(alpha: value);
+          _colorStudioColor = _colorStudioColor.withValues(alpha: opacity);
         } else {
-          _colorStudioEnd = _colorStudioEnd.withValues(alpha: value);
+          // Gradient opacity is a shared control: moving it to either end
+          // updates BOTH stops so the gradient can become fully solid again.
+          _colorStudioStart = _colorStudioStart.withValues(alpha: opacity);
+          _colorStudioEnd = _colorStudioEnd.withValues(alpha: opacity);
         }
       });
       if (_colorStudioTab == 0) {
         _inlineColorChanged?.call(_colorStudioColor);
       } else {
-        _inlineGradientChanged?.call([_colorStudioStart, _colorStudioEnd]);
+        _inlineGradientChanged?.call([
+          _colorStudioStart,
+          _colorStudioEnd,
+        ]);
       }
     }
 
