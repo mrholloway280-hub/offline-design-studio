@@ -4,13 +4,15 @@ import 'package:flutter/material.dart';
 enum StudioGradientType { linear, radial, conic }
 
 class StudioGradientStop {
-  StudioGradientStop({required this.id, required this.color, required this.position});
+  StudioGradientStop({required this.id, required this.color, required this.position, this.midpoint = .5});
   final String id;
   Color color;
   double position;
+  double midpoint;
 
   Map<String, Object> toJson() => {
     'id': id, 'color': color.value, 'position': position.clamp(0.0, 1.0),
+    'midpoint': midpoint.clamp(.05, .95),
   };
 
   factory StudioGradientStop.fromJson(Map<String, dynamic> json) =>
@@ -18,6 +20,7 @@ class StudioGradientStop {
         id: json['id'] as String? ?? 'stop-${json['position'] ?? 0}',
         color: Color((json['color'] as num?)?.toInt() ?? 0xFFFFFFFF),
         position: ((json['position'] as num?)?.toDouble() ?? 0).clamp(0.0, 1.0),
+        midpoint: ((json['midpoint'] as num?)?.toDouble() ?? .5).clamp(.05, .95),
       );
 }
 
@@ -45,7 +48,7 @@ class StudioGradientConfig {
 
   StudioGradientConfig copy() => StudioGradientConfig(
     type: type,
-    stops: stops.map((s) => StudioGradientStop(id: s.id, color: s.color, position: s.position)).toList(),
+    stops: stops.map((s) => StudioGradientStop(id: s.id, color: s.color, position: s.position, midpoint: s.midpoint)).toList(),
     start: start, end: end, center: center, radius: radius, rotation: rotation,
   );
 
@@ -88,8 +91,21 @@ class StudioGradientConfig {
 
   Gradient toGradient() {
     final ordered = [...stops]..sort((a, b) => a.position.compareTo(b.position));
-    final colors = ordered.map((s) => s.color).toList();
-    final offsets = ordered.map((s) => s.position.clamp(0.0, 1.0)).toList();
+    final colors = <Color>[];
+    final offsets = <double>[];
+    for (var i = 0; i < ordered.length; i++) {
+      final stop = ordered[i];
+      colors.add(stop.color);
+      offsets.add(stop.position.clamp(0.0, 1.0));
+      if (i < ordered.length - 1) {
+        final next = ordered[i + 1];
+        final midpoint = stop.position + (next.position - stop.position) * stop.midpoint.clamp(.05, .95);
+        if (midpoint > stop.position && midpoint < next.position) {
+          colors.add(Color.lerp(stop.color, next.color, .5)!);
+          offsets.add(midpoint.clamp(0.0, 1.0));
+        }
+      }
+    }
     switch (type) {
       case StudioGradientType.radial:
         return RadialGradient(
