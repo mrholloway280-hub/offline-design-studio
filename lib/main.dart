@@ -2946,14 +2946,21 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           final size = MediaQuery.of(context).size;
           final wheelSize = math.min(size.width - 86, size.height * .39).clamp(190.0, 330.0).toDouble();
           Widget gradientSlider(double value, double min, double max, List<Color> colors,
-              ValueChanged<double> changed) => Padding(
+              ValueChanged<double> changed, {bool checkerboard = false}) => Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
             child: SizedBox(height: 42, child: Stack(alignment: Alignment.center, children: [
-              Positioned(left: 12, right: 12, child: Container(height: 22,
+              Positioned(left: 12, right: 12, child: Container(
+                height: 22,
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: colors),
+                  color: Colors.white,
                   border: Border.all(color: const Color(0xFF999999), width: 1.2),
-                ))),
+                ),
+                child: Stack(fit: StackFit.expand, children: [
+                  if (checkerboard) const CustomPaint(painter: _TransparencyCheckerboardPainter()),
+                  DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: colors))),
+                ]),
+              )),
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(
                   trackHeight: 22, activeTrackColor: Colors.transparent,
@@ -3035,7 +3042,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     (v) => refresh(() { brightness=v; syncHex(draft()); })),
                   gradientSlider(opacity, 0, 1,
                     [current.withValues(alpha: 0), current.withValues(alpha: 1)],
-                    (v) => refresh(() { opacity=v; syncHex(draft()); })),
+                    (v) => refresh(() { opacity=v; syncHex(draft()); }),
+                    checkerboard: true),
                   const SizedBox(height: 12),
                   Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                     TextButton(onPressed: () => Navigator.of(dialogContext).pop(),
@@ -8347,4 +8355,27 @@ class _ColorWheelPainter extends CustomPainter {
   }
   @override
   bool shouldRepaint(covariant _ColorWheelPainter old) => old.hue!=hue || old.saturation!=saturation;
+}
+
+class _TransparencyCheckerboardPainter extends CustomPainter {
+  const _TransparencyCheckerboardPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const cell = 8.0;
+    final light = Paint()..color = const Color(0xFFFFFFFF);
+    final dark = Paint()..color = const Color(0xFFD0D0D0);
+    for (var y = 0; y < size.height; y += cell) {
+      for (var x = 0; x < size.width; x += cell) {
+        final isDark = ((x ~/ cell) + (y ~/ cell)).isOdd;
+        canvas.drawRect(
+          Rect.fromLTWH(x.toDouble(), y.toDouble(), cell, cell),
+          isDark ? dark : light,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TransparencyCheckerboardPainter oldDelegate) => false;
 }
