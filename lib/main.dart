@@ -2924,25 +2924,49 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   Future<void> _openAdvancedGradientEditor(DesignLayer layer) async {
     _recordHistory();
-    final initial = layer.gradientConfig?.copy() ?? StudioGradientConfig(stops: [
+    final previousConfig = layer.gradientConfig?.copy();
+    final previousStart = layer.gradientStart;
+    final previousEnd = layer.gradientEnd;
+    final previousStartOpacity = layer.gradientStartOpacity;
+    final previousEndOpacity = layer.gradientEndOpacity;
+    final previousTextEnabled = layer.gradientEnabled;
+    final previousShapeEnabled = layer.shapeGradientEnabled;
+    final initial = previousConfig ?? StudioGradientConfig(stops: [
       StudioGradientStop(id: 'legacy-start', color: layer.gradientStart, position: 0),
       StudioGradientStop(id: 'legacy-end', color: layer.gradientEnd, position: 1),
     ]);
+    void applyPreview(StudioGradientConfig config) {
+      if (!mounted) return;
+      _updateToolPanel(() {
+        layer.gradientConfig = config;
+        if (layer.kind == LayerKind.text) layer.gradientEnabled = true;
+        if (layer.kind == LayerKind.shape) layer.shapeGradientEnabled = true;
+        layer.gradientStart = config.stops.first.color;
+        layer.gradientEnd = config.stops.last.color;
+        layer.gradientStartOpacity = config.stops.first.color.opacity;
+        layer.gradientEndOpacity = config.stops.last.color.opacity;
+      });
+    }
     final result = await showStudioGradientEditor(
       context: context,
       initial: initial,
       pickColor: _pickGradientStopColor,
+      onPreview: applyPreview,
     );
-    if (!mounted || result == null) return;
-    _updateToolPanel(() {
-      layer.gradientConfig = result;
-      if (layer.kind == LayerKind.text) layer.gradientEnabled = true;
-      if (layer.kind == LayerKind.shape) layer.shapeGradientEnabled = true;
-      layer.gradientStart = result.stops.first.color;
-      layer.gradientEnd = result.stops.last.color;
-      layer.gradientStartOpacity = result.stops.first.color.opacity;
-      layer.gradientEndOpacity = result.stops.last.color.opacity;
-    });
+    if (!mounted) return;
+    if (result == null) {
+      _updateToolPanel(() {
+        layer.gradientConfig = previousConfig;
+        layer.gradientStart = previousStart;
+        layer.gradientEnd = previousEnd;
+        layer.gradientStartOpacity = previousStartOpacity;
+        layer.gradientEndOpacity = previousEndOpacity;
+        layer.gradientEnabled = previousTextEnabled;
+        layer.shapeGradientEnabled = previousShapeEnabled;
+      });
+      return;
+    }
+    applyPreview(result);
   }
 
   void _showColorStudio({
