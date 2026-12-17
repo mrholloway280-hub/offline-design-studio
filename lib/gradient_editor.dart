@@ -43,6 +43,10 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
 
   void change(VoidCallback update) {
     checkpoint();
+    updateLive(update);
+  }
+
+  void updateLive(VoidCallback update) {
     setState(update);
     widget.onPreview?.call(config.copy());
   }
@@ -73,7 +77,7 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
   }
 
   void moveStop(double position) {
-    change(() {
+    updateLive(() {
       active.position = position.clamp(0.0, 1.0);
       config.stops.sort((a,b) => a.position.compareTo(b.position));
       selected = config.stops.indexOf(active);
@@ -108,7 +112,7 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
               const Expanded(child: Text('GRADIENT EDITOR', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.1))),
               IconButton(onPressed: undo, tooltip: 'Undo adjustment', icon: const Icon(Icons.undo, color: Colors.white70)),
               IconButton(onPressed: redo, tooltip: 'Redo adjustment', icon: const Icon(Icons.redo, color: Colors.white70)),
-              IconButton(onPressed: () => setState(() { config = widget.initial.copy(); selected = 0; undoStack.clear(); redoStack.clear(); }), tooltip: 'Reset gradient', icon: const Icon(Icons.restart_alt, color: Colors.white70)),
+              IconButton(onPressed: () => change(() { config = widget.initial.copy(); selected = 0; }), tooltip: 'Reset gradient', icon: const Icon(Icons.restart_alt, color: Colors.white70)),
             ]),
             const SizedBox(height: 10),
             SizedBox(
@@ -122,7 +126,7 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
                   onPanUpdate: (d) {
                     final p = Offset((d.localPosition.dx / rect.width).clamp(-.5, 1.5), (d.localPosition.dy / rect.height).clamp(-.5, 1.5));
                     final delta = Offset(d.delta.dx / rect.width, d.delta.dy / rect.height);
-                    change(() {
+                    updateLive(() {
                       if (config.type == StudioGradientType.linear) {
                         if (_dragPoint == 0) config.start = p;
                         else if (_dragPoint == 1) config.end = p;
@@ -159,9 +163,9 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
               )),
             ]),
             if (config.type == StudioGradientType.radial)
-              Row(children: [const SizedBox(width: 55, child: Text('Spread', style: TextStyle(color: Colors.white70, fontSize: 11))), Expanded(child: Slider(min: .05, max: 2, value: config.radius.clamp(.05, 2), onChanged: (v) => change(() => config.radius = v)))]),
+              Row(children: [const SizedBox(width: 55, child: Text('Spread', style: TextStyle(color: Colors.white70, fontSize: 11))), Expanded(child: Slider(min: .05, max: 2, value: config.radius.clamp(.05, 2), onChangeStart: (_) => checkpoint(), onChanged: (v) => updateLive(() => config.radius = v)))]),
             if (config.type == StudioGradientType.conic)
-              Row(children: [const SizedBox(width: 55, child: Text('Rotate', style: TextStyle(color: Colors.white70, fontSize: 11))), Expanded(child: Slider(min: -3.14159, max: 3.14159, value: config.rotation.clamp(-3.14159, 3.14159), onChanged: (v) => change(() => config.rotation = v)))]),
+              Row(children: [const SizedBox(width: 55, child: Text('Rotate', style: TextStyle(color: Colors.white70, fontSize: 11))), Expanded(child: Slider(min: -3.14159, max: 3.14159, value: config.rotation.clamp(-3.14159, 3.14159), onChangeStart: (_) => checkpoint(), onChanged: (v) => updateLive(() => config.rotation = v)))]),
             const SizedBox(height: 8),
             Align(alignment: Alignment.centerLeft, child: Text('COLOUR STOPS  •  ${config.stops.length}/32', style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold))),
             const SizedBox(height: 7),
@@ -171,6 +175,7 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
                 Positioned(left: (config.stops[i].position * (box.maxWidth - 22)).clamp(0, box.maxWidth - 22), top: 5,
                   child: GestureDetector(
                     onTap: () => setState(() => selected = i),
+                    onHorizontalDragStart: (_) => checkpoint(),
                     onHorizontalDragUpdate: (d) => moveStop(((config.stops[i].position * (box.maxWidth - 22) + d.delta.dx) / (box.maxWidth - 22)).clamp(0.0, 1.0)),
                     child: Container(width: 22, height: 34, decoration: BoxDecoration(color: config.stops[i].color, border: Border.all(color: selected == i ? Colors.white : Colors.black, width: selected == i ? 3 : 1.5), borderRadius: BorderRadius.circular(5))),
                   )),
@@ -184,7 +189,7 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
             ]),
             Row(children: [
               Expanded(child: Text('Position  ${(active.position * 100).round()}%', style: const TextStyle(color: Colors.white70, fontSize: 11))),
-              SizedBox(width: 190, child: Slider(min: 0, max: 1, value: active.position, onChanged: moveStop)),
+              SizedBox(width: 190, child: Slider(min: 0, max: 1, value: active.position, onChangeStart: (_) => checkpoint(), onChanged: moveStop)),
             ]),
             Row(children: [
               TextButton(onPressed: () => Navigator.pop(context), child: const Text('CANCEL')),
