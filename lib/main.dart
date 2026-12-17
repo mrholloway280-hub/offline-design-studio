@@ -6,6 +6,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'bezier_engine.dart';
+import 'gradient_model.dart';
+import 'gradient_editor.dart';
 import 'intelligent_trace_engine.dart';
 import 'creative_intelligence.dart';
 import 'creative_intelligence_engines.dart';
@@ -219,6 +221,7 @@ class DesignLayer {
   bool gradientEnabled = false;
   Color gradientStart = const Color(0xFFFFB347);
   Color gradientEnd = const Color(0xFFFF4D8D);
+  StudioGradientConfig? gradientConfig;
   bool backgroundEnabled = false;
   Color textBackgroundColor = const Color(0xFF302044);
   double backgroundPadding = 8;
@@ -278,6 +281,7 @@ class DesignLayer {
     'backgroundStrokeGradientEnd': backgroundStrokeGradientEnd.value,
     'backgroundStrokeOpacity': backgroundStrokeOpacity,
     'gradientEnabled': gradientEnabled, 'gradientStart': gradientStart.value, 'gradientEnd': gradientEnd.value,
+    'gradientConfig': gradientConfig?.toJson(),
     'backgroundEnabled': backgroundEnabled, 'textBackgroundColor': textBackgroundColor.value,
     'backgroundPadding': backgroundPadding, 'backgroundRadius': backgroundRadius, 'uppercase': uppercase,
     'visible': visible, 'locked': locked, 'imageData': imageData, 'shapeType': shapeType, 'shapeRadius': shapeRadius,
@@ -377,6 +381,7 @@ class DesignLayer {
      ..gradientEnabled = json['gradientEnabled'] as bool? ?? false
      ..gradientStart = Color((json['gradientStart'] as num?)?.toInt() ?? 0xFFFFB347)
      ..gradientEnd = Color((json['gradientEnd'] as num?)?.toInt() ?? 0xFFFF4D8D)
+     ..gradientConfig = json['gradientConfig'] is Map ? StudioGradientConfig.fromJson(Map<String, dynamic>.from(json['gradientConfig'] as Map)) : null
      ..backgroundEnabled = json['backgroundEnabled'] as bool? ?? false
      ..textBackgroundColor = Color((json['textBackgroundColor'] as num?)?.toInt() ?? 0xFF252A35)
      ..backgroundPadding = (json['backgroundPadding'] as num?)?.toDouble() ?? 8
@@ -2889,6 +2894,56 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     });
   }
 
+
+  Future<Color?> _pickGradientStopColor(Color initial) async {
+    var hsv = HSVColor.fromColor(initial);
+    var alpha = initial.opacity;
+    return showDialog<Color>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(builder: (context, update) {
+        final color = hsv.withAlpha(alpha);
+        return AlertDialog(
+          backgroundColor: studioPanel,
+          title: const Text('Gradient stop colour', style: TextStyle(color: Colors.white)),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(height: 42, decoration: BoxDecoration(color: color.toColor(), borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.white24))),
+            const SizedBox(height: 12),
+            Row(children: [const Text('HUE', style: TextStyle(color: Colors.white70, fontSize: 10)), Expanded(child: Slider(min: 0, max: 360, value: hsv.hue, onChanged: (v) => update(() => hsv = hsv.withHue(v))))]),
+            Row(children: [const Text('SAT', style: TextStyle(color: Colors.white70, fontSize: 10)), Expanded(child: Slider(min: 0, max: 1, value: hsv.saturation, onChanged: (v) => update(() => hsv = hsv.withSaturation(v))))]),
+            Row(children: [const Text('VALUE', style: TextStyle(color: Colors.white70, fontSize: 10)), Expanded(child: Slider(min: 0, max: 1, value: hsv.value, onChanged: (v) => update(() => hsv = hsv.withValue(v))))]),
+            Row(children: [const Text('ALPHA', style: TextStyle(color: Colors.white70, fontSize: 10)), Expanded(child: Slider(min: 0, max: 1, value: alpha, onChanged: (v) => update(() => alpha = v)))]),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('CANCEL')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, hsv.withAlpha(alpha).toColor()), child: const Text('APPLY')),
+          ],
+        );
+      }),
+    );
+  }
+
+  Future<void> _openAdvancedGradientEditor(DesignLayer layer) async {
+    _recordHistory();
+    final initial = layer.gradientConfig?.copy() ?? StudioGradientConfig(stops: [
+      StudioGradientStop(id: 'legacy-start', color: layer.gradientStart, position: 0),
+      StudioGradientStop(id: 'legacy-end', color: layer.gradientEnd, position: 1),
+    ]);
+    final result = await showStudioGradientEditor(
+      context: context,
+      initial: initial,
+      pickColor: _pickGradientStopColor,
+    );
+    if (!mounted || result == null) return;
+    _updateToolPanel(() {
+      layer.gradientConfig = result;
+      if (layer.kind == LayerKind.text) layer.gradientEnabled = true;
+      if (layer.kind == LayerKind.shape) layer.shapeGradientEnabled = true;
+      layer.gradientStart = result.stops.first.color;
+      layer.gradientEnd = result.stops.last.color;
+      layer.gradientStartOpacity = result.stops.first.color.opacity;
+      layer.gradientEndOpacity = result.stops.last.color.opacity;
+    });
+  }
 
   void _showColorStudio({
     required Color initialColor,
@@ -6742,7 +6797,7 @@ class DesignCanvasLayer extends StatelessWidget {
           strokeWidth: layer.shapeStrokeWidth, strokeColor: layer.shapeStrokeColor,
           gradientEnabled: layer.shapeGradientEnabled, cornerRadius: layer.shapeRadius, gradientStart: layer.gradientStart,
           gradientEnd: layer.gradientEnd, gradientStartOpacity: layer.gradientStartOpacity,
-          gradientEndOpacity: layer.gradientEndOpacity, blendModeName: layer.shapeBlendMode)));
+          gradientEndOpacity: layer.gradientEndOpacity, gradientConfig: layer.gradientConfig, blendModeName: layer.shapeBlendMode)));
     } else if (layer.kind == LayerKind.image) {
       final imageArtwork = layer.imageData == null
         ? Container(width: 120, height: 90, color: const Color(0xFFE7E7E7),
@@ -6860,7 +6915,7 @@ class DesignCanvasLayer extends StatelessWidget {
                 color: null, foreground: Paint()..style = PaintingStyle.stroke
                   ..strokeWidth = layer.outlineWidth..color = layer.outlineColor.withValues(alpha: layer.outlineOpacity.clamp(0, 1)))),
             if (layer.gradientEnabled)
-              ShaderMask(shaderCallback: (bounds) => LinearGradient(colors: [layer.gradientStart, layer.gradientEnd]).createShader(bounds),
+              ShaderMask(shaderCallback: (bounds) => (layer.gradientConfig ?? StudioGradientConfig(stops: [StudioGradientStop(id: 'legacy-start', color: layer.gradientStart, position: 0), StudioGradientStop(id: 'legacy-end', color: layer.gradientEnd, position: 1)])).createShader(bounds),
                 blendMode: BlendMode.srcIn,
                 child: Text(displayText, textAlign: layer.textAlign, style: textStyle.copyWith(color: Colors.white))),
             if (!layer.gradientEnabled) Text(displayText, textAlign: layer.textAlign, style: textStyle),
@@ -7884,6 +7939,7 @@ class _ShapePainter extends CustomPainter {
     this.gradientEnd = const Color(0xFFFF4D8D),
     this.gradientStartOpacity = 1,
     this.gradientEndOpacity = 0,
+    this.gradientConfig,
     this.blendModeName = 'Normal',
   });
   final String type;
@@ -7897,6 +7953,7 @@ class _ShapePainter extends CustomPainter {
   final Color gradientEnd;
   final double gradientStartOpacity;
   final double gradientEndOpacity;
+  final StudioGradientConfig? gradientConfig;
   final String blendModeName;
 
   Path _shapePath(Size size) {
@@ -7943,14 +8000,7 @@ class _ShapePainter extends CustomPainter {
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
     if (gradientEnabled) {
-      fill.shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          gradientStart,
-          gradientEnd,
-        ],
-      ).createShader(rect);
+      fill.shader = (gradientConfig ?? StudioGradientConfig(stops: [StudioGradientStop(id: 'legacy-start', color: gradientStart, position: 0), StudioGradientStop(id: 'legacy-end', color: gradientEnd, position: 1)])).createShader(rect);
     } else {
       fill.color = color;
     }
@@ -7980,6 +8030,7 @@ class _ShapePainter extends CustomPainter {
     oldDelegate.gradientStart != gradientStart || oldDelegate.gradientEnd != gradientEnd ||
     oldDelegate.gradientStartOpacity != gradientStartOpacity ||
     oldDelegate.gradientEndOpacity != gradientEndOpacity ||
+    oldDelegate.gradientConfig != gradientConfig ||
     oldDelegate.blendModeName != blendModeName;
 }
 
