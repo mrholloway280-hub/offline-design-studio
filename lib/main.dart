@@ -2591,7 +2591,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           String fill = '#${svgColorHex(layer.color)}';
           if (layer.gradientEnabled) {
             final gradientId = 'text-gradient-${layer.id}';
-            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#${svgColorHex(layer.gradientStart)}" stop-opacity="${layer.gradientStartOpacity.clamp(0.0, 1.0)}"/><stop offset="1" stop-color="#${svgColorHex(layer.gradientEnd)}" stop-opacity="${layer.gradientEndOpacity.clamp(0.0, 1.0)}"/></linearGradient>');
+            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#${svgColorHex(layer.gradientStart)}" stop-opacity="${layer.gradientStart.opacity}"/><stop offset="1" stop-color="#${svgColorHex(layer.gradientEnd)}" stop-opacity="${layer.gradientEnd.opacity}"/></linearGradient>');
             fill = 'url(#$gradientId)';
           }
           final stroke = layer.outlineWidth > 0
@@ -2672,7 +2672,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           String fill = '#${svgColorHex(layer.color)}';
           if (layer.shapeGradientEnabled) {
             final gradientId = 'shape-gradient-${layer.id}';
-            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${svgColorHex(layer.gradientStart)}" stop-opacity="${layer.gradientStartOpacity.clamp(0.0, 1.0)}"/><stop offset="1" stop-color="#${svgColorHex(layer.gradientEnd)}" stop-opacity="${layer.gradientEndOpacity.clamp(0.0, 1.0)}"/></linearGradient>');
+            definitions.add('<linearGradient id="$gradientId" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#${svgColorHex(layer.gradientStart)}" stop-opacity="${layer.gradientStart.opacity}"/><stop offset="1" stop-color="#${svgColorHex(layer.gradientEnd)}" stop-opacity="${layer.gradientEnd.opacity}"/></linearGradient>');
             fill = 'url(#$gradientId)';
           }
           final stroke = layer.shapeStrokeWidth > 0
@@ -6855,7 +6855,7 @@ class DesignCanvasLayer extends StatelessWidget {
                 color: null, foreground: Paint()..style = PaintingStyle.stroke
                   ..strokeWidth = layer.outlineWidth..color = layer.outlineColor.withValues(alpha: layer.outlineOpacity.clamp(0, 1)))),
             if (layer.gradientEnabled)
-              ShaderMask(shaderCallback: (bounds) => LinearGradient(colors: [layer.gradientStart.withValues(alpha: layer.gradientStartOpacity.clamp(0, 1)), layer.gradientEnd.withValues(alpha: layer.gradientEndOpacity.clamp(0, 1))]).createShader(bounds),
+              ShaderMask(shaderCallback: (bounds) => LinearGradient(colors: [layer.gradientStart, layer.gradientEnd]).createShader(bounds),
                 blendMode: BlendMode.srcIn,
                 child: Text(displayText, textAlign: layer.textAlign, style: textStyle.copyWith(color: Colors.white))),
             if (!layer.gradientEnabled) Text(displayText, textAlign: layer.textAlign, style: textStyle),
@@ -7942,8 +7942,8 @@ class _ShapePainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          gradientStart.withValues(alpha: gradientStartOpacity.clamp(0.0, 1.0)),
-          gradientEnd.withValues(alpha: gradientEndOpacity.clamp(0.0, 1.0)),
+          gradientStart,
+          gradientEnd,
         ],
       ).createShader(rect);
     } else {
