@@ -8163,6 +8163,5 @@ class _EraserStrokePreviewPainter extends CustomPainter {
       Paint()..color=Colors.redAccent.withValues(alpha:.65));
   }
   @override
-  bool shouldRepaint(covariant _EraserStrokePreviewPainter old) =>
-    old.points!=points||old.brushSize!=brushSize;
+  bool shouldRepaint(covariant _EraserStrokePreviewPainter old) => true;
 }
