@@ -109,12 +109,12 @@ Uint8List _eraseImageStrokeInWorker(Map<String, Object?> payload) {
   final radius = (brushSize / canvasWidth * decoded.width / 2).clamp(1.0, decoded.width.toDouble());
   final radiusSquared = radius * radius;
   void eraseAt(double nx, double ny) {
-    final cx = (nx * decoded.width).round().clamp(0, decoded.width - 1);
-    final cy = (ny * decoded.height).round().clamp(0, decoded.height - 1);
+    final cx = (nx * decoded.width).round().clamp(0, decoded.width - 1).toInt();
+    final cy = (ny * decoded.height).round().clamp(0, decoded.height - 1).toInt();
     final r = radius.ceil();
-    for (var y = (cy-r).clamp(0, decoded.height-1); y <= (cy+r).clamp(0, decoded.height-1); y++) {
+    for (var y = (cy-r).clamp(0, decoded.height-1).toInt(); y <= (cy+r).clamp(0, decoded.height-1).toInt(); y++) {
       final dy = y-cy;
-      for (var x = (cx-r).clamp(0, decoded.width-1); x <= (cx+r).clamp(0, decoded.width-1); x++) {
+      for (var x = (cx-r).clamp(0, decoded.width-1).toInt(); x <= (cx+r).clamp(0, decoded.width-1).toInt(); x++) {
         final dx = x-cx;
         final d2 = (dx*dx+dy*dy).toDouble();
         if (d2 > radiusSquared) continue;
@@ -1301,9 +1301,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       if (layer.imageData == null || layer.imageData!.isEmpty) return;
       final imageBytes = await compute(_decodeBase64Image, layer.imageData!,
         debugLabel: 'Prepare image for eraser');
+      final dimensions = await compute(_readImageDimensions, imageBytes,
+        debugLabel: 'Read eraser image dimensions');
       if (!mounted) return;
       final result = await showDialog<Map<String, dynamic>>(context: context, barrierDismissible: false,
-        builder: (_) => _ImageEraserDialog(imageBytes: imageBytes, initialBlur: layer.blur));
+        builder: (_) => _ImageEraserDialog(imageBytes: imageBytes, initialBlur: layer.blur,
+          imageAspectRatio: dimensions['width']! / dimensions['height']!));
       if (!mounted || result == null) return;
       final edited = result['image'] as Uint8List?;
       final encodedEdited = edited != null && edited.isNotEmpty
@@ -7993,9 +7996,10 @@ class _VectorEraserPreviewPainter extends CustomPainter {
 
 
 class _ImageEraserDialog extends StatefulWidget {
-  const _ImageEraserDialog({required this.imageBytes, required this.initialBlur});
+  const _ImageEraserDialog({required this.imageBytes, required this.initialBlur, required this.imageAspectRatio});
   final Uint8List imageBytes;
   final double initialBlur;
+  final double imageAspectRatio;
   @override
   State<_ImageEraserDialog> createState() => _ImageEraserDialogState();
 }
@@ -8054,7 +8058,7 @@ class _ImageEraserDialogState extends State<_ImageEraserDialog> {
       });
     } catch (_) {
       if(!mounted)return;
-      setState(()=>_processingStroke=false);
+      setState((){_processingStroke=false;_strokePoints.clear();});
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content:Text('Could not apply that erase stroke. Please try again.')));
     }
@@ -8084,7 +8088,7 @@ class _ImageEraserDialogState extends State<_ImageEraserDialog> {
   Widget build(BuildContext context) {
     // Dimensions are read from the original bytes once by the caller; use the
     // cached aspect ratio rather than decoding the raster again on every build.
-    final ratio=_cachedAspectRatio;
+    final ratio=widget.imageAspectRatio;
     return Dialog.fullscreen(
       backgroundColor:const Color(0xFF202020),
       child:SafeArea(child:Column(children:[
@@ -8140,8 +8144,6 @@ class _ImageEraserDialogState extends State<_ImageEraserDialog> {
     );
   }
 
-  double get _cachedAspectRatio => _imageAspectRatio;
-  late final double _imageAspectRatio = 1;
 }
 
 class _EraserStrokePreviewPainter extends CustomPainter {
