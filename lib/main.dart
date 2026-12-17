@@ -2567,9 +2567,20 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       StudioGradientStop(id: 'legacy-end', color: end, position: 1),
     ]);
     final ordered = [...spec.stops]..sort((a, b) => a.position.compareTo(b.position));
-    final stops = ordered.map((stop) =>
-      '<stop offset="${(stop.position * 100).toStringAsFixed(3)}%" stop-color="#${svgColorHex(stop.color)}" stop-opacity="${stop.color.opacity.toStringAsFixed(4)}"/>'
-    ).join();
+    final stopMarkup = <String>[];
+    for (var i = 0; i < ordered.length; i++) {
+      final stop = ordered[i];
+      stopMarkup.add('<stop offset="${(stop.position * 100).toStringAsFixed(3)}%" stop-color="#${svgColorHex(stop.color)}" stop-opacity="${stop.color.opacity.toStringAsFixed(4)}"/>');
+      if (i < ordered.length - 1) {
+        final next = ordered[i + 1];
+        final midpoint = stop.position + (next.position - stop.position) * stop.midpoint.clamp(.05, .95);
+        if (midpoint > stop.position && midpoint < next.position) {
+          final blend = Color.lerp(stop.color, next.color, .5)!;
+          stopMarkup.add('<stop offset="${(midpoint * 100).toStringAsFixed(3)}%" stop-color="#${svgColorHex(blend)}" stop-opacity="${blend.opacity.toStringAsFixed(4)}"/>');
+        }
+      }
+    }
+    final stops = stopMarkup.join();
     if (spec.type == StudioGradientType.radial) {
       return '<radialGradient id="$id" cx="${spec.center.dx * 100}%" cy="${spec.center.dy * 100}%" r="${spec.radius * 100}%" gradientUnits="objectBoundingBox">$stops</radialGradient>';
     }
