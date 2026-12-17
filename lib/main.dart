@@ -1899,10 +1899,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final saved = prefs.getStringList('studio_projects_v1') ?? <String>[];
       final document = _projectDocument();
       final id = DateTime.now().millisecondsSinceEpoch.toString();
-      final serializedEntry = await compute(_encodeProjectJsonInWorker,
-        <String, Object?>{'id': id, 'title': projectTitle,
-          'savedAt': DateTime.now().toIso8601String(), 'document': document},
-        debugLabel: 'Serialize editable design project');
+      final serializedEntry = jsonEncode({
+        'id': id, 'title': projectTitle,
+        'savedAt': DateTime.now().toIso8601String(), 'document': document,
+      });
       saved.removeWhere((entry) {
         try { return (jsonDecode(entry) as Map<String, dynamic>)['id'] == id; }
         catch (_) { return false; }
@@ -6210,6 +6210,16 @@ class _CanvasBackgroundImageState extends State<_CanvasBackgroundImage> {
 
   Future<void> _loadImage(String data) async {
     final generation = ++_loadGeneration;
+    // Tiny thumbnails and test/sample images decode immediately; larger
+    // imported assets are decoded away from the UI isolate.
+    if (data.length <= 512 * 1024) {
+      try {
+        _provider = MemoryImage(base64Decode(data));
+      } catch (_) {
+        _provider = null;
+      }
+      return;
+    }
     try {
       final bytes = await compute(_decodeBase64Image, data,
         debugLabel: 'Decode canvas background bytes');
@@ -6434,6 +6444,14 @@ class _CanvasLayerImageState extends State<_CanvasLayerImage> {
 
   Future<void> _loadImage(String data) async {
     final generation = ++_loadGeneration;
+    if (data.length <= 512 * 1024) {
+      try {
+        _provider = MemoryImage(base64Decode(data));
+      } catch (_) {
+        _provider = null;
+      }
+      return;
+    }
     try {
       final bytes = await compute(_decodeBase64Image, data,
         debugLabel: 'Decode canvas image bytes');
