@@ -2906,16 +2906,16 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         double brightness = startHsv.value, opacity = initialColor.opacity;
         bool editingHex = false;
         final hexController = TextEditingController(
-          text: '#\${initialColor.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
+          text: '#${initialColor.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
         );
         Color draft() => HSVColor.fromAHSV(opacity, hue, saturation, brightness).toColor();
         void syncHex(Color c) {
-          hexController.text = '#\${c.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
+          hexController.text = '#${c.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
         }
         return StatefulBuilder(builder: (context, refresh) {
           final current = draft();
           final size = MediaQuery.of(context).size;
-          final wheelSize = math.min(size.width - 86, size.height * .39).clamp(190.0, 330.0);
+          final wheelSize = math.min(size.width - 86, size.height * .39).clamp(190.0, 330.0).toDouble();
           Widget sliderTrack(Widget child) => Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2), child: child);
           return Dialog(
@@ -2951,7 +2951,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                               }
                             })
                         : Text(
-                          '#\${current.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}  -  (\${current.alpha},\${current.red},\${current.green},\${current.blue})',
+                          '#${current.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}  -  (${current.alpha},${current.red},${current.green},${current.blue})',
                           maxLines: 1, overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Color(0xFF666666), fontSize: 13))),
                       IconButton(tooltip: 'Sample selected layer colour',
@@ -2977,11 +2977,11 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       child: CustomPaint(painter: _ColorWheelPainter(hue: hue, saturation: saturation))),
                   ),
                   const SizedBox(height: 12),
-                  sliderTrack(Slider(value: hue.clamp(0,360), min: 0, max: 360,
+                  sliderTrack(Slider(value: hue.clamp(0,360).toDouble(), min: 0, max: 360,
                     activeColor: current, onChanged: (v) => refresh(() { hue=v; syncHex(draft()); }))),
-                  sliderTrack(Slider(value: brightness.clamp(0,1), min: 0, max: 1,
+                  sliderTrack(Slider(value: brightness.clamp(0,1).toDouble(), min: 0, max: 1,
                     activeColor: Colors.black87, onChanged: (v) => refresh(() { brightness=v; syncHex(draft()); }))),
-                  sliderTrack(Slider(value: opacity.clamp(0,1), min: 0, max: 1,
+                  sliderTrack(Slider(value: opacity.clamp(0,1).toDouble(), min: 0, max: 1,
                     activeColor: Colors.black54, onChanged: (v) => refresh(() { opacity=v; syncHex(draft()); }))),
                   const SizedBox(height: 12),
                   Row(mainAxisAlignment: MainAxisAlignment.end, children: [
@@ -3012,7 +3012,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     final delta = point - center;
     final radius = size.width / 2;
     final angle = (math.atan2(delta.dy, delta.dx) * 180 / math.pi + 360) % 360;
-    update(angle, (delta.distance / radius).clamp(0.0, 1.0));
+    update(angle, (delta.distance / radius).clamp(0.0, 1.0).toDouble());
   }
 
   Widget _buildInlineColorStudio() {
