@@ -2930,28 +2930,72 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   Future<Color?> _pickGradientStopColor(Color initial) async {
     var hsv = HSVColor.fromColor(initial);
     var alpha = initial.opacity;
-    return showDialog<Color>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(builder: (context, update) {
-        final color = hsv.withAlpha(alpha);
-        return AlertDialog(
-          backgroundColor: studioPanel,
-          title: const Text('Gradient stop colour', style: TextStyle(color: Colors.white)),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(height: 42, decoration: BoxDecoration(color: color.toColor(), borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.white24))),
-            const SizedBox(height: 12),
-            Row(children: [const Text('HUE', style: TextStyle(color: Colors.white70, fontSize: 10)), Expanded(child: Slider(min: 0, max: 360, value: hsv.hue, onChanged: (v) => update(() => hsv = hsv.withHue(v))))]),
-            Row(children: [const Text('SAT', style: TextStyle(color: Colors.white70, fontSize: 10)), Expanded(child: Slider(min: 0, max: 1, value: hsv.saturation, onChanged: (v) => update(() => hsv = hsv.withSaturation(v))))]),
-            Row(children: [const Text('VALUE', style: TextStyle(color: Colors.white70, fontSize: 10)), Expanded(child: Slider(min: 0, max: 1, value: hsv.value, onChanged: (v) => update(() => hsv = hsv.withValue(v))))]),
-            Row(children: [const Text('ALPHA', style: TextStyle(color: Colors.white70, fontSize: 10)), Expanded(child: Slider(min: 0, max: 1, value: alpha, onChanged: (v) => update(() => alpha = v)))]),
-          ]),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('CANCEL')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, hsv.withAlpha(alpha).toColor()), child: const Text('APPLY')),
-          ],
-        );
-      }),
+    final hexController = TextEditingController(
+      text: '#${initial.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
     );
+    try {
+      return await showDialog<Color>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(builder: (context, refresh) {
+          final current = hsv.withAlpha(alpha).toColor();
+          final size = MediaQuery.sizeOf(context);
+          final wheelSize = math.min(size.width - 92, 270.0).clamp(170.0, 270.0).toDouble();
+          return Dialog(
+            backgroundColor: Colors.white,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Text('COLOR THEORY', style: TextStyle(color: Color(0xFF292929), fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                  const SizedBox(height: 12),
+                  Container(width: 48, height: 48, decoration: BoxDecoration(color: current, shape: BoxShape.circle, border: Border.all(color: Colors.black26))),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: wheelSize,
+                    height: wheelSize,
+                    child: GestureDetector(
+                      onPanDown: (d) => _updateColorWheel(d.localPosition, Size(wheelSize, wheelSize), (h, s) {
+                        refresh(() { hsv = hsv.withHue(h).withSaturation(s); hexController.text = '#${hsv.withAlpha(alpha).toColor().value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}'; });
+                      }),
+                      onPanUpdate: (d) => _updateColorWheel(d.localPosition, Size(wheelSize, wheelSize), (h, s) {
+                        refresh(() { hsv = hsv.withHue(h).withSaturation(s); hexController.text = '#${hsv.withAlpha(alpha).toColor().value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}'; });
+                      }),
+                      child: CustomPaint(painter: _ColorWheelPainter(hue: hsv.hue, saturation: hsv.saturation)),
+                    ),
+                  ),
+                  TextField(
+                    controller: hexController,
+                    style: const TextStyle(color: Color(0xFF333333)),
+                    decoration: const InputDecoration(labelText: 'HEX colour', labelStyle: TextStyle(color: Color(0xFF666666))),
+                    onSubmitted: (value) {
+                      final raw = value.trim().replaceAll('#', '');
+                      final parsed = int.tryParse(raw, radix: 16);
+                      if (parsed != null && (raw.length == 6 || raw.length == 8)) {
+                        final color = raw.length == 6 ? Color(0xFF000000 | parsed) : Color(parsed);
+                        refresh(() { hsv = HSVColor.fromColor(color); alpha = color.opacity; });
+                      }
+                    },
+                  ),
+                  Row(children: [
+                    const SizedBox(width: 55, child: Text('Opacity', style: TextStyle(color: Color(0xFF444444), fontSize: 11))),
+                    Expanded(child: Slider(value: alpha.clamp(0.0, 1.0), onChanged: (v) => refresh(() => alpha = v))),
+                    Text('${(alpha * 100).round()}%', style: const TextStyle(color: Color(0xFF444444), fontSize: 11)),
+                  ]),
+                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                    TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('CANCEL')),
+                    const SizedBox(width: 8),
+                    FilledButton(onPressed: () => Navigator.pop(dialogContext, hsv.withAlpha(alpha).toColor()), child: const Text('APPLY')),
+                  ]),
+                ]),
+              ),
+            ),
+          );
+        }),
+      );
+    } finally {
+      hexController.dispose();
+    }
   }
 
   Future<void> _openAdvancedGradientEditor(DesignLayer layer) async {
