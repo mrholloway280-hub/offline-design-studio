@@ -7,16 +7,18 @@ Future<StudioGradientConfig?> showStudioGradientEditor({
   required BuildContext context,
   required StudioGradientConfig initial,
   required GradientColorPicker pickColor,
+  ValueChanged<StudioGradientConfig>? onPreview,
 }) => showDialog<StudioGradientConfig>(
   context: context,
   barrierDismissible: false,
-  builder: (_) => _StudioGradientEditorDialog(initial: initial.copy(), pickColor: pickColor),
+  builder: (_) => _StudioGradientEditorDialog(initial: initial.copy(), pickColor: pickColor, onPreview: onPreview),
 );
 
 class _StudioGradientEditorDialog extends StatefulWidget {
-  const _StudioGradientEditorDialog({required this.initial, required this.pickColor});
+  const _StudioGradientEditorDialog({required this.initial, required this.pickColor, this.onPreview});
   final StudioGradientConfig initial;
   final GradientColorPicker pickColor;
+  final ValueChanged<StudioGradientConfig>? onPreview;
   @override
   State<_StudioGradientEditorDialog> createState() => _StudioGradientEditorDialogState();
 }
@@ -42,6 +44,7 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
   void change(VoidCallback update) {
     checkpoint();
     setState(update);
+    widget.onPreview?.call(config.copy());
   }
 
   StudioGradientStop get active => config.stops[selected.clamp(0, config.stops.length - 1)];
@@ -80,11 +83,13 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
   void undo() {
     if (undoStack.isEmpty) return;
     setState(() { redoStack.add(config.copy()); config = undoStack.removeLast(); selected = selected.clamp(0, config.stops.length - 1); });
+    widget.onPreview?.call(config.copy());
   }
 
   void redo() {
     if (redoStack.isEmpty) return;
     setState(() { undoStack.add(config.copy()); config = redoStack.removeLast(); selected = selected.clamp(0, config.stops.length - 1); });
+    widget.onPreview?.call(config.copy());
   }
 
   @override
@@ -187,9 +192,6 @@ class _StudioGradientEditorDialogState extends State<_StudioGradientEditorDialog
               OutlinedButton.icon(onPressed: () => change(() {
                 for (final stop in config.stops) { stop.position = 1 - stop.position; }
                 config.stops.sort((a,b) => a.position.compareTo(b.position));
-                config.start = clampPoint(Offset(1 - config.end.dx, 1 - config.end.dy));
-                config.end = clampPoint(Offset(1 - config.start.dx, 1 - config.start.dy));
-                config.rotation = config.rotation + 3.141592653589793;
               }), icon: const Icon(Icons.swap_horiz), label: const Text('Reverse')),
               const SizedBox(width: 8),
               FilledButton(onPressed: () => Navigator.pop(context, config.copy()), child: const Text('APPLY')),
