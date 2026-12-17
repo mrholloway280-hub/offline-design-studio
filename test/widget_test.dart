@@ -1351,6 +1351,17 @@ void main() {
       await tester.drag(handle, const Offset(24, 0));
       await tester.pumpAndSettle();
       expect(widthDelta, greaterThan(0), reason: '${kinds[i]} must respond to horizontal stretching');
+
+      final corner = find.byKey(ValueKey('layer-handle-resize-corner-${layer.id}'));
+      expect(corner, findsOneWidget,
+          reason: '${kinds[i]} must expose a corner resize control');
+      resizeDelta = 0;
+      // The corner grip keeps tracking the same pointer after it leaves the
+      // small handle, so resizing remains smooth on a phone-sized canvas.
+      await tester.drag(corner, const Offset(0, 36));
+      await tester.pumpAndSettle();
+      expect(resizeDelta, greaterThan(0),
+          reason: '${kinds[i]} must resize vertically from the corner grip');
     }
   });
 
