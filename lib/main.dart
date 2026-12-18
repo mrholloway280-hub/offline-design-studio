@@ -6685,50 +6685,35 @@ class _CapturedResizeHandle extends StatefulWidget {
 }
 
 class _CapturedResizeHandleState extends State<_CapturedResizeHandle> {
-  int? _activePointer;
-  Offset? _lastPosition;
+  Offset? _lastGlobalPosition;
 
-  void _routePointer(PointerEvent event) {
-    if (event is PointerMoveEvent && event.pointer == _activePointer) {
-      final previous = _lastPosition;
-      _lastPosition = event.position;
-      if (previous != null) widget.onDelta(event.position - previous);
-    } else if ((event is PointerUpEvent || event is PointerCancelEvent) &&
-        event.pointer == _activePointer) {
-      GestureBinding.instance.pointerRouter.removeRoute(event.pointer, _routePointer);
-      _activePointer = null;
-      _lastPosition = null;
-      widget.onEnd();
-    }
-  }
-
-  void _startPointer(PointerDownEvent event) {
-    if (_activePointer != null) return;
-    _activePointer = event.pointer;
-    _lastPosition = event.position;
-    GestureBinding.instance.pointerRouter.addRoute(event.pointer, _routePointer);
-    widget.onStart();
-  }
-
-  @override
-  void dispose() {
-    final pointer = _activePointer;
-    if (pointer != null) {
-      GestureBinding.instance.pointerRouter.removeRoute(pointer, _routePointer);
-    }
-    super.dispose();
-  }
-
+  // A pan recognizer owns the pointer sequence until release, even when the
+  // finger leaves the small visible grip. Unlike a manually registered
+  // PointerRouter route, Flutter's recognizer is reliably reset after every
+  // pointer-up/cancel, so the same handle can be grabbed repeatedly.
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () {},
-      child: Listener(
-        behavior: HitTestBehavior.opaque,
-        onPointerDown: _startPointer,
-        child: widget.child,
-      ),
+      onPanStart: (details) {
+        _lastGlobalPosition = details.globalPosition;
+        widget.onStart();
+      },
+      onPanUpdate: (details) {
+        final previous = _lastGlobalPosition;
+        final current = details.globalPosition;
+        if (previous != null) widget.onDelta(current - previous);
+        _lastGlobalPosition = current;
+      },
+      onPanEnd: (_) {
+        _lastGlobalPosition = null;
+        widget.onEnd();
+      },
+      onPanCancel: () {
+        _lastGlobalPosition = null;
+        widget.onEnd();
+      },
+      child: widget.child,
     );
   }
 }
