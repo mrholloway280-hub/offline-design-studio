@@ -6804,8 +6804,9 @@ class _CanvasLayerImageState extends State<_CanvasLayerImage> {
 }
 
 class _CanvasLayerPanDetector extends StatefulWidget {
-  const _CanvasLayerPanDetector({required this.child, required this.onStart, required this.onUpdate, required this.onEnd});
+  const _CanvasLayerPanDetector({required this.child, required this.onTap, required this.onStart, required this.onUpdate, required this.onEnd});
   final Widget child;
+  final VoidCallback onTap;
   final VoidCallback onStart;
   final ValueChanged<Offset> onUpdate;
   final VoidCallback onEnd;
@@ -6820,6 +6821,7 @@ class _CanvasLayerPanDetectorState extends State<_CanvasLayerPanDetector> {
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
+    onTap: widget.onTap,
     onPanStart: (details) {
       _lastGlobalPosition = details.globalPosition;
       widget.onStart();
@@ -7058,6 +7060,7 @@ class DesignCanvasLayer extends StatelessWidget {
               // selection. Selection is deferred until pan end so rebuilding
               // the selection handles cannot interrupt the active pointer.
               child: _CanvasLayerPanDetector(
+                onTap: selected ? () {} : onTap,
                 onStart: onMoveStart,
                 onUpdate: (globalDelta) => onMove(
                   globalDragDeltaToCanvas(globalDelta, canvasZoom)),
@@ -7113,6 +7116,7 @@ class DesignCanvasLayer extends StatelessWidget {
           // The artwork body owns dragging; transform handles are
           // sibling hit targets and therefore keep their own gestures.
           _CanvasLayerPanDetector(
+            onTap: selected ? () {} : onTap,
             onStart: onMoveStart,
             onUpdate: (globalDelta) => onMove(
               globalDragDeltaToCanvas(globalDelta, canvasZoom)),
@@ -7150,25 +7154,23 @@ class DesignCanvasLayer extends StatelessWidget {
     }
 
     return Positioned(left: layerLeft, top: layerTop,
-      child: GestureDetector(
-        key: ValueKey('canvas-layer-${layer.id}'),
-        behavior: HitTestBehavior.opaque,
-        // A selected layer must not re-run selection when its resize/rotate
-        // controls are tapped; the controls own their own tap gestures.
-        onTap: selected ? null : onTap,
-        child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
-          child: ColorFiltered(
-            colorFilter: ColorFilter.mode(layer.blendColor, _layerBlendMode(layer.blendModeName)),
-            child: Transform.rotate(angle: layer.rotation,
-            child: Transform.scale(
-            scale: layer.scale,
-            child: Transform.scale(
-              scaleX: (isText ? 1.0 : layer.widthScale) * (layer.flipHorizontal ? -1 : 1),
-              alignment: Alignment.centerLeft,
-              child: selectionContent,
-            )),
+      // Do not put a GestureDetector around the transformed layer here.
+      // Its unscaled 112px layout bounds would clip hit testing to the
+      // original object frame after the artwork is enlarged. The pan/tap
+      // detector lives inside the transforms so Flutter can inverse-map
+      // touches anywhere on the visibly scaled artwork back to the object.
+      child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
+        child: ColorFiltered(
+          colorFilter: ColorFilter.mode(layer.blendColor, _layerBlendMode(layer.blendModeName)),
+          child: Transform.rotate(angle: layer.rotation,
+          child: Transform.scale(
+          scale: layer.scale,
+          child: Transform.scale(
+            scaleX: (isText ? 1.0 : layer.widthScale) * (layer.flipHorizontal ? -1 : 1),
+            alignment: Alignment.centerLeft,
+            child: selectionContent,
           )),
-        ),
+        )),
       ),
     );
   }
