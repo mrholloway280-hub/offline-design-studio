@@ -40,6 +40,18 @@ void main() {
     );
   });
 
+  test('global layer drag deltas stay in artboard pixels at every zoom', () {
+    expect(
+      globalDragDeltaToCanvas(const Offset(120, 60), 2),
+      const Offset(60, 30),
+    );
+    expect(
+      globalDragDeltaToCanvas(const Offset(-45, 90), 1.5),
+      const Offset(-30, 60),
+    );
+    expect(globalDragDeltaToCanvas(const Offset(10, 10), 0), Offset.zero);
+  });
+
   test('SVG colour encoding preserves alpha in SVG RGBA order', () {
     expect(svgColorHex(const Color(0x80112233)), '11223380');
     expect(svgColorHex(const Color(0xFFABCDEF)), 'abcdefff');
