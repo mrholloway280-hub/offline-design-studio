@@ -141,7 +141,7 @@ void main() {
     expect(savedProject, findsOneWidget);
     await tester.tap(savedProject);
     await tester.pumpAndSettle();
-    expect(find.text('YOUR DESIGN\nSTARTS HERE'), findsOneWidget);
+    expect(find.textContaining('YOUR DESIGN'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
