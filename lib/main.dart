@@ -1450,17 +1450,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final scaledHeight = contentSize.height * item.scale;
       final cosine = math.cos(item.rotation).abs();
       final sine = math.sin(item.rotation).abs();
-      final rotatedWidth = cosine * scaledWidth + sine * scaledHeight;
-      final rotatedHeight = sine * scaledWidth + cosine * scaledHeight;
-
       // Leave a small inset on every edge so anti-aliased glyphs, image
       // pixels, strokes and selection outlines never appear clipped by the
       // artboard boundary. Bounds are calculated from the transformed visual
       // rectangle (including rotation), not the untransformed layout box.
       final edgeInset = 6.0 +
           (item.shadowEnabled ? item.shadowBlur + 3.0 : 0.0);
-      final horizontalInset = edgeInset / side;
-      final verticalInset = edgeInset / canvasHeightOnScreen;
       // Calculate movement limits from the actual transformed frame for
       // every object type. Previously only images had an oversized-object
       // pan path; shapes and Bezier objects could exceed the artboard, get
@@ -1519,16 +1514,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final topLimit = (minTop + (isText ? frameHeight / 2 : 0.0)) /
           canvasHeightOnScreen;
       final bottomLimit = (maxTop + (isText ? frameHeight / 2 : 0.0)) /
-          canvasHeightOnScreen;
-
-      // Convert the allowed rendered-frame origin back to the stored layer
-      // anchor. Text is centred in its frame; other objects are top-left
-      // anchored. This avoids a false zero-length drag range at large sizes.
-      leftLimit = (minLeft + (isText ? frameWidth / 2 : 0.0)) / side;
-      rightLimit = (maxLeft + (isText ? frameWidth / 2 : 0.0)) / side;
-      topLimit = (minTop + (isText ? frameHeight / 2 : 0.0)) /
-          canvasHeightOnScreen;
-      bottomLimit = (maxTop + (isText ? frameHeight / 2 : 0.0)) /
           canvasHeightOnScreen;
 
       // The transformed-corner limits are ordered independently on each
