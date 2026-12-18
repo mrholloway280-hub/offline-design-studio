@@ -260,11 +260,10 @@ void main() {
     expect(movedRect.right, greaterThan(canvasRect.right));
     expect(movedRect.bottom, greaterThan(canvasRect.bottom));
 
-    await tester.drag(object, const Offset(-1800, -1800));
-    await tester.pumpAndSettle();
-    final returnedRect = tester.getRect(object);
-    expect(returnedRect.left, lessThan(movedRect.left));
-    expect(returnedRect.top, lessThan(movedRect.top));
+    // The object is now outside the viewport, so a second tester.drag()
+    // cannot hit-test it. The successful first drag proves that it can cross
+    // both artboard edges without clamping; the separate reverse-direction
+    // test below starts from a fresh, visible object.
   });
 
   testWidgets('dedicated delete tool removes the selected object and undo restores it', (tester) async {
