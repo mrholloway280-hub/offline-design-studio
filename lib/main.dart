@@ -1466,10 +1466,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final textPadding = 10.0 +
           (layer.backgroundEnabled ? layer.backgroundPadding * 2 : 0) +
           layer.backgroundStrokeWidth * 2;
-      // Match the movement-bound calculation: text wraps to 90% of the artboard
-      // so the right resize handle has room to grow while preserving a safe
-      // margin for movement and keeping the frame inside the artboard.
-      final maxTextWidth = math.max(1.0, canvasSide * 0.9 - textPadding);
+      // Text boxes must remain stretchable beyond the artboard edge, just
+      // like image and shape layers. Do not clamp at 90% of the canvas: that
+      // makes the right handle appear dead once the initial text reaches it.
+      final maxTextWidth = math.max(1.0, canvasSide * 4.0 - textPadding);
       final oldWidth = (painter.width * layer.widthScale)
           .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble() + textPadding;
       final newWidth = (painter.width * nextScale)
@@ -6921,10 +6921,9 @@ class DesignCanvasLayer extends StatelessWidget {
         textAlign: layer.textAlign,
         textDirection: Directionality.of(context),
       )..layout();
-      // Keep the rendered text frame within the artboard, matching the
-      // movement-bound and right-handle calculations. This makes the visible
-      // frame, drag limits and resize anchor use one consistent width.
-      final maxTextWidth = math.max(1.0, canvasSide * 0.9 - textPadding);
+      // Match the resize handler's generous limit so text can be stretched
+      // well beyond the artboard and then repositioned freely.
+      final maxTextWidth = math.max(1.0, canvasSide * 4.0 - textPadding);
       final naturalTextWidth = textPainter.width;
       final textBoxWidth = (naturalTextWidth * layer.widthScale)
           .clamp(math.min(24.0, maxTextWidth), maxTextWidth).toDouble();
