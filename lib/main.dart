@@ -38,6 +38,14 @@ Future<Box<String>> _openFontAssetsBox() {
   }();
 }
 
+/// Converts pointer movement from screen pixels into the canvas' normalized
+/// coordinate system. X and Y must use their own canvas dimensions because
+/// the artboard may not be square.
+Offset canvasDragDeltaToNormalized(Offset delta, double canvasWidth, double canvasHeight) {
+  if (canvasWidth <= 0 || canvasHeight <= 0) return Offset.zero;
+  return Offset(delta.dx / canvasWidth, delta.dy / canvasHeight);
+}
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
@@ -1519,8 +1527,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       maxDy = math.min(maxDy, bottomLimit - item.y);
     }
 
-    final requestedDx = delta.dx / side;
-    final requestedDy = delta.dy / side;
+    final normalizedDelta = canvasDragDeltaToNormalized(
+      delta, side, canvasHeightOnScreen);
+    final requestedDx = normalizedDelta.dx;
+    final requestedDy = normalizedDelta.dy;
     final boundedDx = minDx <= maxDx
         ? requestedDx.clamp(minDx, maxDx).toDouble()
         : 0.0;
