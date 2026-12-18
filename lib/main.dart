@@ -46,6 +46,15 @@ Offset canvasDragDeltaToNormalized(Offset delta, double canvasWidth, double canv
   return Offset(delta.dx / canvasWidth, delta.dy / canvasHeight);
 }
 
+/// Converts a pointer movement measured in global screen pixels back into
+/// the unscaled artboard coordinate space. Measuring in global coordinates
+/// avoids shrinking/rotating the drag delta by the selected object's own
+/// scale or rotation transform.
+Offset globalDragDeltaToCanvas(Offset globalDelta, double canvasZoom) {
+  if (canvasZoom <= 0) return Offset.zero;
+  return globalDelta / canvasZoom;
+}
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
@@ -6757,18 +6766,12 @@ class _CanvasArea extends StatelessWidget {
              ),
              if (grid) Positioned.fill(child: CustomPaint(painter: _GridPainter())),
              IgnorePointer(ignoring: zoomMode, child: Stack(children: visible.reversed.map((layer) =>
-               DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen,
+               DesignCanvasLayer(layer: layer, selected: layer.id == selectedId, canvasSide: side, canvasHeight: canvasHeightOnScreen, canvasZoom: zoom,
                  onTap: () => onSelect(layer.id), onDragSelect: () => onDragSelect(layer.id),
-                 // Gesture deltas are local to the scaled canvas. Convert
-                 // them back to screen-equivalent movement so objects follow
-                 // the finger accurately at every zoom level.
-                 // The artwork is wrapped in Transform.scale. Gesture
-                 // deltas are reported in the transformed local coordinate
-                 // space, so convert them back to unscaled artboard pixels.
-                 // This keeps the object under the finger after zooming.
-                 onMove: (delta) => onMove(layer.id,
-                   Offset(delta.dx * zoom,
-                     delta.dy * zoom * side / canvasHeightOnScreen), side),
+                 // The layer reports global pointer movement converted back
+                 // into unscaled artboard pixels. Do not apply the canvas
+                 // aspect ratio or object transform a second time here.
+                 onMove: (delta) => onMove(layer.id, delta, side),
                  onMoveStart: onMoveStart, onMoveEnd: onMoveEnd, onResize: (delta) => onResize(layer.id, delta, side, canvasHeightOnScreen),
                  onWidthResize: (delta) => onWidthResize(layer.id, delta, side),
                  onRotate: (delta) => onRotate(layer.id, delta))).toList())),
@@ -6948,12 +6951,52 @@ class _CanvasLayerImageState extends State<_CanvasLayerImage> {
   }
 }
 
+class _CanvasLayerPanDetector extends StatefulWidget {
+  const _CanvasLayerPanDetector({required this.child, required this.onStart, required this.onUpdate, required this.onEnd});
+  final Widget child;
+  final VoidCallback onStart;
+  final ValueChanged<Offset> onUpdate;
+  final VoidCallback onEnd;
+
+  @override
+  State<_CanvasLayerPanDetector> createState() => _CanvasLayerPanDetectorState();
+}
+
+class _CanvasLayerPanDetectorState extends State<_CanvasLayerPanDetector> {
+  Offset? _lastGlobalPosition;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onPanStart: (details) {
+      _lastGlobalPosition = details.globalPosition;
+      widget.onStart();
+    },
+    onPanUpdate: (details) {
+      final current = details.globalPosition;
+      final previous = _lastGlobalPosition;
+      if (previous != null) widget.onUpdate(current - previous);
+      _lastGlobalPosition = current;
+    },
+    onPanEnd: (_) {
+      _lastGlobalPosition = null;
+      widget.onEnd();
+    },
+    onPanCancel: () {
+      _lastGlobalPosition = null;
+      widget.onEnd();
+    },
+    child: widget.child,
+  );
+}
+
 class DesignCanvasLayer extends StatelessWidget {
-  const DesignCanvasLayer({super.key, required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, required this.onTap, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onWidthResize, required this.onRotate});
+  const DesignCanvasLayer({super.key, required this.layer, required this.selected, required this.canvasSide, required this.canvasHeight, this.canvasZoom = 1, required this.onTap, required this.onDragSelect, required this.onMove, required this.onMoveStart, required this.onMoveEnd, required this.onResize, required this.onWidthResize, required this.onRotate});
   final DesignLayer layer;
   final bool selected;
   final double canvasSide;
   final double canvasHeight;
+  final double canvasZoom;
   final VoidCallback onTap;
   final VoidCallback onDragSelect;
   final ValueChanged<Offset> onMove;
@@ -7162,15 +7205,14 @@ class DesignCanvasLayer extends StatelessWidget {
               // Keep the body drag recognizer mounted before and after
               // selection. Selection is deferred until pan end so rebuilding
               // the selection handles cannot interrupt the active pointer.
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onPanStart: (_) => onMoveStart(),
-                onPanUpdate: (details) => onMove(details.delta),
-                onPanEnd: (_) {
+              child: _CanvasLayerPanDetector(
+                onStart: onMoveStart,
+                onUpdate: (globalDelta) => onMove(
+                  globalDragDeltaToCanvas(globalDelta, canvasZoom)),
+                onEnd: () {
                   onMoveEnd();
                   if (!selected) onDragSelect();
                 },
-                onPanCancel: onMoveEnd,
                 child: layerContent,
               ),
             ),
@@ -7218,15 +7260,14 @@ class DesignCanvasLayer extends StatelessWidget {
         children: [
           // The artwork body owns dragging; transform handles are
           // sibling hit targets and therefore keep their own gestures.
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onPanStart: (_) => onMoveStart(),
-            onPanUpdate: (details) => onMove(details.delta),
-            onPanEnd: (_) {
+          _CanvasLayerPanDetector(
+            onStart: onMoveStart,
+            onUpdate: (globalDelta) => onMove(
+              globalDragDeltaToCanvas(globalDelta, canvasZoom)),
+            onEnd: () {
               onMoveEnd();
               if (!selected) onDragSelect();
             },
-            onPanCancel: onMoveEnd,
             child: content,
           ),
           if (selected) ...[
