@@ -6685,44 +6685,49 @@ class _CapturedResizeHandle extends StatefulWidget {
 }
 
 class _CapturedResizeHandleState extends State<_CapturedResizeHandle> {
-  Offset? _pointerDownPosition;
+  int? _activePointer;
   Offset? _lastGlobalPosition;
 
-  // Preserve the original down point, not the point at which Flutter's pan
-  // recognizer wins the gesture arena. The latter may already be beyond touch
-  // slop, and discarding that movement makes short resize drags look ignored.
-  // The pan recognizer still owns the full sequence and resets after release,
-  // so the same handle remains reusable for consecutive drags.
+  // Track the pointer at the handle itself instead of relying on the pan
+  // recognizer's gesture-arena win. This keeps every movement event, including
+  // the initial touch-slop distance, and makes the same grip reusable after
+  // every pointer-up/cancel. The child tap recognizer consumes simple taps so
+  // the canvas behind the handle does not clear the current selection.
+  void _handlePointerDown(PointerDownEvent event) {
+    if (_activePointer != null) return;
+    _activePointer = event.pointer;
+    _lastGlobalPosition = event.position;
+    widget.onStart();
+  }
+
+  void _handlePointerMove(PointerMoveEvent event) {
+    if (event.pointer != _activePointer) return;
+    final previous = _lastGlobalPosition;
+    final current = event.position;
+    if (previous != null) widget.onDelta(current - previous);
+    _lastGlobalPosition = current;
+  }
+
+  void _finishPointer(int pointer) {
+    if (pointer != _activePointer) return;
+    _activePointer = null;
+    _lastGlobalPosition = null;
+    widget.onEnd();
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {},
-      onPanDown: (details) {
-        _pointerDownPosition = details.globalPosition;
-      },
-      onPanStart: (details) {
-        _lastGlobalPosition =
-            _pointerDownPosition ?? details.globalPosition;
-        widget.onStart();
-      },
-      onPanUpdate: (details) {
-        final previous = _lastGlobalPosition;
-        final current = details.globalPosition;
-        if (previous != null) widget.onDelta(current - previous);
-        _lastGlobalPosition = current;
-      },
-      onPanEnd: (_) {
-        _pointerDownPosition = null;
-        _lastGlobalPosition = null;
-        widget.onEnd();
-      },
-      onPanCancel: () {
-        _pointerDownPosition = null;
-        _lastGlobalPosition = null;
-        widget.onEnd();
-      },
-      child: widget.child,
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: _handlePointerDown,
+        onPointerMove: _handlePointerMove,
+        onPointerUp: (event) => _finishPointer(event.pointer),
+        onPointerCancel: (event) => _finishPointer(event.pointer),
+        child: widget.child,
+      ),
     );
   }
 }
