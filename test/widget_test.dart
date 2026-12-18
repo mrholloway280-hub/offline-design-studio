@@ -1374,6 +1374,14 @@ void main() {
       await tester.drag(handle, const Offset(24, 0));
       await tester.pumpAndSettle();
       expect(widthDelta, greaterThan(0), reason: '${kinds[i]} must respond to horizontal stretching');
+      final firstStretch = widthDelta;
+
+      // Re-grab the same handle after release and stretch again. This catches
+      // stale pointer capture/gesture state that made the grip stop responding.
+      await tester.drag(handle, const Offset(24, 0));
+      await tester.pumpAndSettle();
+      expect(widthDelta, greaterThan(firstStretch),
+          reason: '${kinds[i]} must remain reusable for repeated resizing');
 
       final corner = find.byKey(ValueKey('layer-handle-resize-corner-${layer.id}'));
       expect(corner, findsOneWidget,
