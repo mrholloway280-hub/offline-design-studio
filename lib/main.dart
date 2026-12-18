@@ -6695,6 +6695,10 @@ class _CapturedResizeHandleState extends State<_CapturedResizeHandle> {
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
+      // A simple tap on a resize node must be consumed here; otherwise the
+      // canvas' background tap handler can deselect the layer before the next
+      // resize attempt. Pan gestures still take ownership when the user drags.
+      onTap: () {},
       onPanStart: (details) {
         _lastGlobalPosition = details.globalPosition;
         widget.onStart();
