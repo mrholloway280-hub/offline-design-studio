@@ -7181,6 +7181,7 @@ class DesignCanvasLayer extends StatelessWidget {
     final centerY = layerTop + baseHeight / 2;
 
     return Positioned(
+      key: ValueKey('canvas-layer-${layer.id}'),
       left: centerX - hitWidth / 2,
       top: centerY - hitHeight / 2,
       child: SizedBox(
