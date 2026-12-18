@@ -1445,11 +1445,6 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       // measured above. Unlike images/shapes, text is not wrapped in the
       // horizontal Transform.scale, so applying widthScale again here
       // double-counts the width and prematurely clamps horizontal dragging.
-      final scaledWidth = contentSize.width * item.scale *
-          (isText ? 1.0 : item.widthScale);
-      final scaledHeight = contentSize.height * item.scale;
-      final cosine = math.cos(item.rotation).abs();
-      final sine = math.sin(item.rotation).abs();
       // Leave a small inset on every edge so anti-aliased glyphs, image
       // pixels, strokes and selection outlines never appear clipped by the
       // artboard boundary. Bounds are calculated from the transformed visual
