@@ -1518,4 +1518,83 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('resize handles remain reusable after deselecting and reselecting every drawing layer', (tester) async {
+    final kinds = <LayerKind>[
+      LayerKind.shape, LayerKind.image, LayerKind.bezier,
+    ];
+    for (var i = 0; i < kinds.length; i++) {
+      tester.view.physicalSize = const Size(600, 600);
+      tester.view.devicePixelRatio = 1;
+      var selected = true;
+      var widthChanges = 0;
+      final layer = DesignLayer(980 + i, 'Repeat resize ${kinds[i].name}', kinds[i])
+        ..x = .2
+        ..y = .2;
+
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, rebuild) => SizedBox(
+              width: 500,
+              height: 500,
+              child: Stack(clipBehavior: Clip.none, children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    key: const ValueKey('blank-canvas-area'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => rebuild(() => selected = false),
+                  ),
+                ),
+                DesignCanvasLayer(
+                  layer: layer,
+                  selected: selected,
+                  canvasSide: 280,
+                  canvasHeight: 280,
+                  onTap: () => rebuild(() => selected = true),
+                  onDragSelect: () => rebuild(() => selected = true),
+                  onMove: (_) {},
+                  onMoveStart: () {},
+                  onMoveEnd: () {},
+                  onResize: (delta) => rebuild(() {
+                    layer.scale = (layer.scale + delta * .008).clamp(.05, 8.0);
+                  }),
+                  onWidthResize: (delta) => rebuild(() {
+                    layer.widthScale = (layer.widthScale + delta * .005).clamp(.05, 8.0);
+                    widthChanges++;
+                  }),
+                  onRotate: (_) {},
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      final handle = find.byKey(ValueKey('layer-handle-resize-right-${layer.id}'));
+      expect(handle, findsOneWidget);
+      await tester.drag(handle, const Offset(28, 0));
+      await tester.pumpAndSettle();
+      expect(widthChanges, 1);
+
+      // Deselect by tapping empty canvas, then select the artwork again.
+      await tester.tapAt(const Offset(460, 460));
+      await tester.pumpAndSettle();
+      expect(handle, findsNothing);
+      await tester.tapAt(const Offset(110, 110));
+      await tester.pumpAndSettle();
+      expect(handle, findsOneWidget);
+
+      // The exact same visible handle must accept another independent drag.
+      await tester.drag(handle, const Offset(28, 0));
+      await tester.pumpAndSettle();
+      expect(widthChanges, 2,
+        reason: '${kinds[i]} must remain resizable after release and reselection.');
+      expect(tester.takeException(), isNull);
+    }
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  });
+
 }
