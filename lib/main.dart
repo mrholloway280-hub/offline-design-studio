@@ -6688,31 +6688,50 @@ class _CapturedResizeHandleState extends State<_CapturedResizeHandle> {
   int? _activePointer;
   Offset? _lastGlobalPosition;
 
-  // Track the pointer at the handle itself instead of relying on the pan
-  // recognizer's gesture-arena win. This keeps every movement event, including
-  // the initial touch-slop distance, and makes the same grip reusable after
-  // every pointer-up/cancel. The child tap recognizer consumes simple taps so
-  // the canvas behind the handle does not clear the current selection.
+  // Keep routing the active pointer globally after the initial hit. The
+  // handle can move as its layer is resized, and the finger can leave its
+  // hit area; neither should interrupt the current drag.
   void _handlePointerDown(PointerDownEvent event) {
     if (_activePointer != null) return;
     _activePointer = event.pointer;
     _lastGlobalPosition = event.position;
+    GestureBinding.instance.pointerRouter.addRoute(
+      event.pointer, _handleRoutedPointerEvent,
+    );
     widget.onStart();
   }
 
-  void _handlePointerMove(PointerMoveEvent event) {
+  void _handleRoutedPointerEvent(PointerEvent event) {
     if (event.pointer != _activePointer) return;
-    final previous = _lastGlobalPosition;
-    final current = event.position;
-    if (previous != null) widget.onDelta(current - previous);
-    _lastGlobalPosition = current;
+    if (event is PointerMoveEvent) {
+      final previous = _lastGlobalPosition;
+      if (previous != null) widget.onDelta(event.position - previous);
+      _lastGlobalPosition = event.position;
+    } else if (event is PointerUpEvent || event is PointerCancelEvent) {
+      _finishPointer(event.pointer);
+    }
   }
 
   void _finishPointer(int pointer) {
     if (pointer != _activePointer) return;
+    GestureBinding.instance.pointerRouter.removeRoute(
+      pointer, _handleRoutedPointerEvent,
+    );
     _activePointer = null;
     _lastGlobalPosition = null;
     widget.onEnd();
+  }
+
+  @override
+  void dispose() {
+    final pointer = _activePointer;
+    if (pointer != null) {
+      GestureBinding.instance.pointerRouter.removeRoute(
+        pointer, _handleRoutedPointerEvent,
+      );
+      _activePointer = null;
+    }
+    super.dispose();
   }
 
   @override
@@ -6723,9 +6742,6 @@ class _CapturedResizeHandleState extends State<_CapturedResizeHandle> {
       child: Listener(
         behavior: HitTestBehavior.opaque,
         onPointerDown: _handlePointerDown,
-        onPointerMove: _handlePointerMove,
-        onPointerUp: (event) => _finishPointer(event.pointer),
-        onPointerCancel: (event) => _finishPointer(event.pointer),
         child: widget.child,
       ),
     );
@@ -7091,7 +7107,7 @@ class DesignCanvasLayer extends StatelessWidget {
               child: _CapturedResizeHandle(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 onStart: onMoveStart,
-                onDelta: (delta) => onWidthResize(delta.dx),
+                onDelta: (delta) => onWidthResize(globalDragDeltaToCanvas(delta, canvasZoom).dx),
                 onEnd: onMoveEnd,
                 child: Center(child: _TextSelectionNode(color: Color(0xFF36A9E8))),
               )),
