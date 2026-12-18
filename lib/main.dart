@@ -6742,6 +6742,11 @@ class _CapturedResizeHandleState extends State<_CapturedResizeHandle> {
       child: Listener(
         behavior: HitTestBehavior.opaque,
         onPointerDown: _handlePointerDown,
+        // Keep a local release fallback as well as the global route. Some
+        // platforms deliver the terminal event through the hit-test path
+        // while the handle is rebuilding during a resize.
+        onPointerUp: (event) => _finishPointer(event.pointer),
+        onPointerCancel: (event) => _finishPointer(event.pointer),
         child: widget.child,
       ),
     );
@@ -7142,20 +7147,28 @@ class DesignCanvasLayer extends StatelessWidget {
           ),
           if (selected) ...[
             // Same captured pointer tracking for images, shapes and Bezier.
-            Positioned(right: 0, top: 0, bottom: 0, width: 27,
+            // Keep a generous touch target around each visible node. The
+            // target is anchored to the transformed edge so it remains easy
+            // to grab after repeated resize/reselect cycles on a phone.
+            Positioned(right: -8, top: 0, bottom: 0, width: 44,
               child: _CapturedResizeHandle(
                 key: ValueKey('layer-handle-resize-right-${layer.id}'),
                 onStart: onMoveStart,
-                onDelta: (delta) => onWidthResize(delta.dx),
+                onDelta: (delta) => onWidthResize(
+                  globalDragDeltaToCanvas(delta, canvasZoom).dx),
                 onEnd: onMoveEnd,
                 child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
               )),
-            Positioned(right: -7, bottom: -7, child: _CapturedResizeHandle(
-              key: ValueKey('layer-handle-resize-corner-${layer.id}'),
-              onStart: onMoveStart,
-              onDelta: (delta) => onResize(delta.dy),
-              onEnd: onMoveEnd,
-              child: _TransformHandle(icon: Icons.open_in_full_rounded))),
+            Positioned(right: -16, bottom: -16,
+              child: SizedBox(width: 44, height: 44,
+                child: _CapturedResizeHandle(
+                  key: ValueKey('layer-handle-resize-corner-${layer.id}'),
+                  onStart: onMoveStart,
+                  onDelta: (delta) => onResize(
+                    globalDragDeltaToCanvas(delta, canvasZoom).dy),
+                  onEnd: onMoveEnd,
+                  child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
+                ))),
             Positioned(left: -7, top: -27, child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {},
