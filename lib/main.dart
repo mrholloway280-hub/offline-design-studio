@@ -7153,24 +7153,64 @@ class DesignCanvasLayer extends StatelessWidget {
       );
     }
 
-    return Positioned(left: layerLeft, top: layerTop,
-      // Do not put a GestureDetector around the transformed layer here.
-      // Its unscaled 112px layout bounds would clip hit testing to the
-      // original object frame after the artwork is enlarged. The pan/tap
-      // detector lives inside the transforms so Flutter can inverse-map
-      // touches anywhere on the visibly scaled artwork back to the object.
-      child: Opacity(opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
-        child: ColorFiltered(
-          colorFilter: ColorFilter.mode(layer.blendColor, _layerBlendMode(layer.blendModeName)),
-          child: Transform.rotate(angle: layer.rotation,
-          child: Transform.scale(
-          scale: layer.scale,
-          child: Transform.scale(
-            scaleX: (isText ? 1.0 : layer.widthScale) * (layer.flipHorizontal ? -1 : 1),
-            alignment: Alignment.centerLeft,
-            child: selectionContent,
-          )),
-        )),
+    // Give the transformed artwork a layout/hit-test box matching its
+    // visible size. Flutter transforms paint outside the child's original
+    // layout bounds, but ordinary proxy boxes can reject those outside taps.
+    // Expanding this box keeps enlarged images, shapes, text and Bezier paths
+    // draggable from anywhere on the visible artwork.
+    final baseWidth = isText && textSize != null
+        ? textSize.width + 54
+        : layer.kind == LayerKind.image
+            ? 160 + 2 * (layer.backgroundStrokeWidth + layer.outlineWidth)
+            : layer.kind == LayerKind.shape ? 112.0 : 180.0;
+    final baseHeight = isText && textSize != null
+        ? textSize.height + 64
+        : layer.kind == LayerKind.image
+            ? 160 + 2 * (layer.backgroundStrokeWidth + layer.outlineWidth)
+            : layer.kind == LayerKind.shape ? 112.0 : 180.0;
+    final effectiveScaleX = layer.scale *
+        (isText ? 1.0 : layer.widthScale).abs();
+    final effectiveScaleY = layer.scale;
+    final scaledWidth = baseWidth * effectiveScaleX;
+    final scaledHeight = baseHeight * effectiveScaleY;
+    final cosine = math.cos(layer.rotation).abs();
+    final sine = math.sin(layer.rotation).abs();
+    final hitWidth = cosine * scaledWidth + sine * scaledHeight;
+    final hitHeight = sine * scaledWidth + cosine * scaledHeight;
+    final centerX = layerLeft + baseWidth / 2;
+    final centerY = layerTop + baseHeight / 2;
+
+    return Positioned(
+      left: centerX - hitWidth / 2,
+      top: centerY - hitHeight / 2,
+      child: SizedBox(
+        width: hitWidth,
+        height: hitHeight,
+        child: Opacity(
+          opacity: layer.visible ? layer.opacity.clamp(0.0, 1.0) : 0,
+          child: ColorFiltered(
+            colorFilter: ColorFilter.mode(
+              layer.blendColor, _layerBlendMode(layer.blendModeName)),
+            child: Center(
+              child: Transform.rotate(
+                angle: layer.rotation,
+                child: Transform.scale(
+                  scale: layer.scale,
+                  child: Transform.scale(
+                    scaleX: (isText ? 1.0 : layer.widthScale) *
+                        (layer.flipHorizontal ? -1 : 1),
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      width: baseWidth,
+                      height: baseHeight,
+                      child: selectionContent,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
