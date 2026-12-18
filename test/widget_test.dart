@@ -29,6 +29,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('canvas drag normalization uses the correct width and height axes', () {
+    expect(
+      canvasDragDeltaToNormalized(const Offset(50, 50), 200, 100),
+      const Offset(0.25, 0.5),
+    );
+    expect(
+      canvasDragDeltaToNormalized(const Offset(-40, 30), 160, 120),
+      const Offset(-0.25, 0.25),
+    );
+  });
+
   test('SVG colour encoding preserves alpha in SVG RGBA order', () {
     expect(svgColorHex(const Color(0x80112233)), '11223380');
     expect(svgColorHex(const Color(0xFFABCDEF)), 'abcdefff');
