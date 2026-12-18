@@ -7155,8 +7155,11 @@ class DesignCanvasLayer extends StatelessWidget {
                 // Keep the grab target a constant screen size while the
                 // artwork stretches. The outer layer transforms still place
                 // this grip exactly on the newly stretched right edge.
-                scale: 1 / layer.scale,
-                scaleX: 1 / layer.widthScale,
+                // Transform.scale cannot combine scale with scaleX/scaleY.
+                // Counter-scale each axis independently so the grip remains
+                // a constant 44px touch target after repeated stretching.
+                scaleX: 1 / (layer.scale * layer.widthScale),
+                scaleY: 1 / layer.scale,
                 child: _CapturedResizeHandle(
                   key: ValueKey('layer-handle-resize-right-${layer.id}'),
                   onStart: onMoveStart,
@@ -7168,8 +7171,11 @@ class DesignCanvasLayer extends StatelessWidget {
               )),
             Positioned(right: -16, bottom: -16,
               child: Transform.scale(
-                scale: 1 / layer.scale,
-                scaleX: 1 / layer.widthScale,
+                // Transform.scale cannot combine scale with scaleX/scaleY.
+                // Counter-scale each axis independently so the grip remains
+                // a constant 44px touch target after repeated stretching.
+                scaleX: 1 / (layer.scale * layer.widthScale),
+                scaleY: 1 / layer.scale,
                 child: SizedBox(width: 44, height: 44,
                   child: _CapturedResizeHandle(
                     key: ValueKey('layer-handle-resize-corner-${layer.id}'),
