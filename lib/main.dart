@@ -1378,9 +1378,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     final index = layers.indexWhere((layer) => layer.id == id);
     if (index < 0 || layers[index].locked || side <= 0) return;
 
-    // Keep the complete visible object inside the artboard, not just its
-    // top-left anchor. Text layers use a centred anchor; other layers use
-    // their top-left anchor. Rotation and scale are included in the bounds.
+    // Dragging is intentionally unrestricted. The user must be able to
+    // reposition enlarged artwork freely, including moving its edges across
+    // and beyond the artboard. Do not clamp to the canvas bounds: that clamp
+    // creates a dead zone/resistance when a transformed object is oversized.
+    // All layer kinds share this path so images, shapes, text and Bezier
+    // objects respond consistently.
     final movingIds = groupedIds.contains(id)
         ? groupedIds.toSet()
         : (selectedIds.contains(id) && selectedIds.length > 1
@@ -1393,164 +1396,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
     final canvasHeightOnScreen =
         side * canvasHeight.toDouble() / canvasWidth.toDouble();
-    final direction = Directionality.of(context);
-    var minDx = double.negativeInfinity;
-    var maxDx = double.infinity;
-    var minDy = double.negativeInfinity;
-    var maxDy = double.infinity;
-
-    for (final item in movingLayers) {
-      Size contentSize;
-      final isText = item.kind == LayerKind.text;
-      if (isText) {
-        final displayText =
-            item.uppercase ? item.text.toUpperCase() : item.text;
-        final textPadding =
-            10.0 +
-            (item.backgroundEnabled ? item.backgroundPadding * 2 : 0) +
-            item.backgroundStrokeWidth * 2;
-        final painter = TextPainter(
-          text: TextSpan(
-            text: displayText,
-            style: TextStyle(
-              fontSize: item.fontSize,
-              height: 1,
-              fontWeight: item.bold ? FontWeight.w800 : FontWeight.w400,
-              fontStyle: item.italic ? FontStyle.italic : FontStyle.normal,
-              fontFamily: item.fontFamily,
-              letterSpacing: item.letterSpacing,
-            ),
-          ),
-          textAlign: item.textAlign,
-          textDirection: direction,
-        );
-        // Measure actual glyph width before applying the artboard limit.
-        // A full-width layout makes short text appear as wide as the canvas,
-        // leaving no horizontal travel in the movement-bound calculation.
-        // Match the rendered text frame's 90% artboard width so movement
-        // bounds and visible layout agree and leave usable drag travel.
-        final maxTextWidth = math.max(1.0, side * 0.9 - textPadding);
-        final naturalTextWidth = TextPainter.computeMaxIntrinsicWidth(
-          text: painter.text!,
-          textDirection: direction,
-        );
-        final textBoxWidth = (naturalTextWidth * item.widthScale)
-            .clamp(math.min(24.0, maxTextWidth), maxTextWidth)
-            .toDouble();
-        painter.layout(maxWidth: textBoxWidth);
-        contentSize = Size(
-          painter.width + textPadding,
-          painter.height + textPadding,
-        );
-      } else if (item.kind == LayerKind.shape) {
-        contentSize = const Size(112, 112);
-      } else if (item.kind == LayerKind.bezier) {
-        contentSize = const Size(180, 180);
-      } else {
-        final imageSize = item.imageData == null
-            ? const Size(120, 90)
-            : const Size(160, 160);
-        // Include image frame/outline thickness in movement bounds so
-        // decorated images cannot slide past the artboard edge.
-        contentSize = Size(
-          imageSize.width + 2 * (item.backgroundStrokeWidth + item.outlineWidth),
-          imageSize.height + 2 * (item.backgroundStrokeWidth + item.outlineWidth),
-        );
-      }
-
-      // Text widthScale is already applied when its TextPainter layout box is
-      // measured above. Unlike images/shapes, text is not wrapped in the
-      // horizontal Transform.scale, so applying widthScale again here
-      // double-counts the width and prematurely clamps horizontal dragging.
-      // Leave a small inset on every edge so anti-aliased glyphs, image
-      // pixels, strokes and selection outlines never appear clipped by the
-      // artboard boundary. Bounds are calculated from the transformed visual
-      // rectangle (including rotation), not the untransformed layout box.
-      final edgeInset = 6.0 +
-          (item.shadowEnabled ? item.shadowBlur + 3.0 : 0.0);
-      // Calculate movement limits from the actual transformed frame for
-      // every object type. Previously only images had an oversized-object
-      // pan path; shapes and Bezier objects could exceed the artboard, get
-      // contradictory min/max limits, and become pinned at their anchor.
-      // Text uses a centred anchor and reserves 27/32px for its selection
-      // frame; all other layers use a top-left anchor.
-      final frameWidth = contentSize.width + (isText ? 54.0 : 0.0);
-      final frameHeight = contentSize.height + (isText ? 64.0 : 0.0);
-      final frameCenter = Offset(frameWidth / 2, frameHeight / 2);
-      final stretch = (isText ? 1.0 : item.widthScale) *
-          (item.flipHorizontal ? -1.0 : 1.0);
-      final rotationCosine = math.cos(item.rotation);
-      final rotationSine = math.sin(item.rotation);
-      final corners = <Offset>[
-        Offset.zero,
-        Offset(frameWidth, 0),
-        Offset(frameWidth, frameHeight),
-        Offset(0, frameHeight),
-      ].map((point) {
-        // Match the render transform order: horizontal stretch around the
-        // left edge, uniform scale around the frame centre, then rotation.
-        final stretched = Offset(point.dx * stretch, point.dy);
-        final scaled = frameCenter + (stretched - frameCenter) * item.scale;
-        final relative = scaled - frameCenter;
-        return frameCenter + Offset(
-          relative.dx * rotationCosine - relative.dy * rotationSine,
-          relative.dx * rotationSine + relative.dy * rotationCosine,
-        );
-      }).toList();
-      final minX = corners.map((point) => point.dx).reduce(math.min);
-      final maxX = corners.map((point) => point.dx).reduce(math.max);
-      final minY = corners.map((point) => point.dy).reduce(math.min);
-      final maxY = corners.map((point) => point.dy).reduce(math.max);
-      final transformedWidth = maxX - minX;
-      final transformedHeight = maxY - minY;
-
-      // When an object is larger than the artboard, keep the artboard covered
-      // on that axis while allowing the object to pan freely. When it is
-      // smaller, keep the whole object inside the artboard. Apply this to
-      // images, shapes, text and Bezier objects independently per axis.
-      final minLeft = transformedWidth > side
-          ? side - maxX
-          : edgeInset - minX;
-      final maxLeft = transformedWidth > side
-          ? -minX
-          : side - edgeInset - maxX;
-      final minTop = transformedHeight > canvasHeightOnScreen
-          ? canvasHeightOnScreen - maxY
-          : edgeInset - minY;
-      final maxTop = transformedHeight > canvasHeightOnScreen
-          ? -minY
-          : canvasHeightOnScreen - edgeInset - maxY;
-
-      final leftLimit = (minLeft + (isText ? frameWidth / 2 : 0.0)) / side;
-      final rightLimit = (maxLeft + (isText ? frameWidth / 2 : 0.0)) / side;
-      final topLimit = (minTop + (isText ? frameHeight / 2 : 0.0)) /
-          canvasHeightOnScreen;
-      final bottomLimit = (maxTop + (isText ? frameHeight / 2 : 0.0)) /
-          canvasHeightOnScreen;
-
-      // The transformed-corner limits are ordered independently on each
-      // axis, including when an object is larger than the artboard.
-      minDx = math.max(minDx, leftLimit - item.x);
-      maxDx = math.min(maxDx, rightLimit - item.x);
-      minDy = math.max(minDy, topLimit - item.y);
-      maxDy = math.min(maxDy, bottomLimit - item.y);
-    }
-
     final normalizedDelta = canvasDragDeltaToNormalized(
       delta, side, canvasHeightOnScreen);
-    final requestedDx = normalizedDelta.dx;
-    final requestedDy = normalizedDelta.dy;
-    final boundedDx = minDx <= maxDx
-        ? requestedDx.clamp(minDx, maxDx).toDouble()
-        : 0.0;
-    final boundedDy = minDy <= maxDy
-        ? requestedDy.clamp(minDy, maxDy).toDouble()
-        : 0.0;
 
     setState(() {
       for (final item in movingLayers) {
-        item.x += boundedDx;
-        item.y += boundedDy;
+        item.x += normalizedDelta.dx;
+        item.y += normalizedDelta.dy;
       }
       verticalGuideX = null;
       horizontalGuideY = null;
