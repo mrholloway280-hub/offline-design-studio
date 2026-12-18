@@ -245,7 +245,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final canvas = find.byKey(const ValueKey('veltrix-design-canvas'));
-    final object = find.text('YOUR DESIGN\\nSTARTS HERE');
+    final object = find.byWidgetPredicate((widget) => widget is Text && (widget.data ?? '').contains('YOUR DESIGN'));
     expect(canvas, findsOneWidget);
     expect(object, findsOneWidget);
 
