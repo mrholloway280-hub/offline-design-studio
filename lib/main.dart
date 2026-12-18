@@ -7151,24 +7151,35 @@ class DesignCanvasLayer extends StatelessWidget {
             // target is anchored to the transformed edge so it remains easy
             // to grab after repeated resize/reselect cycles on a phone.
             Positioned(right: -8, top: 0, bottom: 0, width: 44,
-              child: _CapturedResizeHandle(
-                key: ValueKey('layer-handle-resize-right-${layer.id}'),
-                onStart: onMoveStart,
-                onDelta: (delta) => onWidthResize(
-                  globalDragDeltaToCanvas(delta, canvasZoom).dx),
-                onEnd: onMoveEnd,
-                child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
-              )),
-            Positioned(right: -16, bottom: -16,
-              child: SizedBox(width: 44, height: 44,
+              child: Transform.scale(
+                // Keep the grab target a constant screen size while the
+                // artwork stretches. The outer layer transforms still place
+                // this grip exactly on the newly stretched right edge.
+                scale: 1 / layer.scale,
+                scaleX: 1 / layer.widthScale,
                 child: _CapturedResizeHandle(
-                  key: ValueKey('layer-handle-resize-corner-${layer.id}'),
+                  key: ValueKey('layer-handle-resize-right-${layer.id}'),
                   onStart: onMoveStart,
-                  onDelta: (delta) => onResize(
-                    globalDragDeltaToCanvas(delta, canvasZoom).dy),
+                  onDelta: (delta) => onWidthResize(
+                    globalDragDeltaToCanvas(delta, canvasZoom).dx),
                   onEnd: onMoveEnd,
                   child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
-                ))),
+                ),
+              )),
+            Positioned(right: -16, bottom: -16,
+              child: Transform.scale(
+                scale: 1 / layer.scale,
+                scaleX: 1 / layer.widthScale,
+                child: SizedBox(width: 44, height: 44,
+                  child: _CapturedResizeHandle(
+                    key: ValueKey('layer-handle-resize-corner-${layer.id}'),
+                    onStart: onMoveStart,
+                    onDelta: (delta) => onResize(
+                      globalDragDeltaToCanvas(delta, canvasZoom).dy),
+                    onEnd: onMoveEnd,
+                    child: Center(child: _TransformHandle(icon: Icons.open_in_full_rounded)),
+                  )),
+              )),
             Positioned(left: -7, top: -27, child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {},
