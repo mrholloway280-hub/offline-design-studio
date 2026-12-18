@@ -6685,22 +6685,25 @@ class _CapturedResizeHandle extends StatefulWidget {
 }
 
 class _CapturedResizeHandleState extends State<_CapturedResizeHandle> {
+  Offset? _pointerDownPosition;
   Offset? _lastGlobalPosition;
 
-  // A pan recognizer owns the pointer sequence until release, even when the
-  // finger leaves the small visible grip. Unlike a manually registered
-  // PointerRouter route, Flutter's recognizer is reliably reset after every
-  // pointer-up/cancel, so the same handle can be grabbed repeatedly.
+  // Preserve the original down point, not the point at which Flutter's pan
+  // recognizer wins the gesture arena. The latter may already be beyond touch
+  // slop, and discarding that movement makes short resize drags look ignored.
+  // The pan recognizer still owns the full sequence and resets after release,
+  // so the same handle remains reusable for consecutive drags.
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      // A simple tap on a resize node must be consumed here; otherwise the
-      // canvas' background tap handler can deselect the layer before the next
-      // resize attempt. Pan gestures still take ownership when the user drags.
       onTap: () {},
+      onPanDown: (details) {
+        _pointerDownPosition = details.globalPosition;
+      },
       onPanStart: (details) {
-        _lastGlobalPosition = details.globalPosition;
+        _lastGlobalPosition =
+            _pointerDownPosition ?? details.globalPosition;
         widget.onStart();
       },
       onPanUpdate: (details) {
@@ -6710,10 +6713,12 @@ class _CapturedResizeHandleState extends State<_CapturedResizeHandle> {
         _lastGlobalPosition = current;
       },
       onPanEnd: (_) {
+        _pointerDownPosition = null;
         _lastGlobalPosition = null;
         widget.onEnd();
       },
       onPanCancel: () {
+        _pointerDownPosition = null;
         _lastGlobalPosition = null;
         widget.onEnd();
       },
