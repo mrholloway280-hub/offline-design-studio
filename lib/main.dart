@@ -1472,8 +1472,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final frameCenter = Offset(frameWidth / 2, frameHeight / 2);
       final stretch = (isText ? 1.0 : item.widthScale) *
           (item.flipHorizontal ? -1.0 : 1.0);
-      final cosine = math.cos(item.rotation);
-      final sine = math.sin(item.rotation);
+      final rotationCosine = math.cos(item.rotation);
+      final rotationSine = math.sin(item.rotation);
       final corners = <Offset>[
         Offset.zero,
         Offset(frameWidth, 0),
@@ -1486,8 +1486,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         final scaled = frameCenter + (stretched - frameCenter) * item.scale;
         final relative = scaled - frameCenter;
         return frameCenter + Offset(
-          relative.dx * cosine - relative.dy * sine,
-          relative.dx * sine + relative.dy * cosine,
+          relative.dx * rotationCosine - relative.dy * rotationSine,
+          relative.dx * rotationSine + relative.dy * rotationCosine,
         );
       }).toList();
       final minX = corners.map((point) => point.dx).reduce(math.min);
@@ -1513,6 +1513,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final maxTop = transformedHeight > canvasHeightOnScreen
           ? -minY
           : canvasHeightOnScreen - edgeInset - maxY;
+
+      final leftLimit = (minLeft + (isText ? frameWidth / 2 : 0.0)) / side;
+      final rightLimit = (maxLeft + (isText ? frameWidth / 2 : 0.0)) / side;
+      final topLimit = (minTop + (isText ? frameHeight / 2 : 0.0)) /
+          canvasHeightOnScreen;
+      final bottomLimit = (maxTop + (isText ? frameHeight / 2 : 0.0)) /
+          canvasHeightOnScreen;
 
       // Convert the allowed rendered-frame origin back to the stored layer
       // anchor. Text is centred in its frame; other objects are top-left
