@@ -7532,12 +7532,13 @@ class _BottomBar extends StatelessWidget {
                 child: SizedBox(
                   width: coreSize,
                   height: coreSize,
-                  child: CustomPaint(
-                   child: Center(child: Icon(
-                     Icons.send_rounded,
-                     size: compact ? 23 : 25,
-                     color: const Color(0xFFFF596B),
-                   )),
+                  child: Center(
+                    child: Icon(
+                      Icons.send_rounded,
+                      size: compact ? 23 : 25,
+                      color: const Color(0xFFFF596B),
+                    ),
+                  ),
                 ),
               ),
             ),
