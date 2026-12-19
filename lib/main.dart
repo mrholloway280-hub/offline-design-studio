@@ -3022,6 +3022,27 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                         style: TextStyle(color: Color(0xFF008577), fontSize: 10,
                           fontWeight: FontWeight.w800, letterSpacing: .5)),
                     ),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Wrap(spacing: 8, runSpacing: 8, children: [
+                      ActionChip(
+                        key: const ValueKey('color-picker-pure-black'),
+                        avatar: const CircleAvatar(
+                          backgroundColor: Color(0xFF000000),
+                          child: Icon(Icons.check, color: Colors.white, size: 13),
+                        ),
+                        label: const Text('BLACK  #000000'),
+                        onPressed: () => refresh(() {
+                          hue = 0;
+                          saturation = 0;
+                          brightness = 0;
+                          opacity = 1;
+                          syncHex(const Color(0xFF000000));
+                        }),
+                      ),
+                    ]),
+                  ),
                   const SizedBox(height: 12),
                   GestureDetector(
                     onPanDown: (d) => _updateColorWheel(d.localPosition, Size(wheelSize, wheelSize),
@@ -3077,16 +3098,19 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   Widget _buildInlineColorStudio() {
-    final palette = List<Color>.generate(48, (i) {
-      final row = i ~/ 8;
-      final col = i % 8;
-      return HSVColor.fromAHSV(
-        1,
-        (col * 43.0 + row * 17.0) % 360,
-        (.48 + row * .075).clamp(.0, 1.0),
-        (.48 + col * .065).clamp(.0, 1.0),
-      ).toColor();
-    });
+    final palette = <Color>[
+      ...List<Color>.generate(48, (i) {
+        final row = i ~/ 8;
+        final col = i % 8;
+        return HSVColor.fromAHSV(
+          1,
+          (col * 43.0 + row * 17.0) % 360,
+          (.48 + row * .075).clamp(.0, 1.0),
+          (.48 + col * .065).clamp(.0, 1.0),
+        ).toColor();
+      }),
+      const Color(0xFF000000),
+    ];
     const gradientPresets = <List<Color>>[
       [Color(0xFF00E5FF), Color(0xFFB000FF)],
       [Color(0xFFFF4D9D), Color(0xFFFFD166)],
@@ -3096,6 +3120,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       [Color(0xFFB8F2E6), Color(0xFFFFC6FF)],
       [Color(0xFFFF6B35), Color(0xFF2EC4B6)],
       [Color(0xFF3A0CA3), Color(0xFF4CC9F0)],
+      [Color(0xFF000000), Color(0xFFFFFFFF)],
+      [Color(0xFF000000), Color(0xFFB313F3)],
+      [Color(0x00000000), Color(0xFF000000)],
     ];
 
     Color getActiveStop() => _colorStudioActiveStop == 0
