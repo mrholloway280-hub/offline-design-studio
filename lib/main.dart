@@ -7763,47 +7763,6 @@ class _MobileToolRail extends StatelessWidget {
   );
 }
 
-class _CurvedMobileRailClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    final w = size.width;
-    final h = size.height;
-    return Path()
-      ..moveTo(w * .12, 0)
-      ..cubicTo(w * .88, 0, w * .98, h * .10, w * .77, h * .27)
-      ..cubicTo(w * .61, h * .39, w * .61, h * .43, w * .78, h * .48)
-      ..cubicTo(w * .94, h * .52, w * .94, h * .58, w * .77, h * .64)
-      ..cubicTo(w * .58, h * .71, w * .63, h * .80, w * .90, h * .86)
-      ..cubicTo(w * 1.02, h * .91, w * .91, h, w * .12, h)
-      ..cubicTo(w * .01, h, 0, h * .94, 0, h * .84)
-      ..lineTo(0, h * .12)
-      ..cubicTo(0, h * .04, w * .03, 0, w * .12, 0)
-      ..close();
-  }
-
-  @override
-  bool shouldReclip(covariant _CurvedMobileRailClipper oldClipper) => false;
-}
-
-class _MobileRailPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = _CurvedMobileRailClipper().getClip(size);
-    canvas.drawPath(path, Paint()
-      ..color = const Color(0xFF63323A)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2);
-    canvas.drawPath(path, Paint()
-      ..color = const Color(0x33F04458)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
-  }
-
-  @override
-  bool shouldRepaint(covariant _MobileRailPainter oldDelegate) => false;
-}
-
 class _DesktopTools extends StatelessWidget {
   const _DesktopTools({required this.onText, required this.onShape, required this.onImage});
   final VoidCallback onText, onShape, onImage;
