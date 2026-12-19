@@ -1579,6 +1579,7 @@ void main() {
       // A drag may deliver multiple pointer-move events; verify that it
       // actually resized instead of assuming exactly one callback per drag.
       expect(widthChanges, greaterThan(0));
+      final firstDragUpdates = widthChanges;
 
       // Deselect by tapping empty canvas, then select the artwork again.
       await tester.tapAt(const Offset(460, 460));
@@ -1591,7 +1592,7 @@ void main() {
       // The exact same visible handle must accept another independent drag.
       await tester.drag(handle, const Offset(28, 0));
       await tester.pumpAndSettle();
-      expect(widthChanges, 2,
+      expect(widthChanges, greaterThan(firstDragUpdates),
         reason: '${kinds[i]} must remain resizable after release and reselection.');
       expect(tester.takeException(), isNull);
     }
