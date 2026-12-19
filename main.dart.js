@@ -132968,14 +132968,14 @@ o=c0.z
 n=t.p
 p=A.b([new A.By(s,p,o,new A.ae6(c0),new A.ae7(c0),c1)],n)
 if(c5){c5=c3.bZ
-m=c3.cv
+m=c5*c3.cv
 l=""+c3.a
 k=t.kK
 j=c0.Q
-c5=A.hQ(0,A.Ku(B.K,new A.x0(o,new A.ae8(c0),j,A.dk(new A.CN(B.vk,c1),c1,c1),new A.cx(c2+l,k)),c1,1/(c5*m),1/c5),c1,c1,c1,-8,0,44)
-m=c3.bZ
+m=A.hQ(0,A.Ku(B.K,new A.x0(o,new A.ae8(c0),j,A.dk(new A.CN(B.vk,c1),c1,c1),new A.cx(c2+l,k)),c1,1/m,1/c5),c1,c1,c1,22/m-22,0,44)
+c5=c3.bZ
 i=c3.cv
-B.d.a2(p,A.b([c5,A.hQ(-16,A.Ku(B.K,A.as(new A.x0(o,new A.ae9(c0),j,A.dk(new A.CN(B.vk,c1),c1,c1),new A.cx("layer-handle-resize-corner-"+l,k)),44,44),c1,1/(m*i),1/m),c1,c1,c1,-16,c1,c1),A.hQ(c1,A.eb(B.ak,new A.CN(B.vn,c1),B.J,!1,c1,c1,c1,c1,c1,c1,c1,c1,c1,c1,c1,c1,new A.aea(c0),new A.aeb(c0),c1,c1,c1,c1,c1,c1,new A.aec(),c1,c1,c1,c1,c1,c1),c1,c1,-7,c1,-27,c1)],n))}b1=new A.dh(B.b7,c1,B.bf,B.p,p,q)}if(a8&&c6!=null)b2=c6.a+54
+B.d.a2(p,A.b([m,A.hQ(-16,A.Ku(B.K,A.as(new A.x0(o,new A.ae9(c0),j,A.dk(new A.CN(B.vk,c1),c1,c1),new A.cx("layer-handle-resize-corner-"+l,k)),44,44),c1,1/(c5*i),1/c5),c1,c1,c1,-16,c1,c1),A.hQ(c1,A.eb(B.ak,new A.CN(B.vn,c1),B.J,!1,c1,c1,c1,c1,c1,c1,c1,c1,c1,c1,c1,c1,new A.aea(c0),new A.aeb(c0),c1,c1,c1,c1,c1,c1,new A.aec(),c1,c1,c1,c1,c1,c1),c1,c1,-7,c1,-27,c1)],n))}b1=new A.dh(B.b7,c1,B.bf,B.p,p,q)}if(a8&&c6!=null)b2=c6.a+54
 else if(r){c5=160+2*(c3.id+c3.ax)
 b2=c5}else{c5=c4===B.aP?112:180
 b2=c5}if(a8&&c6!=null)b3=c6.b+64
