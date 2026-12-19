@@ -2760,6 +2760,28 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       child: CustomPaint(painter: _ColorWheelPainter(hue: hsv.hue, saturation: hsv.saturation)),
                     ),
                   ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: ActionChip(
+                      key: const ValueKey('gradient-stop-pure-black'),
+                      avatar: const CircleAvatar(
+                        radius: 9,
+                        backgroundColor: Color(0xFF000000),
+                        foregroundColor: Colors.white,
+                        child: Icon(Icons.check, size: 11),
+                      ),
+                      label: const Text('BLACK  #000000'),
+                      onPressed: () {
+                        const black = Color(0xFF000000);
+                        refresh(() {
+                          hsv = HSVColor.fromColor(black);
+                          alpha = 1;
+                          hexController.text = '#000000';
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 4),
                   TextField(
                     controller: hexController,
                     style: const TextStyle(color: Color(0xFF333333)),
