@@ -6466,8 +6466,7 @@ class _TopToolbar extends StatelessWidget {
       height: shortScreen ? 80 : MediaQuery.sizeOf(context).height <= 800 ? 106 : compact ? 102 : 116,
       decoration: const BoxDecoration(
         color: Color(0xFF08090B),
-        border: Border(bottom: BorderSide(color: Color(0xFF3A2529), width: 1)),
-        boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 4))],
+        border: Border(bottom: BorderSide(color: Color(0xFF292326), width: 1)),
       ),
       child: Column(children: [
         SizedBox(
@@ -6660,7 +6659,7 @@ class _CanvasArea extends StatelessWidget {
     final canvasArtwork = RepaintBoundary(key: repaintKey, child: Container(
            width: side, height: canvasHeightOnScreen, key: const ValueKey('veltrix-design-canvas'),
            clipBehavior: Clip.hardEdge,
-           decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 24, spreadRadius: 2)]),
+           decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: backgroundColors), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, spreadRadius: 0)]),
            child: Stack(children: [
              if (backgroundImageData != null) Positioned.fill(
                child: _CanvasBackgroundImage(imageData: backgroundImageData!),
@@ -7452,14 +7451,13 @@ class _TransformHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 25, height: 25,
+    width: 17, height: 17,
     decoration: BoxDecoration(
-      color: studioBlue,
-      shape: BoxShape.circle,
-      border: Border.all(color: studioDark, width: 2),
-      boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 5)],
+      color: const Color(0xFFF4F1F2),
+      borderRadius: BorderRadius.circular(3),
+      border: Border.all(color: studioAccent, width: 1.2),
     ),
-    child: Icon(icon, size: 13, color: studioDark),
+    child: Icon(icon, size: 9, color: studioDark),
   );
 }
 
@@ -7488,7 +7486,7 @@ class _BottomBar extends StatelessWidget {
               color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7))),
         ]))))));
   }
-  Widget _divider(BuildContext context) => Container(width: 1, height: MediaQuery.sizeOf(context).height <= 620 ? 36 : MediaQuery.sizeOf(context).height <= 800 ? 48 : 58, color: const Color(0xFF252326));
+  Widget _divider(BuildContext context) => const SizedBox(width: 3);
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 380;
@@ -7739,99 +7737,51 @@ class _RightObjectRail extends StatelessWidget {
 
 class _MobileToolRail extends StatelessWidget {
   const _MobileToolRail({
-    required this.hidden,
-    required this.onToggleVisibility,
-    required this.onText,
-    required this.onShape,
-    required this.onImage,
-    required this.onMore,
+    required this.hidden, required this.onToggleVisibility,
+    required this.onText, required this.onShape, required this.onImage, required this.onMore,
   });
-
   final bool hidden;
   final VoidCallback onToggleVisibility;
   final VoidCallback onText, onShape, onImage, onMore;
-
-  Widget _tool(IconData icon, String label, VoidCallback onTap) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(18),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 3),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 23, color: Colors.white),
-        const SizedBox(height: 5),
-        Text(label, maxLines: 1, style: const TextStyle(
-          color: Colors.white, fontSize: 9, fontWeight: FontWeight.w600,
-          letterSpacing: .3)),
-      ]),
+  Widget _tool(IconData icon, String label, VoidCallback onTap) => Tooltip(
+    message: label,
+    child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(6),
+      child: SizedBox(width: 94, height: 54, child: Column(
+        mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(icon, size: 21, color: const Color(0xFFE8E5E7)),
+          const SizedBox(height: 4),
+          Text(label, maxLines: 1, style: const TextStyle(color: Color(0xFFBEB9BC),
+            fontSize: 9, fontWeight: FontWeight.w600, letterSpacing: .25)),
+        ],
+      )),
     ),
   );
-
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    key: const ValueKey('mobile-tool-rail'),
-    // In focus/collapsed mode remove the complete curved silhouette and glow,
-    // not just its tools. The fixed-width parent and transparent centre hit
-    // target remain in place so the rail can be restored with one tap.
-    painter: hidden ? null : _MobileRailPainter(),
-    child: ClipPath(
-      clipper: _CurvedMobileRailClipper(),
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(5, 8, 3, 8),
-        decoration: BoxDecoration(
-          gradient: hidden ? null : const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [Color(0xFF100B10), Color(0xFF08090D), Color(0xFF171014)],
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            if (!hidden) _tool(Icons.near_me_outlined, 'SELECT', () {}),
-            if (!hidden) _tool(Icons.category_outlined, 'SHAPE', onShape),
-            if (!hidden) _tool(Icons.edit_outlined, 'PEN', onMore),
-            // The large illuminated centre control is always anchored and
-            // tappable. Its face becomes fully transparent while collapsed.
-            Semantics(
-              button: true,
-              label: hidden ? 'Show tools' : 'Hide tools',
-              child: GestureDetector(
-                key: const ValueKey('mobile-tool-rail-toggle'),
-                behavior: HitTestBehavior.opaque,
-                onTap: onToggleVisibility,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeInOut,
-                  width: 72,
-                  height: 72,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: hidden ? Colors.transparent : const Color(0xFF170D13),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: hidden ? Colors.transparent : const Color(0xFFFF5968),
-                      width: hidden ? 0 : 2.2,
-                    ),
-                    boxShadow: hidden ? const [] : const [
-                      BoxShadow(color: Color(0x88F02D48), blurRadius: 19, spreadRadius: 2),
-                      BoxShadow(color: Color(0x553A101B), blurRadius: 9),
-                    ],
-                  ),
-                  child: Icon(
-                    Icons.auto_awesome,
-                    color: hidden ? Colors.transparent : const Color(0xFFFF6678),
-                    size: 38,
-                  ),
-                ),
-              ),
-            ),
-            if (!hidden) _tool(Icons.title_rounded, 'TEXT', onText),
-            if (!hidden) _tool(Icons.image_outlined, 'MEDIA', onImage),
-            if (!hidden) _tool(Icons.auto_awesome_outlined, 'FX', onMore),
-          ],
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey('mobile-tool-rail'), width: 112,
+    margin: const EdgeInsets.fromLTRB(4, 8, 2, 8),
+    decoration: BoxDecoration(
+      color: hidden ? Colors.transparent : const Color(0xFF101012),
+      border: hidden ? null : const Border(right: BorderSide(color: Color(0xFF292629))),
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+      if (!hidden) _tool(Icons.near_me_outlined, 'SELECT', () {}),
+      if (!hidden) _tool(Icons.category_outlined, 'SHAPE', onShape),
+      if (!hidden) _tool(Icons.edit_outlined, 'PEN', onMore),
+      Semantics(button: true, label: hidden ? 'Show tools' : 'Hide tools',
+        child: IconButton(
+          key: const ValueKey('mobile-tool-rail-toggle'),
+          tooltip: hidden ? 'Show tools' : 'Hide tools', onPressed: onToggleVisibility,
+          constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+          icon: Icon(hidden ? Icons.keyboard_double_arrow_right_rounded : Icons.keyboard_double_arrow_left_rounded,
+            size: 22, color: const Color(0xFFE34B55)),
         ),
       ),
-    ),
+      if (!hidden) _tool(Icons.title_rounded, 'TEXT', onText),
+      if (!hidden) _tool(Icons.image_outlined, 'MEDIA', onImage),
+      if (!hidden) _tool(Icons.auto_awesome_outlined, 'FX', onMore),
+    ]),
   );
 }
 
