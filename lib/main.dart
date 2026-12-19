@@ -7150,7 +7150,13 @@ class DesignCanvasLayer extends StatelessWidget {
             // Keep a generous touch target around each visible node. The
             // target is anchored to the transformed edge so it remains easy
             // to grab after repeated resize/reselect cycles on a phone.
-            Positioned(right: -8, top: 0, bottom: 0, width: 44,
+            Positioned(
+              // Compensate the handle's local offset as well as its size.
+              // Counter-scaling alone kept the grip size fixed but caused its
+              // centre to drift inward as widthScale increased, so the next
+              // touch landed on the artwork instead of the visible edge.
+              right: 22 / (layer.scale * layer.widthScale) - 22,
+              top: 0, bottom: 0, width: 44,
               child: Transform.scale(
                 // Keep the grab target a constant screen size while the
                 // artwork stretches. The outer layer transforms still place
