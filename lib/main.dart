@@ -7561,27 +7561,6 @@ class _BottomBar extends StatelessWidget {
     );
   }
 }
-class _OrbitCorePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.shortestSide / 2 - 3;
-    canvas.drawCircle(center, radius, Paint()..color = const Color(0xFF08090B));
-    canvas.drawCircle(center, radius, Paint()..color = const Color(0xFF33272B)..style = PaintingStyle.stroke..strokeWidth = 1.2);
-    final glow = Paint()..color = const Color(0x99E83E50)..style = PaintingStyle.stroke..strokeWidth = 2.2
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-    canvas.drawCircle(center, radius * .72, glow);
-    canvas.drawCircle(center, radius * .72, Paint()..color = const Color(0xFFE34B5B)..style = PaintingStyle.stroke..strokeWidth = 2);
-    final dots = Paint()..color = const Color(0xFFB7B2B5);
-    for (var i = 0; i < 24; i++) {
-      final angle = -math.pi / 2 + i * math.pi * 2 / 24;
-      final point = Offset(center.dx + math.cos(angle) * radius * .86, center.dy + math.sin(angle) * radius * .86);
-      canvas.drawCircle(point, i % 6 == 0 ? 2.2 : 1.45, dots);
-    }
-  }
-  @override
-  bool shouldRepaint(covariant _OrbitCorePainter oldDelegate) => false;
-}
 // ignore: unused_element
 class _FloatingFocusButton extends StatelessWidget {
   const _FloatingFocusButton({required this.onTap});
