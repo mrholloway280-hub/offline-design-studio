@@ -139,8 +139,9 @@ jobs:
           exit 1
       - name: Generate official app icons from the approved logo
         run: |
-          python3 -m pip install --quiet Pillow
-          python3 tool/generate_brand_icons.py
+          python3 -m venv .brand-icon-venv
+          .brand-icon-venv/bin/python -m pip install --quiet Pillow
+          .brand-icon-venv/bin/python tool/generate_brand_icons.py
       - name: Package the 1,000+ offline fonts separately
         shell: bash
         run: |
@@ -272,8 +273,9 @@ jobs:
       - run: flutter pub get
       - name: Generate official app icons from the approved logo
         run: |
-          python3 -m pip install --quiet Pillow
-          python3 tool/generate_brand_icons.py
+          python3 -m venv .brand-icon-venv
+          .brand-icon-venv/bin/python -m pip install --quiet Pillow
+          .brand-icon-venv/bin/python tool/generate_brand_icons.py
       - run: flutter build ios --release --no-codesign
       - uses: actions/upload-artifact@v4
         with:
@@ -386,8 +388,9 @@ jobs:
       - run: flutter pub get
       - name: Generate official app icons from the approved logo
         run: |
-          python3 -m pip install --quiet Pillow
-          python3 tool/generate_brand_icons.py
+          python3 -m venv .brand-icon-venv
+          .brand-icon-venv/bin/python -m pip install --quiet Pillow
+          .brand-icon-venv/bin/python tool/generate_brand_icons.py
       - run: flutter build web --release --base-href /offline-design-studio/
       - uses: actions/upload-artifact@v4
         with:
