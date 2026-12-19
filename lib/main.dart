@@ -6490,7 +6490,7 @@ class _TopToolbar extends StatelessWidget {
             );
           }),
         ),
-        Container(height: 1, color: const Color(0xFF38272B)),
+        Container(height: 1, color: const Color(0xFF242124)),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
           final actionWidth = compact ? 56.0 : 78.0;
           final zoomWidth = compact ? 148.0 : 164.0;
@@ -7495,6 +7495,11 @@ class _BottomBar extends StatelessWidget {
     return Container(
       height: shortScreen ? 48 : MediaQuery.sizeOf(context).height <= 800 ? 78 : compact ? 74 : 88,
       margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
+      decoration: const BoxDecoration(
+        color: Color(0xFF101012),
+        border: Border(top: BorderSide(color: Color(0xFF292629), width: 1)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(7)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -7830,7 +7835,7 @@ class _DesktopTools extends StatelessWidget {
   const _DesktopTools({required this.onText, required this.onShape, required this.onImage});
   final VoidCallback onText, onShape, onImage;
   @override
-  Widget build(BuildContext context) => Container(color: const Color(0xFF100B26), child: Column(children: [
+  Widget build(BuildContext context) => Container(color: studioDark, child: Column(children: [
     IconButton(tooltip: 'Text tools', onPressed: onText, icon: const Icon(Icons.title)),
     IconButton(tooltip: 'Shape tools', onPressed: onShape, icon: const Icon(Icons.crop_square)),
     IconButton(tooltip: 'Image tools', onPressed: onImage, icon: const Icon(Icons.image_outlined)),
