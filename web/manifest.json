@@ -1,11 +1,11 @@
 {
-  "name": "VELTRIX STUDIO",
-  "short_name": "VELTRIX",
+  "name": "LUMINA PIXEL",
+  "short_name": "LUMINA",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#151A27",
-  "theme_color": "#151A27",
-  "description": "VELTRIX STUDIO — Create Without Limits. An offline-first graphic design studio for phone, tablet and computer.",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "description": "LUMINA PIXEL — Create Without Limits. An offline-first graphic design studio for phone, tablet and computer.",
   "orientation": "any",
   "prefer_related_applications": false,
   "icons": [
