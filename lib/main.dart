@@ -6503,10 +6503,8 @@ class _TopToolbar extends StatelessWidget {
                 _secondaryAction('UNDO', Icons.undo_rounded, onUndo, width: actionWidth),
                 _secondaryAction('REDO', Icons.redo_rounded, onRedo, width: actionWidth),
                 SizedBox(width: zoomWidth, child: Center(child: Container(
-                  height: 36,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: BoxDecoration(color: const Color(0xFF101114), borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: const Color(0xFF45383B))),
+                   height: 34,
+                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
                     IconButton(tooltip: 'Zoom out', onPressed: onZoomOut, icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
                     Tooltip(message: zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom', child: InkWell(onTap: onZoomModeToggle, onLongPress: onZoomReset,
@@ -6685,10 +6683,7 @@ class _CanvasArea extends StatelessWidget {
       child: canvasArtwork,
     );
     return Container(
-      decoration: const BoxDecoration(gradient: LinearGradient(
-        begin: Alignment.topCenter, end: Alignment.bottomCenter,
-        colors: [Color(0xFF0D0920), Color(0xFF111113)],
-      )),
+       color: studioDark,
       // The viewport stays fixed. Only the artboard scales around its centre;
       // no pan or translation can move the editor while zooming.
       child: zoomMode
@@ -7538,13 +7533,11 @@ class _BottomBar extends StatelessWidget {
                   width: coreSize,
                   height: coreSize,
                   child: CustomPaint(
-                    painter: _OrbitCorePainter(),
-                    child: Center(child: Icon(
-                      Icons.send_rounded,
-                      size: compact ? 25 : 29,
-                      color: const Color(0xFFFF596B),
-                    )),
-                  ),
+                   child: Center(child: Icon(
+                     Icons.send_rounded,
+                     size: compact ? 23 : 25,
+                     color: const Color(0xFFFF596B),
+                   )),
                 ),
               ),
             ),
