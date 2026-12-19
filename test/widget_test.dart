@@ -1576,7 +1576,9 @@ void main() {
       expect(handle, findsOneWidget);
       await tester.drag(handle, const Offset(28, 0));
       await tester.pumpAndSettle();
-      expect(widthChanges, 1);
+      // A drag may deliver multiple pointer-move events; verify that it
+      // actually resized instead of assuming exactly one callback per drag.
+      expect(widthChanges, greaterThan(0));
 
       // Deselect by tapping empty canvas, then select the artwork again.
       await tester.tapAt(const Offset(460, 460));
