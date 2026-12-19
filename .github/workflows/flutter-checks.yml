@@ -396,8 +396,12 @@ jobs:
           if-no-files-found: error
 
   deploy-web:
-    needs: build-web
+    # Deploy as soon as the web artifact is ready. Do not wait for Android,
+    # iOS, desktop builds, or other independent platform jobs to finish.
+    needs: [build-web]
+    if: ${{ always() && needs.build-web.result == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # Serialize pushes to gh-pages across overlapping workflow runs.
     concurrency:
       group: veltrix-studio-github-pages
