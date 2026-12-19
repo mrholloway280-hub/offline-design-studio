@@ -1090,9 +1090,9 @@ void main() {
     expect(railText('MEDIA'), findsNothing);
     expect(railText('FX'), findsNothing);
     expect(toggle, findsOneWidget);
-    expect(tester.widget<Icon>(find.descendant(
-      of: toggle, matching: find.byIcon(Icons.auto_awesome),
-    )).color, Colors.transparent);
+    expect(find.descendant(
+      of: toggle, matching: find.byIcon(Icons.keyboard_double_arrow_right_rounded),
+    ), findsOneWidget);
 
     await tester.tap(toggle);
     await tester.pumpAndSettle();
@@ -1100,6 +1100,9 @@ void main() {
     expect(railText('TEXT'), findsOneWidget);
     expect(railText('MEDIA'), findsOneWidget);
     expect(railText('FX'), findsOneWidget);
+    expect(find.descendant(
+      of: toggle, matching: find.byIcon(Icons.keyboard_double_arrow_left_rounded),
+    ), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
