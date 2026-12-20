@@ -386,12 +386,24 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Verify editor renders in a real web browser
+        run: flutter test --platform chrome test/widget_test.dart
       - name: Generate official app icons from the approved logo
         run: |
           python3 -m venv .brand-icon-venv
           .brand-icon-venv/bin/python -m pip install --quiet Pillow
           .brand-icon-venv/bin/python tool/generate_brand_icons.py
       - run: flutter build web --release --base-href /offline-design-studio/
+      - name: Verify published web entrypoint and Flutter bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s build/web/index.html
+          test -s build/web/flutter_bootstrap.js
+          test -s build/web/main.dart.js
+          grep -F '<base href="/offline-design-studio/">' build/web/index.html
+          grep -F 'flutter_bootstrap.js' build/web/index.html
+          echo 'PASS: GitHub Pages entrypoint and Flutter runtime bundles are present.'
       - uses: actions/upload-artifact@v4
         with:
           name: offline-design-studio-web
