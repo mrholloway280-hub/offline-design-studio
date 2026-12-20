@@ -5523,7 +5523,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   TextButton(onPressed: () => mutate(() => layer.textAlign = TextAlign.center), child: const Text('Center')),
                   TextButton(onPressed: () => mutate(() => layer.uppercase = !layer.uppercase), child: const Text('Uppercase')),
                   TextButton(onPressed: () => mutate(() => layer.backgroundEnabled = !layer.backgroundEnabled), child: const Text('Text BG')),
-                  TextButton(onPressed: () => mutate(() => layer.bold = !layer.bold), child: const Text(layer.bold ? 'Bold on' : 'Bold')),
+                  TextButton(onPressed: () => mutate(() => layer.bold = !layer.bold), child: Text(layer.bold ? 'Bold on' : 'Bold')),
                   TextButton(onPressed: () => setState(() => inlineEditor = 'colour'), child: const Text('Colour')),
                 ]))),
             controls,
