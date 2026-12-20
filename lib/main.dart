@@ -168,7 +168,7 @@ class DesignStudioApp extends StatelessWidget {
   final bool startInEditor;
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'LUMINA PIXEL — Create Without Limits.',
+    title: 'VELTRIX STUDIO — Create Without Limits.',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(useMaterial3: true, brightness: Brightness.dark,
       scaffoldBackgroundColor: studioDark,
@@ -529,7 +529,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             child: Column(children: [
               const Spacer(flex: 2),
               FittedBox(fit: BoxFit.scaleDown, child: RichText(text: const TextSpan(children: [
-                TextSpan(text: 'LUMINA PIXEL', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: 4)),
+                TextSpan(text: 'VELTRIX STUDIO', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: 4)),
               ]))),
               const SizedBox(height: 18),
               const Text('C R E A T E   W I T H O U T   L I M I T S', textAlign: TextAlign.center,
