@@ -5332,7 +5332,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     );
 
     Widget sliderControl(String label, double value, double min, double max, ValueChanged<double> onChanged) =>
-      Expanded(child: Padding(
+      SizedBox(width: 150, child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('$label  ${value.toStringAsFixed(1)}', style: const TextStyle(color: muted, fontSize: 9)),
@@ -6703,7 +6703,7 @@ class _TopToolbar extends StatelessWidget {
         SizedBox(
           height: shortScreen ? 58 : MediaQuery.sizeOf(context).height <= 800 ? 62 : compact ? 66 : 68,
           child: LayoutBuilder(builder: (context, constraints) {
-            final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 6);
+            final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 6 + 44);
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
@@ -6715,6 +6715,12 @@ class _TopToolbar extends StatelessWidget {
                   _headerAction('QUOTES', Icons.format_quote_rounded, onQuotes, tooltip: 'Add quote', width: headerActionWidth),
                   _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true, tooltip: 'Text', width: headerActionWidth),
                   _headerAction('FONT', Icons.text_fields_outlined, onFonts, tooltip: 'Font Library', width: headerActionWidth),
+                  SizedBox(width: 44, child: IconButton(
+                    tooltip: 'More tools',
+                    onPressed: onMore,
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.more_vert, color: Color(0xFFE6E2E4), size: 22),
+                  )),
                 ]),
               ),
             );
