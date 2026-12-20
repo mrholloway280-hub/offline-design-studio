@@ -5495,27 +5495,27 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     }
 
     return Container(
-      height: 146,
+      height: 84,
       decoration: const BoxDecoration(
         color: Color(0xFF101012),
         border: Border(top: BorderSide(color: Color(0xFF292629)), bottom: BorderSide(color: Color(0xFF292629))),
       ),
       child: Column(children: [
-        SizedBox(height: 20, child: Align(alignment: Alignment.centerLeft,
+        SizedBox(height: 14, child: Align(alignment: Alignment.centerLeft,
           child: Padding(padding: const EdgeInsets.only(left: 10),
-            child: Text('TEXT TOOLS', style: const TextStyle(color: accent, fontSize: 9,
-              fontWeight: FontWeight.w800, letterSpacing: 1.2))))),
-        SizedBox(height: 32, child: Row(children: [
+            child: Text('TEXT TOOLS', style: const TextStyle(color: accent, fontSize: 8,
+              fontWeight: FontWeight.w800, letterSpacing: 1.0))))),
+        SizedBox(height: 27, child: Row(children: [
           for (var i = 0; i < tabs.length; i++) tabButton(tabs[i], i),
           SizedBox(width: 26, child: IconButton(
-            tooltip: 'Close text controls', padding: EdgeInsets.zero,
+            tooltip: 'Close tool options', padding: EdgeInsets.zero,
             onPressed: closeEditor, icon: const Icon(Icons.close, size: 16, color: muted),
           )),
         ])),
         Expanded(child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            if (_textInspectorTab == 0) SizedBox(height: 32,
+            if (_textInspectorTab == 0) SizedBox(height: 26,
               child: SingleChildScrollView(scrollDirection: Axis.horizontal,
                 child: Row(children: [
                   TextButton(onPressed: editText, child: const Text('Edit text')),
@@ -6722,14 +6722,14 @@ class _TopToolbar extends StatelessWidget {
     // screens the complete action row scrolls instead of squeezing labels.
     final headerActionWidth = compact ? 58.0 : 76.0;
     return Container(
-      height: shortScreen ? 88 : MediaQuery.sizeOf(context).height <= 800 ? 126 : compact ? 132 : 136,
+      height: shortScreen ? 68 : MediaQuery.sizeOf(context).height <= 800 ? 126 : compact ? 132 : 136,
       decoration: const BoxDecoration(
         color: Color(0xFF08090B),
         border: Border(bottom: BorderSide(color: Color(0xFF292326), width: 1)),
       ),
       child: Column(children: [
         SizedBox(
-          height: shortScreen ? 46 : MediaQuery.sizeOf(context).height <= 800 ? 62 : compact ? 66 : 68,
+          height: shortScreen ? 36 : MediaQuery.sizeOf(context).height <= 800 ? 62 : compact ? 66 : 68,
           child: LayoutBuilder(builder: (context, constraints) {
             final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 7 + 16);
             return SingleChildScrollView(
