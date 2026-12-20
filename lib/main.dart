@@ -6703,7 +6703,7 @@ class _TopToolbar extends StatelessWidget {
         SizedBox(
           height: shortScreen ? 58 : MediaQuery.sizeOf(context).height <= 800 ? 62 : compact ? 66 : 68,
           child: LayoutBuilder(builder: (context, constraints) {
-            final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 6 + 44);
+            final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 7);
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
@@ -6716,12 +6716,6 @@ class _TopToolbar extends StatelessWidget {
                   _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true, tooltip: 'Text', width: headerActionWidth),
                   _headerAction('FONT', Icons.text_fields_outlined, onFonts, tooltip: 'Font Library', width: headerActionWidth),
                   _headerAction('MORE', Icons.more_horiz_rounded, onMore, tooltip: 'More tools', width: headerActionWidth),
-                  SizedBox(width: 44, child: IconButton(
-                    tooltip: 'More tools',
-                    onPressed: onMore,
-                    padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.more_vert, color: Color(0xFFE6E2E4), size: 22),
-                  )),
                 ]),
               ),
             );
