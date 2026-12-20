@@ -573,7 +573,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           color: Color(0xFFE5E8F4), fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 1.2))),
       ])),
     ));
-  bool showContextToolbar = true;
+  bool showContextToolbar = false;
   String? inlineEditor;
   String? quickTool;
   int _colorStudioTab = 0;
