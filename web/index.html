@@ -5,22 +5,51 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=Edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="LUMINA PIXEL — Create Without Limits. A professional offline-first creative studio.">
+  <meta name="description" content="VELTRIX STUDIO — Create Without Limits. A professional offline-first creative studio.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="LUMINA PIXEL">
+  <meta name="apple-mobile-web-app-title" content="VELTRIX STUDIO">
   <meta name="theme-color" content="#000000">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
-  <title>LUMINA PIXEL</title>
+  <title>VELTRIX STUDIO</title>
   <style>
-    html, body { margin: 0; min-width: 100%; min-height: 100%; background: #000000; }
+    html, body { margin: 0; min-width: 100%; min-height: 100%; background: #000; }
     body { overflow: hidden; }
+    #app-loading { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #000; color: #f4f1ea; font: 600 14px system-ui, sans-serif; letter-spacing: 2px; }
+    #app-loading .mark { color: #e34b55; font-size: 22px; font-weight: 800; letter-spacing: 4px; }
+    #app-loading .spinner { width: 30px; height: 30px; border: 3px solid #38272a; border-top-color: #e34b55; border-radius: 50%; animation: spin .8s linear infinite; }
+    #app-loading .hint { max-width: 270px; padding: 0 22px; color: #aaa; font-size: 12px; font-weight: 400; letter-spacing: .2px; line-height: 1.5; text-align: center; }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
+  <div id="app-loading" role="status" aria-live="polite">
+    <div class="mark">VELTRIX STUDIO</div>
+    <div class="spinner" aria-hidden="true"></div>
+    <div id="loading-message">Preparing your creative studio…</div>
+    <div class="hint">The first load may take a little longer. Please keep this page open.</div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var loader = document.getElementById('app-loading');
+      if (loader) loader.remove();
+    }, { once: true });
+    window.setTimeout(function () {
+      var message = document.getElementById('loading-message');
+      if (message && document.getElementById('app-loading')) {
+        message.textContent = 'Still starting…';
+      }
+    }, 20000);
+    window.setTimeout(function () {
+      var hint = document.querySelector('#app-loading .hint');
+      if (hint && document.getElementById('app-loading')) {
+        hint.textContent = 'If this screen remains, reload the page once. If it still does not open, send us this screen.';
+      }
+    }, 45000);
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
