@@ -6715,6 +6715,7 @@ class _TopToolbar extends StatelessWidget {
                   _headerAction('QUOTES', Icons.format_quote_rounded, onQuotes, tooltip: 'Add quote', width: headerActionWidth),
                   _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true, tooltip: 'Text', width: headerActionWidth),
                   _headerAction('FONT', Icons.text_fields_outlined, onFonts, tooltip: 'Font Library', width: headerActionWidth),
+                  _headerAction('MORE', Icons.more_horiz_rounded, onMore, tooltip: 'More tools', width: headerActionWidth),
                   SizedBox(width: 44, child: IconButton(
                     tooltip: 'More tools',
                     onPressed: onMore,
