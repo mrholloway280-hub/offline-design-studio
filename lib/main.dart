@@ -446,7 +446,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   final List<_NamedDesignCheckpoint> _designCheckpoints = [];
   final GlobalKey canvasKey = GlobalKey();
   String projectTitle = 'Untitled design';
-  int activeTab = -1;
+  int activeTab = 1;
+  int _textInspectorTab = 0;
   bool _focusMode = false;
   bool _mobileRailHidden = false;
   // Retained for the existing Orbit navigation state.
@@ -572,7 +573,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           color: Color(0xFFE5E8F4), fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 1.2))),
       ])),
     ));
-  bool showContextToolbar = false;
+  bool showContextToolbar = true;
   String? inlineEditor;
   String? quickTool;
   int _colorStudioTab = 0;
@@ -591,13 +592,13 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   ValueChanged<Color>? _inlineColorChanged;
   ValueChanged<List<Color>>? _inlineGradientChanged;
   int canvasWidth = 1080;
-  int canvasHeight = 1080;
+  int canvasHeight = 1440;
   int draftCanvasWidth = 1080;
-  int draftCanvasHeight = 1080;
+  int draftCanvasHeight = 1440;
   bool lockCanvasRatio = true;
-  double draftCanvasRatio = 1;
+  double draftCanvasRatio = .75;
   final TextEditingController canvasWidthController = TextEditingController(text: '1080');
-  final TextEditingController canvasHeightController = TextEditingController(text: '1080');
+  final TextEditingController canvasHeightController = TextEditingController(text: '1440');
   StateSetter? _toolPanelSetState;
   bool exportingCanvas = false;
   final Map<String, String> installedFonts = {};
@@ -6322,7 +6323,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 360),
                   curve: Curves.easeInOutCubic,
-                  width: _mobileRailHidden ? 0 : 112,
+                  width: _mobileRailHidden ? 0 : 60,
                   child: _mobileRailHidden
                       ? const SizedBox.shrink()
                       : _MobileToolRail(
@@ -6370,7 +6371,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   left: 0,
                   top: 0,
                   bottom: 0,
-                  width: 112,
+                  width: 60,
                   child: _MobileToolRail(
                     hidden: true,
                     onToggleVisibility: () => setState(() => _mobileRailHidden = false),
@@ -6463,14 +6464,14 @@ class _TopToolbar extends StatelessWidget {
     // screens the complete action row scrolls instead of squeezing labels.
     final headerActionWidth = compact ? 58.0 : 76.0;
     return Container(
-      height: shortScreen ? 80 : MediaQuery.sizeOf(context).height <= 800 ? 106 : compact ? 102 : 116,
+      height: shortScreen ? 112 : MediaQuery.sizeOf(context).height <= 800 ? 126 : compact ? 132 : 136,
       decoration: const BoxDecoration(
         color: Color(0xFF08090B),
         border: Border(bottom: BorderSide(color: Color(0xFF292326), width: 1)),
       ),
       child: Column(children: [
         SizedBox(
-          height: shortScreen ? 43 : MediaQuery.sizeOf(context).height <= 800 ? 55 : compact ? 59 : 68,
+          height: shortScreen ? 58 : MediaQuery.sizeOf(context).height <= 800 ? 62 : compact ? 66 : 68,
           child: LayoutBuilder(builder: (context, constraints) {
             final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 7);
             return SingleChildScrollView(
@@ -6484,7 +6485,6 @@ class _TopToolbar extends StatelessWidget {
                   _headerAction('QUOTES', Icons.format_quote_rounded, onQuotes, tooltip: 'Add quote', width: headerActionWidth),
                   _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true, tooltip: 'Text', width: headerActionWidth),
                   _headerAction('FONT', Icons.text_fields_outlined, onFonts, tooltip: 'Font Library', width: headerActionWidth),
-                  _headerAction('MORE', Icons.grid_view_rounded, onMore, tooltip: 'More tools', width: headerActionWidth),
                 ]),
               ),
             );
@@ -6493,7 +6493,7 @@ class _TopToolbar extends StatelessWidget {
         Container(height: 1, color: const Color(0xFF242124)),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
           final actionWidth = compact ? 56.0 : 78.0;
-          final zoomWidth = compact ? 148.0 : 164.0;
+          final zoomWidth = compact ? 150.0 : 170.0;
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
@@ -6510,12 +6510,11 @@ class _TopToolbar extends StatelessWidget {
                     Tooltip(message: zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom', child: InkWell(onTap: onZoomModeToggle, onLongPress: onZoomReset,
                       child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
                         child: Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))))),
-                    IconButton(tooltip: 'Return canvas to 100%', onPressed: onZoomReset, icon: const Icon(Icons.restart_alt_rounded, color: Color(0xFFBFC0C5), size: 17), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
                     IconButton(tooltip: 'Zoom in', onPressed: onZoomIn, icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
+                    IconButton(tooltip: 'Canvas zoom mode', onPressed: onZoomModeToggle, icon: const Icon(Icons.fullscreen_rounded, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
                   ])),
                 ))),
                 _secondaryAction('GRID', Icons.grid_on_rounded, onGrid, width: actionWidth),
-                _secondaryAction('LAYERS', Icons.layers_outlined, onLayers, width: actionWidth),
               ]),
             ),
           );
@@ -7724,7 +7723,7 @@ class _MobileToolRail extends StatelessWidget {
   Widget _tool(IconData icon, String label, VoidCallback onTap) => Tooltip(
     message: label,
     child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(6),
-      child: SizedBox(width: 94, height: 54, child: Column(
+      child: SizedBox(width: 58, height: 54, child: Column(
         mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, size: 21, color: const Color(0xFFE8E5E7)),
           const SizedBox(height: 4),
@@ -7736,7 +7735,7 @@ class _MobileToolRail extends StatelessWidget {
   );
   @override
   Widget build(BuildContext context) => Container(
-    key: const ValueKey('mobile-tool-rail'), width: 112,
+    key: const ValueKey('mobile-tool-rail'), width: 60,
     margin: const EdgeInsets.fromLTRB(4, 8, 2, 8),
     decoration: BoxDecoration(
       color: hidden ? Colors.transparent : const Color(0xFF101012),
@@ -7745,8 +7744,11 @@ class _MobileToolRail extends StatelessWidget {
     ),
     child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
       if (!hidden) _tool(Icons.near_me_outlined, 'SELECT', () {}),
-      if (!hidden) _tool(Icons.category_outlined, 'SHAPE', onShape),
+      if (!hidden) _tool(Icons.category_outlined, 'SHAPES', onShape),
       if (!hidden) _tool(Icons.edit_outlined, 'PEN', onMore),
+      if (!hidden) _tool(Icons.title_rounded, 'TEXT', onText),
+      if (!hidden) _tool(Icons.image_outlined, 'MEDIA', onImage),
+      if (!hidden) _tool(Icons.auto_awesome_outlined, 'EFFECTS', onMore),
       Semantics(button: true, label: hidden ? 'Show tools' : 'Hide tools',
         child: IconButton(
           key: const ValueKey('mobile-tool-rail-toggle'),
@@ -7756,9 +7758,6 @@ class _MobileToolRail extends StatelessWidget {
             size: 22, color: const Color(0xFFE34B55)),
         ),
       ),
-      if (!hidden) _tool(Icons.title_rounded, 'TEXT', onText),
-      if (!hidden) _tool(Icons.image_outlined, 'MEDIA', onImage),
-      if (!hidden) _tool(Icons.auto_awesome_outlined, 'FX', onMore),
     ]),
   );
 }
