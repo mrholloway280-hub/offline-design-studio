@@ -5495,20 +5495,39 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     }
 
     return Container(
-      height: 132,
+      height: 146,
       decoration: const BoxDecoration(
         color: Color(0xFF101012),
         border: Border(top: BorderSide(color: Color(0xFF292629)), bottom: BorderSide(color: Color(0xFF292629))),
       ),
       child: Column(children: [
-        SizedBox(height: 36, child: Row(children: [
+        SizedBox(height: 20, child: Align(alignment: Alignment.centerLeft,
+          child: Padding(padding: const EdgeInsets.only(left: 10),
+            child: Text('TEXT TOOLS', style: const TextStyle(color: accent, fontSize: 9,
+              fontWeight: FontWeight.w800, letterSpacing: 1.2))))),
+        SizedBox(height: 32, child: Row(children: [
           for (var i = 0; i < tabs.length; i++) tabButton(tabs[i], i),
           SizedBox(width: 26, child: IconButton(
             tooltip: 'Close text controls', padding: EdgeInsets.zero,
             onPressed: closeEditor, icon: const Icon(Icons.close, size: 16, color: muted),
           )),
         ])),
-        Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: controls)),
+        Expanded(child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (_textInspectorTab == 0) SizedBox(height: 32,
+              child: SingleChildScrollView(scrollDirection: Axis.horizontal,
+                child: Row(children: [
+                  TextButton(onPressed: editText, child: const Text('Edit text')),
+                  TextButton(onPressed: showFontLibrary, child: const Text('Font')),
+                  TextButton(onPressed: () => mutate(() => layer.textAlign = TextAlign.center), child: const Text('Center')),
+                  TextButton(onPressed: () => mutate(() => layer.uppercase = !layer.uppercase), child: const Text('Uppercase')),
+                  TextButton(onPressed: () => mutate(() => layer.backgroundEnabled = !layer.backgroundEnabled), child: const Text('Text BG')),
+                  TextButton(onPressed: () => mutate(() => layer.bold = !layer.bold), child: const Text(layer.bold ? 'Bold on' : 'Bold')),
+                  TextButton(onPressed: () => setState(() => inlineEditor = 'colour'), child: const Text('Colour')),
+                ]))),
+            controls,
+          ]))),
       ]),
     );
   }
@@ -6703,14 +6722,14 @@ class _TopToolbar extends StatelessWidget {
     // screens the complete action row scrolls instead of squeezing labels.
     final headerActionWidth = compact ? 58.0 : 76.0;
     return Container(
-      height: shortScreen ? 112 : MediaQuery.sizeOf(context).height <= 800 ? 126 : compact ? 132 : 136,
+      height: shortScreen ? 88 : MediaQuery.sizeOf(context).height <= 800 ? 126 : compact ? 132 : 136,
       decoration: const BoxDecoration(
         color: Color(0xFF08090B),
         border: Border(bottom: BorderSide(color: Color(0xFF292326), width: 1)),
       ),
       child: Column(children: [
         SizedBox(
-          height: shortScreen ? 58 : MediaQuery.sizeOf(context).height <= 800 ? 62 : compact ? 66 : 68,
+          height: shortScreen ? 46 : MediaQuery.sizeOf(context).height <= 800 ? 62 : compact ? 66 : 68,
           child: LayoutBuilder(builder: (context, constraints) {
             final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 7 + 16);
             return SingleChildScrollView(
@@ -6737,7 +6756,7 @@ class _TopToolbar extends StatelessWidget {
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
-              width: math.max(constraints.maxWidth, actionWidth * 5 + zoomWidth),
+              width: math.max(constraints.maxWidth, actionWidth * 6 + zoomWidth),
               child: Row(children: [
                 _secondaryAction('SAVE', Icons.save_outlined, onSaveProject, width: actionWidth),
                 _secondaryAction('UNDO', Icons.undo_rounded, onUndo, width: actionWidth),
@@ -6751,10 +6770,11 @@ class _TopToolbar extends StatelessWidget {
                       child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
                         child: Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))))),
                     IconButton(tooltip: 'Zoom in', onPressed: onZoomIn, icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
-                    IconButton(tooltip: 'Canvas zoom mode', onPressed: onZoomModeToggle, icon: const Icon(Icons.fullscreen_rounded, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
+                    IconButton(tooltip: 'Return canvas to 100%', onPressed: onZoomReset, icon: const Icon(Icons.fullscreen_rounded, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
                   ])),
                 ))),
                 _secondaryAction('GRID', Icons.grid_on_rounded, onGrid, width: actionWidth),
+               _secondaryAction('LAYERS', Icons.layers_outlined, onLayers, width: actionWidth),
               ]),
             ),
           );
@@ -7984,11 +8004,11 @@ class _MobileToolRail extends StatelessWidget {
     ),
     child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
       if (!hidden) _tool(Icons.near_me_outlined, 'SELECT', () {}),
-      if (!hidden) _tool(Icons.category_outlined, 'SHAPES', onShape),
+      if (!hidden) _tool(Icons.category_outlined, 'SHAPE', onShape),
       if (!hidden) _tool(Icons.edit_outlined, 'PEN', onMore),
       if (!hidden) _tool(Icons.title_rounded, 'TEXT', onText),
       if (!hidden) _tool(Icons.image_outlined, 'MEDIA', onImage),
-      if (!hidden) _tool(Icons.auto_awesome_outlined, 'EFFECTS', onMore),
+      if (!hidden) _tool(Icons.auto_awesome_outlined, 'FX', onMore),
       Semantics(button: true, label: hidden ? 'Show tools' : 'Hide tools',
         child: IconButton(
           key: const ValueKey('mobile-tool-rail-toggle'),
