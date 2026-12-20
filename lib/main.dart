@@ -5332,14 +5332,23 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     );
 
     Widget sliderControl(String label, double value, double min, double max, ValueChanged<double> onChanged) =>
-      SizedBox(width: 150, child: Padding(
+      SizedBox(width: 150, height: 38, child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('$label  ${value.toStringAsFixed(1)}', style: const TextStyle(color: muted, fontSize: 9)),
-          SizedBox(height: 28, child: Slider(
-            value: value.clamp(min, max).toDouble(), min: min, max: max,
-            activeColor: accent, inactiveColor: const Color(0xFF414045),
-            onChanged: onChanged,
+          SizedBox(height: 11, child: Text('$label  ${value.toStringAsFixed(1)}',
+            maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: muted, fontSize: 8))),
+          SizedBox(height: 22, child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 2,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 8),
+            ),
+            child: Slider(
+              value: value.clamp(min, max).toDouble(), min: min, max: max,
+              activeColor: accent, inactiveColor: const Color(0xFF414045),
+              onChanged: onChanged,
+            ),
           )),
         ]),
       ));
@@ -6703,12 +6712,12 @@ class _TopToolbar extends StatelessWidget {
         SizedBox(
           height: shortScreen ? 58 : MediaQuery.sizeOf(context).height <= 800 ? 62 : compact ? 66 : 68,
           child: LayoutBuilder(builder: (context, constraints) {
-            final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 7);
+            final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 7 + 16);
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
                 width: rowWidth,
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
                   _headerAction('NEW', Icons.add_rounded, onAdd, tooltip: 'Add', width: headerActionWidth),
                   _headerAction('IMPORT', Icons.file_download_outlined, onSave, tooltip: 'Import image', width: headerActionWidth),
                   _headerAction('SHARE', Icons.share_outlined, onShare, tooltip: 'Share / export', width: headerActionWidth),
