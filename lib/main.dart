@@ -5278,6 +5278,232 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     )),
   );
 
+  Widget _buildTextInspector(DesignLayer layer, Widget Function() closeEditor) {
+    const accent = Color(0xFFFF5968);
+    const panel = Color(0xFF171719);
+    const muted = Color(0xFFBDB8BC);
+    const tabs = ['Text', 'Stroke', 'Shadow', 'Background', 'Spacing', 'Align'];
+
+    void mutate(VoidCallback action) {
+      _recordHistory();
+      setState(action);
+    }
+
+    Widget tabButton(String label, int index) => Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _textInspectorTab = index),
+        child: Container(
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(
+              color: _textInspectorTab == index ? accent : Colors.transparent,
+              width: 2,
+            )),
+          ),
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 10, fontWeight: _textInspectorTab == index ? FontWeight.w700 : FontWeight.w500,
+              color: _textInspectorTab == index ? accent : const Color(0xFFE7E3E5))),
+        ),
+      ),
+    );
+
+    Widget iconAction(IconData icon, String tooltip, bool active, VoidCallback action) =>
+      Tooltip(message: tooltip, child: InkWell(
+        onTap: action,
+        borderRadius: BorderRadius.circular(7),
+        child: Container(
+          width: 36, height: 36, margin: const EdgeInsets.only(right: 5),
+          decoration: BoxDecoration(
+            color: active ? const Color(0x22E34B55) : const Color(0xFF202023),
+            borderRadius: BorderRadius.circular(7),
+            border: Border.all(color: active ? accent.withValues(alpha: .65) : const Color(0xFF29272A)),
+          ),
+          child: Icon(icon, size: 18, color: active ? accent : const Color(0xFFE6E2E4)),
+        ),
+      ));
+
+    Widget colorChip(Color color, VoidCallback action) => InkWell(
+      onTap: action,
+      borderRadius: BorderRadius.circular(7),
+      child: Container(width: 34, height: 34, margin: const EdgeInsets.only(right: 8),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(7),
+          border: Border.all(color: Colors.white70, width: 1.2))),
+    );
+
+    Widget sliderControl(String label, double value, double min, double max, ValueChanged<double> onChanged) =>
+      Expanded(child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('$label  ${value.toStringAsFixed(1)}', style: const TextStyle(color: muted, fontSize: 9)),
+          SizedBox(height: 28, child: Slider(
+            value: value.clamp(min, max).toDouble(), min: min, max: max,
+            activeColor: accent, inactiveColor: const Color(0xFF414045),
+            onChanged: onChanged,
+          )),
+        ]),
+      ));
+
+    Widget controls;
+    switch (_textInspectorTab) {
+      case 1:
+        controls = Column(children: [
+          Row(children: [
+            const SizedBox(width: 8, child: Text('Stroke', style: TextStyle(color: muted, fontSize: 10))),
+            sliderControl('Thickness', layer.outlineWidth, 0, 24,
+              (v) => setState(() => layer.outlineWidth = v)),
+            colorChip(layer.outlineColor, () => setState(() => inlineEditor = 'colour')),
+          ]),
+          Row(children: [
+            const SizedBox(width: 8),
+            iconAction(Icons.remove_circle_outline, 'Remove stroke', layer.outlineWidth == 0,
+              () => mutate(() => layer.outlineWidth = 0)),
+            iconAction(Icons.add_circle_outline, 'Add stroke', layer.outlineWidth > 0,
+              () => mutate(() => layer.outlineWidth = layer.outlineWidth > 0 ? layer.outlineWidth : 2)),
+          ]),
+        ]);
+        break;
+      case 2:
+        controls = Column(children: [
+          Row(children: [
+            iconAction(Icons.blur_on, 'Toggle shadow', layer.shadowEnabled,
+              () => mutate(() => layer.shadowEnabled = !layer.shadowEnabled)),
+            sliderControl('Blur', layer.shadowBlur, 0, 40,
+              (v) => setState(() => layer.shadowBlur = v)),
+            sliderControl('Opacity', layer.shadowOpacity, 0, 1,
+              (v) => setState(() => layer.shadowOpacity = v)),
+          ]),
+          Row(children: [
+            colorChip(layer.shadowColor, () => setState(() => inlineEditor = 'colour')),
+            const Text('Shadow colour', style: TextStyle(color: muted, fontSize: 10)),
+          ]),
+        ]);
+        break;
+      case 3:
+        controls = Column(children: [
+          Row(children: [
+            iconAction(Icons.format_color_fill, 'Toggle text background', layer.backgroundEnabled,
+              () => mutate(() => layer.backgroundEnabled = !layer.backgroundEnabled)),
+            colorChip(layer.textBackgroundColor, () => setState(() => inlineEditor = 'colour')),
+            sliderControl('Padding', layer.backgroundPadding, 0, 40,
+              (v) => setState(() => layer.backgroundPadding = v)),
+            sliderControl('Radius', layer.backgroundRadius, 0, 40,
+              (v) => setState(() => layer.backgroundRadius = v)),
+          ]),
+        ]);
+        break;
+      case 4:
+        controls = Column(children: [
+          Row(children: [
+            sliderControl('Letter spacing', layer.letterSpacing, -2, 20,
+              (v) => setState(() => layer.letterSpacing = v)),
+            iconAction(Icons.space_bar, 'Reset spacing', layer.letterSpacing == 0,
+              () => mutate(() => layer.letterSpacing = 0)),
+          ]),
+        ]);
+        break;
+      case 5:
+        controls = Column(children: [
+          Row(children: [
+            iconAction(Icons.format_align_left, 'Align left', layer.textAlign == TextAlign.left,
+              () => mutate(() => layer.textAlign = TextAlign.left)),
+            iconAction(Icons.format_align_center, 'Align center', layer.textAlign == TextAlign.center,
+              () => mutate(() => layer.textAlign = TextAlign.center)),
+            iconAction(Icons.format_align_right, 'Align right', layer.textAlign == TextAlign.right,
+              () => mutate(() => layer.textAlign = TextAlign.right)),
+            iconAction(Icons.format_align_justify, 'Justify', layer.textAlign == TextAlign.justify,
+              () => mutate(() => layer.textAlign = TextAlign.justify)),
+            const Spacer(),
+            iconAction(Icons.align_horizontal_center, 'Center object on canvas', false,
+              () => mutate(() { layer.x = .5; layer.y = .5; })),
+          ]),
+        ]);
+        break;
+      default:
+        final fonts = availableFonts.toSet().toList()..sort();
+        final fontValue = fonts.contains(layer.fontFamily) ? layer.fontFamily : (fonts.isEmpty ? null : fonts.first);
+        const sizes = <double>[18, 24, 32, 40, 48, 56, 64, 72, 80, 96, 120, 144];
+        final sizeValue = sizes.contains(layer.fontSize) ? layer.fontSize : 18.0;
+        controls = Column(children: [
+          SizedBox(height: 42, child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 7),
+            child: Row(children: [
+              iconAction(Icons.format_align_left, 'Align left', layer.textAlign == TextAlign.left,
+                () => mutate(() => layer.textAlign = TextAlign.left)),
+              iconAction(Icons.format_align_center, 'Align center', layer.textAlign == TextAlign.center,
+                () => mutate(() => layer.textAlign = TextAlign.center)),
+              iconAction(Icons.format_align_right, 'Align right', layer.textAlign == TextAlign.right,
+                () => mutate(() => layer.textAlign = TextAlign.right)),
+              const SizedBox(width: 4),
+              Container(width: 112, height: 34, padding: const EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(color: const Color(0xFF242427), borderRadius: BorderRadius.circular(7)),
+                child: DropdownButtonHideUnderline(child: DropdownButton<String>(
+                  value: fontValue, isExpanded: true, dropdownColor: panel,
+                  style: const TextStyle(color: Colors.white, fontSize: 11),
+                  items: fonts.map((font) => DropdownMenuItem(value: font, child: Text(font, overflow: TextOverflow.ellipsis))).toList(),
+                  onChanged: (font) { if (font != null) mutate(() => layer.fontFamily = font); },
+                )),
+              ),
+              const SizedBox(width: 6),
+              Container(width: 82, height: 34, padding: const EdgeInsets.symmetric(horizontal: 7),
+                decoration: BoxDecoration(color: const Color(0xFF242427), borderRadius: BorderRadius.circular(7)),
+                child: DropdownButtonHideUnderline(child: DropdownButton<String>(
+                  value: layer.bold ? 'Bold' : 'Regular', isExpanded: true, dropdownColor: panel,
+                  style: const TextStyle(color: Colors.white, fontSize: 11),
+                  items: const ['Regular', 'Bold'].map((weight) => DropdownMenuItem(value: weight, child: Text(weight))).toList(),
+                  onChanged: (weight) { if (weight != null) mutate(() => layer.bold = weight == 'Bold'); },
+                )),
+              ),
+              const SizedBox(width: 6),
+              Container(width: 62, height: 34, padding: const EdgeInsets.symmetric(horizontal: 5),
+                decoration: BoxDecoration(color: const Color(0xFF242427), borderRadius: BorderRadius.circular(7)),
+                child: DropdownButtonHideUnderline(child: DropdownButton<double>(
+                  value: sizeValue, isExpanded: true, dropdownColor: panel,
+                  style: const TextStyle(color: Colors.white, fontSize: 11),
+                  items: sizes.map((size) => DropdownMenuItem(value: size, child: Text(size.round().toString()))).toList(),
+                  onChanged: (size) { if (size != null) mutate(() => layer.fontSize = size); },
+                )),
+              ),
+            ]),
+          )),
+          SizedBox(height: 42, child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(children: [
+              colorChip(layer.color, () => setState(() => inlineEditor = 'colour')),
+              iconAction(Icons.format_bold, 'Bold', layer.bold,
+                () => mutate(() => layer.bold = !layer.bold)),
+              iconAction(Icons.format_italic, 'Italic', layer.italic,
+                () => mutate(() => layer.italic = !layer.italic)),
+              iconAction(Icons.text_fields, 'Uppercase', layer.uppercase,
+                () => mutate(() => layer.uppercase = !layer.uppercase)),
+              sliderControl('Letter spacing', layer.letterSpacing, -2, 20,
+                (v) => setState(() => layer.letterSpacing = v)),
+            ]),
+          )),
+        ]);
+    }
+
+    return Container(
+      height: 132,
+      decoration: const BoxDecoration(
+        color: Color(0xFF101012),
+        border: Border(top: BorderSide(color: Color(0xFF292629)), bottom: BorderSide(color: Color(0xFF292629))),
+      ),
+      child: Column(children: [
+        SizedBox(height: 36, child: Row(children: [
+          for (var i = 0; i < tabs.length; i++) tabButton(tabs[i], i),
+          SizedBox(width: 26, child: IconButton(
+            tooltip: 'Close text controls', padding: EdgeInsets.zero,
+            onPressed: closeEditor, icon: const Icon(Icons.close, size: 16, color: muted),
+          )),
+        ])),
+        Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: controls)),
+      ]),
+    );
+  }
+
   Widget _buildContextToolbar() {
     final layer = selected;
     if (inlineEditor == 'colorStudio') return _buildInlineColorStudio();
@@ -6019,6 +6245,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       );
     }
 
+    if (activeTab == 1 && layer != null && layer.kind == LayerKind.text) {
+      return _buildTextInspector(layer, closeEditor);
+    }
+
     final actions = <Widget>[];
     void addTool(String label, IconData icon, VoidCallback onTap) {
       actions.add(_contextTool(label, icon, onTap));
@@ -6473,7 +6703,7 @@ class _TopToolbar extends StatelessWidget {
         SizedBox(
           height: shortScreen ? 58 : MediaQuery.sizeOf(context).height <= 800 ? 62 : compact ? 66 : 68,
           child: LayoutBuilder(builder: (context, constraints) {
-            final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 7);
+            final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 6);
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
