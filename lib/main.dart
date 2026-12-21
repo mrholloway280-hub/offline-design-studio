@@ -6802,7 +6802,7 @@ class _TopToolbar extends StatelessWidget {
                         constraints: const BoxConstraints.tightFor(width: 26, height: 42),
                       ),
                       Tooltip(
-                        message: zoomMode ? 'Exit canvas zoom mode' : 'Tap to enter zoom mode; long press to return to 100%',
+                        message: zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom',
                         child: InkWell(
                           onTap: onZoomModeToggle,
                           onLongPress: onZoomReset,
@@ -6814,6 +6814,14 @@ class _TopToolbar extends StatelessWidget {
                             ),
                           ),
                         ),
+                      ),
+                      IconButton(
+                        tooltip: 'Return canvas to 100%',
+                        onPressed: onZoomReset,
+                        icon: const Icon(Icons.zoom_out_map_rounded, color: Color(0xFFBFC0C5), size: 17),
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 20, height: 42),
                       ),
                       IconButton(
                         tooltip: 'Zoom in',
