@@ -6773,32 +6773,37 @@ class _TopToolbar extends StatelessWidget {
         ),
         Container(height: 1, color: const Color(0xFF242124)),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
-          final actionWidth = compact ? 56.0 : 78.0;
-          final zoomWidth = compact ? 150.0 : 170.0;
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              width: math.max(constraints.maxWidth, actionWidth * 6 + zoomWidth),
-              child: Row(children: [
-                _secondaryAction('SAVE', Icons.save_outlined, onSaveProject, width: actionWidth),
-                _secondaryAction('UNDO', Icons.undo_rounded, onUndo, width: actionWidth),
-                _secondaryAction('REDO', Icons.redo_rounded, onRedo, width: actionWidth),
-                SizedBox(width: zoomWidth, child: Center(child: Container(
-                   height: 34,
-                   padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    IconButton(tooltip: 'Zoom out', onPressed: onZoomOut, icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
-                    Tooltip(message: zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom', child: InkWell(onTap: onZoomModeToggle, onLongPress: onZoomReset,
-                      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))))),
-                    IconButton(tooltip: 'Zoom in', onPressed: onZoomIn, icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
-                    IconButton(tooltip: 'Return canvas to 100%', onPressed: onZoomReset, icon: const Icon(Icons.fullscreen_rounded, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
-                  ])),
-                ))),
-                _secondaryAction('GRID', Icons.grid_on_rounded, onGrid, width: actionWidth),
-               _secondaryAction('LAYERS', Icons.layers_outlined, onLayers, width: actionWidth),
-              ]),
-            ),
+          // Fit all six secondary actions to the actual phone viewport.
+          // Previously fixed 56 px actions plus the zoom group forced the
+          // row wider than compact screens, leaving overflow/dead space after
+          // LAYERS instead of distributing the available width.
+          final zoomWidth = compact
+              ? (constraints.maxWidth <= 360 ? 124.0 : constraints.maxWidth <= 390 ? 136.0 : 150.0)
+              : 170.0;
+          final actionWidth = compact
+              ? math.max(36.0, (constraints.maxWidth - zoomWidth) / 5)
+              : 78.0;
+          return SizedBox(
+            width: constraints.maxWidth,
+            child: Row(children: [
+              _secondaryAction('SAVE', Icons.save_outlined, onSaveProject, width: actionWidth),
+              _secondaryAction('UNDO', Icons.undo_rounded, onUndo, width: actionWidth),
+              _secondaryAction('REDO', Icons.redo_rounded, onRedo, width: actionWidth),
+              SizedBox(width: zoomWidth, child: Center(child: Container(
+                 height: 34,
+                 padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(tooltip: 'Zoom out', onPressed: onZoomOut, icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
+                  Tooltip(message: zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom', child: InkWell(onTap: onZoomModeToggle, onLongPress: onZoomReset,
+                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: Text('${(zoom * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))))),
+                  IconButton(tooltip: 'Zoom in', onPressed: onZoomIn, icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
+                  IconButton(tooltip: 'Return canvas to 100%', onPressed: onZoomReset, icon: const Icon(Icons.fullscreen_rounded, color: Color(0xFFBFC0C5), size: 18), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints.tightFor(width: 28, height: 32)),
+                ])),
+              ))),
+              _secondaryAction('GRID', Icons.grid_on_rounded, onGrid, width: actionWidth),
+              _secondaryAction('LAYERS', Icons.layers_outlined, onLayers, width: actionWidth),
+            ]),
           );
         })),
       ]),
