@@ -5289,20 +5289,28 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       setState(action);
     }
 
-    Widget tabButton(String label, int index) => Expanded(
+    Widget tabButton(String label, int index) => SizedBox(
+      width: switch (label) {
+        'Background' => 92.0,
+        'Spacing' => 76.0,
+        'Shadow' => 70.0,
+        'Stroke' => 66.0,
+        'Align' => 62.0,
+        _ => 58.0,
+      },
       child: InkWell(
         onTap: () => setState(() => _textInspectorTab = index),
         child: Container(
-          height: 34,
+          height: 36,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(
               color: _textInspectorTab == index ? accent : Colors.transparent,
-              width: 2,
+              width: 2.5,
             )),
           ),
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10, fontWeight: _textInspectorTab == index ? FontWeight.w700 : FontWeight.w500,
+          child: Text(label, maxLines: 1,
+            style: TextStyle(fontSize: 11, fontWeight: _textInspectorTab == index ? FontWeight.w800 : FontWeight.w600,
               color: _textInspectorTab == index ? accent : const Color(0xFFE7E3E5))),
         ),
       ),
@@ -5495,19 +5503,25 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     }
 
     return Container(
-      height: 84,
+      height: 154,
       decoration: const BoxDecoration(
         color: Color(0xFF101012),
         border: Border(top: BorderSide(color: Color(0xFF292629)), bottom: BorderSide(color: Color(0xFF292629))),
       ),
       child: Column(children: [
-        SizedBox(height: 14, child: Align(alignment: Alignment.centerLeft,
-          child: Padding(padding: const EdgeInsets.only(left: 10),
-            child: Text('TEXT TOOLS', style: const TextStyle(color: accent, fontSize: 8,
-              fontWeight: FontWeight.w800, letterSpacing: 1.0))))),
-        SizedBox(height: 27, child: Row(children: [
-          for (var i = 0; i < tabs.length; i++) tabButton(tabs[i], i),
-          SizedBox(width: 32, child: IconButton(
+        SizedBox(height: 17, child: Align(alignment: Alignment.centerLeft,
+          child: Padding(padding: const EdgeInsets.only(left: 12),
+            child: Text('TEXT TOOLS', style: const TextStyle(color: accent, fontSize: 9,
+              fontWeight: FontWeight.w900, letterSpacing: 1.2))))),
+        SizedBox(height: 37, child: Row(children: [
+          Expanded(child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(children: [
+              for (var i = 0; i < tabs.length; i++) tabButton(tabs[i], i),
+            ]),
+          )),
+          SizedBox(width: 38, child: IconButton(
             tooltip: 'Close text tools',
             padding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
@@ -5516,13 +5530,15 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               quickTool = null;
               showContextToolbar = false;
             }),
-            icon: const Icon(Icons.close, size: 18, color: muted),
+            icon: const Icon(Icons.close, size: 19, color: muted),
           )),
         ])),
+        const Divider(height: 1, thickness: 1, color: Color(0xFF292629)),
         Expanded(child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 3),
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(vertical: 5),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            if (_textInspectorTab == 0) SizedBox(height: 26,
+            if (_textInspectorTab == 0) SizedBox(height: 36,
               child: SingleChildScrollView(scrollDirection: Axis.horizontal,
                 child: Row(children: [
                   TextButton(onPressed: editText, child: const Text('Edit text')),
