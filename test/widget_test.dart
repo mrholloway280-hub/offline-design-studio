@@ -309,7 +309,7 @@ void main() {
     expect(find.text('Text BG'), findsOneWidget);
     expect(find.text('Bold').evaluate().isNotEmpty || find.text('Bold on').evaluate().isNotEmpty, isTrue);
     expect(find.text('Colour'), findsOneWidget);
-    expect(find.byTooltip('Close tool options'), findsOneWidget);
+    expect(find.byTooltip('Close text tools'), findsOneWidget);
     expect(find.text('TEXT TOOLS · ADVANCED'), findsNothing);
 
     await tester.tap(find.text('Shapes').last);
