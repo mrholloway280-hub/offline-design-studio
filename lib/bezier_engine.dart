@@ -59,18 +59,32 @@ class BezierEngine {
     double tension = 1 / 6,
     double cornerAngleDegrees = 120,
   }) {
-    if (anchors.length < 3) {
-      return anchors.map((point) => BezierNode(anchor: point)).toList();
+    // Reject non-finite samples and collapse consecutive duplicate pixels
+    // before fitting. Duplicate samples otherwise create zero-length tangents,
+    // unstable handles and tiny loops in the exported path.
+    final clean = <Offset>[];
+    for (final point in anchors) {
+      if (!point.dx.isFinite || !point.dy.isFinite) continue;
+      if (clean.isEmpty || (point - clean.last).distance > 1e-9) {
+        clean.add(point);
+      }
+    }
+    if (closed && clean.length > 1 &&
+        (clean.first - clean.last).distance <= 1e-9) {
+      clean.removeLast();
+    }
+    if (clean.length < 3) {
+      return clean.map((point) => BezierNode(anchor: point)).toList();
     }
     final result = <BezierNode>[];
-    for (var i = 0; i < anchors.length; i++) {
+    for (var i = 0; i < clean.length; i++) {
       if (!closed && (i == 0 || i == anchors.length - 1)) {
-        result.add(BezierNode(anchor: anchors[i], type: BezierNodeType.corner));
+        result.add(BezierNode(anchor: clean[i], type: BezierNodeType.corner));
         continue;
       }
-      final previous = anchors[(i - 1 + anchors.length) % anchors.length];
-      final current = anchors[i];
-      final next = anchors[(i + 1) % anchors.length];
+      final previous = clean[(i - 1 + clean.length) % clean.length];
+      final current = clean[i];
+      final next = clean[(i + 1) % clean.length];
       final incoming = previous - current;
       final outgoing = next - current;
       final denominator = incoming.distance * outgoing.distance;
@@ -82,7 +96,16 @@ class BezierEngine {
       if (angle < cornerAngleDegrees) {
         result.add(BezierNode(anchor: current, type: BezierNodeType.corner));
       } else {
-        final tangent = (next - previous) * tension;
+        // Use a unit tangent and cap each handle by the shorter adjacent
+        // chord. This avoids overshoot on unevenly sampled contours while
+        // keeping opposing handles collinear for C1 tangent continuity.
+        final direction = next - previous;
+        final directionLength = direction.distance;
+        final handleLength = math.min(incoming.distance, outgoing.distance) *
+            tension;
+        final tangent = directionLength <= 1e-12
+            ? Offset.zero
+            : direction / directionLength * handleLength;
         result.add(BezierNode(
           anchor: current,
           inHandle: -tangent,
@@ -115,7 +138,13 @@ class BezierEngine {
 
   static Path buildPath(List<BezierNode> nodes, Size size, {bool closed = false}) {
     final path = Path();
-    if (nodes.isEmpty) return path;
+    if (nodes.isEmpty || !size.width.isFinite || !size.height.isFinite ||
+        size.width <= 0 || size.height <= 0) return path;
+    // Never hand NaN/Infinity to dart:ui Path: one corrupt anchor or handle
+    // can poison the entire contour and leave a broken partial outline.
+    bool finite(Offset p) => p.dx.isFinite && p.dy.isFinite;
+    if (nodes.any((node) => !finite(node.anchor) ||
+        !finite(node.inHandle) || !finite(node.outHandle))) return path;
     Offset scale(Offset p) => Offset(p.dx * size.width, p.dy * size.height);
     final first = scale(nodes.first.anchor);
     path.moveTo(first.dx, first.dy);
