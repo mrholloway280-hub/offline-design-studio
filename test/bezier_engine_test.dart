@@ -70,4 +70,29 @@ void main() {
     expect(moved.outHandle, const Offset(.12, .04));
     expect(moved.inHandle, const Offset(-.12, -.04));
   });
+  test('reconstruction removes duplicate samples and keeps finite handles', () {
+    final nodes = BezierEngine.reconstructNodes(
+      const [
+        Offset(.1, .5), Offset(.1, .5), Offset(.11, .49),
+        Offset(.9, .5), Offset(.9, .5), Offset(.5, .9),
+      ],
+      closed: true,
+    );
+    expect(nodes.length, lessThan(6));
+    expect(nodes.every((node) =>
+      node.anchor.dx.isFinite && node.anchor.dy.isFinite &&
+      node.inHandle.dx.isFinite && node.inHandle.dy.isFinite &&
+      node.outHandle.dx.isFinite && node.outHandle.dy.isFinite), isTrue);
+  });
+
+  test('invalid geometry is rejected instead of producing a broken path', () {
+    const nodes = [
+      BezierNode(anchor: Offset(.1, .1)),
+      BezierNode(anchor: Offset(double.nan, .5)),
+      BezierNode(anchor: Offset(.9, .9)),
+    ];
+    final path = BezierEngine.buildPath(nodes, const Size(100, 100), closed: true);
+    expect(path.computeMetrics().isEmpty, isTrue);
+  });
+
 }
