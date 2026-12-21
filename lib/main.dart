@@ -6783,40 +6783,50 @@ class _TopToolbar extends StatelessWidget {
               _secondaryAction('SAVE', Icons.save_outlined, onSaveProject, width: actionWidth),
               _secondaryAction('UNDO', Icons.undo_rounded, onUndo, width: actionWidth),
               _secondaryAction('REDO', Icons.redo_rounded, onRedo, width: actionWidth),
-              SizedBox(width: zoomWidth, height: double.infinity, child: Center(
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                  IconButton(
-                    tooltip: 'Zoom out',
-                    onPressed: onZoomOut,
-                    icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 21),
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints.tightFor(width: 22, height: 42),
-                  ),
-                  Tooltip(
-                    message: zoomMode ? 'Exit canvas zoom mode' : 'Tap to enter zoom mode; long press to return to 100%',
-                    child: InkWell(
-                      onTap: onZoomModeToggle,
-                      onLongPress: onZoomReset,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 8),
-                        child: Text(
-                          '${(zoom * 100).round()}%',
-                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+              SizedBox(
+                width: zoomWidth,
+                height: double.infinity,
+                child: Center(
+                  // Keep the zoom controls visually prominent, but scale the
+                  // group down only when a very narrow phone/test viewport
+                  // cannot fit all three controls inside its equal-width cell.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(
+                        tooltip: 'Zoom out',
+                        onPressed: onZoomOut,
+                        icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 21),
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 26, height: 42),
+                      ),
+                      Tooltip(
+                        message: zoomMode ? 'Exit canvas zoom mode' : 'Tap to enter zoom mode; long press to return to 100%',
+                        child: InkWell(
+                          onTap: onZoomModeToggle,
+                          onLongPress: onZoomReset,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 8),
+                            child: Text(
+                              '${(zoom * 100).round()}%',
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                      IconButton(
+                        tooltip: 'Zoom in',
+                        onPressed: onZoomIn,
+                        icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 21),
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 26, height: 42),
+                      ),
+                    ]),
                   ),
-                  IconButton(
-                    tooltip: 'Zoom in',
-                    onPressed: onZoomIn,
-                    icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 21),
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints.tightFor(width: 22, height: 42),
-                  ),
-                ]),
-              )),
+                ),
+              ),
               _secondaryAction('GRID', Icons.grid_on_rounded, onGrid, width: actionWidth),
               _secondaryAction('LAYERS', Icons.layers_outlined, onLayers, width: actionWidth),
             ]),
