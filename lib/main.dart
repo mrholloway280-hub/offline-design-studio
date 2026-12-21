@@ -6773,10 +6773,11 @@ class _TopToolbar extends StatelessWidget {
         ),
         Container(height: 1, color: const Color(0xFF242124)),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
-          // Treat zoom as one toolbar item, exactly the same width as
-          // SAVE, UNDO, REDO, GRID and LAYERS on every screen size.
-          final actionWidth = constraints.maxWidth / 6;
-          final zoomWidth = actionWidth;
+          // Give the zoom controls a genuinely wider, dedicated area.
+          // The previous equal sixth-width cell forced FittedBox to shrink
+          // the whole group, making the controls look unchanged on phones.
+          final zoomWidth = constraints.maxWidth * .34;
+          final actionWidth = (constraints.maxWidth - zoomWidth) / 5;
           return SizedBox(
             width: constraints.maxWidth,
             child: Row(children: [
@@ -6796,10 +6797,10 @@ class _TopToolbar extends StatelessWidget {
                       IconButton(
                         tooltip: 'Zoom out',
                         onPressed: onZoomOut,
-                        icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 21),
-                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.remove, color: Color(0xFFBFC0C5), size: 26),
+                        visualDensity: VisualDensity.standard,
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(width: 26, height: 42),
+                        constraints: const BoxConstraints.tightFor(width: 30, height: 48),
                       ),
                       Tooltip(
                         message: zoomMode ? 'Exit canvas zoom mode' : 'Drag or pinch canvas to zoom',
@@ -6807,10 +6808,10 @@ class _TopToolbar extends StatelessWidget {
                           onTap: onZoomModeToggle,
                           onLongPress: onZoomReset,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
                             child: Text(
                               '${(zoom * 100).round()}%',
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
+                              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900),
                             ),
                           ),
                         ),
@@ -6818,18 +6819,18 @@ class _TopToolbar extends StatelessWidget {
                       IconButton(
                         tooltip: 'Return canvas to 100%',
                         onPressed: onZoomReset,
-                        icon: const Icon(Icons.zoom_out_map_rounded, color: Color(0xFFBFC0C5), size: 17),
-                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.zoom_out_map_rounded, color: Color(0xFFBFC0C5), size: 21),
+                        visualDensity: VisualDensity.standard,
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(width: 20, height: 42),
+                        constraints: const BoxConstraints.tightFor(width: 26, height: 48),
                       ),
                       IconButton(
                         tooltip: 'Zoom in',
                         onPressed: onZoomIn,
-                        icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 21),
-                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 26),
+                        visualDensity: VisualDensity.standard,
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(width: 26, height: 42),
+                        constraints: const BoxConstraints.tightFor(width: 30, height: 48),
                       ),
                     ]),
                   ),
