@@ -6773,16 +6773,10 @@ class _TopToolbar extends StatelessWidget {
         ),
         Container(height: 1, color: const Color(0xFF242124)),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
-          // Fit all six secondary actions to the actual phone viewport.
-          // Previously fixed 56 px actions plus the zoom group forced the
-          // row wider than compact screens, leaving overflow/dead space after
-          // LAYERS instead of distributing the available width.
-          final zoomWidth = compact
-              ? (constraints.maxWidth <= 360 ? 124.0 : constraints.maxWidth <= 390 ? 136.0 : 150.0)
-              : 170.0;
-          final actionWidth = compact
-              ? math.max(36.0, (constraints.maxWidth - zoomWidth) / 5)
-              : 78.0;
+          // Treat zoom as one toolbar item, exactly the same width as
+          // SAVE, UNDO, REDO, GRID and LAYERS on every screen size.
+          final actionWidth = constraints.maxWidth / 6;
+          final zoomWidth = actionWidth;
           return SizedBox(
             width: constraints.maxWidth,
             child: Row(children: [
