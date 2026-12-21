@@ -6743,9 +6743,9 @@ class _TopToolbar extends StatelessWidget {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final compact = screenWidth <= 430;
     final shortScreen = MediaQuery.sizeOf(context).height <= 620;
-    // Keep each primary action comfortably tappable on phones. On narrow
-    // screens the complete action row scrolls instead of squeezing labels.
-    final headerActionWidth = compact ? 58.0 : 76.0;
+    // On phones, divide the available width evenly between all seven actions.
+    // This keeps MORE flush with the right edge instead of leaving a dead gap.
+    final headerActionWidth = compact ? null : 76.0;
     return Container(
       height: shortScreen ? 68 : MediaQuery.sizeOf(context).height <= 800 ? 126 : compact ? 132 : 136,
       decoration: const BoxDecoration(
@@ -6756,21 +6756,18 @@ class _TopToolbar extends StatelessWidget {
         SizedBox(
           height: shortScreen ? 36 : MediaQuery.sizeOf(context).height <= 800 ? 62 : compact ? 66 : 68,
           child: LayoutBuilder(builder: (context, constraints) {
-            final rowWidth = math.max(constraints.maxWidth, headerActionWidth * 7 + 16);
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: SizedBox(
-                width: rowWidth,
-                child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                  _headerAction('NEW', Icons.add_rounded, onAdd, tooltip: 'Add', width: headerActionWidth),
-                  _headerAction('IMPORT', Icons.file_download_outlined, onSave, tooltip: 'Import image', width: headerActionWidth),
-                  _headerAction('SHARE', Icons.share_outlined, onShare, tooltip: 'Share / export', width: headerActionWidth),
-                  _headerAction('QUOTES', Icons.format_quote_rounded, onQuotes, tooltip: 'Add quote', width: headerActionWidth),
-                  _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true, tooltip: 'Text', width: headerActionWidth),
-                  _headerAction('FONT', Icons.text_fields_outlined, onFonts, tooltip: 'Font Library', width: headerActionWidth),
-                  _headerAction('MORE', Icons.more_horiz_rounded, onMore, tooltip: 'More tools', width: headerActionWidth),
+            final actionWidth = headerActionWidth ?? constraints.maxWidth / 7;
+            return SizedBox(
+              width: constraints.maxWidth,
+              child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                  _headerAction('NEW', Icons.add_rounded, onAdd, tooltip: 'Add', width: actionWidth),
+                  _headerAction('IMPORT', Icons.file_download_outlined, onSave, tooltip: 'Import image', width: actionWidth),
+                  _headerAction('SHARE', Icons.share_outlined, onShare, tooltip: 'Share / export', width: actionWidth),
+                  _headerAction('QUOTES', Icons.format_quote_rounded, onQuotes, tooltip: 'Add quote', width: actionWidth),
+                  _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true, tooltip: 'Text', width: actionWidth),
+                  _headerAction('FONT', Icons.text_fields_outlined, onFonts, tooltip: 'Font Library', width: actionWidth),
+                  _headerAction('MORE', Icons.more_horiz_rounded, onMore, tooltip: 'More tools', width: actionWidth),
                 ]),
-              ),
             );
           }),
         ),
