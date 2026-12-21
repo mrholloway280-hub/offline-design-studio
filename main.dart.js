@@ -35747,8 +35747,7 @@ _.db=r
 _.a=s},
 aZK:function aZK(a,b){this.a=a
 this.b=b},
-aZL:function aZL(a,b){this.a=a
-this.b=b},
+aZL:function aZL(a){this.a=a},
 Lg:function Lg(a,b){this.c=a
 this.a=b},
 a_Z:function a_Z(){var _=this
@@ -133291,7 +133290,7 @@ else s=p?132:136
 if(o)q=36
 else if(A.b6(a,B.ar,q).w.a.b<=800)q=62
 else q=p?66:68
-return A.ba(r,A.bd(A.b([A.ak(A.mQ(new A.aZK(this,n)),q,r),A.ba(r,r,B.p,B.PQ,r,r,r,1,r,r,r,r,r,r),A.aQ(A.mQ(new A.aZL(this,p)),1)],t.p),B.m,B.k,B.n),B.p,r,r,B.L2,r,s,r,r,r,r,r,r)},
+return A.ba(r,A.bd(A.b([A.ak(A.mQ(new A.aZK(this,n)),q,r),A.ba(r,r,B.p,B.PQ,r,r,r,1,r,r,r,r,r,r),A.aQ(A.mQ(new A.aZL(this)),1)],t.p),B.m,B.k,B.n),B.p,r,r,B.L2,r,s,r,r,r,r,r,r)},
 a_8(a,b,c,d,e,f){var s=null,r=d?B.Oo:B.E,q=d?B.KF:B.t,p=A.dK(b,s,s,d?B.dS:B.mL,s,s,s,s,s,s,s,23,s,s)
 return A.rr(A.e7(!1,s,!0,A.ba(s,A.dn(A.z5(A.bd(A.b([p,B.arv,A.ac(a,s,s,s,s,A.dP(s,s,d?B.dS:B.mL,s,s,s,s,s,s,s,s,8,s,s,s,s,s,!0,s,0.6,s,s,s,s,s,s),s,s)],t.p),B.m,B.cQ,B.a8),B.ep),s,s),B.p,s,s,new A.bk(r,s,new A.dm(B.t,B.t,q,new A.aT(B.tD,0.7,B.u,-1)),s,s,s,B.H),s,1/0,s,s,s,s,s,f),s,!0,s,s,s,s,s,s,s,s,s,c,s,s,s,s,s,s,s),e)},
 v3(a,b,c,d,e){return this.a_8(a,b,c,!1,d,e)},
@@ -133315,21 +133314,8 @@ s=this.a
 return A.ak(A.aD(A.b([s.v3("NEW",B.vz,s.c,"Add",r),s.v3("IMPORT",B.Uu,s.d,"Import image",r),s.v3("SHARE",B.UB,s.f,"Share / export",r),s.v3("QUOTES",B.UR,s.w,"Add quote",r),s.a_8("TEXT",B.V1,s.r,!0,"Text",r),s.v3("FONT",B.UE,s.x,"Font Library",r),s.v3("MORE",B.vF,s.y,"More tools",r)],t.p),B.m,B.k,B.n,0),null,b.b)},
 $S:206}
 A.aZL.prototype={
-$2(a,b){var s,r,q,p,o,n,m,l,k,j=null,i=this.b
-if(i){s=b.b
-if(s<=360)r=124
-else{s=s<=390?136:150
-r=s}}else r=170
-q=i?Math.max(36,(b.b-r)/5):78
-i=this.a
-s=i.yW("SAVE",B.oy,i.e,q)
-p=i.yW("UNDO",B.oB,i.z,q)
-o=i.yW("REDO",B.vH,i.Q,q)
-n=A.bQ(j,B.mC,B.Wr,j,j,i.cy,B.B,j,"Zoom out",B.b7)
-m=i.ch?"Exit canvas zoom mode":"Drag or pinch canvas to zoom"
-l=i.db
-k=t.p
-return A.ak(A.aD(A.b([s,p,o,A.ak(A.dn(A.ba(j,A.z5(A.aD(A.b([n,A.rr(A.e7(!1,j,!0,new A.ad(B.nw,A.ac(""+B.b.an(i.ay*100)+"%",j,j,j,j,B.avg,j,j),j),j,!0,j,j,j,j,j,j,j,j,l,i.CW,j,j,j,j,j,j,j),m),A.bQ(j,B.mC,B.Vu,j,j,i.cx,B.B,j,"Zoom in",B.b7),A.bQ(j,B.mC,B.WC,j,j,l,B.B,j,"Return canvas to 100%",B.b7)],k),B.m,B.k,B.a8,0),B.ep),B.p,j,j,j,j,34,j,j,B.nw,j,j,j),j,j),j,r),i.yW("GRID",B.UT,i.as,q),i.yW("LAYERS",B.e0,i.at,q)],k),B.m,B.k,B.n,0),j,b.b)},
+$2(a,b){var s=null,r=b.b,q=r/6,p=this.a,o=p.yW("SAVE",B.oy,p.e,q),n=p.yW("UNDO",B.oB,p.z,q),m=p.yW("REDO",B.vH,p.Q,q),l=A.bQ(s,B.mC,B.Wr,s,s,p.cy,B.B,s,"Zoom out",B.b7),k=p.ch?"Exit canvas zoom mode":"Drag or pinch canvas to zoom",j=p.db,i=t.p
+return A.ak(A.aD(A.b([o,n,m,A.ak(A.dn(A.ba(s,A.z5(A.aD(A.b([l,A.rr(A.e7(!1,s,!0,new A.ad(B.nw,A.ac(""+B.b.an(p.ay*100)+"%",s,s,s,s,B.avg,s,s),s),s,!0,s,s,s,s,s,s,s,s,j,p.CW,s,s,s,s,s,s,s),k),A.bQ(s,B.mC,B.Vu,s,s,p.cx,B.B,s,"Zoom in",B.b7),A.bQ(s,B.mC,B.WC,s,s,j,B.B,s,"Return canvas to 100%",B.b7)],i),B.m,B.k,B.a8,0),B.ep),B.p,s,s,s,s,34,s,s,B.nw,s,s,s),s,s),s,q),p.yW("GRID",B.UT,p.as,q),p.yW("LAYERS",B.e0,p.at,q)],i),B.m,B.k,B.n,0),s,r)},
 $S:206}
 A.Lg.prototype={
 aC(){return new A.a_Z()}}
