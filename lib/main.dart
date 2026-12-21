@@ -5507,9 +5507,16 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               fontWeight: FontWeight.w800, letterSpacing: 1.0))))),
         SizedBox(height: 27, child: Row(children: [
           for (var i = 0; i < tabs.length; i++) tabButton(tabs[i], i),
-          SizedBox(width: 26, child: IconButton(
-            tooltip: 'Close tool options', padding: EdgeInsets.zero,
-            onPressed: closeEditor, icon: const Icon(Icons.close, size: 16, color: muted),
+          SizedBox(width: 32, child: IconButton(
+            tooltip: 'Close text tools',
+            padding: EdgeInsets.zero,
+            visualDensity: VisualDensity.compact,
+            onPressed: () => setState(() {
+              inlineEditor = null;
+              quickTool = null;
+              showContextToolbar = false;
+            }),
+            icon: const Icon(Icons.close, size: 18, color: muted),
           )),
         ])),
         Expanded(child: SingleChildScrollView(
