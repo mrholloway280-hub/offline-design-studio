@@ -6496,7 +6496,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       _ => 'DESIGN TOOLS',
     };
     return Container(
-      height: 84,
+      // Keep the text shelf's viewport reservation while its object is
+      // deselected; otherwise the artboard jumps vertically by 35 px.
+      height: activeTab == 1 ? 154 : 84,
       decoration: const BoxDecoration(
         color: Color(0xFF08051B),
         border: Border(top: BorderSide(color: Color(0xFF352126)), bottom: BorderSide(color: Color(0xFF352126))),
