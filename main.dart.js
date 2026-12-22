@@ -138584,9 +138584,9 @@ $1(a){return this.a.t(0,a.a)&&!a.x2},
 $S:8}
 A.b4q.prototype={
 $0(){var s,r,q,p,o,n
-for(s=this.b,r=s.length,q=this.c,p=q.a,q=q.b,o=0;o<r;++o){n=s[o]
-n.e+=p
-n.f+=q}s=this.a
+for(s=this.b,r=s.length,q=this.c,p=q.a,q=q.b,o=0;o<s.length;s.length===r||(0,A.C)(s),++o){n=s[o]
+n.e=B.b.L(n.e+p,0.02,0.98)
+n.f=B.b.L(n.f+q,0.02,0.98)}s=this.a
 s.ar=s.a8=null},
 $S:0}
 A.b4D.prototype={
