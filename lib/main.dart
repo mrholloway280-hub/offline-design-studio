@@ -457,22 +457,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   @override
   void initState() {
     super.initState();
-    _showWelcome = !widget.startInEditor;
-    if (_showWelcome) {
-      // Keep the first launch frame independent of storage/plugin startup.
-      // The welcome screen must render before optional font and preference
-      // restoration begins, so a slow device or unavailable storage channel
-      // cannot prevent the app from opening.
-      _welcomeTimer = Timer(const Duration(seconds: 3), () {
-        if (!mounted) return;
-        setState(() => _showWelcome = false);
-        _startDeferredStartupTasks();
-      });
-    } else {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _startDeferredStartupTasks();
-      });
-    }
+    // Open the editor immediately; the introductory welcome screen is removed
+    // from the startup flow so users land directly in the design workspace.
+    _showWelcome = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startDeferredStartupTasks();
+    });
   }
 
   void _startDeferredStartupTasks() {
