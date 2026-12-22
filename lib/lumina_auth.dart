@@ -28,7 +28,8 @@ class _LuminaAuthGateState extends State<LuminaAuthGate> {
   void dispose() { _sub?.cancel(); super.dispose(); }
   @override
   Widget build(BuildContext context) {
-    if (_offline || _session != null) return widget.child;
+    if (_offline) return widget.child;
+    if (_session != null) return LuminaAccountHome(child: widget.child);
     return Scaffold(backgroundColor: _bg, body: SafeArea(child: Center(child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 460),
       child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(26), children: [
