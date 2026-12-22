@@ -187,3 +187,35 @@ class _LuminaOwnerDashboardState extends State<LuminaOwnerDashboard> {
     child: Padding(padding: const EdgeInsets.all(18), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [Text(label), Text(value.toString(), style: const TextStyle(color: _accent, fontSize: 22, fontWeight: FontWeight.w900))])));
 }
+
+
+class LuminaAccountHome extends StatelessWidget {
+  const LuminaAccountHome({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final user = Supabase.instance.client.auth.currentUser;
+    final owner = user?.appMetadata['lumina_role'] == 'owner';
+    return Scaffold(
+      backgroundColor: _bg,
+      appBar: AppBar(title: const Text('LUMINA PIXEL ACCOUNT'), backgroundColor: _panel),
+      body: ListView(padding: const EdgeInsets.all(20), children: [
+        ListTile(leading: const Icon(Icons.account_circle, color: _accent, size: 34),
+          title: Text(user?.email ?? 'Signed in'),
+          subtitle: Text(owner ? 'Owner account' : 'Registered account')),
+        if (owner) ListTile(
+          leading: const Icon(Icons.admin_panel_settings, color: _accent),
+          title: const Text('Administrator dashboard'),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => const LuminaOwnerDashboard())),
+        ),
+        ListTile(leading: const Icon(Icons.brush, color: _accent),
+          title: const Text('Open design studio'),
+          onTap: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => child))),
+        ListTile(leading: const Icon(Icons.logout, color: _accent),
+          title: const Text('Sign out'),
+          onTap: () => Supabase.instance.client.auth.signOut()),
+      ]),
+    );
+  }
+}
