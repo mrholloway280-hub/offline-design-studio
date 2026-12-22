@@ -255,9 +255,14 @@ jobs:
           prerelease: true
           make_latest: false
 
-  build-ios:
+  # Run both Apple targets in one macOS job. This avoids two simultaneous
+  # macOS runner allocations, which were being cancelled before either job
+  # started, and ensures both platform projects are generated from the same
+  # Flutter SDK/toolchain.
+  build-apple:
     needs: prepare-platforms
     runs-on: macos-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -270,17 +275,41 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Generate and refresh iOS and macOS platform projects
+        run: flutter create --platforms=ios,macos .
       - run: flutter pub get
       - name: Generate official app icons from the approved logo
         run: |
           python3 -m venv .brand-icon-venv
           .brand-icon-venv/bin/python -m pip install --quiet Pillow
           .brand-icon-venv/bin/python tool/generate_brand_icons.py
-      - run: flutter build ios --release --no-codesign
+      - name: Build iOS release (unsigned device app)
+        run: flutter build ios --release --no-codesign
+      - name: Package iOS app
+        run: |
+          test -d build/ios/iphoneos/Runner.app
+          ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app lumina-pixel-ios.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: offline-design-studio-ios-app
-          path: build/ios/iphoneos/Runner.app
+          name: lumina-pixel-ios-app
+          path: lumina-pixel-ios.zip
+          if-no-files-found: error
+      - name: Build macOS release
+        run: flutter build macos --release
+      - name: Package macOS app
+        run: |
+          set -euo pipefail
+          APP_PATH="$(find build/macos/Build/Products/Release -maxdepth 1 -type d -name '*.app' -print -quit)"
+          if [ -z "$APP_PATH" ]; then
+            echo "No macOS .app bundle was produced." >&2
+            find build/macos/Build/Products/Release -maxdepth 2 -print || true
+            exit 1
+          fi
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" lumina-pixel-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumina-pixel-macos-app
+          path: lumina-pixel-macos.zip
           if-no-files-found: error
 
   build-windows:
