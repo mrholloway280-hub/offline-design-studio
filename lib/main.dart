@@ -463,7 +463,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       // The welcome screen must render before optional font and preference
       // restoration begins, so a slow device or unavailable storage channel
       // cannot prevent the app from opening.
-      _welcomeTimer = Timer(const Duration(seconds: 5), () {
+      _welcomeTimer = Timer(const Duration(seconds: 3), () {
         if (!mounted) return;
         setState(() => _showWelcome = false);
         _startDeferredStartupTasks();
