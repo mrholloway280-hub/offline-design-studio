@@ -190,9 +190,66 @@ class _LuminaOwnerDashboardState extends State<LuminaOwnerDashboard> {
 }
 
 
-class LuminaAccountHome extends StatelessWidget {
+
+Future<void> luminaRecordUsage(String eventName) async {
+  try {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) return;
+    final profile = await client.from('lumina_profiles')
+      .select('analytics_consent').eq('user_id', user.id).maybeSingle();
+    if (profile?['analytics_consent'] != true) return;
+    await client.from('lumina_usage_events').insert({
+      'user_id': user.id,
+      'event_name': eventName,
+      'platform': 'unknown',
+      'app_version': '0.1.0',
+    });
+  } catch (_) {
+    // Analytics must never interrupt the editor or account experience.
+  }
+}
+
+class LuminaAccountHome extends StatefulWidget {
   const LuminaAccountHome({super.key, required this.child});
   final Widget child;
+  @override
+  State<LuminaAccountHome> createState() => _LuminaAccountHomeState();
+}
+class _LuminaAccountHomeState extends State<LuminaAccountHome> {
+  bool? _analyticsConsent;
+  bool _savingConsent = false;
+  @override
+  void initState() {
+    super.initState();
+    _loadConsent();
+  }
+  Future<void> _loadConsent() async {
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user == null) return;
+      final row = await Supabase.instance.client.from('lumina_profiles')
+        .select('analytics_consent').eq('user_id', user.id).maybeSingle();
+      if (mounted) setState(() => _analyticsConsent = row?['analytics_consent'] == true);
+    } catch (_) {}
+  }
+  Future<void> _setConsent(bool value) async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    setState(() => _savingConsent = true);
+    try {
+      await Supabase.instance.client.from('lumina_profiles').update({
+        'analytics_consent': value,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('user_id', user.id);
+      if (mounted) setState(() => _analyticsConsent = value);
+      if (value) await luminaRecordUsage('app_opened');
+    } on PostgrestException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _savingConsent = false);
+    }
+  }
   @override
   Widget build(BuildContext context) {
     final user = Supabase.instance.client.auth.currentUser;
@@ -204,6 +261,15 @@ class LuminaAccountHome extends StatelessWidget {
         ListTile(leading: const Icon(Icons.account_circle, color: _accent, size: 34),
           title: Text(user?.email ?? 'Signed in'),
           subtitle: Text(owner ? 'Owner account' : 'Registered account')),
+        SwitchListTile(
+          value: _analyticsConsent ?? false,
+          onChanged: _savingConsent ? null : _setConsent,
+          activeColor: _accent,
+          title: const Text('Share anonymous usage statistics'),
+          subtitle: const Text('Optional. Helps improve app usage reports. No design content is collected.'),
+        ),
+        if (_analyticsConsent == null)
+          const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator()),
         if (owner) ListTile(
           leading: const Icon(Icons.admin_panel_settings, color: _accent),
           title: const Text('Administrator dashboard'),
@@ -212,7 +278,12 @@ class LuminaAccountHome extends StatelessWidget {
         ),
         ListTile(leading: const Icon(Icons.brush, color: _accent),
           title: const Text('Open design studio'),
-          onTap: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => child))),
+          onTap: () async {
+            await luminaRecordUsage('app_opened');
+            if (context.mounted) {
+              Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => widget.child));
+            }
+          }),
         ListTile(leading: const Icon(Icons.logout, color: _accent),
           title: const Text('Sign out'),
           onTap: () => Supabase.instance.client.auth.signOut()),
