@@ -1,33 +1,36 @@
-# VELTRIX STUDIO account system setup
+# LUMINA PIXEL account system
 
-This repository now includes the first backend foundation for accounts and owner-only reporting.
+## Live Supabase project
 
-## Architecture
+- Project: LUMINA PIXEL
+- Project ref: `dtsmfhyupobhhjmptwdv`
+- Region: `eu-west-1`
+- Project URL: `https://dtsmfhyupobhhjmptwdv.supabase.co`
+- The publishable key is public client configuration. Never put a service-role key in the app or repository.
 
-- Supabase Auth manages passwords, verification, sessions and password resets.
-- `veltrix_profiles` stores minimal account profile data.
-- `veltrix_usage_events` stores a small allowlist of product events only after analytics consent.
-- Row Level Security allows users to read/update only their own profile and read their own events.
-- The owner dashboard may read all profiles and events only when the authenticated JWT contains the trusted server-set claim `app_metadata.veltrix_role = owner`.
-- Client-editable user metadata is never used for authorization. Do not expose the Supabase service-role key in the app or repository.
+## Backend provisioned
 
-## Required setup (owner action)
+The Supabase project is active. Migration `202612220002_lumina_pixel_accounts.sql` creates:
+- `lumina_profiles` for minimal account data.
+- `lumina_usage_events` for allowlisted product analytics.
+- Row Level Security so users access their own records and only a trusted owner claim can read all account/event records.
+- An Auth trigger to create/update profiles after signup or email change.
 
-1. Create a Supabase project dedicated to VELTRIX STUDIO.
-2. In Supabase SQL Editor, run `supabase/migrations/202612220001_account_insights.sql`.
-3. In Authentication settings, enable email/password and email confirmation. Configure the production redirect URLs for the web app and mobile deep links before release.
-4. Create your owner account using the normal sign-up flow.
-5. From a trusted server-side environment only, assign that account the custom Auth **app_metadata** claim `{"veltrix_role":"owner"}` using the Supabase Auth Admin API. Never set this claim through a client-side profile form. Do not put the service-role key in Flutter, GitHub source, or a public web build.
-6. Keep the project URL and publishable/anon key in build-time configuration (for example `--dart-define=SUPABASE_URL=...` and `--dart-define=SUPABASE_ANON_KEY=...`). These are public client configuration values; database security must rely on RLS, not key secrecy.
+Owner authorization reads only trusted Auth `app_metadata.lumina_role = owner`. Never authorize using client-editable user metadata.
 
-## Privacy defaults
+## Remaining app activation steps
 
-- Guest/offline editing remains available.
-- Analytics is opt-in. Do not emit usage events before consent.
-- Do not collect passwords, design contents, imported files, precise location, contacts or advertising identifiers.
-- Provide a privacy notice, consent withdrawal, account deletion and data access/export workflow before public launch.
-- Define and publish a retention period for analytics records.
+1. Add the Supabase Flutter client using the project URL and publishable key as build-time public configuration.
+2. Implement signup, login, email verification, password reset, consent management and logout. Keep offline guest editing available.
+3. Implement the owner dashboard with RLS enforcement and registration/usage summaries.
+4. Assign the sole owner's claim through a trusted Supabase Auth Admin API environment only. Never expose the service-role key in Flutter, GitHub source, or public web builds.
+5. Configure email templates, redirect URLs and production deep links.
+6. Test signup, RLS isolation, analytics consent, owner access and account deletion before release.
 
-## Current implementation status
+## Privacy requirements
 
-The database schema and access-control policies are prepared. The live Supabase project, owner account claim, authentication screens, analytics event client and dashboard cannot be activated until the owner supplies the Supabase project URL, publishable/anon key, and the email address to designate as the sole owner. No credentials or owner identity are hard-coded in this repository.
+Analytics is opt-in. Do not collect passwords, private design content, imported files, precise location, contacts or advertising identifiers. Add consent withdrawal, account deletion and data export before public launch, and define a retention period.
+
+## Owner setup still required
+
+The sole owner's email address has not yet been supplied. Do not guess or assign the owner claim to an arbitrary account.
