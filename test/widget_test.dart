@@ -233,7 +233,7 @@ void main() {
       reason: 'The object should track the finger after pan recognition.');
   });
 
-  testWidgets('allows text layers to move freely beyond the canvas edges', (tester) async {
+  testWidgets('keeps text layer anchors inside the canvas and recoverable', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -255,13 +255,17 @@ void main() {
     final movedRect = tester.getRect(object);
     expect(movedRect.left, greaterThan(initialRect.left));
     expect(movedRect.top, greaterThan(initialRect.top));
-    expect(movedRect.right, greaterThan(canvasRect.right));
-    expect(movedRect.bottom, greaterThan(canvasRect.bottom));
+    final movedCenter = movedRect.center;
+    expect(movedCenter.dx, inInclusiveRange(canvasRect.left, canvasRect.right));
+    expect(movedCenter.dy, inInclusiveRange(canvasRect.top, canvasRect.bottom));
 
-    // The object is now outside the viewport, so a second tester.drag()
-    // cannot hit-test it. The successful first drag proves that it can cross
-    // both artboard edges without clamping; the separate reverse-direction
-    // test below starts from a fresh, visible object.
+    // Even after an extreme drag, the layer anchor stays within the artboard
+    // so it remains visible and can be dragged back in the opposite direction.
+    await tester.drag(object, const Offset(-500, -500));
+    await tester.pumpAndSettle();
+    final recoveredRect = tester.getRect(object);
+    expect(recoveredRect.center.dx, inInclusiveRange(canvasRect.left, canvasRect.right));
+    expect(recoveredRect.center.dy, inInclusiveRange(canvasRect.top, canvasRect.bottom));
   });
 
   testWidgets('dedicated delete tool removes the selected object and undo restores it', (tester) async {
