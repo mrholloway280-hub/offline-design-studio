@@ -13,18 +13,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('startup opens the VELTRIX home screen and New Project enters the editor', (tester) async {
+  testWidgets('startup opens the design editor directly without the welcome screen', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const DesignStudioApp());
-    expect(find.text('NEW PROJECT'), findsOneWidget);
-    expect(find.text('MY PROJECTS'), findsOneWidget);
-    expect(find.text('RECENT'), findsOneWidget);
-    expect(find.byKey(const ValueKey('veltrix-design-canvas')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('welcome-new-project')));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    expect(find.text('NEW PROJECT'), findsNothing);
+    expect(find.text('MY PROJECTS'), findsNothing);
+    expect(find.text('RECENT'), findsNothing);
     expect(find.byKey(const ValueKey('veltrix-design-canvas')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
