@@ -5,6 +5,8 @@ import 'package:archive/archive.dart';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'lumina_auth.dart';
 import 'bezier_engine.dart';
 import 'gradient_model.dart';
 import 'gradient_editor.dart';
@@ -55,8 +57,27 @@ Offset globalDragDeltaToCanvas(Offset globalDelta, double canvasZoom) {
   return globalDelta / canvasZoom;
 }
 
-void main() {
+const _luminaSupabaseUrl = String.fromEnvironment(
+  'SUPABASE_URL',
+  defaultValue: 'https://dtsmfhyupobhhjmptwdv.supabase.co',
+);
+const _luminaSupabasePublishableKey = String.fromEnvironment(
+  'SUPABASE_PUBLISHABLE_KEY',
+  defaultValue: 'sb_publishable_PlVrkgKZQ2trmJYLezFD2A_r_3QIDwI',
+);
+bool _luminaSupabaseReady = false;
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Supabase.initialize(
+      url: _luminaSupabaseUrl,
+      publishableKey: _luminaSupabasePublishableKey,
+    );
+    _luminaSupabaseReady = true;
+  } catch (error) {
+    debugPrint('LUMINA PIXEL account service unavailable; offline editor remains enabled: $error');
+  }
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Color(0xFF101012),
     statusBarIconBrightness: Brightness.light,
@@ -184,7 +205,7 @@ class DesignStudioApp extends StatelessWidget {
         backgroundColor: studioSurface, selectedColor: studioBlue.withValues(alpha: .24),
         side: const BorderSide(color: studioBorder), labelStyle: const TextStyle(color: Color(0xFFF4F1EA))),
     ),
-    home: StudioHomePage(startInEditor: startInEditor),
+    home: _luminaSupabaseReady\n      ? LuminaAuthGate(child: StudioHomePage(startInEditor: startInEditor))\n      : StudioHomePage(startInEditor: startInEditor),
   );
 }
 
