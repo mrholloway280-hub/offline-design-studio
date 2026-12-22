@@ -205,7 +205,9 @@ class DesignStudioApp extends StatelessWidget {
         backgroundColor: studioSurface, selectedColor: studioBlue.withValues(alpha: .24),
         side: const BorderSide(color: studioBorder), labelStyle: const TextStyle(color: Color(0xFFF4F1EA))),
     ),
-    home: _luminaSupabaseReady\n      ? LuminaAuthGate(child: StudioHomePage(startInEditor: startInEditor))\n      : StudioHomePage(startInEditor: startInEditor),
+    home: _luminaSupabaseReady
+        ? LuminaAuthGate(child: StudioHomePage(startInEditor: startInEditor))
+        : StudioHomePage(startInEditor: startInEditor),
   );
 }
 
