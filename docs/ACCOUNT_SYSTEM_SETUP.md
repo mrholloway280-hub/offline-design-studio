@@ -6,31 +6,40 @@
 - Project ref: `dtsmfhyupobhhjmptwdv`
 - Region: `eu-west-1`
 - Project URL: `https://dtsmfhyupobhhjmptwdv.supabase.co`
-- The publishable key is public client configuration. Never put a service-role key in the app or repository.
+- Flutter uses the public publishable key. Never place a Supabase secret/service-role key in the app or repository.
 
-## Backend provisioned
+## Implemented
 
-The Supabase project is active. Migration `202612220002_lumina_pixel_accounts.sql` creates:
-- `lumina_profiles` for minimal account data.
-- `lumina_usage_events` for allowlisted product analytics.
-- Row Level Security so users access their own records and only a trusted owner claim can read all account/event records.
-- An Auth trigger to create/update profiles after signup or email change.
+- `supabase_flutter` is integrated into the Flutter app.
+- Email/password registration, sign-in, and password reset screens are available.
+- Email confirmation is required by the hosted Supabase Auth configuration.
+- Users can continue into the editor offline without registering.
+- A minimal profile is created automatically when a user registers.
+- Usage analytics are opt-in; the account hub provides a consent toggle and only records the app-open event after consent.
+- The owner account hub includes a registration report and recent usage summary.
+- Row Level Security restricts users to their own profile and events.
+- The owner claim is trusted only from Auth `app_metadata.lumina_role = owner`.
 
-Owner authorization reads only trusted Auth `app_metadata.lumina_role = owner`. Never authorize using client-editable user metadata.
+## Sole owner assignment
 
-## Remaining app activation steps
+The verified owner email is `mrholloway280@gmail.com`. A database-side Auth trigger grants `lumina_role=owner` only after this exact email is verified. If the email changes away from the designated address, the trigger removes the owner claim. The user must sign in again after email confirmation so the refreshed JWT contains the owner claim.
 
-1. Add the Supabase Flutter client using the project URL and publishable key as build-time public configuration.
-2. Implement signup, login, email verification, password reset, consent management and logout. Keep offline guest editing available.
-3. Implement the owner dashboard with RLS enforcement and registration/usage summaries.
-4. Assign the sole owner's claim through a trusted Supabase Auth Admin API environment only. Never expose the service-role key in Flutter, GitHub source, or public web builds.
-5. Configure email templates, redirect URLs and production deep links.
-6. Test signup, RLS isolation, analytics consent, owner access and account deletion before release.
+No dashboard or client form can grant owner privileges. Never authorize from user-editable metadata.
 
-## Privacy requirements
+## Build configuration
 
-Analytics is opt-in. Do not collect passwords, private design content, imported files, precise location, contacts or advertising identifiers. Add consent withdrawal, account deletion and data export before public launch, and define a retention period.
+Default project URL and publishable key are already set in `lib/main.dart`. They are public client values. They can be overridden at build time with:
+- `--dart-define=SUPABASE_URL=...`
+- `--dart-define=SUPABASE_PUBLISHABLE_KEY=...`
 
-## Owner setup still required
+## Remaining before public launch
 
-The sole owner's email address has not yet been supplied. Do not guess or assign the owner claim to an arbitrary account.
+1. Confirm email delivery and configure production redirect URLs/deep links.
+2. Run an actual signup and email confirmation with the designated owner email.
+3. Sign in again and verify that the owner dashboard opens and ordinary accounts cannot access it.
+4. Expand event instrumentation to project saves/exports/tool usage only where analytics consent is enabled.
+5. Add account deletion and data export workflows, and define an analytics retention period.
+
+## Privacy
+
+Analytics is opt-in. Do not collect passwords, private design content, imported files, precise location, contacts or advertising identifiers. Offline editing remains available without an account.
