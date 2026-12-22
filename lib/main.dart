@@ -1392,12 +1392,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     final index = layers.indexWhere((layer) => layer.id == id);
     if (index < 0 || layers[index].locked || side <= 0) return;
 
-    // Dragging is intentionally unrestricted. The user must be able to
-    // reposition enlarged artwork freely, including moving its edges across
-    // and beyond the artboard. Do not clamp to the canvas bounds: that clamp
-    // creates a dead zone/resistance when a transformed object is oversized.
-    // All layer kinds share this path so images, shapes, text and Bezier
-    // objects respond consistently.
+    // Keep each object's anchor inside the artboard. This prevents imported
+    // images and other layers from being dragged completely off-canvas, where
+    // they become difficult to recover on touch devices. A small 2% inset
+    // preserves edge access while still allowing near-full-bleed placement.
+    // Apply the same constraint to grouped selections so their relative
+    // spacing is preserved and the group remains recoverable.
     final movingIds = groupedIds.contains(id)
         ? groupedIds.toSet()
         : (selectedIds.contains(id) && selectedIds.length > 1
@@ -1415,8 +1415,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
     setState(() {
       for (final item in movingLayers) {
-        item.x += normalizedDelta.dx;
-        item.y += normalizedDelta.dy;
+        item.x = (item.x + normalizedDelta.dx).clamp(0.02, 0.98).toDouble();
+        item.y = (item.y + normalizedDelta.dy).clamp(0.02, 0.98).toDouble();
       }
       verticalGuideX = null;
       horizontalGuideY = null;
