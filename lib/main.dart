@@ -80,27 +80,28 @@ Future<void> main() async {
     debugPrint('LUMINA PIXEL account service unavailable; offline editor remains enabled: $error');
   }
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Color(0xFF101012),
+    statusBarColor: Color(0xFF111111),
     statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFF101012),
+    systemNavigationBarColor: Color(0xFF111111),
     systemNavigationBarIconBrightness: Brightness.light,
   ));
   runApp(const DesignStudioApp());
 }
 
-// Official VELTRIX STUDIO identity: Quantum Opal, Quantum collection Gradient 27.
-const studioBlue = Color(0xFFE34B55);
-const studioAccent = Color(0xFFD13A49);
-const studioSurface = Color(0xFF55121D);
-const studioBorder = Color(0xFF38272A);
-const studioDark = Color(0xFF101012);
-const studioPanel = Color(0xFF191719);
-const studioMuted = Color(0xFFD8DDF0);
+// Official LUMINA PIXEL identity. Keep legacy token names so existing
+// editor tools retain their wiring while every surface uses the approved palette.
+const studioBlue = Color(0xFF8B0A01); // Primary brand red
+const studioAccent = Color(0xFF5B0C09); // Deep burgundy
+const studioSurface = Color(0xFF280F0E); // Dark wine
+const studioBorder = Color(0xFF3A2422);
+const studioDark = Color(0xFF111111); // Workspace black
+const studioPanel = Color(0xFF1B1716);
+const studioMuted = Color(0xFFB8B2B2); // Secondary text
 const studioGradient = LinearGradient(
   begin: Alignment.centerLeft,
   end: Alignment.centerRight,
-  colors: [Color(0xFFE34B55), Color(0xFFA51C2B), Color(0xFF7A1420), Color(0xFFD13A49)],
-  stops: [0, .34, .68, 1],
+  colors: [Color(0xFF8B0A01), Color(0xFF5B0C09), Color(0xFF280F0E)],
+  stops: [0, .52, 1],
 );
 
 /// Encodes Flutter ARGB colours as SVG/CSS RRGGBBAA hex so alpha survives export.
@@ -6829,14 +6830,14 @@ class _TopToolbar extends StatelessWidget {
     // This keeps MORE flush with the right edge instead of leaving a dead gap.
     final headerActionWidth = compact ? null : 76.0;
     return Container(
-      height: shortScreen ? 68 : MediaQuery.sizeOf(context).height <= 800 ? 126 : compact ? 132 : 136,
+      height: shortScreen ? 64 : compact ? 96 : MediaQuery.sizeOf(context).height <= 800 ? 116 : 128,
       decoration: const BoxDecoration(
         color: Color(0xFF08090B),
         border: Border(bottom: BorderSide(color: Color(0xFF292326), width: 1)),
       ),
       child: Column(children: [
         SizedBox(
-          height: shortScreen ? 36 : MediaQuery.sizeOf(context).height <= 800 ? 62 : compact ? 66 : 68,
+          height: shortScreen ? 32 : compact ? 46 : MediaQuery.sizeOf(context).height <= 800 ? 56 : 60,
           child: LayoutBuilder(builder: (context, constraints) {
             final actionWidth = headerActionWidth ?? constraints.maxWidth / 7;
             return SizedBox(
@@ -7891,7 +7892,7 @@ class _BottomBar extends StatelessWidget {
     final shortScreen = MediaQuery.sizeOf(context).height <= 620;
     final coreSize = shortScreen ? 38.0 : compact ? 52.0 : 68.0;
     return Container(
-      height: shortScreen ? 48 : MediaQuery.sizeOf(context).height <= 800 ? 78 : compact ? 74 : 88,
+      height: shortScreen ? 46 : compact ? 64 : MediaQuery.sizeOf(context).height <= 800 ? 72 : 80,
       margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
       decoration: const BoxDecoration(
         color: Color(0xFF101012),
