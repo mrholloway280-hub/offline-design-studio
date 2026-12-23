@@ -195,6 +195,52 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
     }
   }
 
+  Future<Map<String, double>?> _showAvatarCropDialog(Uint8List bytes) async {
+    double zoom = 1;
+    double horizontal = .5;
+    double vertical = .5;
+    return showDialog<Map<String, double>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(builder: (context, updateDialog) =>
+        AlertDialog(
+          backgroundColor: _onPanel,
+          title: const Text('Crop profile picture'),
+          content: SizedBox(width: 330, child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ClipOval(child: SizedBox(width: 176, height: 176,
+              child: ClipRect(child: Transform.scale(
+                scale: zoom,
+                child: Align(
+                  alignment: Alignment((horizontal - .5) * 2, (vertical - .5) * 2),
+                  child: Image.memory(bytes, width: 176, height: 176, fit: BoxFit.cover),
+                ),
+              )))),
+            const SizedBox(height: 18),
+            Row(children: [
+              const SizedBox(width: 70, child: Text('Zoom', style: TextStyle(color: Colors.white70, fontSize: 11))),
+              Expanded(child: Slider(value: zoom, min: 1, max: 2.5,
+                activeColor: _onAccent, onChanged: (v) => updateDialog(() => zoom = v))),
+            ]),
+            Row(children: [
+              const SizedBox(width: 70, child: Text('Horizontal', style: TextStyle(color: Colors.white70, fontSize: 11))),
+              Expanded(child: Slider(value: horizontal, min: 0, max: 1,
+                activeColor: _onAccent, onChanged: (v) => updateDialog(() => horizontal = v))),
+            ]),
+            Row(children: [
+              const SizedBox(width: 70, child: Text('Vertical', style: TextStyle(color: Colors.white70, fontSize: 11))),
+              Expanded(child: Slider(value: vertical, min: 0, max: 1,
+                activeColor: _onAccent, onChanged: (v) => updateDialog(() => vertical = v))),
+            ]),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, {
+              'zoom': zoom, 'x': horizontal, 'y': vertical,
+            }), child: const Text('Use crop')),
+          ],
+        )),
+    );
+  }
+
   Future<void> _pickAvatar() async {
     try {
       final result = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
@@ -202,13 +248,16 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
       final raw = result.files.single.bytes!;
       final decoded = img.decodeImage(raw);
       if (decoded == null) throw const FormatException('This image could not be opened.');
+      final crop = await _showAvatarCropDialog(raw);
+      if (crop == null) return;
       final shortest = decoded.width < decoded.height ? decoded.width : decoded.height;
-      final left = (decoded.width - shortest) ~/ 2;
-      final top = (decoded.height - shortest) ~/ 2;
-      final square = img.copyCrop(decoded, x: left, y: top, width: shortest, height: shortest);
+      final side = (shortest / crop['zoom']!).round().clamp(1, shortest).toInt();
+      final left = ((decoded.width - side) * crop['x']!).round().clamp(0, decoded.width - side).toInt();
+      final top = ((decoded.height - side) * crop['y']!).round().clamp(0, decoded.height - side).toInt();
+      final square = img.copyCrop(decoded, x: left, y: top, width: side, height: side);
       final optimized = Uint8List.fromList(img.encodeJpg(img.copyResize(square, width: 512, height: 512), quality: 86));
       final user = _db.auth.currentUser!;
-      final path = '${user.id}/avatar.jpg';
+      final path = user.id + '/avatar.jpg';
       await _db.storage.from('lumina-avatars').uploadBinary(path, optimized,
         fileOptions: const FileOptions(contentType: 'image/jpeg', upsert: true));
       final signed = await _db.storage.from('lumina-avatars').createSignedUrl(path, 3600);
@@ -216,7 +265,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
       setState(() { _avatarPath = path; _avatarUrl = signed; });
       _scheduleAutosave();
     } catch (e) {
-      _toast('Profile picture upload failed: ${e.toString()}');
+      _toast('Profile picture upload failed: ' + e.toString());
     }
   }
 
