@@ -6503,7 +6503,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         // Put Canvas size first so it is reachable without horizontal scrolling.
         addTool('Account', Icons.account_circle_outlined, _openAccountMenu);
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
-        addTool('LUMINA LABS', Icons.science_outlined, _openVeltrixLabs);
+        addTool('VELTRIX LABS', Icons.science_outlined, _openVeltrixLabs);
         addTool('Font Studio', Icons.folder_open_rounded, () {
           showFontLibrary();
         });
