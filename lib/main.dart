@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'lumina_auth.dart';
+import 'lumina_onboarding.dart';
 import 'bezier_engine.dart';
 import 'gradient_model.dart';
 import 'gradient_editor.dart';
@@ -188,10 +189,20 @@ class DesignStudioApp extends StatelessWidget {
   const DesignStudioApp({super.key, this.startInEditor = false});
   final bool startInEditor;
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
+    valueListenable: luminaThemeMode,
+    builder: (context, mode, _) => MaterialApp(
     title: 'VELTRIX STUDIO — Create Without Limits.',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(useMaterial3: true, brightness: Brightness.dark,
+    themeMode: mode,
+    theme: ThemeData(useMaterial3: true, brightness: Brightness.light,
+      scaffoldBackgroundColor: const Color(0xFFF7F5F4),
+      cardColor: Colors.white,
+      dividerColor: const Color(0xFFE5DFE0),
+      colorScheme: ColorScheme.fromSeed(seedColor: studioBlue, brightness: Brightness.light).copyWith(
+        primary: studioBlue, secondary: studioAccent, surface: Colors.white, outline: const Color(0xFFE5DFE0)),
+    ),
+    darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark,
       scaffoldBackgroundColor: studioDark,
       cardColor: studioPanel,
       dividerColor: studioBorder,
@@ -208,7 +219,7 @@ class DesignStudioApp extends StatelessWidget {
     home: _luminaSupabaseReady
         ? LuminaAuthGate(child: StudioHomePage(startInEditor: startInEditor))
         : StudioHomePage(startInEditor: startInEditor),
-  );
+  ));
 }
 
 BlendMode _layerBlendMode(String name) => switch (name) {
