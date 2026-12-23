@@ -559,7 +559,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     if (_measurementUnit == 'px') return pixels.toString();
     return value.toStringAsFixed(2)
         .replaceAll(RegExp(r'0+$'), '')
-        .replaceAll(RegExp(r'\., '');
+        .replaceAll(RegExp(r'\.$'), '');
   }
 
   int _workspaceDimensionToPixels(String raw) {
