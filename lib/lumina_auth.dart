@@ -106,7 +106,12 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
         final result = await auth.signUp(
           email: _email.text.trim(),
           password: _password.text,
-          data: {'display_name': _name.text.trim()},
+          data: {
+            'display_name': _name.text.trim(),
+            'terms_accepted_at': DateTime.now().toUtc().toIso8601String(),
+            'terms_version': '1.0',
+            'privacy_version': '1.0',
+          },
         );
         if (mounted && result.session == null) {
           setState(() => _awaitingVerification = true);
