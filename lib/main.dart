@@ -4772,6 +4772,46 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     _openToolPanel(5);
   }
 
+  Future<void> _openAccountMenu() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) {
+      toast('Sign in to manage your LUMINA PIXEL account.');
+      return;
+    }
+    final owner = user.appMetadata['lumina_role'] == 'owner';
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: studioPanel,
+      builder: (sheetContext) => SafeArea(child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Icons.account_circle_outlined, color: studioBlue, size: 32),
+            title: Text(user.email ?? 'LUMINA PIXEL account'),
+            subtitle: Text(owner ? 'Owner account' : 'Registered account'),
+          ),
+          if (owner) ListTile(
+            leading: const Icon(Icons.admin_panel_settings_outlined, color: studioBlue),
+            title: const Text('Administrator dashboard'),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const LuminaOwnerDashboard()));
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.logout, color: studioBlue),
+            title: const Text('Sign out'),
+            onTap: () async {
+              Navigator.pop(sheetContext);
+              await Supabase.instance.client.auth.signOut();
+            },
+          ),
+        ]),
+      )),
+    );
+  }
+
   void showOptions(String title, List<String> options) {
     showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF100B26),
       builder: (sheetContext) => SafeArea(child: SizedBox(height: 250, child: Column(children: [
@@ -6461,8 +6501,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           addTool('Eraser', Icons.auto_fix_high_rounded, () => _openEraser(layer.id));
         }
         // Put Canvas size first so it is reachable without horizontal scrolling.
+        addTool('Account', Icons.account_circle_outlined, _openAccountMenu);
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
-        addTool('VELTRIX LABS', Icons.science_outlined, _openVeltrixLabs);
+        addTool('LUMINA LABS', Icons.science_outlined, _openVeltrixLabs);
         addTool('Font Studio', Icons.folder_open_rounded, () {
           showFontLibrary();
         });
