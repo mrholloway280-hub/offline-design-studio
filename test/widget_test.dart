@@ -357,10 +357,10 @@ void main() {
 
     await tester.tap(find.text('Edit text'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'VELTRIX TEXT');
+    await tester.enterText(find.byType(TextField), 'LUMINA PIXEL TEXT');
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    expect(find.text('VELTRIX TEXT'), findsOneWidget);
+    expect(find.text('LUMINA PIXEL TEXT'), findsOneWidget);
   });
 
   testWidgets('mobile editor keeps creation tools and removes the right-side layers dock', (tester) async {
@@ -491,7 +491,7 @@ void main() {
   });
 
   test('independent effect gradients survive project serialization', () {
-    final layer = DesignLayer(31, 'Gradient effects', LayerKind.text, text: 'VELTRIX')
+    final layer = DesignLayer(31, 'Gradient effects', LayerKind.text, text: 'LUMINA PIXEL')
       ..shadowGradientEnabled = true
       ..shadowGradientStart = const Color(0xFF102030)
       ..shadowGradientEnd = const Color(0xFF405060)
@@ -581,7 +581,7 @@ void main() {
     await tester.tap(find.text('Font'));
     await tester.pumpAndSettle();
 
-    expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
+    expect(find.text('LUMINA PIXEL FONT LIBRARY'), findsOneWidget);
     expect(find.text('App Fonts'), findsOneWidget);
     expect(find.text('My Fonts'), findsOneWidget);
 
@@ -631,7 +631,7 @@ void main() {
     await tester.tap(find.byTooltip('Font Library'));
     await tester.pumpAndSettle();
 
-    expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
+    expect(find.text('LUMINA PIXEL FONT LIBRARY'), findsOneWidget);
     expect(find.text('App Fonts'), findsOneWidget);
     expect(find.text('My Fonts'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -654,7 +654,7 @@ void main() {
     await tester.tap(fontStudioTool);
     await tester.pumpAndSettle();
 
-    expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
+    expect(find.text('LUMINA PIXEL FONT LIBRARY'), findsOneWidget);
     expect(find.text('App Fonts'), findsOneWidget);
     expect(find.text('My Fonts'), findsOneWidget);
     expect(find.text('Import entire fonts folder'), findsNothing);
@@ -1055,8 +1055,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(fontStudioTool);
     await tester.pumpAndSettle();
-    expect(find.text('VELTRIX FONT LIBRARY'), findsOneWidget);
-    expect(find.textContaining('typefaces are included in VELTRIX STUDIO and ready to use offline.'), findsOneWidget);
+    expect(find.text('LUMINA PIXEL FONT LIBRARY'), findsOneWidget);
+    expect(find.textContaining('typefaces are included in LUMINA PIXEL STUDIO and ready to use offline.'), findsOneWidget);
     expect(find.text('App Fonts'), findsOneWidget);
     final myFontsTab = find.descendant(of: find.byType(TabBar), matching: find.text('My Fonts'));
     expect(myFontsTab, findsOneWidget);
@@ -1108,7 +1108,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Quantum Opal theme renders on phone, tablet and desktop layouts', (tester) async {
+  testWidgets('LUMINA PIXEL brand theme renders on phone, tablet and desktop layouts', (tester) async {
     final sizes = [
       const Size(360, 800),
       const Size(768, 1024),
@@ -1122,8 +1122,8 @@ void main() {
       expect(find.byType(DesignStudioApp), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'Layout failed at $size');
       final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-      expect(app.theme!.colorScheme.primary, const Color(0xFFE34B55));
-      expect(app.theme!.colorScheme.secondary, const Color(0xFFD13A49));
+      expect(app.theme!.colorScheme.primary, const Color(0xFF8B0A01));
+      expect(app.theme!.colorScheme.secondary, const Color(0xFF5B0C09));
     }
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -1460,7 +1460,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('VELTRIX LABS'));
+    await tester.tap(find.text('LUMINA PIXEL LABS'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Design DNA').last);
     await tester.pumpAndSettle();
@@ -1481,7 +1481,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('VELTRIX LABS'));
+    await tester.tap(find.text('LUMINA PIXEL LABS'));
     await tester.pumpAndSettle();
 
     final labsList = find.byType(ListView).last;
@@ -1495,7 +1495,7 @@ void main() {
         await tester.drag(labsList, const Offset(0, -420));
         await tester.pumpAndSettle();
       }
-      expect(find.text(tool), findsWidgets, reason: '$tool must be available inside VELTRIX LABS.');
+      expect(find.text(tool), findsWidgets, reason: '$tool must be available inside LUMINA PIXEL LABS.');
     }
     expect(tester.takeException(), isNull);
   });
@@ -1509,7 +1509,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('More tools'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('VELTRIX LABS'));
+    await tester.tap(find.text('LUMINA PIXEL LABS'));
     await tester.pumpAndSettle();
     final labsList = find.byType(ListView).last;
     while (find.text('Material Mind').evaluate().isEmpty) {
