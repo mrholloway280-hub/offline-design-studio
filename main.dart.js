@@ -139924,7 +139924,7 @@ case 10:k=b
 e=m.c!=null
 if(e&&k.a==null){m.F(new A.aQE(m))
 m.a84()
-m.kF("A 6-digit verification code has been sent to your email address. Enter it below to activate your account.")}else if(e)m.kF("Account created. Let\u2019s complete your Lumina Pixel profile.")
+m.kF("An 8-digit verification code has been sent to your email address. Enter it below to activate your account.")}else if(e)m.kF("Account created. Let\u2019s complete your Lumina Pixel profile.")
 s=8
 break
 case 9:s=11
@@ -139952,8 +139952,8 @@ Iq(){var s=0,r=A.A(t.H),q,p=2,o=[],n=[],m=this,l,k,j,i,h,g
 var $async$Iq=A.w(function(a,b){if(a===1){o.push(b)
 s=p}for(;;)switch(s){case 0:j=B.f.cT(m.f.a.a)
 i=B.f.cT(m.x.a.a)
-h=A.bZ("^\\d{6}$",!0,!1)
-if(!h.b.test(i)){m.kF("Enter the 6-digit verification code.")
+h=A.bZ("^\\d{8}$",!0,!1)
+if(!h.b.test(i)){m.kF("Enter the 8-digit verification code.")
 s=1
 break}m.F(new A.aQG(m))
 p=4
@@ -140074,7 +140074,7 @@ r=n.at
 q=n.z?m:new A.aQW(n)
 B.d.W(i,A.b([B.aO,j,B.aN,s,B.cd,new A.Gw(r,q,B.r,B.aDp,!0,B.ys,B.D,m),A.eU(B.tq,A.b([A.e8(B.aDb,m,m,new A.aQX(n),m,m),A.e8(B.aDu,m,m,new A.aQY(n),m,m)],h),0,0)],h))}if(n.ax&&n.y){j=A.bG(10)
 s=A.dI(B.uS,1)
-r=A.a2B(B.ag0,n.x,n.Av("6-digit verification code").aPL(""),B.mM,6,!1,m,B.aH,B.bK,new A.aQZ())
+r=A.a2B(B.ag0,n.x,n.Av("8-digit verification code").aPL(""),B.mM,8,!1,m,B.aH,B.bK,new A.aQZ())
 q=n.z?m:n.gaMJ()
 q=A.lf(B.aE8,q,A.w1(B.r,B.k,m,m,m,m,m))
 p=n.z||n.ay>0?m:n.gaIq()
@@ -140191,10 +140191,10 @@ $0(){return this.a.BH("Privacy Policy","LUMINA PIXEL uses your account details a
 $S:0}
 A.aQZ.prototype={
 $1(a){var s,r
-if(a!=null){s=A.bZ("^\\d{6}$",!0,!1)
+if(a!=null){s=A.bZ("^\\d{8}$",!0,!1)
 r=B.f.cT(a)
 s=!s.b.test(r)}else s=!0
-return s?"Enter the 6-digit code":null},
+return s?"Enter the 8-digit code":null},
 $S:96}
 A.aQR.prototype={
 $0(){var s=this.a
@@ -157936,7 +157936,7 @@ B.aCK=new A.Z("Center",null,null,null,null,null,null,null,null,null)
 B.aCO=new A.Z("Source-aware inspection of editable project layers. Flattened-image decomposition is not available in this scan.",null,B.eI,null,null,null,null,null,null,null)
 B.mR=new A.t(!0,B.eW,null,null,null,null,null,null,null,null,null,null,1.5,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.aCP=new A.Z("Let\u2019s bring your ideas to life.",null,B.mR,B.aH,null,null,null,null,null,null)
-B.aCR=new A.Z("Enter the 6-digit code sent to your email address.",null,B.dh,B.aH,null,null,null,null,null,null)
+B.aCR=new A.Z("Enter the 8-digit code sent to your email address.",null,B.dh,B.aH,null,null,null,null,null,null)
 B.aCU=new A.Z("APPEARANCE",null,B.eJ,null,null,null,null,null,null,null)
 B.aCV=new A.Z("RESET",null,null,null,null,null,null,null,null,null)
 B.aCW=new A.Z("Choose a comfortable workspace setup. You can refine it anytime.",null,B.mR,null,null,null,null,null,null,null)
