@@ -58,6 +58,20 @@ class _LuminaAuthForm extends StatefulWidget {
 class _LuminaAuthFormState extends State<_LuminaAuthForm> {
   final _key = GlobalKey<FormState>();
   final _name = TextEditingController(), _email = TextEditingController(), _password = TextEditingController();
+  static const _creativeRoles = <String>[
+    'Graphic designer', 'Brand / logo designer', 'Photographer',
+    'Illustrator', 'Content creator', 'UI / UX designer',
+    'Digital artist', 'Student', 'Other / hobbyist',
+  ];
+  static const _experienceLevels = <String>[
+    'Beginner', 'Intermediate', 'Advanced', 'Professional',
+  ];
+  static const _creativeOptions = <String>[
+    'Graphic design', 'Logo & branding', 'Photo editing', 'Typography',
+    'Illustration', 'Social media design', 'UI / UX', 'Digital art',
+  ];
+  String? _creativeRole, _experienceLevel;
+  final Set<String> _creativeInterests = <String>{};
   bool _signup = false, _busy = false, _obscure = true;
   @override
   void dispose() { _name.dispose(); _email.dispose(); _password.dispose(); super.dispose(); }
@@ -68,8 +82,17 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
     try {
       final auth = Supabase.instance.client.auth;
       if (_signup) {
+        if (_creativeRole == null || _experienceLevel == null || _creativeInterests.isEmpty) {
+          _message('Complete your creative profile and choose at least one interest.');
+          return;
+        }
         final result = await auth.signUp(email: _email.text.trim(), password: _password.text,
-          data: {'display_name': _name.text.trim()});
+          data: {
+            'display_name': _name.text.trim(),
+            'creative_role': _creativeRole,
+            'experience_level': _experienceLevel,
+            'creative_interests': _creativeInterests.toList()..sort(),
+          });
         if (mounted && result.session == null) _message('Check your email to confirm your LUMINA PIXEL account.');
       } else {
         await auth.signInWithPassword(email: _email.text.trim(), password: _password.text);
@@ -106,7 +129,42 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
       if (_signup) ...[
         TextFormField(controller: _name, decoration: _dec('Display name'),
           validator: (v) => v == null || v.trim().isEmpty ? 'Enter your name' : null),
+        const SizedBox(height: 14),
+        const Text('YOUR CREATIVE PROFILE',
+          style: TextStyle(color: _accent, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          value: _creativeRole,
+          dropdownColor: _panel,
+          decoration: _dec('What best describes you?'),
+          items: _creativeRoles.map((role) => DropdownMenuItem(value: role, child: Text(role))).toList(),
+          onChanged: (value) => setState(() => _creativeRole = value),
+        ),
         const SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          value: _experienceLevel,
+          dropdownColor: _panel,
+          decoration: _dec('Your creative experience'),
+          items: _experienceLevels.map((level) => DropdownMenuItem(value: level, child: Text(level))).toList(),
+          onChanged: (value) => setState(() => _experienceLevel = value),
+        ),
+        const SizedBox(height: 14),
+        const Text('WHAT DO YOU LOVE CREATING?',
+          style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 7, runSpacing: 2, children: _creativeOptions.map((interest) =>
+          FilterChip(
+            label: Text(interest, style: const TextStyle(fontSize: 11)),
+            selected: _creativeInterests.contains(interest),
+            selectedColor: _accent.withValues(alpha: 0.22),
+            checkmarkColor: _accent,
+            side: BorderSide(color: _creativeInterests.contains(interest) ? _accent : const Color(0xFF49363A)),
+            onSelected: (selected) => setState(() {
+              if (selected) { _creativeInterests.add(interest); }
+              else { _creativeInterests.remove(interest); }
+            }),
+          )).toList()),
+        const SizedBox(height: 8),
       ],
       TextFormField(controller: _email, decoration: _dec('Email address'),
         keyboardType: TextInputType.emailAddress,
@@ -146,7 +204,7 @@ class _LuminaOwnerDashboardState extends State<LuminaOwnerDashboard> {
     try {
       final db = Supabase.instance.client;
       final p = await db.from('lumina_profiles')
-        .select('user_id,display_name,email,created_at,analytics_consent').order('created_at', ascending: false);
+        .select('user_id,display_name,email,created_at,analytics_consent,creative_role,experience_level,creative_interests').order('created_at', ascending: false);
       final e = await db.from('lumina_usage_events')
         .select('id,event_name,platform,occurred_at').order('occurred_at', ascending: false).limit(100);
       if (!mounted) return;
@@ -176,7 +234,14 @@ class _LuminaOwnerDashboardState extends State<LuminaOwnerDashboard> {
           for (final profile in _profiles) Card(color: _panel, child: ListTile(
             title: Text((profile['display_name'] as String?)?.isNotEmpty == true
               ? profile['display_name'] as String : profile['email'] as String? ?? 'Account'),
-            subtitle: Text((profile['email'] ?? '').toString() + '\nJoined: ' + (profile['created_at'] ?? '').toString()),
+            subtitle: Text(
+              (profile['email'] ?? '').toString() + '\nRole: ' +
+              (profile['creative_role'] ?? 'Not provided').toString() + ' • ' +
+              (profile['experience_level'] ?? 'Experience not set').toString() +
+              '\nInterests: ' +
+              ((profile['creative_interests'] as List?)?.join(', ') ?? 'Not provided') +
+              '\nJoined: ' + (profile['created_at'] ?? '').toString(),
+            ),
             trailing: Icon(profile['analytics_consent'] == true ? Icons.analytics : Icons.analytics_outlined, color: _accent))),
           const SizedBox(height: 18),
           const Text('USAGE SUMMARY', style: TextStyle(color: _accent, fontWeight: FontWeight.w800)),
