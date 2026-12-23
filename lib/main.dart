@@ -4926,7 +4926,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(color: studioSurface, borderRadius: BorderRadius.circular(12), border: Border.all(color: studioBorder), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 7, offset: Offset(0, 2))]),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 16, color: studioAccent), const SizedBox(width: 7),
+          Icon(icon, size: 16, color: const Color(0xFFFF8A80)), const SizedBox(width: 7),
           Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white)),
         ]),
       ),
@@ -5587,8 +5587,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     return Container(
       height: 154,
       decoration: const BoxDecoration(
-        color: Color(0xFF101012),
-        border: Border(top: BorderSide(color: Color(0xFF292629)), bottom: BorderSide(color: Color(0xFF292629))),
+        color: studioPanel,
+        border: Border(top: BorderSide(color: studioBorder), bottom: BorderSide(color: studioBorder)),
       ),
       child: Column(children: [
         SizedBox(height: 17, child: Align(alignment: Alignment.centerLeft,
@@ -5615,7 +5615,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             icon: const Icon(Icons.close, size: 19, color: muted),
           )),
         ])),
-        const Divider(height: 1, thickness: 1, color: Color(0xFF292629)),
+        const Divider(height: 1, thickness: 1, color: studioBorder),
         Expanded(child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(vertical: 5),
