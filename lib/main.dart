@@ -642,7 +642,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       key: ValueKey(keyName), onTap: onTap, borderRadius: BorderRadius.circular(18),
       child: SizedBox(width: MediaQuery.sizeOf(context).width < 390 ? 98 : 112, child: Column(mainAxisSize: MainAxisSize.min, children: [
         Container(width: MediaQuery.sizeOf(context).width < 390 ? 68 : 76, height: MediaQuery.sizeOf(context).width < 390 ? 68 : 76, decoration: BoxDecoration(shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFF30364D), width: 1.5)),
+          border: Border.all(color: studioBorder, width: 1.5)),
           child: Icon(icon, size: 38, color: color)),
         const SizedBox(height: 12),
         FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: const TextStyle(
@@ -3820,8 +3820,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   Widget _buildFloatingLayersPanel() => Positioned(
     top: 10, right: 10,
     child: Material(
-      color: const Color(0xF21B1E25), elevation: 14,
-      borderRadius: BorderRadius.circular(14), clipBehavior: Clip.antiAlias,
+      color: studioPanel, elevation: 16,
+      borderRadius: BorderRadius.circular(16), clipBehavior: Clip.antiAlias,
       child: SizedBox(width: 224, child: Column(mainAxisSize: MainAxisSize.min, children: [
         fw.Padding(padding: const EdgeInsets.fromLTRB(12, 7, 6, 7), child: Row(children: [
           const Icon(Icons.layers_rounded, color: studioAccent, size: 17),
@@ -3843,7 +3843,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               final item = layers[index];
               final active = item.id == selectedId;
               final icon = item.kind == LayerKind.text ? Icons.title : item.kind == LayerKind.shape ? Icons.category_outlined : Icons.image_outlined;
-              return Container(color: active ? studioBlue.withValues(alpha: .12) : Colors.transparent,
+              return Container(color: active ? studioBlue.withValues(alpha: .20) : Colors.transparent,
                 child: Row(children: [
                   const SizedBox(width: 9),
                   Icon(icon, size: 17, color: active ? studioBlue : studioMuted),
