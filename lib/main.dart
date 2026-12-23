@@ -6670,7 +6670,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         ),
       Expanded(child: desktop
         ? Row(children: [
-            SizedBox(width: 68, child: _DesktopTools(onText: openTextTool, onShape: openShapeTool, onImage: openImageTool)),
+            SizedBox(width: 72, child: _DesktopTools(onSelect: clearCanvasSelection, onText: openTextTool, onShape: openShapeTool, onImage: openImageTool, onMore: showMoreTools)),
             Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onClearSelection: clearCanvasSelection, onDragSelect: selectLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onWidthResize: stretchLayerWidth, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
             SizedBox(width: 270, child: _DesktopLayers(
               layers: layers, selectedId: selectedId, onSelect: openSelectedTools,
@@ -8200,14 +8200,60 @@ class _MobileToolRail extends StatelessWidget {
 }
 
 class _DesktopTools extends StatelessWidget {
-  const _DesktopTools({required this.onText, required this.onShape, required this.onImage});
-  final VoidCallback onText, onShape, onImage;
+  const _DesktopTools({
+    required this.onSelect, required this.onText, required this.onShape,
+    required this.onImage, required this.onMore,
+  });
+  final VoidCallback onSelect, onText, onShape, onImage, onMore;
+
+  Widget _tool(IconData icon, String label, VoidCallback action) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+    child: Tooltip(
+      message: label,
+      child: InkWell(
+        onTap: action,
+        borderRadius: BorderRadius.circular(10),
+        child: SizedBox(
+          height: 57,
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, size: 21, color: const Color(0xFFF0E9E8)),
+            const SizedBox(height: 5),
+            Text(label, style: const TextStyle(
+              color: studioMuted, fontSize: 8, fontWeight: FontWeight.w700,
+              letterSpacing: .45,
+            )),
+          ]),
+        ),
+      ),
+    ),
+  );
+
   @override
-  Widget build(BuildContext context) => Container(color: studioDark, child: Column(children: [
-    IconButton(tooltip: 'Text tools', onPressed: onText, icon: const Icon(Icons.title)),
-    IconButton(tooltip: 'Shape tools', onPressed: onShape, icon: const Icon(Icons.crop_square)),
-    IconButton(tooltip: 'Image tools', onPressed: onImage, icon: const Icon(Icons.image_outlined)),
-  ]));
+  Widget build(BuildContext context) => Container(
+    decoration: const BoxDecoration(
+      color: studioPanel,
+      border: Border(right: BorderSide(color: studioBorder)),
+    ),
+    child: Column(children: [
+      const SizedBox(height: 12),
+      Container(
+        width: 28, height: 28,
+        decoration: BoxDecoration(gradient: studioGradient, borderRadius: BorderRadius.circular(8)),
+        child: const Icon(Icons.auto_awesome_rounded, size: 16, color: Colors.white),
+      ),
+      const Padding(
+        padding: EdgeInsets.fromLTRB(8, 10, 8, 8),
+        child: Divider(height: 1, color: studioBorder),
+      ),
+      _tool(Icons.near_me_outlined, 'SELECT', onSelect),
+      _tool(Icons.title_rounded, 'TEXT', onText),
+      _tool(Icons.category_outlined, 'SHAPE', onShape),
+      _tool(Icons.image_outlined, 'MEDIA', onImage),
+      const Spacer(),
+      _tool(Icons.grid_view_rounded, 'MORE', onMore),
+      const SizedBox(height: 10),
+    ]),
+  );
 }
 
 class _DesktopLayers extends StatelessWidget {
