@@ -501,8 +501,35 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final preferences = await SharedPreferences.getInstance();
       if (!mounted) return;
       setState(() => _focusMode = preferences.getBool('veltrix_focus_mode') ?? false);
+      await _loadLuminaWorkspaceDefaults();
     } catch (_) {
       // Focus mode remains available for this editor session if persistence is unavailable.
+    }
+  }
+
+  Future<void> _loadLuminaWorkspaceDefaults() async {
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user == null) return;
+      final profile = await Supabase.instance.client.from('lumina_profiles')
+        .select('default_canvas_width,default_canvas_height,workspace_layout')
+        .eq('user_id', user.id).maybeSingle();
+      if (!mounted || profile == null) return;
+      final width = (profile['default_canvas_width'] as num?)?.toInt() ?? 1080;
+      final height = (profile['default_canvas_height'] as num?)?.toInt() ?? 1440;
+      final layout = profile['workspace_layout']?.toString() ?? 'standard';
+      setState(() {
+        canvasWidth = width.clamp(16, 12000).toInt();
+        canvasHeight = height.clamp(16, 12000).toInt();
+        draftCanvasWidth = canvasWidth;
+        draftCanvasHeight = canvasHeight;
+        canvasWidthController.text = '$canvasWidth';
+        canvasHeightController.text = '$canvasHeight';
+        if (layout == 'focused') _focusMode = true;
+        if (layout == 'compact') _mobileRailHidden = true;
+      });
+    } catch (_) {
+      // Workspace defaults are optional and must not block editor startup.
     }
   }
 
