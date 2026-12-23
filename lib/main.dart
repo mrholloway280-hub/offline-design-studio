@@ -556,7 +556,19 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   String _formatWorkspaceDimension(int pixels) {
     final value = pixels / _pixelsPerWorkspaceUnit();
-    return _measurementUnit == 'px' ? pixels.toString() : value.toStringAsFixed(2).replaceFirst(RegExp(r'\\.?0+
+    if (_measurementUnit == 'px') return pixels.toString();
+    return value.toStringAsFixed(2)
+        .replaceAll(RegExp(r'0+$'), '')
+        .replaceAll(RegExp(r'\\.$'), '');
+  }
+
+  int _workspaceDimensionToPixels(String raw) {
+    final value = double.tryParse(raw.trim().replaceAll(',', '.'));
+    if (value == null || !value.isFinite || value <= 0) return 0;
+    return (value * _pixelsPerWorkspaceUnit()).round().clamp(1, 12000).toInt();
+  }
+
+  Future<void> _toggleFocusMode() async {
     final next = !_focusMode;
     setState(() => _focusMode = next);
     try {
