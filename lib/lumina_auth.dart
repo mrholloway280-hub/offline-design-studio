@@ -154,7 +154,7 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
   Future<void> _verifySignupCode() async {
     final email = _email.text.trim();
     final token = _verificationCode.text.trim();
-    if (!RegExp(r'^\d{8}.hasMatch(token)) {
+    if (!RegExp(r'^\d{8}$').hasMatch(token)) {
       _message('Enter the 8-digit verification code.');
       return;
     }
@@ -266,7 +266,7 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
       ],
       TextFormField(controller: _email, keyboardType: TextInputType.emailAddress,
         autofillHints: const [AutofillHints.email], decoration: _dec('Email address'),
-        validator: (v) => v == null || !RegExp(r'^\d{8}.hasMatch(v.trim())).hasMatch(v.trim())
+        validator: (v) => v == null || !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim())
           ? 'Enter a valid email address' : null),
       const SizedBox(height: 12),
       TextFormField(controller: _password, obscureText: _obscure,
@@ -326,7 +326,7 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
               textAlign: TextAlign.center,
               autofillHints: const [AutofillHints.oneTimeCode],
               decoration: _dec('8-digit verification code').copyWith(counterText: ''),
-              validator: (v) => v == null || !RegExp(r'^\d{8}.hasMatch(v.trim())).hasMatch(v.trim())
+              validator: (v) => v == null || !RegExp(r'^\d{8}$').hasMatch(v.trim())
                 ? 'Enter the 8-digit code' : null,
             ),
             const SizedBox(height: 8),
@@ -660,7 +660,7 @@ class _LuminaAccountHomeState extends State<LuminaAccountHome> {
       ],
       TextFormField(controller: _email, keyboardType: TextInputType.emailAddress,
         autofillHints: const [AutofillHints.email], decoration: _dec('Email address'),
-        validator: (v) => v == null || !RegExp(r'^\d{8}.hasMatch(v.trim())).hasMatch(v.trim())
+        validator: (v) => v == null || !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim())
           ? 'Enter a valid email address' : null),
       const SizedBox(height: 12),
       TextFormField(controller: _password, obscureText: _obscure,
@@ -720,7 +720,7 @@ class _LuminaAccountHomeState extends State<LuminaAccountHome> {
               textAlign: TextAlign.center,
               autofillHints: const [AutofillHints.oneTimeCode],
               decoration: _dec('8-digit verification code').copyWith(counterText: ''),
-              validator: (v) => v == null || !RegExp(r'^\d{8}.hasMatch(v.trim())
+              validator: (v) => v == null || !RegExp(r'^\d{8}$').hasMatch(v.trim())
                 ? 'Enter the 8-digit code' : null,
             ),
             const SizedBox(height: 8),
