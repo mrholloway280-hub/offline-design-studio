@@ -64,7 +64,7 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _signup = false, _busy = false, _obscure = true, _obscureConfirm = true;
-  bool _termsAccepted = false;
+  bool _termsAccepted = false, _awaitingVerification = false;
 
   static const _googleOAuthEnabled = bool.fromEnvironment('LUMINA_GOOGLE_OAUTH');
   static const _appleOAuthEnabled = bool.fromEnvironment('LUMINA_APPLE_OAUTH');
@@ -109,6 +109,7 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
           data: {'display_name': _name.text.trim()},
         );
         if (mounted && result.session == null) {
+          setState(() => _awaitingVerification = true);
           _message('Registration received. Verify your email, then sign in to continue your setup.');
         } else if (mounted) {
           _message('Account created. Let’s complete your Lumina Pixel profile.');
@@ -123,6 +124,25 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _resendVerification() async {
+    final email = _email.text.trim();
+    try {
+      await Supabase.instance.client.auth.resend(type: OtpType.signup, email: email);
+      if (mounted) _message('A new verification email has been sent if the address is eligible.');
+    } on AuthException catch (e) {
+      if (mounted) _message(e.message);
+    }
+  }
+
+  Future<void> _showPolicy(String title, String body) async {
+    await showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+      backgroundColor: _panel,
+      title: Text(title),
+      content: SingleChildScrollView(child: Text(body, style: const TextStyle(color: Colors.white70, height: 1.5))),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Close'))],
+    ));
   }
 
   Future<void> _reset() async {
@@ -221,6 +241,26 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
           title: const Text('I agree to the Terms of Service and Privacy Policy.',
             style: TextStyle(color: Colors.white70, fontSize: 11)),
         ),
+        Wrap(alignment: WrapAlignment.center, children: [
+          TextButton(onPressed: () => _showPolicy('Terms of Service',
+            'Use LUMINA PIXEL lawfully and respectfully. You are responsible for the content you create and upload. Keep your account credentials private. We may suspend access for abuse, unlawful activity or security risks. Your designs remain yours.'),
+            child: const Text('Read Terms of Service', style: TextStyle(color: _accent, fontSize: 10))),
+          TextButton(onPressed: () => _showPolicy('Privacy Policy',
+            'LUMINA PIXEL uses your account details and onboarding choices to provide your creative workspace. Profile data is stored securely in your account. Profile images are kept in private storage. Usage analytics are optional and controlled separately in account settings. We do not collect the content of your designs for usage analytics.'),
+            child: const Text('Read Privacy Policy', style: TextStyle(color: _accent, fontSize: 10))),
+        ]),
+      ],
+      if (_awaitingVerification && _signup) ...[
+        const SizedBox(height: 10),
+        Container(padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: _bg, borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: const Color(0xFF49363A))),
+          child: Column(children: [
+            const Text('Verify your email address to activate your account.',
+              textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 11)),
+            TextButton(onPressed: _busy ? null : _resendVerification,
+              child: const Text('Resend verification email', style: TextStyle(color: _accent))),
+          ])),
       ],
       if (!_signup) Align(alignment: Alignment.centerRight,
         child: TextButton(onPressed: _busy ? null : _reset,
@@ -246,7 +286,7 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
           icon: const Icon(Icons.apple), label: const Text('Continue with Apple')),
       ],
       TextButton(onPressed: _busy ? null : () => setState(() {
-        _signup = !_signup; _key.currentState?.reset(); _termsAccepted = false;
+        _signup = !_signup; _key.currentState?.reset(); _termsAccepted = false; _awaitingVerification = false;
       }), child: Text(_signup ? 'Already registered? Sign in' : 'New here? Create account',
         style: const TextStyle(color: Colors.white70))),
     ])),
