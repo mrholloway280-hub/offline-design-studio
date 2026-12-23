@@ -192,7 +192,7 @@ class DesignStudioApp extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
     valueListenable: luminaThemeMode,
     builder: (context, mode, _) => MaterialApp(
-    title: 'VELTRIX STUDIO — Create Without Limits.',
+    title: 'LUMINA PIXEL — Create Without Limits.',
     debugShowCheckedModeBanner: false,
     themeMode: mode,
     theme: ThemeData(useMaterial3: true, brightness: Brightness.light,
