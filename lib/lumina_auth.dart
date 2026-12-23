@@ -313,7 +313,7 @@ class _LuminaOwnerDashboardState extends State<LuminaOwnerDashboard> {
     try {
       final db = Supabase.instance.client;
       final p = await db.from('lumina_profiles')
-        .select('user_id,display_name,email,created_at,analytics_consent,creative_role,experience_level,creative_interests').order('created_at', ascending: false);
+        .select('user_id,display_name,email,created_at,analytics_consent,creative_role,experience_level,creative_interests,username,country,workspace_name,onboarding_completed').order('created_at', ascending: false);
       final e = await db.from('lumina_usage_events')
         .select('id,event_name,platform,occurred_at').order('occurred_at', ascending: false).limit(100);
       if (!mounted) return;
@@ -344,11 +344,14 @@ class _LuminaOwnerDashboardState extends State<LuminaOwnerDashboard> {
             title: Text((profile['display_name'] as String?)?.isNotEmpty == true
               ? profile['display_name'] as String : profile['email'] as String? ?? 'Account'),
             subtitle: Text(
-              (profile['email'] ?? '').toString() + '\nRole: ' +
-              (profile['creative_role'] ?? 'Not provided').toString() + ' • ' +
-              (profile['experience_level'] ?? 'Experience not set').toString() +
-              '\nInterests: ' +
-              ((profile['creative_interests'] as List?)?.join(', ') ?? 'Not provided') +
+              (profile['email'] ?? '').toString() +
+              '\nUsername: @' + (profile['username'] ?? 'Not set').toString() +
+              ' • Country: ' + (profile['country'] ?? 'Not set').toString() +
+              '\nRole: ' + (profile['creative_role'] ?? 'Not provided').toString() +
+              ' • ' + (profile['experience_level'] ?? 'Experience not set').toString() +
+              '\nInterests: ' + ((profile['creative_interests'] as List?)?.join(', ') ?? 'Not provided') +
+              '\nWorkspace: ' + (profile['workspace_name'] ?? 'Not configured').toString() +
+              ' • Onboarding: ' + (profile['onboarding_completed'] == true ? 'Complete' : 'Incomplete') +
               '\nJoined: ' + (profile['created_at'] ?? '').toString(),
             ),
             trailing: Icon(profile['analytics_consent'] == true ? Icons.analytics : Icons.analytics_outlined, color: _accent))),
