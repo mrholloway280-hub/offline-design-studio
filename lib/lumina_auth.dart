@@ -135,7 +135,7 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
         if (mounted && result.session == null) {
           setState(() => _awaitingVerification = true);
           _startResendCooldown();
-          _message('A 8-digit verification code has been sent to your email address. Enter it below to activate your account.');
+          _message('An 8-digit verification code has been sent to your email address. Enter it below to activate your account.');
         } else if (mounted) {
           _message('Account created. Let’s complete your Lumina Pixel profile.');
         }
