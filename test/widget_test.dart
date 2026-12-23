@@ -173,7 +173,7 @@ void main() {
 
     await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
 
-    expect(find.text('STUDIO'), findsNothing); // Compact phone toolbar hides the brand label to prevent overflow.
+    expect(find.text('STUDIO'), findsOneWidget); // Compact toolbar keeps a short brand descriptor visible.
     expect(find.text('TEXT STUDIO'), findsNothing);
     expect(find.text('Color'), findsOneWidget);
     expect(find.text('Style').last, findsOneWidget);
