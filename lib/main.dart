@@ -3832,7 +3832,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             onPressed: () => setState(() => layersPanelOpen = false),
             icon: const Icon(Icons.close, size: 17, color: Colors.white70)),
         ])),
-        const Divider(height: 1, color: Colors.white12),
+        const Divider(height: 1, color: studioBorder),
         if (layers.isEmpty)
           const fw.Padding(padding: EdgeInsets.all(16), child: Text('No layers yet', style: TextStyle(color: studioMuted, fontSize: 11)))
         else
@@ -3865,7 +3865,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   const SizedBox(width: 5),
                 ]));
             })),
-        const Divider(height: 1, color: Colors.white12),
+        const Divider(height: 1, color: studioBorder),
         fw.Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5), child: Row(children: [
           Expanded(child: TextButton.icon(onPressed: selected == null ? null : () => duplicateLayer(selectedId),
             icon: const Icon(Icons.copy, size: 14), label: const Text('Duplicate', style: TextStyle(fontSize: 9)))),
@@ -8270,12 +8270,12 @@ class _DesktopLayers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: const Color(0xFF0B0C10),
+    color: studioPanel,
     child: Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 13, 10, 11),
         child: Row(children: [
-          const Icon(Icons.layers_rounded, size: 18, color: studioAccent),
+          const Icon(Icons.layers_rounded, size: 18, color: studioBlue),
           const SizedBox(width: 8),
           Expanded(child: Text('LAYERS', style: const TextStyle(
             color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900,
@@ -8283,7 +8283,7 @@ class _DesktopLayers extends StatelessWidget {
           Text('${layers.length}', style: const TextStyle(color: studioMuted, fontSize: 11)),
         ]),
       ),
-      const Divider(height: 1, color: Colors.white12),
+      const Divider(height: 1, color: studioBorder),
       Expanded(child: layers.isEmpty
         ? const Center(child: Text('Your layers will appear here',
             style: TextStyle(color: studioMuted, fontSize: 11)))
@@ -8305,9 +8305,9 @@ class _DesktopLayers extends StatelessWidget {
                 key: ValueKey(item.id),
                 margin: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: active ? studioAccent.withValues(alpha: .15) : const Color(0xFF15171C),
-                  borderRadius: BorderRadius.circular(9),
-                  border: Border.all(color: active ? studioAccent.withValues(alpha: .65) : Colors.white10),
+                  color: active ? studioBlue.withValues(alpha: .16) : studioDark,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: active ? studioBlue.withValues(alpha: .65) : studioBorder),
                 ),
                 child: Row(children: [
                   ReorderableDragStartListener(
@@ -8315,7 +8315,7 @@ class _DesktopLayers extends StatelessWidget {
                     child: const Padding(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 13),
                       child: Icon(Icons.drag_indicator_rounded, size: 17, color: studioMuted)),
                   ),
-                  Icon(kindIcon, size: 17, color: active ? studioAccent : studioMuted),
+                  Icon(kindIcon, size: 17, color: active ? studioBlue : studioMuted),
                   const SizedBox(width: 8),
                   Expanded(child: InkWell(
                     onTap: () => onSelect(item.id),
@@ -8342,13 +8342,13 @@ class _DesktopLayers extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     onPressed: () => onLock(item.id),
                     icon: Icon(item.locked ? Icons.lock_outline : Icons.lock_open_outlined,
-                      size: 15, color: item.locked ? studioAccent : Colors.white70),
+                      size: 15, color: item.locked ? studioBlue : Colors.white70),
                   ),
                 ]),
               );
             },
           )),
-      const Divider(height: 1, color: Colors.white12),
+      const Divider(height: 1, color: studioBorder),
       Padding(padding: const EdgeInsets.all(8), child: Row(children: [
         Expanded(child: OutlinedButton.icon(
           onPressed: selectedId < 0 ? null : () => onDuplicate(selectedId),
