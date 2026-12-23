@@ -66,18 +66,36 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
   final _verificationCode = TextEditingController();
   bool _signup = false, _busy = false, _obscure = true, _obscureConfirm = true;
   bool _termsAccepted = false, _awaitingVerification = false;
+  int _resendSeconds = 0;
+  Timer? _resendTimer;
 
   static const _googleOAuthEnabled = bool.fromEnvironment('LUMINA_GOOGLE_OAUTH');
   static const _appleOAuthEnabled = bool.fromEnvironment('LUMINA_APPLE_OAUTH');
 
   @override
   void dispose() {
+    _resendTimer?.cancel();
     _name.dispose(); _email.dispose(); _password.dispose(); _confirm.dispose(); _verificationCode.dispose();
     super.dispose();
   }
 
   void _message(String value) {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+  }
+
+  void _startResendCooldown() {
+    _resendTimer?.cancel();
+    if (!mounted) return;
+    setState(() => _resendSeconds = 30);
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) { timer.cancel(); return; }
+      if (_resendSeconds <= 1) {
+        timer.cancel();
+        setState(() => _resendSeconds = 0);
+      } else {
+        setState(() => _resendSeconds--);
+      }
+    });
   }
 
   int get _passwordScore {
@@ -116,6 +134,7 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
         );
         if (mounted && result.session == null) {
           setState(() => _awaitingVerification = true);
+          _startResendCooldown();
           _message('A 6-digit verification code has been sent to your email address. Enter it below to activate your account.');
         } else if (mounted) {
           _message('Account created. Let’s complete your Lumina Pixel profile.');
@@ -160,12 +179,20 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
   }
 
   Future<void> _resendVerification() async {
+    if (_busy || _resendSeconds > 0) return;
     final email = _email.text.trim();
+    setState(() => _busy = true);
     try {
       await Supabase.instance.client.auth.resend(type: OtpType.signup, email: email);
-      if (mounted) _message('A new 6-digit verification code has been sent if the address is eligible.');
+      if (mounted) {
+        _verificationCode.clear();
+        _startResendCooldown();
+        _message('A fresh code has been requested. Use only the newest email code; older codes will not work.');
+      }
     } on AuthException catch (e) {
       if (mounted) _message(e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -308,8 +335,9 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
               style: FilledButton.styleFrom(backgroundColor: _accent, foregroundColor: Colors.white),
               child: const Text('VERIFY EMAIL'),
             ),
-            TextButton(onPressed: _busy ? null : _resendVerification,
-              child: const Text('Resend verification code', style: TextStyle(color: _accent))),
+            TextButton(onPressed: (_busy || _resendSeconds > 0) ? null : _resendVerification,
+              child: Text(_resendSeconds > 0 ? 'Resend code in ${_resendSeconds}s' : 'Resend verification code',
+                style: const TextStyle(color: _accent))),
           ])),
       ],
       if (!_signup) Align(alignment: Alignment.centerRight,
