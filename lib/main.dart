@@ -594,7 +594,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   Widget _buildWelcomeScreen(BuildContext context, double availableWidth) {
     final wide = availableWidth >= 700;
     return Scaffold(
-      backgroundColor: const Color(0xFF101012),
+      backgroundColor: studioDark,
       body: SafeArea(child: Center(child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: wide ? 520 : 620),
         child: LayoutBuilder(builder: (context, bounds) {
@@ -618,7 +618,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
               const Spacer(flex: 2),
               Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                 _welcomeAction(Icons.add_rounded, 'NEW PROJECT', const Color(0xFFE34B55), _startNewProject, 'welcome-new-project'),
-                _welcomeAction(Icons.folder_outlined, 'MY PROJECTS', const Color(0xFF8B4DFF), _openWelcomeProjects, 'welcome-my-projects'),
+                _welcomeAction(Icons.folder_outlined, 'MY PROJECTS', studioAccent, _openWelcomeProjects, 'welcome-my-projects'),
                 _welcomeAction(Icons.access_time_rounded, 'RECENT', const Color(0xFFD13A49), _openWelcomeProjects, 'welcome-recent'),
               ]),
               const Spacer(flex: 1),
@@ -1881,7 +1881,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       if (!mounted) return;
       showModalBottomSheet<void>(
         context: context, isScrollControlled: true,
-        backgroundColor: const Color(0xFF100B26),
+        backgroundColor: studioPanel,
         builder: (sheetContext) => SafeArea(child: SizedBox(
           height: MediaQuery.of(sheetContext).size.height * .65,
           child: Column(children: [
@@ -3614,7 +3614,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     ];
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF100B26),
+      backgroundColor: studioPanel,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -3692,7 +3692,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var italic = layer.italic;
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF100B26),
+      backgroundColor: studioPanel,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -3763,7 +3763,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     var rotation = layer.rotation.clamp(-math.pi, math.pi).toDouble();
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: const Color(0xFF100B26),
+      backgroundColor: studioPanel,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (sheetContext) => StatefulBuilder(
@@ -4376,7 +4376,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     (local.dy / box.size.height).clamp(0.0, 1.0).toDouble())));
                 },
                 child: Container(key: drawingKey, height: 210, width: double.infinity,
-                  decoration: BoxDecoration(color: const Color(0xFF101012),
+                  decoration: BoxDecoration(color: studioDark,
                     border: Border.all(color: studioBorder), borderRadius: BorderRadius.circular(12)),
                   child: CustomPaint(painter: _BezierPainter(
                     points: points, subpaths: const [], nodes: const [], color: studioBlue,
@@ -4804,7 +4804,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   void showOptions(String title, List<String> options) {
-    showModalBottomSheet<void>(context: context, backgroundColor: const Color(0xFF100B26),
+    showModalBottomSheet<void>(context: context, backgroundColor: studioPanel,
       builder: (sheetContext) => SafeArea(child: SizedBox(height: 250, child: Column(children: [
         _SheetTitle(title),
         Expanded(child: ListView(scrollDirection: Axis.horizontal, children: options.map((option) =>
@@ -5021,7 +5021,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 Expanded(child: DropdownButtonFormField<String>(
                   value: availableFonts.contains(layer.fontFamily) ? layer.fontFamily : 'Roboto',
                   dropdownColor: studioPanel, style: const TextStyle(fontSize: 12, color: Colors.white),
-                  decoration: InputDecoration(isDense: true, filled: true, fillColor: const Color(0xFF0D0920),
+                  decoration: InputDecoration(isDense: true, filled: true, fillColor: studioPanel,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide.none)),
                   items: availableFonts.map((family) => DropdownMenuItem(
@@ -5142,7 +5142,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     onLongPress: () => toggleLayerSelection(item.id),
                     child: Container(
                       width: 112, margin: const EdgeInsets.only(right: 8), padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(color: selectedIds.contains(item.id) ? const Color(0xFF383347) : const Color(0xFF0D0920),
+                      decoration: BoxDecoration(color: selectedIds.contains(item.id) ? studioSurface : studioPanel,
                         borderRadius: BorderRadius.circular(10), border: Border.all(color: selectedIds.contains(item.id) ? studioBlue : Colors.white10)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Icon(item.kind == LayerKind.text ? Icons.title : item.kind == LayerKind.shape ? Icons.category_outlined : Icons.image_outlined,
@@ -5354,7 +5354,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 8, color: Color(0xFFD8D0E5),
+            style: const TextStyle(fontSize: 8, color: studioMuted,
               fontWeight: FontWeight.w600, letterSpacing: .1))),
       ]),
     )),
@@ -5704,7 +5704,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         ));
       return Container(
         height: 76,
-        color: const Color(0xFF100B26),
+        color: studioPanel,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         child: Row(children: [
           Expanded(child: SingleChildScrollView(
@@ -5717,7 +5717,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   orElse: () => const MapEntry('Custom', Size(1080, 1080)),
                 ).key,
                 isExpanded: true,
-                dropdownColor: const Color(0xFF100B26),
+                dropdownColor: studioPanel,
                 style: const TextStyle(color: Colors.white, fontSize: 11),
                 decoration: const InputDecoration(labelText: 'Image size preset',
                   labelStyle: TextStyle(color: Colors.white60, fontSize: 10),
@@ -6236,7 +6236,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
     if (inlineEditor == 'blend' && layer != null) {
       const modes = <String>['Normal','Multiply','Screen','Overlay','Darken','Lighten','Color Dodge','Color Burn','Hard Light','Soft Light','Difference','Exclusion','Hue','Saturation','Color','Luminosity'];
-      return Container(height: 78, color: const Color(0xFF100B26),
+      return Container(height: 78, color: studioPanel,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         child: Row(children: [
           const Icon(Icons.layers_outlined, color: studioBlue, size: 20),
@@ -6583,7 +6583,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       // deselected; otherwise the artboard jumps vertically by 35 px.
       height: activeTab == 1 ? 154 : 84,
       decoration: const BoxDecoration(
-        color: Color(0xFF08051B),
+        color: studioDark,
         border: Border(top: BorderSide(color: Color(0xFF352126)), bottom: BorderSide(color: Color(0xFF352126))),
       ),
       child: Column(children: [
@@ -6832,7 +6832,7 @@ class _TopToolbar extends StatelessWidget {
     return Container(
       height: shortScreen ? 64 : compact ? 96 : MediaQuery.sizeOf(context).height <= 800 ? 116 : 128,
       decoration: const BoxDecoration(
-        color: Color(0xFF08090B),
+        color: studioDark,
         border: Border(bottom: BorderSide(color: Color(0xFF292326), width: 1)),
       ),
       child: Column(children: [
