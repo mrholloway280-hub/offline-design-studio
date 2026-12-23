@@ -6695,6 +6695,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                       : _MobileToolRail(
                           hidden: false,
                           onToggleVisibility: () => setState(() => _mobileRailHidden = true),
+                          onSelect: clearCanvasSelection,
                           onText: openTextTool,
                           onShape: openShapeTool,
                           onImage: openImageTool,
@@ -6741,6 +6742,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   child: _MobileToolRail(
                     hidden: true,
                     onToggleVisibility: () => setState(() => _mobileRailHidden = false),
+                    onSelect: clearCanvasSelection,
                     onText: openTextTool,
                     onShape: openShapeTool,
                     onImage: openImageTool,
