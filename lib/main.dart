@@ -208,10 +208,10 @@ class DesignStudioApp extends StatelessWidget {
       cardColor: studioPanel,
       dividerColor: studioBorder,
       colorScheme: ColorScheme.fromSeed(seedColor: studioBlue, brightness: Brightness.dark).copyWith(
-        primary: studioBlue, onPrimary: studioDark, secondary: studioAccent,
-        onSecondary: studioDark, surface: studioPanel, outline: studioBorder),
+        primary: studioBlue, onPrimary: Colors.white, secondary: studioAccent,
+        onSecondary: Colors.white, surface: studioPanel, outline: studioBorder),
       filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
-        backgroundColor: studioBlue, foregroundColor: studioDark,
+        backgroundColor: studioBlue, foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))),
       chipTheme: ChipThemeData(
         backgroundColor: studioSurface, selectedColor: studioBlue.withValues(alpha: .24),
@@ -1802,7 +1802,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       final safeTitle = projectTitle.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_');
       await Share.shareXFiles(
         [XFile.fromData(bytes, mimeType: 'image/png',
-          name: '${safeTitle.isEmpty ? 'veltrix_design' : safeTitle}.png')],
+          name: '${safeTitle.isEmpty ? 'lumina_pixel_design' : safeTitle}.png')],
         subject: projectTitle,
         text: preferredPlatform == null
           ? 'Created with LUMINA PIXEL — Create Without Limits.'
@@ -4716,7 +4716,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       );
   }
 
-  void _openVeltrixLabs() {
+  void _openLuminaLabs() {
     final engines = <({String name, String group, IconData icon, String detail, VoidCallback? action})>[
       (name: 'Design DNA', group: 'CREATIVE INTELLIGENCE', icon: Icons.auto_awesome, detail: 'Analyse composition, alignment, hierarchy and visual balance.', action: _openDesignDna),
       (name: 'Design Echo', group: 'CREATIVE INTELLIGENCE', icon: Icons.auto_awesome_mosaic, detail: 'Explore alternative editable layout arrangements.', action: _openDesignEcho),
@@ -6494,7 +6494,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         // Put Canvas size first so it is reachable without horizontal scrolling.
         addTool('Account', Icons.account_circle_outlined, _openAccountSettings);
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
-        addTool('LUMINA PIXEL LABS', Icons.science_outlined, _openVeltrixLabs);
+        addTool('LUMINA PIXEL LABS', Icons.science_outlined, _openLuminaLabs);
         addTool('Font Studio', Icons.folder_open_rounded, () {
           showFontLibrary();
         });
