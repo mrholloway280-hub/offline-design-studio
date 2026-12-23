@@ -942,50 +942,6 @@ class _LuminaAccountHomeState extends State<LuminaAccountHome> {
     );
   }
 }
-).hasMatch(v.trim())
-                ? 'Enter the 8-digit code' : null,
-            ),
-            const SizedBox(height: 8),
-            FilledButton(
-              onPressed: _busy ? null : _verifySignupCode,
-              style: FilledButton.styleFrom(backgroundColor: _accent, foregroundColor: Colors.white),
-              child: const Text('VERIFY EMAIL'),
-            ),
-            TextButton(onPressed: (_busy || _resendSeconds > 0) ? null : _resendVerification,
-              child: Text(_resendSeconds > 0 ? 'Resend code in ${_resendSeconds}s' : 'Resend verification code',
-                style: const TextStyle(color: _accent))),
-          ])),
-      ],
-      if (!_signup) Align(alignment: Alignment.centerRight,
-        child: TextButton(onPressed: _busy ? null : _reset,
-          child: const Text('Forgot password?', style: TextStyle(color: _accent)))),
-      const SizedBox(height: 12),
-      if (!_awaitingVerification) FilledButton(onPressed: _busy ? null : _submit,
-        style: FilledButton.styleFrom(backgroundColor: _accent, foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 16)),
-        child: _busy ? const SizedBox(width: 18, height: 18,
-          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-          : Text(_signup ? 'CREATE ACCOUNT' : 'SIGN IN')),
-      if (_googleOAuthEnabled || _appleOAuthEnabled) ...[
-        const SizedBox(height: 14),
-        const Row(children: [Expanded(child: Divider(color: Color(0xFF49363A))),
-          Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: Text('OR CONTINUE WITH', style: TextStyle(color: Colors.white38, fontSize: 9))),
-          Expanded(child: Divider(color: Color(0xFF49363A)))]),
-        const SizedBox(height: 10),
-        if (_googleOAuthEnabled) OutlinedButton.icon(
-          onPressed: _busy ? null : () => _oauth(OAuthProvider.google),
-          icon: const Icon(Icons.g_mobiledata), label: const Text('Continue with Google')),
-        if (_appleOAuthEnabled) OutlinedButton.icon(
-          onPressed: _busy ? null : () => _oauth(OAuthProvider.apple),
-          icon: const Icon(Icons.apple), label: const Text('Continue with Apple')),
-      ],
-      TextButton(onPressed: _busy ? null : () => setState(() {
-        _signup = !_signup; _key.currentState?.reset(); _termsAccepted = false; _awaitingVerification = false;
-      }), child: Text(_signup ? 'Already registered? Sign in' : 'New here? Create account',
-        style: const TextStyle(color: Colors.white70))),
-    ])),
-  );
-}
 
 class LuminaOwnerDashboard extends StatefulWidget {
   const LuminaOwnerDashboard({super.key});
