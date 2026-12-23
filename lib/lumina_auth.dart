@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'lumina_onboarding.dart';
 
 const _accent = Color(0xFFE34B55);
 const _bg = Color(0xFF101012);
@@ -29,7 +30,7 @@ class _LuminaAuthGateState extends State<LuminaAuthGate> {
   @override
   Widget build(BuildContext context) {
     if (_offline) return widget.child;
-    if (_session != null) return LuminaAccountHome(child: widget.child);
+    if (_session != null) return LuminaOnboardingFlow(child: widget.child);
     return Scaffold(backgroundColor: _bg, body: SafeArea(child: Center(child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 460),
       child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(26), children: [
@@ -55,45 +56,63 @@ class _LuminaAuthForm extends StatefulWidget {
   @override
   State<_LuminaAuthForm> createState() => _LuminaAuthFormState();
 }
+
 class _LuminaAuthFormState extends State<_LuminaAuthForm> {
   final _key = GlobalKey<FormState>();
-  final _name = TextEditingController(), _email = TextEditingController(), _password = TextEditingController();
-  static const _creativeRoles = <String>[
-    'Graphic designer', 'Brand / logo designer', 'Photographer',
-    'Illustrator', 'Content creator', 'UI / UX designer',
-    'Digital artist', 'Student', 'Other / hobbyist',
-  ];
-  static const _experienceLevels = <String>[
-    'Beginner', 'Intermediate', 'Advanced', 'Professional',
-  ];
-  static const _creativeOptions = <String>[
-    'Graphic design', 'Logo & branding', 'Photo editing', 'Typography',
-    'Illustration', 'Social media design', 'UI / UX', 'Digital art',
-  ];
-  String? _creativeRole, _experienceLevel;
-  final Set<String> _creativeInterests = <String>{};
-  bool _signup = false, _busy = false, _obscure = true;
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  bool _signup = false, _busy = false, _obscure = true, _obscureConfirm = true;
+  bool _termsAccepted = false;
+
+  static const _googleOAuthEnabled = bool.fromEnvironment('LUMINA_GOOGLE_OAUTH');
+  static const _appleOAuthEnabled = bool.fromEnvironment('LUMINA_APPLE_OAUTH');
+
   @override
-  void dispose() { _name.dispose(); _email.dispose(); _password.dispose(); super.dispose(); }
-  void _message(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void dispose() {
+    _name.dispose(); _email.dispose(); _password.dispose(); _confirm.dispose();
+    super.dispose();
+  }
+
+  void _message(String value) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+  }
+
+  int get _passwordScore {
+    final value = _password.text;
+    var score = 0;
+    if (value.length >= 8) score++;
+    if (value.length >= 12) score++;
+    if (RegExp(r'[A-Z]').hasMatch(value) && RegExp(r'[a-z]').hasMatch(value)) score++;
+    if (RegExp(r'[0-9]').hasMatch(value)) score++;
+    if (RegExp(r'[^A-Za-z0-9]').hasMatch(value)) score++;
+    return score;
+  }
+
+  String get _passwordStrength => _passwordScore <= 1 ? 'Weak' :
+      _passwordScore <= 3 ? 'Fair' : 'Strong';
+
   Future<void> _submit() async {
     if (!_key.currentState!.validate()) return;
+    if (_signup && !_termsAccepted) {
+      _message('Please accept the Terms of Service and Privacy Policy to continue.');
+      return;
+    }
     setState(() => _busy = true);
     try {
       final auth = Supabase.instance.client.auth;
       if (_signup) {
-        if (_creativeRole == null || _experienceLevel == null || _creativeInterests.isEmpty) {
-          _message('Complete your creative profile and choose at least one interest.');
-          return;
+        final result = await auth.signUp(
+          email: _email.text.trim(),
+          password: _password.text,
+          data: {'display_name': _name.text.trim()},
+        );
+        if (mounted && result.session == null) {
+          _message('Registration received. Verify your email, then sign in to continue your setup.');
+        } else if (mounted) {
+          _message('Account created. Let’s complete your Lumina Pixel profile.');
         }
-        final result = await auth.signUp(email: _email.text.trim(), password: _password.text,
-          data: {
-            'display_name': _name.text.trim(),
-            'creative_role': _creativeRole,
-            'experience_level': _experienceLevel,
-            'creative_interests': _creativeInterests.toList()..sort(),
-          });
-        if (mounted && result.session == null) _message('Check your email to confirm your LUMINA PIXEL account.');
       } else {
         await auth.signInWithPassword(email: _email.text.trim(), password: _password.text);
       }
@@ -101,90 +120,135 @@ class _LuminaAuthFormState extends State<_LuminaAuthForm> {
       if (mounted) _message(e.message);
     } catch (_) {
       if (mounted) _message('Connection failed. Check your internet and try again.');
-    } finally { if (mounted) setState(() => _busy = false); }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
+
   Future<void> _reset() async {
     final email = _email.text.trim();
-    if (!email.contains('@')) { _message('Enter your account email first.'); return; }
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      _message('Enter your account email first.');
+      return;
+    }
     try {
       await Supabase.instance.client.auth.resetPasswordForEmail(email);
       if (mounted) _message('If the account exists, a password reset email has been sent.');
-    } on AuthException catch (e) { if (mounted) _message(e.message); }
+    } on AuthException catch (e) {
+      if (mounted) _message(e.message);
+    }
   }
-  InputDecoration _dec(String label) => InputDecoration(labelText: label,
-    labelStyle: const TextStyle(color: Colors.white60), filled: true, fillColor: _bg,
+
+  Future<void> _oauth(OAuthProvider provider) async {
+    setState(() => _busy = true);
+    try {
+      await Supabase.instance.client.auth.signInWithOAuth(
+        provider,
+        redirectTo: 'io.supabase.lumina-pixel://login-callback/',
+      );
+    } on AuthException catch (e) {
+      if (mounted) _message(e.message);
+    } catch (_) {
+      if (mounted) _message('This sign-in provider is not available on this installation.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  InputDecoration _dec(String label) => InputDecoration(
+    labelText: label,
+    labelStyle: const TextStyle(color: Colors.white60),
+    filled: true, fillColor: _bg,
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12),
       borderSide: const BorderSide(color: Color(0xFF49363A))),
     focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: _accent)));
+      borderSide: const BorderSide(color: _accent)),
+  );
+
   @override
-  Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(color: _panel, borderRadius: BorderRadius.circular(18),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(22),
+    decoration: BoxDecoration(color: _panel, borderRadius: BorderRadius.circular(20),
       border: Border.all(color: const Color(0xFF38272A))),
     child: Form(key: _key, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(_signup ? 'Create your account' : 'Welcome back',
-        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 18),
+        style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 6),
+      Text(_signup ? 'Your creative journey starts here.' : 'Sign in to continue creating.',
+        style: const TextStyle(color: Colors.white54, fontSize: 12)),
+      const SizedBox(height: 20),
       if (_signup) ...[
-        TextFormField(controller: _name, decoration: _dec('Display name'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'Enter your name' : null),
-        const SizedBox(height: 14),
-        const Text('YOUR CREATIVE PROFILE',
-          style: TextStyle(color: _accent, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
-        const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
-          value: _creativeRole,
-          dropdownColor: _panel,
-          decoration: _dec('What best describes you?'),
-          items: _creativeRoles.map((role) => DropdownMenuItem(value: role, child: Text(role))).toList(),
-          onChanged: (value) => setState(() => _creativeRole = value),
-        ),
+        TextFormField(controller: _name, textCapitalization: TextCapitalization.words,
+          decoration: _dec('Full name'),
+          validator: (v) => v == null || v.trim().length < 2 ? 'Enter your full name' : null),
         const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          value: _experienceLevel,
-          dropdownColor: _panel,
-          decoration: _dec('Your creative experience'),
-          items: _experienceLevels.map((level) => DropdownMenuItem(value: level, child: Text(level))).toList(),
-          onChanged: (value) => setState(() => _experienceLevel = value),
-        ),
-        const SizedBox(height: 14),
-        const Text('WHAT DO YOU LOVE CREATING?',
-          style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        Wrap(spacing: 7, runSpacing: 2, children: _creativeOptions.map((interest) =>
-          FilterChip(
-            label: Text(interest, style: const TextStyle(fontSize: 11)),
-            selected: _creativeInterests.contains(interest),
-            selectedColor: _accent.withValues(alpha: 0.22),
-            checkmarkColor: _accent,
-            side: BorderSide(color: _creativeInterests.contains(interest) ? _accent : const Color(0xFF49363A)),
-            onSelected: (selected) => setState(() {
-              if (selected) { _creativeInterests.add(interest); }
-              else { _creativeInterests.remove(interest); }
-            }),
-          )).toList()),
-        const SizedBox(height: 8),
       ],
-      TextFormField(controller: _email, decoration: _dec('Email address'),
-        keyboardType: TextInputType.emailAddress,
-        validator: (v) => v == null || !v.contains('@') ? 'Enter a valid email' : null),
+      TextFormField(controller: _email, keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email], decoration: _dec('Email address'),
+        validator: (v) => v == null || !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim())
+          ? 'Enter a valid email address' : null),
       const SizedBox(height: 12),
       TextFormField(controller: _password, obscureText: _obscure,
+        autofillHints: [_signup ? AutofillHints.newPassword : AutofillHints.password],
+        onChanged: (_) => setState(() {}),
         decoration: _dec('Password').copyWith(suffixIcon: IconButton(
           onPressed: () => setState(() => _obscure = !_obscure),
           icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility))),
         validator: (v) => v == null || v.length < 8 ? 'Use at least 8 characters' : null),
+      if (_signup) ...[
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(
+            minHeight: 4, value: _passwordScore / 5,
+            backgroundColor: const Color(0xFF40383A),
+            valueColor: AlwaysStoppedAnimation<Color>(_passwordScore <= 1 ? Colors.redAccent :
+              _passwordScore <= 3 ? Colors.orangeAccent : Colors.greenAccent)))),
+          const SizedBox(width: 10),
+          Text(_passwordStrength, style: const TextStyle(color: Colors.white60, fontSize: 10)),
+        ]),
+        const SizedBox(height: 12),
+        TextFormField(controller: _confirm, obscureText: _obscureConfirm,
+          decoration: _dec('Confirm password').copyWith(suffixIcon: IconButton(
+            onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+            icon: Icon(_obscureConfirm ? Icons.visibility_off : Icons.visibility))),
+          validator: (v) => v != _password.text ? 'Passwords do not match' : null),
+        const SizedBox(height: 10),
+        CheckboxListTile(
+          value: _termsAccepted, onChanged: _busy ? null : (v) => setState(() => _termsAccepted = v ?? false),
+          dense: true, contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading,
+          activeColor: _accent,
+          title: const Text('I agree to the Terms of Service and Privacy Policy.',
+            style: TextStyle(color: Colors.white70, fontSize: 11)),
+        ),
+      ],
       if (!_signup) Align(alignment: Alignment.centerRight,
-        child: TextButton(onPressed: _reset, child: const Text('Forgot password?', style: TextStyle(color: _accent)))),
+        child: TextButton(onPressed: _busy ? null : _reset,
+          child: const Text('Forgot password?', style: TextStyle(color: _accent)))),
       const SizedBox(height: 12),
       FilledButton(onPressed: _busy ? null : _submit,
-        style: FilledButton.styleFrom(backgroundColor: _accent, padding: const EdgeInsets.symmetric(vertical: 15)),
-        child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-          : Text(_signup ? 'Create account' : 'Sign in')),
-      TextButton(onPressed: _busy ? null : () => setState(() => _signup = !_signup),
-        child: Text(_signup ? 'Already registered? Sign in' : 'New here? Create account',
-          style: const TextStyle(color: Colors.white70))),
+        style: FilledButton.styleFrom(backgroundColor: _accent, foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 16)),
+        child: _busy ? const SizedBox(width: 18, height: 18,
+          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+          : Text(_signup ? 'CREATE ACCOUNT' : 'SIGN IN')),
+      if (_googleOAuthEnabled || _appleOAuthEnabled) ...[
+        const SizedBox(height: 14),
+        const Row(children: [Expanded(child: Divider(color: Color(0xFF49363A))),
+          Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: Text('OR CONTINUE WITH', style: TextStyle(color: Colors.white38, fontSize: 9))),
+          Expanded(child: Divider(color: Color(0xFF49363A)))]),
+        const SizedBox(height: 10),
+        if (_googleOAuthEnabled) OutlinedButton.icon(
+          onPressed: _busy ? null : () => _oauth(OAuthProvider.google),
+          icon: const Icon(Icons.g_mobiledata), label: const Text('Continue with Google')),
+        if (_appleOAuthEnabled) OutlinedButton.icon(
+          onPressed: _busy ? null : () => _oauth(OAuthProvider.apple),
+          icon: const Icon(Icons.apple), label: const Text('Continue with Apple')),
+      ],
+      TextButton(onPressed: _busy ? null : () => setState(() {
+        _signup = !_signup; _key.currentState?.reset(); _termsAccepted = false;
+      }), child: Text(_signup ? 'Already registered? Sign in' : 'New here? Create account',
+        style: const TextStyle(color: Colors.white70))),
     ])),
   );
 }
