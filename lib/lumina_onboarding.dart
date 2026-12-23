@@ -83,6 +83,16 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
       if (user == null) throw StateError('Your session has expired. Please sign in again.');
       final row = await _db.from('lumina_profiles').select().eq('user_id', user.id).maybeSingle();
       if (row == null) throw StateError('Your account profile could not be found. Please sign out and sign in again.');
+      if (row['onboarding_completed'] == true) {
+        if (mounted) {
+          setState(() => _loading = false);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (_) => widget.child));
+          });
+        }
+        return;
+      }
       _name.text = (row['display_name'] ?? user.userMetadata?['display_name'] ?? '').toString();
       _username.text = (row['username'] ?? '').toString();
       _bio.text = (row['bio'] ?? '').toString();
@@ -104,7 +114,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
       _layout = (row['workspace_layout'] ?? 'standard').toString();
       _width.text = (row['default_canvas_width'] ?? 1080).toString();
       _height.text = (row['default_canvas_height'] ?? 1080).toString();
-      _step = (row['onboarding_step'] as num?)?.toInt() ?? 1;
+      _step = ((row['onboarding_step'] as num?)?.toInt() ?? 1).clamp(1, 4);
       if (_avatarPath != null && _avatarPath!.isNotEmpty) {
         _avatarUrl = await _db.storage.from('lumina-avatars').createSignedUrl(_avatarPath!, 3600);
       }
@@ -349,11 +359,11 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
     const SizedBox(height: 13),
     DropdownButtonFormField<String>(value: _country, dropdownColor: _onPanel, decoration: _dec('Country'),
       items: _countries.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-      onChanged: (v) => setState(() => _country = v)),
+      onChanged: (v) { setState(() => _country = v); _scheduleAutosave(); }),
     const SizedBox(height: 13),
     DropdownButtonFormField<String>(value: _language, dropdownColor: _onPanel, decoration: _dec('Preferred language'),
       items: _languages.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-      onChanged: (v) { if (v != null) setState(() => _language = v); }),
+      onChanged: (v) { if (v != null) { setState(() => _language = v); _scheduleAutosave(); } }),
     const SizedBox(height: 13),
     _field('Short bio (optional)', _bio, hint: 'A little about your creative work'),
   ]);
@@ -368,7 +378,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
     const SizedBox(height: 8),
     DropdownButtonFormField<String>(value: _role, dropdownColor: _onPanel, decoration: _dec('I am a…'),
       items: _roles.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-      onChanged: (v) { if (v != null) setState(() => _role = v); }),
+      onChanged: (v) { if (v != null) { setState(() => _role = v); _scheduleAutosave(); } }),
     const SizedBox(height: 14),
     const Text('EXPERIENCE LEVEL', style: TextStyle(color: _onAccent, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
     const SizedBox(height: 8),
@@ -376,7 +386,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
       ChoiceChip(label: Text(v), selected: _experience == v,
         selectedColor: _onAccent.withValues(alpha: .22),
         side: BorderSide(color: _experience == v ? _onAccent : _onBorder),
-        onSelected: (_) => setState(() => _experience = v))).toList()),
+        onSelected: (_) { setState(() => _experience = v); _scheduleAutosave(); })).toList()),
     const SizedBox(height: 18),
     const Text('SELECT YOUR INTERESTS', style: TextStyle(color: _onAccent, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
     const SizedBox(height: 9),
@@ -388,6 +398,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
           final selected = _interests.contains(item);
           return InkWell(onTap: () => setState(() {
             if (selected) { _interests.remove(item); } else { _interests.add(item); }
+            _scheduleAutosave();
           }), borderRadius: BorderRadius.circular(12), child: AnimatedContainer(duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(color: selected ? _onAccent.withValues(alpha: .15) : _onBg,
@@ -414,7 +425,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
     const Text('APPEARANCE', style: TextStyle(color: _onAccent, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
     const SizedBox(height: 8),
     Wrap(spacing: 8, children: [
-      _choice('Dark','dark',_theme, (v)=>setState(()=>_theme=v), Icons.dark_mode_outlined),
+      _choice('Dark','dark',_theme, (v){setState(()=>_theme=v);_scheduleAutosave();}, Icons.dark_mode_outlined),
       _choice('Light','light',_theme, (v)=>setState(()=>_theme=v), Icons.light_mode_outlined),
       _choice('System','system',_theme, (v)=>setState(()=>_theme=v), Icons.settings_suggest_outlined),
     ]),
@@ -424,7 +435,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
     Wrap(spacing: 8, children: ['Beginner','Intermediate','Professional'].map((v) =>
       ChoiceChip(label: Text(v), selected: _workspaceLevel == v,
         selectedColor: _onAccent.withValues(alpha: .22),
-        onSelected: (_) => setState(()=>_workspaceLevel=v))).toList()),
+        onSelected: (_) { setState(()=>_workspaceLevel=v); _scheduleAutosave(); })).toList()),
     const SizedBox(height: 18),
     const Text('CANVAS DEFAULTS', style: TextStyle(color: _onAccent, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
     const SizedBox(height: 8),
@@ -435,13 +446,13 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
       const SizedBox(width: 10),
       SizedBox(width: 92, child: DropdownButtonFormField<String>(value:_unit,dropdownColor:_onPanel,
         decoration:_dec('Unit'),items:['px','in','cm','mm'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
-        onChanged:(v){if(v!=null)setState(()=>_unit=v);})),
+        onChanged:(v){if(v!=null){setState(()=>_unit=v);_scheduleAutosave();}})),
     ]),
     const SizedBox(height: 18),
     const Text('WORKSPACE ARRANGEMENT', style: TextStyle(color: _onAccent, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
     const SizedBox(height: 8),
     Wrap(spacing: 8, children: [
-      _choice('Standard','standard',_layout,(v)=>setState(()=>_layout=v),Icons.dashboard_outlined),
+      _choice('Standard','standard',_layout,(v){setState(()=>_layout=v);_scheduleAutosave();},Icons.dashboard_outlined),
       _choice('Focused','focused',_layout,(v)=>setState(()=>_layout=v),Icons.center_focus_strong),
       _choice('Compact','compact',_layout,(v)=>setState(()=>_layout=v),Icons.view_compact_outlined),
     ]),
