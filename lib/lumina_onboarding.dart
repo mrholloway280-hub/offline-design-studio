@@ -338,11 +338,10 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      final user = _db.auth.currentUser!;
-      await _db.from('lumina_profiles').update({
-        'onboarding_completed': true, 'onboarding_step': 5,
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }).eq('user_id', user.id);
+      final completed = await _db.rpc('lumina_complete_onboarding');
+      if (completed != true) {
+        throw StateError('Some required setup details are missing. Go back and complete each required field.');
+      }
       luminaThemeMode.value = _theme == 'light' ? ThemeMode.light : _theme == 'dark' ? ThemeMode.dark : ThemeMode.system;
       if (!mounted) return;
       setState(() { _saving = false; _showChild = true; });
