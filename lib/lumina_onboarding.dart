@@ -10,6 +10,7 @@ const _onAccent = Color(0xFFE34B55);
 const _onBg = Color(0xFF101012);
 const _onPanel = Color(0xFF191719);
 const _onBorder = Color(0xFF38272A);
+final ValueNotifier<ThemeMode> luminaThemeMode = ValueNotifier<ThemeMode>(ThemeMode.dark);
 
 class LuminaOnboardingFlow extends StatefulWidget {
   const LuminaOnboardingFlow({super.key, required this.child});
@@ -111,6 +112,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
         _workspace.text = '${_name.text.trim().isEmpty ? 'My' : _name.text.trim()} Studio';
       }
       _theme = (row['theme_preference'] ?? 'system').toString();
+      luminaThemeMode.value = _theme == 'light' ? ThemeMode.light : _theme == 'dark' ? ThemeMode.dark : ThemeMode.system;
       _workspaceLevel = (row['workspace_experience'] ?? 'Beginner').toString();
       _unit = (row['measurement_unit'] ?? 'px').toString();
       _layout = (row['workspace_layout'] ?? 'standard').toString();
@@ -286,6 +288,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
         'onboarding_completed': true, 'onboarding_step': 5,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       }).eq('user_id', user.id);
+      luminaThemeMode.value = _theme == 'light' ? ThemeMode.light : _theme == 'dark' ? ThemeMode.dark : ThemeMode.system;
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => widget.child));
     } catch (_) {
