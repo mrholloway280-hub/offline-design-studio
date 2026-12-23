@@ -3213,7 +3213,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     const gradientPresets = <List<Color>>[
       [Color(0xFF00E5FF), Color(0xFFB000FF)],
       [Color(0xFFFF4D9D), Color(0xFFFFD166)],
-      [Color(0xFF00F5A0), Color(0xFFE34B55)],
+      [Color(0xFF00F5A0), Color(0xFF8B0A01)],
       [Color(0xFF7B2FF7), Color(0xFFF107A3)],
       [Color(0xFFFC466B), Color(0xFF3F5EFB)],
       [Color(0xFFB8F2E6), Color(0xFFFFC6FF)],
@@ -5361,7 +5361,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   );
 
   Widget _buildTextInspector(DesignLayer layer, Widget Function() closeEditor) {
-    const accent = Color(0xFFFF5968);
+    const accent = Color(0xFFFF8A80);
     const panel = Color(0xFF171719);
     const muted = Color(0xFFBDB8BC);
     const tabs = ['Text', 'Stroke', 'Shadow', 'Background', 'Spacing', 'Align'];
@@ -6792,7 +6792,7 @@ class _LuminaWelcomeMarkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final gradient = const LinearGradient(colors: [Color(0xFFE34B55), Color(0xFFA51C2B), Color(0xFF7A1420), Color(0xFFD13A49)]).createShader(rect);
+    final gradient = const LinearGradient(colors: [Color(0xFF8B0A01), Color(0xFFA51C2B), Color(0xFF7A1420), Color(0xFFD13A49)]).createShader(rect);
     final v = Path()
       ..moveTo(size.width * .20, size.height * .12)
       ..lineTo(size.width * .38, size.height * .12)
@@ -6832,14 +6832,15 @@ class _TopToolbar extends StatelessWidget {
     // This keeps MORE flush with the right edge instead of leaving a dead gap.
     final headerActionWidth = compact ? null : 76.0;
     return Container(
-      height: shortScreen ? 64 : compact ? 96 : MediaQuery.sizeOf(context).height <= 800 ? 116 : 128,
+      height: shortScreen ? 64 : compact ? 112 : MediaQuery.sizeOf(context).height <= 800 ? 124 : 136,
       decoration: const BoxDecoration(
         color: studioDark,
         border: Border(bottom: BorderSide(color: Color(0xFF292326), width: 1)),
       ),
       child: Column(children: [
+        if (!shortScreen) _editorBrandStrip(compact: compact),
         SizedBox(
-          height: shortScreen ? 32 : compact ? 46 : MediaQuery.sizeOf(context).height <= 800 ? 56 : 60,
+          height: shortScreen ? 32 : compact ? 44 : 48,
           child: LayoutBuilder(builder: (context, constraints) {
             final actionWidth = headerActionWidth ?? constraints.maxWidth / 7;
             return SizedBox(
@@ -6912,7 +6913,7 @@ class _TopToolbar extends StatelessWidget {
                       IconButton(
                         tooltip: 'Zoom in',
                         onPressed: onZoomIn,
-                        icon: const Icon(Icons.add, color: Color(0xFFE34B55), size: 26),
+                        icon: const Icon(Icons.add, color: Color(0xFF8B0A01), size: 26),
                         visualDensity: VisualDensity.standard,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints.tightFor(width: 30, height: 48),
@@ -6930,6 +6931,34 @@ class _TopToolbar extends StatelessWidget {
     );
   }
 
+  Widget _editorBrandStrip({required bool compact}) => SizedBox(
+    height: compact ? 24 : 28,
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: compact ? 9 : 15),
+      child: Row(children: [
+        Container(
+          width: compact ? 16 : 18, height: compact ? 16 : 18,
+          decoration: BoxDecoration(
+            gradient: studioGradient,
+            borderRadius: BorderRadius.circular(5),
+            boxShadow: const [BoxShadow(color: Color(0x558B0A01), blurRadius: 7, spreadRadius: 1)],
+          ),
+          child: const Icon(Icons.auto_awesome_rounded, size: 11, color: Colors.white),
+        ),
+        const SizedBox(width: 7),
+        const Text('LUMINA PIXEL', style: TextStyle(
+          color: Color(0xFFF7F3F2), fontSize: 10, fontWeight: FontWeight.w900,
+          letterSpacing: 1.25,
+        )),
+        const Spacer(),
+        Text(compact ? 'STUDIO' : 'CREATE WITHOUT LIMITS', style: const TextStyle(
+          color: Color(0xFFB8B2B2), fontSize: 8, fontWeight: FontWeight.w700,
+          letterSpacing: 1.05,
+        )),
+      ]),
+    ),
+  );
+
   Widget _headerAction(String label, IconData icon, VoidCallback action, {
     bool active = false, String? tooltip, required double width,
   }) => Tooltip(message: tooltip ?? label, child: InkWell(onTap: action, child: Container(
@@ -6937,7 +6966,7 @@ class _TopToolbar extends StatelessWidget {
       decoration: BoxDecoration(
         color: active ? const Color(0x338B0A01) : Colors.transparent,
         border: Border(left: BorderSide(color: const Color(0xFF29272A), width: .7),
-          bottom: active ? const BorderSide(color: Color(0xFFE34B55), width: 2) : BorderSide.none),
+          bottom: active ? const BorderSide(color: Color(0xFF8B0A01), width: 2) : BorderSide.none),
       ),
       child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(icon, size: 23, color: active ? const Color(0xFFFF8A80) : const Color(0xFFE6E2E4)),
@@ -7877,7 +7906,7 @@ class _BottomBar extends StatelessWidget {
   final VoidCallback onProjects, onToggleFocus;
   Widget _item(BuildContext context, String label, IconData icon, int tabIndex) {
     final selected = active == tabIndex;
-    return Expanded(child: Material(color: selected ? const Color(0x12E83E50) : Colors.transparent,
+    return Expanded(child: Material(color: selected ? const Color(0x228B0A01) : Colors.transparent,
       child: InkWell(key: ValueKey('bottom-nav-$label'), onTap: () => onTap(tabIndex),
         child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, size: MediaQuery.sizeOf(context).height <= 620 ? 23 : MediaQuery.sizeOf(context).height <= 800 ? 25 : 29, color: selected ? const Color(0xFFFF8A80) : const Color(0xFFE8E5E7)),
@@ -7942,7 +7971,7 @@ class _BottomBar extends StatelessWidget {
                     child: Icon(
                       Icons.send_rounded,
                       size: compact ? 23 : 25,
-                      color: const Color(0xFFFF596B),
+                      color: const Color(0xFFFF8A80),
                     ),
                   ),
                 ),
@@ -8050,7 +8079,7 @@ class _OrbitNavigation extends StatelessWidget {
       child: SizedBox(width: 70, height: height, child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Align(alignment: Alignment.centerLeft, child: Text(number, style: const TextStyle(color: Color(0xFFE34B55), fontSize: 9))),
+          Align(alignment: Alignment.centerLeft, child: Text(number, style: const TextStyle(color: Color(0xFF8B0A01), fontSize: 9))),
           Icon(icon, size: iconSize, color: const Color(0xFFE8E3E5)),
           const SizedBox(height: 2),
           Text(label, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w600)),
@@ -8104,8 +8133,8 @@ class _RightObjectRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: 43, margin: const EdgeInsets.fromLTRB(2, 12, 5, 12),
-    decoration: BoxDecoration(color: const Color(0xE90B0C0F), borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: const Color(0xFF493239))),
+    decoration: BoxDecoration(color: studioPanel, borderRadius: BorderRadius.circular(15),
+      border: Border.all(color: studioBorder), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 12, offset: Offset(0, 4))]),
     child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
       _railIcon(Icons.visibility_outlined, 'Visibility', onVisibility, enabled: layer != null),
       _railIcon(layer?.locked == true ? Icons.lock_outline : Icons.lock_open_outlined, 'Lock', onLock, enabled: layer != null),
@@ -8133,10 +8162,10 @@ class _MobileToolRail extends StatelessWidget {
     child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(6),
       child: SizedBox(width: 58, height: 54, child: Column(
         mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, size: 21, color: const Color(0xFFE8E5E7)),
+          Icon(icon, size: 21, color: const Color(0xFFF4EEEE)),
           const SizedBox(height: 4),
           Text(label, maxLines: 1, style: const TextStyle(color: Color(0xFFBEB9BC),
-            fontSize: 9, fontWeight: FontWeight.w600, letterSpacing: .25)),
+            fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: .45)),
         ],
       )),
     ),
@@ -8146,9 +8175,9 @@ class _MobileToolRail extends StatelessWidget {
     key: const ValueKey('mobile-tool-rail'), width: 60,
     margin: const EdgeInsets.fromLTRB(4, 8, 2, 8),
     decoration: BoxDecoration(
-      color: hidden ? Colors.transparent : const Color(0xFF101012),
-      border: hidden ? null : const Border(right: BorderSide(color: Color(0xFF292629))),
-      borderRadius: BorderRadius.circular(6),
+      color: hidden ? Colors.transparent : studioPanel,
+      border: hidden ? null : const Border(right: BorderSide(color: studioBorder)),
+      borderRadius: BorderRadius.circular(8),
     ),
     child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
       if (!hidden) _tool(Icons.near_me_outlined, 'SELECT', onSelect),
