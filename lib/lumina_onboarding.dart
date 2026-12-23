@@ -159,7 +159,19 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
       final candidate = _username.text.trim();
-      if (RegExp(r'^[a-zA-Z0-9_]{3,24}
+      if (RegExp(r'^[a-zA-Z0-9_]{3,24}$').hasMatch(candidate)) {
+        try {
+          final available = await _db.rpc(
+            'lumina_username_available',
+            params: {'candidate': candidate},
+          );
+          if (available == true) draft['username'] = candidate.toLowerCase();
+        } catch (_) {
+          // Username is checked again before the profile stage can be completed.
+        }
+      }
+      await _db.from('lumina_profiles').update(draft).eq('user_id', user.id);
+    } catch (_) {
       // Draft autosave is best-effort; Continue always performs a confirmed save.
     }
   }
