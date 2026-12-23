@@ -605,7 +605,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
             child: Column(children: [
               const Spacer(flex: 2),
               FittedBox(fit: BoxFit.scaleDown, child: RichText(text: const TextSpan(children: [
-                TextSpan(text: 'VELTRIX STUDIO', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: 4)),
+                TextSpan(text: 'LUMINA PIXEL', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: 4)),
               ]))),
               const SizedBox(height: 18),
               const Text('C R E A T E   W I T H O U T   L I M I T S', textAlign: TextAlign.center,
@@ -614,7 +614,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 decoration: BoxDecoration(gradient: studioGradient, borderRadius: BorderRadius.circular(8))),
               const Spacer(flex: 2),
               SizedBox(height: markHeight, width: double.infinity,
-                child: const CustomPaint(painter: _VeltrixWelcomeMarkPainter())),
+                child: const CustomPaint(painter: _LuminaWelcomeMarkPainter())),
               const Spacer(flex: 2),
               Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                 _welcomeAction(Icons.add_rounded, 'NEW PROJECT', const Color(0xFF8B0A01), _startNewProject, 'welcome-new-project'),
@@ -876,7 +876,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     if (bytes.isEmpty) { if (showFeedback) toast('The selected font file is empty.'); return false; }
     if (installedFonts.containsKey(family) || availableFonts.contains(family) &&
         !appFontCatalog.containsKey(family)) {
-      if (showFeedback) toast('$family is already available in VELTRIX Font Studio.');
+      if (showFeedback) toast('$family is already available in LUMINA PIXEL Font Studio.');
       return false;
     }
     try {
@@ -1039,7 +1039,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 child: Row(children: [
                   Icon(Icons.folder_open_rounded, color: studioAccent),
                   SizedBox(width: 10),
-                  Text('VELTRIX FONT LIBRARY', style: TextStyle(
+                  Text('LUMINA PIXEL FONT LIBRARY', style: TextStyle(
                     color: Color(0xFFF4F1EA), fontSize: 13,
                     fontWeight: FontWeight.w800, letterSpacing: 1.1)),
                 ]),
@@ -1055,7 +1055,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
                     child: Align(alignment: Alignment.centerLeft,
-                      child: Text('${appFontCatalog.length} typefaces are included in VELTRIX STUDIO and ready to use offline.',
+                      child: Text('${appFontCatalog.length} typefaces are included in LUMINA PIXEL and ready to use offline.',
                         style: const TextStyle(color: studioMuted, fontSize: 11))),
                   ),
                   Padding(
@@ -1653,7 +1653,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           _saveMenuTile(sheetContext, Icons.save_outlined, 'Save',
             'Save this editable project on this device', () => saveProject()),
           _saveMenuTile(sheetContext, Icons.drive_file_rename_outline, 'Save As Project',
-            'Name and export an editable VELTRIX project file', () => saveAsProject()),
+            'Name and export an editable LUMINA PIXEL project file', () => saveAsProject()),
           const Divider(color: studioBorder, height: 18),
           const Text('EXPORT DESIGN', style: TextStyle(
             color: studioMuted, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
@@ -1805,8 +1805,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           name: '${safeTitle.isEmpty ? 'veltrix_design' : safeTitle}.png')],
         subject: projectTitle,
         text: preferredPlatform == null
-          ? 'Created with VELTRIX STUDIO — Create Without Limits.'
-          : 'Share to $preferredPlatform — Created with VELTRIX STUDIO.',
+          ? 'Created with LUMINA PIXEL — Create Without Limits.'
+          : 'Share to $preferredPlatform — Created with LUMINA PIXEL.',
       );
     } catch (error) {
       if (mounted) toast('Could not share design: $error');
@@ -4746,12 +4746,12 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 Row(children: [
                   const Icon(Icons.science_outlined, color: studioBlue, size: 23),
                   const SizedBox(width: 10),
-                  const Expanded(child: Text('VELTRIX LABS',
+                  const Expanded(child: Text('LUMINA PIXEL LABS',
                     style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.2))),
                   IconButton(onPressed: () => Navigator.pop(sheetContext),
                     icon: const Icon(Icons.close)),
                 ]),
-                const Text('A dedicated home for VELTRIX creative intelligence engines.',
+                const Text('A dedicated home for LUMINA PIXEL creative intelligence engines.',
                   style: TextStyle(color: Colors.white60, fontSize: 11)),
                 const SizedBox(height: 12),
                 Expanded(
@@ -6494,7 +6494,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         // Put Canvas size first so it is reachable without horizontal scrolling.
         addTool('Account', Icons.account_circle_outlined, _openAccountSettings);
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
-        addTool('VELTRIX LABS', Icons.science_outlined, _openVeltrixLabs);
+        addTool('LUMINA PIXEL LABS', Icons.science_outlined, _openVeltrixLabs);
         addTool('Font Studio', Icons.folder_open_rounded, () {
           showFontLibrary();
         });
@@ -6787,8 +6787,8 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 }
 
-class _VeltrixWelcomeMarkPainter extends CustomPainter {
-  const _VeltrixWelcomeMarkPainter();
+class _LuminaWelcomeMarkPainter extends CustomPainter {
+  const _LuminaWelcomeMarkPainter();
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
@@ -6809,7 +6809,7 @@ class _VeltrixWelcomeMarkPainter extends CustomPainter {
     canvas.drawPath(infinity, Paint()..shader = gradient..style = PaintingStyle.stroke..strokeWidth = size.width * .045..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round);
   }
   @override
-  bool shouldRepaint(covariant _VeltrixWelcomeMarkPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _LuminaWelcomeMarkPainter oldDelegate) => false;
 }
 
 class _TopToolbar extends StatelessWidget {
@@ -7989,7 +7989,7 @@ class _FloatingFocusButton extends StatelessWidget {
             colors: [Color(0xFF21191B), Color(0xFF0B0B0D)],
           ),
         ),
-        child: const CustomPaint(painter: _VeltrixWelcomeMarkPainter()),
+        child: const CustomPaint(painter: _LuminaWelcomeMarkPainter()),
       ),
     ),
   );
