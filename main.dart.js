@@ -140353,52 +140353,53 @@ return A.z($async$x5,r)},
 jQ(){var s=this.z
 if(s!=null)s.b_(0)
 this.z=A.cH(B.Us,new A.aRp(this))},
-xg(){var s=0,r=A.A(t.H),q,p=2,o=[],n=this,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4
-var $async$xg=A.w(function(a5,a6){if(a5===1){o.push(a6)
-s=p}for(;;)switch(s){case 0:a0=n.d
-a1=a0.gfu().e.a
-a2=a1==null?null:a1.r
-if(a2==null){s=1
+xg(){var s=0,r=A.A(t.H),q,p=2,o=[],n=this,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4,a5
+var $async$xg=A.w(function(a6,a7){if(a6===1){o.push(a7)
+s=p}for(;;)switch(s){case 0:a1=n.d
+a2=a1.gfu().e.a
+a3=a2==null?null:a2.r
+if(a3==null){s=1
 break}p=4
-a1=B.f.d2(n.e.a.a)
+a2=B.f.d2(n.e.a.a)
 j=B.f.d2(n.r.a.a)
 if(j.length===0)j=null
-i=n.db
-h=n.dx
-g=n.dy
-f=n.fr
-e=n.k1
-e=A.G(e,A.k(e).c)
-d=B.f.d2(n.w.a.a)
-if(d.length===0)d=null
-c=t.N
-b=t.z
-m=A.a9(["display_name",a1,"bio",j,"country",i,"preferred_language",h,"creative_role",g,"experience_level",f,"creative_interests",e,"workspace_name",d,"theme_preference",n.fx,"workspace_experience",n.fy,"measurement_unit",n.go,"default_canvas_width",n.a6Y(n.x.a.a,1080),"default_canvas_height",n.a6Y(n.y.a.a,1080),"workspace_layout",n.id,"onboarding_step",n.cy,"updated_at",new A.da(Date.now(),0,!1).zj().qt()],c,b)
+i=n.CW
+h=n.db
+g=n.dx
+f=n.dy
+e=n.fr
+d=n.k1
+d=A.G(d,A.k(d).c)
+c=B.f.d2(n.w.a.a)
+if(c.length===0)c=null
+b=t.N
+a=t.z
+m=A.a9(["display_name",a2,"bio",j,"avatar_path",i,"country",h,"preferred_language",g,"creative_role",f,"experience_level",e,"creative_interests",d,"workspace_name",c,"theme_preference",n.fx,"workspace_experience",n.fy,"measurement_unit",n.go,"default_canvas_width",n.a6Y(n.x.a.a,1080),"default_canvas_height",n.a6Y(n.y.a.a,1080),"workspace_layout",n.id,"onboarding_step",n.cy,"updated_at",new A.da(Date.now(),0,!1).zj().qt()],b,a)
 l=B.f.d2(n.f.a.a)
-a1=A.c7("^[a-zA-Z0-9_]{3,24}$",!0,!1)
-s=a1.b.test(l)?7:8
+a2=A.c7("^[a-zA-Z0-9_]{3,24}$",!0,!1)
+s=a2.b.test(l)?7:8
 break
 case 7:p=10
 s=13
-return A.q(a0.Xb("lumina_username_available",A.a9(["candidate",l],c,b),b),$async$xg)
-case 13:k=a6
+return A.q(a1.Xb("lumina_username_available",A.a9(["candidate",l],b,a),a),$async$xg)
+case 13:k=a7
 if(J.e(k,!0))J.cs(m,"username",l.toLowerCase())
 p=4
 s=12
 break
 case 10:p=9
-a3=o.pop()
+a4=o.pop()
 s=12
 break
 case 9:s=4
 break
 case 12:case 8:s=14
-return A.q(a0.jw("lumina_profiles").d3(0,m).q_("user_id",a2.a),$async$xg)
+return A.q(a1.jw("lumina_profiles").d3(0,m).q_("user_id",a3.a),$async$xg)
 case 14:p=2
 s=6
 break
 case 4:p=3
-a4=o.pop()
+a5=o.pop()
 s=6
 break
 case 3:s=2
@@ -140605,13 +140606,15 @@ break
 case 10:case 1:return A.y(q,r)
 case 2:return A.x(o.at(-1),r)}})
 return A.z($async$u6,r)},
-FR(){var s=0,r=A.A(t.H),q,p=this
+FR(){var s=0,r=A.A(t.H),q,p=this,o
 var $async$FR=A.w(function(a,b){if(a===1)return A.x(b,r)
 for(;;)switch(s){case 0:if(p.cy<=1||p.as){s=1
-break}s=3
+break}o=p.z
+if(o!=null)o.b_(0)
+if(p.c!=null)p.F(new A.aQS(p))
+s=3
 return A.q(p.xg(),$async$FR)
-case 3:if(p.c!=null)p.F(new A.aQS(p))
-case 1:return A.y(q,r)}})
+case 3:case 1:return A.y(q,r)}})
 return A.z($async$FR,r)},
 Gq(){var s=0,r=A.A(t.H),q,p=2,o=[],n=this,m,l,k,j,i
 var $async$Gq=A.w(function(a,b){if(a===1){o.push(b)
