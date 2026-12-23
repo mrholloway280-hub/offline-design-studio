@@ -1056,7 +1056,7 @@ void main() {
     await tester.tap(fontStudioTool);
     await tester.pumpAndSettle();
     expect(find.text('LUMINA PIXEL FONT LIBRARY'), findsOneWidget);
-    expect(find.textContaining('typefaces are included in LUMINA PIXEL STUDIO and ready to use offline.'), findsOneWidget);
+    expect(find.textContaining('typefaces are included in LUMINA PIXEL and ready to use offline.'), findsOneWidget);
     expect(find.text('App Fonts'), findsOneWidget);
     final myFontsTab = find.descendant(of: find.byType(TabBar), matching: find.text('My Fonts'));
     expect(myFontsTab, findsOneWidget);
