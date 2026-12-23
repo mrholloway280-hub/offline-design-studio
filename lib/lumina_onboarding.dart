@@ -28,7 +28,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
   final _width = TextEditingController(text: '1080');
   final _height = TextEditingController(text: '1080');
   Timer? _autosave;
-  bool _loading = true, _saving = false, _usernameChecking = false;
+  bool _loading = true, _saving = false, _usernameChecking = false, _showChild = false;
   bool _usernameAvailable = false;
   String? _error, _avatarPath, _avatarUrl;
   int _step = 1;
@@ -86,13 +86,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
       final row = await _db.from('lumina_profiles').select().eq('user_id', user.id).maybeSingle();
       if (row == null) throw StateError('Your account profile could not be found. Please sign out and sign in again.');
       if (row['onboarding_completed'] == true) {
-        if (mounted) {
-          setState(() => _loading = false);
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => widget.child));
-          });
-        }
+        if (mounted) setState(() { _loading = false; _showChild = true; });
         return;
       }
       _name.text = (row['display_name'] ?? user.userMetadata?['display_name'] ?? '').toString();
@@ -302,7 +296,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
       }).eq('user_id', user.id);
       luminaThemeMode.value = _theme == 'light' ? ThemeMode.light : _theme == 'dark' ? ThemeMode.dark : ThemeMode.system;
       if (!mounted) return;
-      await Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => widget.child));
+      setState(() { _saving = false; _showChild = true; });
     } catch (_) {
       if (mounted) {
         setState(() => _saving = false);
@@ -512,6 +506,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
 
   @override
   Widget build(BuildContext context) {
+    if (_showChild) return widget.child;
     if (_loading) return const Scaffold(backgroundColor:_onBg,body:Center(child:CircularProgressIndicator(color:_onAccent)));
     if (_error != null) return Scaffold(backgroundColor:_onBg,body:Center(child:Padding(padding:const EdgeInsets.all(28),
       child:Column(mainAxisSize:MainAxisSize.min,children:[
