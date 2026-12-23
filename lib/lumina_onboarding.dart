@@ -106,9 +106,10 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
       if (!['Beginner','Intermediate','Advanced','Professional'].contains(_experience)) _experience = 'Beginner';
       final savedInterests = row['creative_interests'];
       if (savedInterests is List) _interests.addAll(savedInterests.map((e) => e.toString()));
-      _workspace.text = (row['workspace_name'] ?? '').toString().isNotEmpty
-          ? row['workspace_name'].toString()
-          : '${_name.text.trim().isEmpty ? 'My' : _name.text.trim()}' ' Studio';
+      _workspace.text = (row['workspace_name'] ?? '').toString();
+      if (_workspace.text.trim().isEmpty) {
+        _workspace.text = '${_name.text.trim().isEmpty ? 'My' : _name.text.trim()} Studio';
+      }
       _theme = (row['theme_preference'] ?? 'system').toString();
       _workspaceLevel = (row['workspace_experience'] ?? 'Beginner').toString();
       _unit = (row['measurement_unit'] ?? 'px').toString();
