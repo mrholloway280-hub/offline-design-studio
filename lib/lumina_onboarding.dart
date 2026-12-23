@@ -85,6 +85,8 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
       if (user == null) throw StateError('Your session has expired. Please sign in again.');
       final row = await _db.from('lumina_profiles').select().eq('user_id', user.id).maybeSingle();
       if (row == null) throw StateError('Your account profile could not be found. Please sign out and sign in again.');
+      _theme = (row['theme_preference'] ?? 'system').toString();
+      luminaThemeMode.value = _theme == 'light' ? ThemeMode.light : _theme == 'dark' ? ThemeMode.dark : ThemeMode.system;
       if (row['onboarding_completed'] == true) {
         if (mounted) setState(() { _loading = false; _showChild = true; });
         return;
