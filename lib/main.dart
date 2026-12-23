@@ -8120,11 +8120,12 @@ class _RightObjectRail extends StatelessWidget {
 class _MobileToolRail extends StatelessWidget {
   const _MobileToolRail({
     required this.hidden, required this.onToggleVisibility,
-    required this.onText, required this.onShape, required this.onImage, required this.onMore,
+    required this.onSelect, required this.onText, required this.onShape,
+    required this.onImage, required this.onMore,
   });
   final bool hidden;
   final VoidCallback onToggleVisibility;
-  final VoidCallback onText, onShape, onImage, onMore;
+  final VoidCallback onSelect, onText, onShape, onImage, onMore;
   Widget _tool(IconData icon, String label, VoidCallback onTap) => Tooltip(
     message: label,
     child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(6),
@@ -8148,7 +8149,7 @@ class _MobileToolRail extends StatelessWidget {
       borderRadius: BorderRadius.circular(6),
     ),
     child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-      if (!hidden) _tool(Icons.near_me_outlined, 'SELECT', () {}),
+      if (!hidden) _tool(Icons.near_me_outlined, 'SELECT', onSelect),
       if (!hidden) _tool(Icons.category_outlined, 'SHAPE', onShape),
       if (!hidden) _tool(Icons.edit_outlined, 'PEN', onMore),
       if (!hidden) _tool(Icons.title_rounded, 'TEXT', onText),
