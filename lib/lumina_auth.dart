@@ -388,8 +388,9 @@ Future<void> luminaRecordUsage(String eventName) async {
 }
 
 class LuminaAccountHome extends StatefulWidget {
-  const LuminaAccountHome({super.key, required this.child});
+  const LuminaAccountHome({super.key, required this.child, this.returnToPrevious = false});
   final Widget child;
+  final bool returnToPrevious;
   @override
   State<LuminaAccountHome> createState() => _LuminaAccountHomeState();
 }
@@ -457,13 +458,19 @@ class _LuminaAccountHomeState extends State<LuminaAccountHome> {
           title: const Text('Open design studio'),
           onTap: () async {
             await luminaRecordUsage('app_opened');
-            if (context.mounted) {
+            if (!context.mounted) return;
+            if (widget.returnToPrevious) {
+              Navigator.of(context).pop();
+            } else {
               Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => widget.child));
             }
           }),
         ListTile(leading: const Icon(Icons.logout, color: _accent),
           title: const Text('Sign out'),
-          onTap: () => Supabase.instance.client.auth.signOut()),
+          onTap: () async {
+            await Supabase.instance.client.auth.signOut();
+            if (widget.returnToPrevious && context.mounted) Navigator.of(context).pop();
+          }),
       ]),
     );
   }
