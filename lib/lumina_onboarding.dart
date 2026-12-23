@@ -331,8 +331,9 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
 
   Future<void> _back() async {
     if (_step <= 1 || _saving) return;
-    await _saveDraft();
+    _autosave?.cancel();
     if (mounted) setState(() => _step--);
+    await _saveDraft();
   }
 
   Future<void> _finish() async {
