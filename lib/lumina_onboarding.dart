@@ -546,6 +546,18 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
         Text(_workspace.text.trim(),style:const TextStyle(color:Colors.white60)),
         const SizedBox(height:10),
         Text('${_country ?? ''}  •  ${_experience}',style:const TextStyle(color:Colors.white38,fontSize:11)),
+        if (_interests.isNotEmpty) ...[
+          const SizedBox(height:14),
+          const Text('YOUR CREATIVE FOCUS',style:TextStyle(color:_onAccent,fontSize:9,fontWeight:FontWeight.w800,letterSpacing:1)),
+          const SizedBox(height:7),
+          Wrap(spacing:6,runSpacing:6,alignment:WrapAlignment.center,
+            children:_interests.map((interest)=>Chip(
+              label:Text(interest,style:const TextStyle(fontSize:10)),
+              backgroundColor:_onAccent.withValues(alpha:.12),
+              side:const BorderSide(color:_onBorder),
+              visualDensity:VisualDensity.compact,
+            )).toList()),
+        ],
       ])),
     const SizedBox(height:20),
     const Text('Your profile, creative preferences and workspace settings are saved securely to your account.',
