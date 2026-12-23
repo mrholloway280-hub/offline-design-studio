@@ -137,6 +137,7 @@ class _LuminaOnboardingFlowState extends State<LuminaOnboardingFlow> {
       final draft = <String, dynamic>{
         'display_name': _name.text.trim(),
         'bio': _bio.text.trim().isEmpty ? null : _bio.text.trim(),
+        'avatar_path': _avatarPath,
         'country': _country,
         'preferred_language': _language,
         'creative_role': _role,
