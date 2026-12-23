@@ -617,7 +617,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 child: const CustomPaint(painter: _VeltrixWelcomeMarkPainter())),
               const Spacer(flex: 2),
               Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                _welcomeAction(Icons.add_rounded, 'NEW PROJECT', const Color(0xFFE34B55), _startNewProject, 'welcome-new-project'),
+                _welcomeAction(Icons.add_rounded, 'NEW PROJECT', const Color(0xFF8B0A01), _startNewProject, 'welcome-new-project'),
                 _welcomeAction(Icons.folder_outlined, 'MY PROJECTS', studioAccent, _openWelcomeProjects, 'welcome-my-projects'),
                 _welcomeAction(Icons.access_time_rounded, 'RECENT', const Color(0xFFD13A49), _openWelcomeProjects, 'welcome-recent'),
               ]),
@@ -6935,15 +6935,15 @@ class _TopToolbar extends StatelessWidget {
   }) => Tooltip(message: tooltip ?? label, child: InkWell(onTap: action, child: Container(
       width: width, height: double.infinity,
       decoration: BoxDecoration(
-        color: active ? const Color(0x22D93448) : Colors.transparent,
+        color: active ? const Color(0x338B0A01) : Colors.transparent,
         border: Border(left: BorderSide(color: const Color(0xFF29272A), width: .7),
           bottom: active ? const BorderSide(color: Color(0xFFE34B55), width: 2) : BorderSide.none),
       ),
       child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icon, size: 23, color: active ? const Color(0xFFFF5968) : const Color(0xFFE6E2E4)),
+        Icon(icon, size: 23, color: active ? const Color(0xFFFF8A80) : const Color(0xFFE6E2E4)),
         const SizedBox(height: 3),
         Text(label, style: TextStyle(fontSize: 8, letterSpacing: .6,
-          color: active ? const Color(0xFFFF5968) : const Color(0xFFE6E2E4))),
+          color: active ? const Color(0xFFFF8A80) : const Color(0xFFE6E2E4))),
       ]))),
     )));
 
@@ -6953,7 +6953,7 @@ class _TopToolbar extends StatelessWidget {
       'GRID' => 'Grid', 'LAYERS' => 'Layers panel', _ => label,
     };
     return SizedBox(width: width, child: Tooltip(message: tooltip, child: InkWell(onTap: action, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(icon, size: 19, color: const Color(0xFFE34B55)),
+      Icon(icon, size: 19, color: const Color(0xFF8B0A01)),
       const SizedBox(height: 2),
       Text(label, style: const TextStyle(fontSize: 7, color: Color(0xFFB9B3B7), letterSpacing: .4)),
     ]))))));
@@ -7880,11 +7880,11 @@ class _BottomBar extends StatelessWidget {
     return Expanded(child: Material(color: selected ? const Color(0x12E83E50) : Colors.transparent,
       child: InkWell(key: ValueKey('bottom-nav-$label'), onTap: () => onTap(tabIndex),
         child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, size: MediaQuery.sizeOf(context).height <= 620 ? 23 : MediaQuery.sizeOf(context).height <= 800 ? 25 : 29, color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7)),
+          Icon(icon, size: MediaQuery.sizeOf(context).height <= 620 ? 23 : MediaQuery.sizeOf(context).height <= 800 ? 25 : 29, color: selected ? const Color(0xFFFF8A80) : const Color(0xFFE8E5E7)),
           SizedBox(height: MediaQuery.sizeOf(context).height <= 800 ? 4 : 7),
           Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 9, letterSpacing: .35, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? const Color(0xFFFF6875) : const Color(0xFFE8E5E7))),
+              color: selected ? const Color(0xFFFF8A80) : const Color(0xFFE8E5E7))),
         ]))))));
   }
   Widget _divider(BuildContext context) => const SizedBox(width: 3);
@@ -8027,7 +8027,7 @@ class _OrbitNavigation extends StatelessWidget {
                 onPointerUp: (_) => onToggle(),
                 child: Container(width: toggleSize, height: toggleSize,
                   decoration: BoxDecoration(shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFE34B55), width: 2),
+                    border: Border.all(color: const Color(0xFF8B0A01), width: 2),
                     boxShadow: const [BoxShadow(color: Color(0x99D62B42), blurRadius: 17, spreadRadius: 2)],
                     gradient: const LinearGradient(colors: [Color(0xFF31151D), Color(0xFF0C0C0F)])),
                   // Keep the Orbit control functional without repeating the
@@ -8163,7 +8163,7 @@ class _MobileToolRail extends StatelessWidget {
           tooltip: hidden ? 'Show tools' : 'Hide tools', onPressed: onToggleVisibility,
           constraints: const BoxConstraints.tightFor(width: 44, height: 44),
           icon: Icon(hidden ? Icons.keyboard_double_arrow_right_rounded : Icons.keyboard_double_arrow_left_rounded,
-            size: 22, color: const Color(0xFFE34B55)),
+            size: 22, color: const Color(0xFF8B0A01)),
         ),
       ),
     ]),
