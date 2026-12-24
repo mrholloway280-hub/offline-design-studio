@@ -7928,7 +7928,7 @@ class _BottomBar extends StatelessWidget {
           SizedBox(height: MediaQuery.sizeOf(context).height <= 800 ? 3 : 4),
           Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 8, letterSpacing: .25, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? const Color(0xFFFF8A80) : const Color(0xFFE8E5E7))),
+              color: selected ? studioBlue : const Color(0xFFE8E5E7))),
         ]))))));
   }
   Widget _divider(BuildContext context) => const SizedBox(width: 3);
