@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'lumina_onboarding.dart';
+import 'lumina_activity.dart';
 
 const _accent = Color(0xFFE34B55);
 const _bg = Color(0xFF101012);
@@ -21,8 +22,13 @@ class _LuminaAuthGateState extends State<LuminaAuthGate> {
   void initState() {
     super.initState();
     _session = Supabase.instance.client.auth.currentSession;
+    if (_session != null) unawaited(LuminaActivity.recordSessionStarted());
     _sub = Supabase.instance.client.auth.onAuthStateChange.listen((s) {
+      final wasSignedIn = _session != null;
       if (mounted) setState(() => _session = s.session);
+      if (!wasSignedIn && s.session != null) {
+        unawaited(LuminaActivity.recordSessionStarted());
+      }
     });
   }
   @override
