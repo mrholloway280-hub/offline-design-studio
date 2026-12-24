@@ -24,7 +24,7 @@ void main() {
     expect(find.text('MY PROJECTS'), findsNothing);
     expect(find.text('RECENT'), findsNothing);
     expect(find.byKey(const ValueKey('veltrix-design-canvas')), findsOneWidget);
-    expect(find.text('LUMINA PIXEL'), findsOneWidget);
+    expect(find.byKey(const ValueKey('lumina-editor-brand-logo')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
