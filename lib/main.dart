@@ -4807,9 +4807,16 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     _openToolPanel(5);
   }
 
+  bool get _isLuminaOwner {
+    try {
+      return Supabase.instance.client.auth.currentUser?.appMetadata['lumina_role'] == 'owner';
+    } catch (_) {
+      return false;
+    }
+  }
+
   void _openOwnerDashboard() {
-    final user = Supabase.instance.client.auth.currentUser;
-    if (user == null || user.appMetadata['lumina_role'] != 'owner') {
+    if (!_isLuminaOwner) {
       toast('Owner access required.');
       return;
     }
@@ -6537,7 +6544,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         }
         // Put Canvas size first so it is reachable without horizontal scrolling.
         addTool('Account', Icons.account_circle_outlined, _openAccountSettings);
-        if (Supabase.instance.client.auth.currentUser?.appMetadata['lumina_role'] == 'owner') {
+        if (_isLuminaOwner) {
           addTool('Owner Control', Icons.analytics_outlined, _openOwnerDashboard);
         }
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
