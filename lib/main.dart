@@ -6847,7 +6847,7 @@ class _TopToolbar extends StatelessWidget {
     // This keeps MORE flush with the right edge instead of leaving a dead gap.
     final headerActionWidth = compact ? null : 76.0;
     return Container(
-      height: shortScreen ? 60 : compact ? 100 : MediaQuery.sizeOf(context).height <= 800 ? 112 : 120,
+      height: shortScreen ? 88 : compact ? 108 : MediaQuery.sizeOf(context).height <= 800 ? 120 : 128,
       decoration: const BoxDecoration(
         color: studioDark,
         border: Border(bottom: BorderSide(color: Color(0xFF292326), width: 1)),
@@ -6855,7 +6855,7 @@ class _TopToolbar extends StatelessWidget {
       child: Column(children: [
         if (!shortScreen) _editorBrandStrip(compact: compact),
         SizedBox(
-          height: shortScreen ? 30 : compact ? 40 : 44,
+          height: shortScreen ? 40 : compact ? 42 : 44,
           child: LayoutBuilder(builder: (context, constraints) {
             final actionWidth = headerActionWidth ?? constraints.maxWidth / 7;
             return SizedBox(
@@ -6984,10 +6984,10 @@ class _TopToolbar extends StatelessWidget {
           bottom: active ? const BorderSide(color: Color(0xFF8B0A01), width: 2) : BorderSide.none),
       ),
       child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icon, size: 20, color: active ? const Color(0xFFFF8A80) : const Color(0xFFE6E2E4)),
+        Icon(icon, size: 20, color: active ? studioBlue : const Color(0xFFE6E2E4)),
         const SizedBox(height: 2),
         Text(label, style: TextStyle(fontSize: 7.5, fontWeight: FontWeight.w700, letterSpacing: .55,
-          color: active ? const Color(0xFFFF8A80) : const Color(0xFFE6E2E4))),
+          color: active ? studioBlue : const Color(0xFFE6E2E4))),
       ]))),
     )));
 
@@ -7924,7 +7924,7 @@ class _BottomBar extends StatelessWidget {
     return Expanded(child: Material(color: selected ? const Color(0x228B0A01) : Colors.transparent,
       child: InkWell(key: ValueKey('bottom-nav-$label'), onTap: () => onTap(tabIndex),
         child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, size: MediaQuery.sizeOf(context).height <= 620 ? 20 : MediaQuery.sizeOf(context).height <= 800 ? 22 : 24, color: selected ? const Color(0xFFFF8A80) : const Color(0xFFE8E5E7)),
+          Icon(icon, size: MediaQuery.sizeOf(context).height <= 620 ? 20 : MediaQuery.sizeOf(context).height <= 800 ? 22 : 24, color: selected ? studioBlue : const Color(0xFFE8E5E7)),
           SizedBox(height: MediaQuery.sizeOf(context).height <= 800 ? 3 : 4),
           Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 8, letterSpacing: .25, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -7986,7 +7986,7 @@ class _BottomBar extends StatelessWidget {
                     child: Icon(
                       Icons.center_focus_strong_rounded,
                       size: compact ? 21 : 22,
-                      color: const Color(0xFFFF8A80),
+                      color: studioBlue,
                     ),
                   ),
                 ),
