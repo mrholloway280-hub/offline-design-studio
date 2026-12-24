@@ -6893,7 +6893,7 @@ class _TopToolbar extends StatelessWidget {
           // Give the zoom controls a genuinely wider, dedicated area.
           // The previous equal sixth-width cell forced FittedBox to shrink
           // the whole group, making the controls look unchanged on phones.
-          final zoomWidth = constraints.maxWidth * .34;
+          final zoomWidth = constraints.maxWidth * (compact ? .25 : .34);
           final actionWidth = (constraints.maxWidth - zoomWidth) / 6;
           return SizedBox(
             width: constraints.maxWidth,
