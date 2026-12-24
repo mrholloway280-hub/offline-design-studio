@@ -25,6 +25,8 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
   List<Map<String, dynamic>> _ledger = [];
   List<Map<String, dynamic>> _withdrawals = [];
   List<Map<String, dynamic>> _events = [];
+  List<Map<String, dynamic>> _designers = [];
+  List<Map<String, dynamic>> _topTools = [];
 
   @override
   void initState() {
@@ -51,14 +53,18 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
       final withdrawals = await _client.from('lumina_owner_withdrawals')
           .select().order('requested_at', ascending: false).limit(8);
       final events = await _client.from('lumina_activity_events')
-          .select('event_name,occurred_at,verification_status,points_awarded')
+          .select('event_name,occurred_at,verification_status,points_awarded,properties')
           .gte('occurred_at', since).order('occurred_at');
+      final leaderboard = await _client.rpc('lumina_owner_activity_leaderboard');
       _summary = Map<String, dynamic>.from(summary as Map);
       _settings = Map<String, dynamic>.from(settings as Map);
       _rules = (rules as List).map((v) => Map<String, dynamic>.from(v as Map)).toList();
       _ledger = (ledger as List).map((v) => Map<String, dynamic>.from(v as Map)).toList();
       _withdrawals = (withdrawals as List).map((v) => Map<String, dynamic>.from(v as Map)).toList();
       _events = (events as List).map((v) => Map<String, dynamic>.from(v as Map)).toList();
+      final leaderboardMap = Map<String, dynamic>.from(leaderboard as Map);
+      _designers = (leaderboardMap['designers'] as List? ?? const []).map((v) => Map<String, dynamic>.from(v as Map)).toList();
+      _topTools = (leaderboardMap['tools'] as List? ?? const []).map((v) => Map<String, dynamic>.from(v as Map)).toList();
     } catch (error) {
       _error = error.toString();
     } finally {
@@ -303,6 +309,14 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
                 _section('LAST 7 DAYS • VERIFIED ACTIVITY'),
                 _activityChart(),
                 const SizedBox(height: 20),
+                _section('TOP DESIGNERS • 30 DAYS'),
+                if (_designers.isEmpty) _empty('No verified designer activity yet.')
+                else ..._designers.asMap().entries.map((entry) => _designerTile(entry.key + 1, entry.value)),
+                const SizedBox(height: 16),
+                _section('MOST USED TOOLS • 30 DAYS'),
+                if (_topTools.isEmpty) _empty('No verified tool usage yet.')
+                else ..._topTools.map(_toolTile),
+                const SizedBox(height: 20),
                 _section('REWARD TRANSACTIONS'),
                 if (_ledger.isEmpty) _empty('No reward transactions recorded yet.')
                 else ..._ledger.map(_ledgerTile),
@@ -398,6 +412,34 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
       ]));
     })));
   }
+
+  Widget _designerTile(int rank, Map<String, dynamic> entry) => Padding(
+    padding: const EdgeInsets.only(bottom: 7),
+    child: _panel(Row(children: [
+      Text(rank.toString().padLeft(2, '0'), style: const TextStyle(color: _ownerRed, fontWeight: FontWeight.w900)),
+      const SizedBox(width: 12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(entry['designer_name']?.toString() ?? 'Designer',
+          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+        Text(entry['verified_activities'].toString() + ' verified activities',
+          style: const TextStyle(color: Colors.white54, fontSize: 10)),
+      ])),
+      Text(entry['completed_designs'].toString() + ' designs • ' + entry['exports'].toString() + ' exports',
+        style: const TextStyle(color: Colors.white60, fontSize: 9)),
+    ]), padding: const EdgeInsets.all(11)),
+  );
+
+  Widget _toolTile(Map<String, dynamic> entry) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: _panel(Row(children: [
+      const Icon(Icons.build_circle_outlined, color: _ownerRed, size: 17),
+      const SizedBox(width: 10),
+      Expanded(child: Text(entry['tool_name']?.toString() ?? 'Tool',
+        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700))),
+      Text(entry['usage_count'].toString() + ' uses',
+        style: const TextStyle(color: Colors.white54, fontSize: 10)),
+    ]), padding: const EdgeInsets.all(10)),
+  );
 
   Widget _ledgerTile(Map<String, dynamic> entry) => _panel(Row(children: [
     const Icon(Icons.receipt_long_outlined, color: _ownerRed, size: 18),
