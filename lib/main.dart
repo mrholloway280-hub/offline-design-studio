@@ -4814,7 +4814,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       return;
     }
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => const LuminaOwnerDashboard(),
+      builder: (_) => const LuminaOwnerRewardsDashboard(),
     ));
   }
 
