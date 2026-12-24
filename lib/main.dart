@@ -6545,7 +6545,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         // Put Canvas size first so it is reachable without horizontal scrolling.
         addTool('Account', Icons.account_circle_outlined, _openAccountSettings);
         if (_isLuminaOwner) {
-          addTool('Owner Control', Icons.analytics_outlined, _openOwnerDashboard);
+          addTool('Owner Dashboard', Icons.analytics_outlined, _openOwnerDashboard);
         }
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
         addTool('LUMINA PIXEL LABS', Icons.science_outlined, _openLuminaLabs);
