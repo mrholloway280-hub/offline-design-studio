@@ -6968,20 +6968,19 @@ class _TopToolbar extends StatelessWidget {
     child: Padding(
       padding: EdgeInsets.symmetric(horizontal: compact ? 9 : 15),
       child: Row(children: [
-        Container(
-          width: compact ? 16 : 18, height: compact ? 16 : 18,
-          decoration: BoxDecoration(
-            gradient: studioGradient,
-            borderRadius: BorderRadius.circular(5),
-            boxShadow: const [BoxShadow(color: Color(0x558B0A01), blurRadius: 7, spreadRadius: 1)],
-          ),
-          child: const Icon(Icons.auto_awesome_rounded, size: 11, color: Colors.white),
+        // Use the official LUMINA PIXEL artwork as the brand mark rather
+        // than recreating the identity with a generic icon and text.
+        Image.asset(
+          'assets/branding/app_logo.png',
+          height: compact ? 19 : 21,
+          width: compact ? 104 : 116,
+          fit: BoxFit.contain,
+          alignment: Alignment.centerLeft,
+          filterQuality: FilterQuality.high,
+          errorBuilder: (_, __, ___) => const Text('LUMINA PIXEL',
+            style: TextStyle(color: Color(0xFFF7F3F2), fontSize: 10,
+              fontWeight: FontWeight.w900, letterSpacing: 1.1)),
         ),
-        const SizedBox(width: 7),
-        const Text('LUMINA PIXEL', style: TextStyle(
-          color: Color(0xFFF7F3F2), fontSize: 10, fontWeight: FontWeight.w900,
-          letterSpacing: 1.25,
-        )),
         const Spacer(),
         Text(compact ? 'STUDIO' : 'CREATE WITHOUT LIMITS', style: const TextStyle(
           color: Color(0xFFB8B2B2), fontSize: 8, fontWeight: FontWeight.w700,
