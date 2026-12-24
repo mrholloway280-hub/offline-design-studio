@@ -39239,7 +39239,8 @@ _.dy=a0
 _.a=a1},
 bau:function bau(a,b){this.a=a
 this.b=b},
-bav:function bav(a){this.a=a},
+bav:function bav(a,b){this.a=a
+this.b=b},
 Oc:function Oc(a,b){this.c=a
 this.a=b},
 a4C:function a4C(){var _=this
@@ -147633,7 +147634,7 @@ r.push(A.an(new A.af(new A.a7(p,0,p,0),A.aC(A.b([o,B.cH,B.aEY,B.e9,A.a4(k?"STUDI
 else s=k?42:44
 r.push(A.an(A.mu(new A.bau(this,i)),s,m))
 r.push(A.bb(m,m,B.p,B.SY,m,m,m,1,m,m,m,m,m,m))
-r.push(A.aU(A.mu(new A.bav(this)),1))
+r.push(A.aU(A.mu(new A.bav(this,k)),1))
 return A.bb(m,A.b6(r,B.m,B.j,B.n),B.p,m,m,B.NV,m,l,m,m,m,m,m,m)},
 a4j(a,b,c,d,e,f){var s=null,r=d?B.QR:B.z,q=d?B.Nt:B.u,p=A.dl(b,s,s,d?B.v:B.o4,s,s,s,s,s,s,s,20,s,s)
 return A.qv(A.ed(!1,s,!0,A.bb(s,A.d6(A.B0(A.b6(A.b([p,B.rN,A.a4(a,s,s,s,s,A.e9(s,s,d?B.v:B.o4,s,s,s,s,s,s,s,s,7.5,s,s,B.b0,s,s,!0,s,0.55,s,s,s,s,s,s),s,s)],t.p),B.m,B.cY,B.a7),B.dQ),s,s),B.p,s,s,new A.bd(r,s,new A.dS(B.u,B.u,q,new A.aT(B.vy,0.7,B.t,-1)),s,s,s,B.J),s,1/0,s,s,s,s,s,f),s,!0,s,s,s,s,s,s,s,s,s,c,s,s,s,s,s,s,s),e)},
@@ -147660,7 +147661,7 @@ s=this.a
 return A.an(A.aC(A.b([s.x4("NEW",B.xK,s.c,"Add",r),s.x4("IMPORT",B.Ya,s.d,"Import image",r),s.x4("SHARE",B.Yi,s.f,"Share / export",r),s.x4("QUOTES",B.Yy,s.w,"Add quote",r),s.a4j("TEXT",B.YJ,s.r,s.ay===1,"Text",r),s.x4("FONT",B.Yl,s.x,"Font Library",r),s.x4("MORE",B.xR,s.y,"More tools",r)],t.p),B.m,B.j,B.n,0),null,b.b)},
 $S:301}
 A.bav.prototype={
-$2(a,b){var s=null,r=b.b,q=r*0.34,p=(r-q)/6,o=this.a,n=o.xm("SAVE",B.q_,o.e,p),m=o.xm("UNDO",B.q0,o.z,p),l=o.xm("REDO",B.xT,o.Q,p),k=o.xm("FULL",B.Yz,o.as,p),j=A.c3(s,B.um,B.Z7,s,s,o.dx,B.D,s,"Zoom out",B.ed),i=o.cx?"Exit canvas zoom mode":"Drag or pinch canvas to zoom",h=o.dy,g=t.p
+$2(a,b){var s=null,r=b.b,q=r*(this.b?0.25:0.34),p=(r-q)/6,o=this.a,n=o.xm("SAVE",B.q_,o.e,p),m=o.xm("UNDO",B.q0,o.z,p),l=o.xm("REDO",B.xT,o.Q,p),k=o.xm("FULL",B.Yz,o.as,p),j=A.c3(s,B.um,B.Z7,s,s,o.dx,B.D,s,"Zoom out",B.ed),i=o.cx?"Exit canvas zoom mode":"Drag or pinch canvas to zoom",h=o.dy,g=t.p
 return A.an(A.aC(A.b([n,m,l,k,A.an(A.d6(A.B0(A.aC(A.b([j,A.qv(A.ed(!1,s,!0,new A.af(B.VD,A.a4(""+B.c.ah(o.CW*100)+"%",s,s,s,s,B.aA5,s,s),s),s,!0,s,s,s,s,s,s,s,s,h,o.cy,s,s,s,s,s,s,s),i),A.c3(s,B.NG,B.Z9,s,s,h,B.D,s,"Return canvas to 100%",B.ed),A.c3(s,B.um,B.Z3,s,s,o.db,B.D,s,"Zoom in",B.ed)],g),B.m,B.j,B.a7,0),B.dQ),s,s),1/0,q),o.xm("GRID",B.YA,o.at,p),o.xm("LAYERS",B.eu,o.ax,p)],g),B.m,B.j,B.n,0),s,r)},
 $S:301}
 A.Oc.prototype={
