@@ -7940,9 +7940,9 @@ class _BottomBar extends StatelessWidget {
     return Container(
       height: shortScreen ? 44 : compact ? 56 : MediaQuery.sizeOf(context).height <= 800 ? 64 : 68,
       margin: const EdgeInsets.fromLTRB(6, 3, 6, 4),
-      decoration: const BoxDecoration(
-        color: Color(0xFF101012),
-        border: Border.all(color: Color(0xFF292629), width: 1),
+      decoration: BoxDecoration(
+        color: const Color(0xFF101012),
+        border: Border.all(color: const Color(0xFF292629), width: 1),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
