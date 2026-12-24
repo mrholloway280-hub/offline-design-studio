@@ -266,6 +266,8 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
                     _metric('Completed designs', _number('completed_designs').toStringAsFixed(0), Icons.check_circle_outline),
                     _metric('Exports', _number('exports').toStringAsFixed(0), Icons.file_upload_outlined),
                     _metric('New users (30d)', _number('new_users_30d').toStringAsFixed(0), Icons.person_add_alt),
+                    _metric('Consented sessions (30d)', _number('consented_sessions_30d').toStringAsFixed(0), Icons.login_rounded),
+                    _metric('Consented users (30d)', _number('consented_session_users_30d').toStringAsFixed(0), Icons.people_alt_outlined),
                   ]),
                 const SizedBox(height: 20),
                 _section('OWNER REWARD WALLET', trailing: TextButton.icon(
