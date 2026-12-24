@@ -505,6 +505,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void _startDeferredStartupTasks() {
     if (!mounted) return;
+    // Record a consented signed-in session after the first frame. The tracker
+    // checks the user's analytics consent and safely skips guests/offline mode.
+    unawaited(LuminaActivity.recordSessionStarted());
     // Both operations handle their own failures and are intentionally kept
     // off the first-frame path.
     _initializeFonts();
