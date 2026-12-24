@@ -49,6 +49,30 @@ abstract final class LuminaActivity {
     }
   }
 
+  static Future<void> recordAdMobPaidEvent({
+    required String adUnitId,
+    required double valueMicros,
+    required String currencyCode,
+    required String precisionType,
+    String? mediationAdapter,
+  }) async {
+    try {
+      final client = Supabase.instance.client;
+      if (client.auth.currentSession == null) return;
+      await client.rpc('lumina_record_admob_paid_event', params: {
+        'p_event_key': _eventKey(),
+        'p_ad_unit_id': adUnitId,
+        'p_value_micros': valueMicros.round(),
+        'p_currency_code': currencyCode.toUpperCase(),
+        'p_precision_type': precisionType,
+        'p_platform': _platform,
+        'p_mediation_adapter': mediationAdapter,
+      });
+    } catch (error) {
+      debugPrint('LUMINA AdMob paid-event telemetry skipped: $error');
+    }
+  }
+
   static Future<void> record(
     String eventName, {
     Map<String, Object?> properties = const {},
