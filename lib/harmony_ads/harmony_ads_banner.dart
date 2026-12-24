@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'harmony_ads_config.dart';
+import '../lumina_activity.dart';
 import 'harmony_ads_service.dart';
 
 /// Compact, bottom-docked adaptive banner. It occupies layout space only
@@ -99,6 +100,15 @@ class _HarmonyAdsBannerState extends State<HarmonyAdsBanner>
               _banner = ad as BannerAd;
               _loading = false;
             });
+          },
+          onPaidEvent: (ad, valueMicros, precision, currencyCode) {
+            unawaited(LuminaActivity.recordAdMobPaidEvent(
+              adUnitId: ad.adUnitId,
+              valueMicros: valueMicros,
+              currencyCode: currencyCode,
+              precisionType: precision.name == 'publisherProvided' ? 'publisher_provided' : precision.name,
+              mediationAdapter: ad.responseInfo?.mediationAdapterClassName,
+            ));
           },
           onAdFailedToLoad: (ad, error) {
             ad.dispose();
