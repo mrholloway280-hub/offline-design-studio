@@ -5356,19 +5356,30 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   Widget _contextTool(String label, IconData icon, VoidCallback onTap) => SizedBox(
-    width: 68, height: 60,
-    child: Material(color: Colors.transparent, child: InkWell(
-      onTap: onTap, borderRadius: BorderRadius.circular(12),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icon, size: 21, color: studioBlue),
-        const SizedBox(height: 5),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 8, color: studioMuted,
-              fontWeight: FontWeight.w600, letterSpacing: .1))),
-      ]),
-    )),
+    width: 72, height: 58,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+      child: Material(
+        color: studioDark,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(9),
+          side: const BorderSide(color: studioBorder),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(9),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, size: 19, color: studioBlue),
+            const SizedBox(height: 4),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 8, color: studioMuted,
+                  fontWeight: FontWeight.w600, letterSpacing: .1))),
+          ]),
+        ),
+      ),
+    ),
   );
 
   Widget _buildTextInspector(DesignLayer layer, Widget Function() closeEditor) {
@@ -6632,6 +6643,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           onQuotes: addQuoteText,
           onFonts: showFontLibrary,
           onMore: showMoreTools,
+          activeTab: activeTab,
           onUndo: undo,
           onRedo: redo,
           onFullscreen: _toggleFocusMode,
@@ -6665,6 +6677,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 onQuotes: addQuoteText,
                 onFonts: showFontLibrary,
                 onMore: showMoreTools,
+                activeTab: activeTab,
                 onUndo: undo,
                 onRedo: redo,
                 onFullscreen: _toggleFocusMode,
@@ -6832,9 +6845,10 @@ class _LuminaWelcomeMarkPainter extends CustomPainter {
 class _TopToolbar extends StatelessWidget {
   const _TopToolbar({required this.onAdd, required this.onSave, required this.onShare,
     required this.onText, required this.onQuotes, required this.onFonts, required this.onMore,
-    required this.onSaveProject, required this.onUndo, required this.onRedo, required this.onFullscreen, required this.onDelete, required this.zoom, required this.zoomMode,
+    required this.activeTab, required this.onSaveProject, required this.onUndo, required this.onRedo, required this.onFullscreen, required this.onDelete, required this.zoom, required this.zoomMode,
     required this.onZoomModeToggle, required this.onZoomIn, required this.onZoomOut, required this.onZoomReset, required this.onGrid, required this.onLayers});
   final VoidCallback onAdd, onSave, onSaveProject, onShare, onText, onQuotes, onFonts, onMore, onUndo, onRedo, onFullscreen, onGrid, onLayers;
+  final int activeTab;
   final VoidCallback? onDelete;
   final double zoom;
   final bool zoomMode;
@@ -6867,7 +6881,7 @@ class _TopToolbar extends StatelessWidget {
                   _headerAction('IMPORT', Icons.file_download_outlined, onSave, tooltip: 'Import image', width: actionWidth),
                   _headerAction('SHARE', Icons.share_outlined, onShare, tooltip: 'Share / export', width: actionWidth),
                   _headerAction('QUOTES', Icons.format_quote_rounded, onQuotes, tooltip: 'Add quote', width: actionWidth),
-                  _headerAction('TEXT', Icons.text_fields_rounded, onText, active: true, tooltip: 'Text', width: actionWidth),
+                  _headerAction('TEXT', Icons.text_fields_rounded, onText, active: activeTab == 1, tooltip: 'Text', width: actionWidth),
                   _headerAction('FONT', Icons.text_fields_outlined, onFonts, tooltip: 'Font Library', width: actionWidth),
                   _headerAction('MORE', Icons.more_horiz_rounded, onMore, tooltip: 'More tools', width: actionWidth),
                 ]),
