@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'lumina_auth.dart';
 import 'lumina_activity.dart';
+import 'lumina_owner_dashboard.dart';
 import 'lumina_onboarding.dart';
 import 'bezier_engine.dart';
 import 'gradient_model.dart';
@@ -4806,6 +4807,17 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
     _openToolPanel(5);
   }
 
+  void _openOwnerDashboard() {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null || user.appMetadata['lumina_role'] != 'owner') {
+      toast('Owner access required.');
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => const LuminaOwnerDashboard(),
+    ));
+  }
+
   void _openAccountSettings() {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => LuminaAccountHome(child: widget, returnToPrevious: true),
@@ -6525,6 +6537,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         }
         // Put Canvas size first so it is reachable without horizontal scrolling.
         addTool('Account', Icons.account_circle_outlined, _openAccountSettings);
+        if (Supabase.instance.client.auth.currentUser?.appMetadata['lumina_role'] == 'owner') {
+          addTool('Owner Control', Icons.analytics_outlined, _openOwnerDashboard);
+        }
         addTool('Image size', Icons.aspect_ratio, _openCanvasSizeTool);
         addTool('LUMINA PIXEL LABS', Icons.science_outlined, _openLuminaLabs);
         addTool('Font Studio', Icons.folder_open_rounded, () {
