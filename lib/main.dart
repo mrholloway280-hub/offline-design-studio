@@ -6847,7 +6847,7 @@ class _TopToolbar extends StatelessWidget {
     // This keeps MORE flush with the right edge instead of leaving a dead gap.
     final headerActionWidth = compact ? null : 76.0;
     return Container(
-      height: shortScreen ? 88 : compact ? 108 : MediaQuery.sizeOf(context).height <= 800 ? 120 : 128,
+      height: shortScreen ? 92 : compact ? 108 : MediaQuery.sizeOf(context).height <= 800 ? 120 : 128,
       decoration: const BoxDecoration(
         color: studioDark,
         border: Border(bottom: BorderSide(color: Color(0xFF292326), width: 1)),
@@ -6855,7 +6855,7 @@ class _TopToolbar extends StatelessWidget {
       child: Column(children: [
         if (!shortScreen) _editorBrandStrip(compact: compact),
         SizedBox(
-          height: shortScreen ? 40 : compact ? 42 : 44,
+          height: shortScreen ? 44 : compact ? 42 : 44,
           child: LayoutBuilder(builder: (context, constraints) {
             final actionWidth = headerActionWidth ?? constraints.maxWidth / 7;
             return SizedBox(
@@ -8172,15 +8172,15 @@ class _MobileToolRail extends StatelessWidget {
   final bool hidden;
   final VoidCallback onToggleVisibility;
   final VoidCallback onSelect, onText, onShape, onPen, onImage, onEffects, onMore;
-  Widget _tool(IconData icon, String label, VoidCallback onTap) => Tooltip(
+  Widget _tool(IconData icon, String label, VoidCallback onTap, {bool compact = false}) => Tooltip(
     message: label,
-    child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(6),
-      child: SizedBox(width: 56, height: 50, child: Column(
+    child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(8),
+      child: SizedBox(width: 56, height: compact ? 40 : 50, child: Column(
         mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, size: 20, color: const Color(0xFFF4EEEE)),
-          const SizedBox(height: 4),
-          Text(label, maxLines: 1, style: const TextStyle(color: Color(0xFFBEB9BC),
-            fontSize: 8, fontWeight: FontWeight.w700, letterSpacing: .4)),
+          Icon(icon, size: compact ? 18 : 20, color: const Color(0xFFF4EEEE)),
+          SizedBox(height: compact ? 2 : 4),
+          Text(label, maxLines: 1, style: TextStyle(color: const Color(0xFFBEB9BC),
+            fontSize: compact ? 7 : 8, fontWeight: FontWeight.w700, letterSpacing: .35)),
         ],
       )),
     ),
@@ -8195,12 +8195,12 @@ class _MobileToolRail extends StatelessWidget {
       borderRadius: BorderRadius.circular(10),
     ),
     child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-      if (!hidden) _tool(Icons.near_me_outlined, 'SELECT', onSelect),
-      if (!hidden) _tool(Icons.category_outlined, 'SHAPE', onShape),
-      if (!hidden) _tool(Icons.gesture_rounded, 'PEN', onPen),
-      if (!hidden) _tool(Icons.title_rounded, 'TEXT', onText),
-      if (!hidden) _tool(Icons.image_outlined, 'MEDIA', onImage),
-      if (!hidden) _tool(Icons.auto_awesome_outlined, 'FX', onEffects),
+      if (!hidden) _tool(Icons.near_me_outlined, 'SELECT', onSelect, compact: MediaQuery.sizeOf(context).height <= 620),
+      if (!hidden) _tool(Icons.category_outlined, 'SHAPE', onShape, compact: MediaQuery.sizeOf(context).height <= 620),
+      if (!hidden) _tool(Icons.gesture_rounded, 'PEN', onPen, compact: MediaQuery.sizeOf(context).height <= 620),
+      if (!hidden) _tool(Icons.title_rounded, 'TEXT', onText, compact: MediaQuery.sizeOf(context).height <= 620),
+      if (!hidden) _tool(Icons.image_outlined, 'MEDIA', onImage, compact: MediaQuery.sizeOf(context).height <= 620),
+      if (!hidden) _tool(Icons.auto_awesome_outlined, 'FX', onEffects, compact: MediaQuery.sizeOf(context).height <= 620),
       Semantics(button: true, label: hidden ? 'Show tools' : 'Hide tools',
         child: IconButton(
           key: const ValueKey('mobile-tool-rail-toggle'),
