@@ -6832,7 +6832,7 @@ class _TopToolbar extends StatelessWidget {
     // This keeps MORE flush with the right edge instead of leaving a dead gap.
     final headerActionWidth = compact ? null : 76.0;
     return Container(
-      height: shortScreen ? 64 : compact ? 112 : MediaQuery.sizeOf(context).height <= 800 ? 124 : 136,
+      height: shortScreen ? 60 : compact ? 100 : MediaQuery.sizeOf(context).height <= 800 ? 112 : 120,
       decoration: const BoxDecoration(
         color: studioDark,
         border: Border(bottom: BorderSide(color: Color(0xFF292326), width: 1)),
@@ -6840,7 +6840,7 @@ class _TopToolbar extends StatelessWidget {
       child: Column(children: [
         if (!shortScreen) _editorBrandStrip(compact: compact),
         SizedBox(
-          height: shortScreen ? 32 : compact ? 44 : 48,
+          height: shortScreen ? 30 : compact ? 40 : 44,
           child: LayoutBuilder(builder: (context, constraints) {
             final actionWidth = headerActionWidth ?? constraints.maxWidth / 7;
             return SizedBox(
@@ -6932,7 +6932,7 @@ class _TopToolbar extends StatelessWidget {
   }
 
   Widget _editorBrandStrip({required bool compact}) => SizedBox(
-    height: compact ? 24 : 28,
+    height: compact ? 22 : 24,
     child: Padding(
       padding: EdgeInsets.symmetric(horizontal: compact ? 9 : 15),
       child: Row(children: [
@@ -6969,9 +6969,9 @@ class _TopToolbar extends StatelessWidget {
           bottom: active ? const BorderSide(color: Color(0xFF8B0A01), width: 2) : BorderSide.none),
       ),
       child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icon, size: 23, color: active ? const Color(0xFFFF8A80) : const Color(0xFFE6E2E4)),
-        const SizedBox(height: 3),
-        Text(label, style: TextStyle(fontSize: 8, letterSpacing: .6,
+        Icon(icon, size: 20, color: active ? const Color(0xFFFF8A80) : const Color(0xFFE6E2E4)),
+        const SizedBox(height: 2),
+        Text(label, style: TextStyle(fontSize: 7.5, fontWeight: FontWeight.w700, letterSpacing: .55,
           color: active ? const Color(0xFFFF8A80) : const Color(0xFFE6E2E4))),
       ]))),
     )));
@@ -6982,9 +6982,9 @@ class _TopToolbar extends StatelessWidget {
       'GRID' => 'Grid', 'LAYERS' => 'Layers panel', _ => label,
     };
     return SizedBox(width: width, child: Tooltip(message: tooltip, child: InkWell(onTap: action, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(icon, size: 19, color: const Color(0xFF8B0A01)),
+      Icon(icon, size: 18, color: const Color(0xFF8B0A01)),
       const SizedBox(height: 2),
-      Text(label, style: const TextStyle(fontSize: 7, color: Color(0xFFB9B3B7), letterSpacing: .4)),
+      Text(label, style: const TextStyle(fontSize: 7.5, fontWeight: FontWeight.w600, color: Color(0xFFB8B2B2), letterSpacing: .35)),
     ]))))));
   }
 
@@ -7909,10 +7909,10 @@ class _BottomBar extends StatelessWidget {
     return Expanded(child: Material(color: selected ? const Color(0x228B0A01) : Colors.transparent,
       child: InkWell(key: ValueKey('bottom-nav-$label'), onTap: () => onTap(tabIndex),
         child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, size: MediaQuery.sizeOf(context).height <= 620 ? 23 : MediaQuery.sizeOf(context).height <= 800 ? 25 : 29, color: selected ? const Color(0xFFFF8A80) : const Color(0xFFE8E5E7)),
-          SizedBox(height: MediaQuery.sizeOf(context).height <= 800 ? 4 : 7),
+          Icon(icon, size: MediaQuery.sizeOf(context).height <= 620 ? 20 : MediaQuery.sizeOf(context).height <= 800 ? 22 : 24, color: selected ? const Color(0xFFFF8A80) : const Color(0xFFE8E5E7)),
+          SizedBox(height: MediaQuery.sizeOf(context).height <= 800 ? 3 : 4),
           Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 9, letterSpacing: .35, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            style: TextStyle(fontSize: 8, letterSpacing: .25, fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               color: selected ? const Color(0xFFFF8A80) : const Color(0xFFE8E5E7))),
         ]))))));
   }
@@ -7921,14 +7921,14 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 380;
     final shortScreen = MediaQuery.sizeOf(context).height <= 620;
-    final coreSize = shortScreen ? 38.0 : compact ? 52.0 : 68.0;
+    final coreSize = shortScreen ? 36.0 : compact ? 44.0 : 48.0;
     return Container(
-      height: shortScreen ? 46 : compact ? 64 : MediaQuery.sizeOf(context).height <= 800 ? 72 : 80,
-      margin: const EdgeInsets.fromLTRB(7, 4, 7, 6),
+      height: shortScreen ? 44 : compact ? 56 : MediaQuery.sizeOf(context).height <= 800 ? 64 : 68,
+      margin: const EdgeInsets.fromLTRB(6, 3, 6, 4),
       decoration: const BoxDecoration(
         color: Color(0xFF101012),
-        border: Border(top: BorderSide(color: Color(0xFF292629), width: 1)),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(7)),
+        border: Border.all(color: Color(0xFF292629), width: 1),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -7945,9 +7945,9 @@ class _BottomBar extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.folder_outlined, size: shortScreen ? 21 : compact ? 24 : 29, color: const Color(0xFFFF6472)),
-                      SizedBox(height: shortScreen ? 3 : 6),
-                      Text('Projects', style: TextStyle(fontSize: shortScreen ? 8 : 9, letterSpacing: .35, color: const Color(0xFFE8E5E7))),
+                      Icon(Icons.folder_outlined, size: shortScreen ? 19 : compact ? 21 : 23, color: const Color(0xFF8B0A01)),
+                      SizedBox(height: shortScreen ? 2 : 3),
+                      Text('Projects', style: TextStyle(fontSize: shortScreen ? 7.5 : 8, letterSpacing: .25, fontWeight: FontWeight.w600, color: const Color(0xFFE8E5E7))),
                     ],
                   ))),
                 ),
@@ -7969,8 +7969,8 @@ class _BottomBar extends StatelessWidget {
                   height: coreSize,
                   child: Center(
                     child: Icon(
-                      Icons.send_rounded,
-                      size: compact ? 23 : 25,
+                      Icons.center_focus_strong_rounded,
+                      size: compact ? 21 : 22,
                       color: const Color(0xFFFF8A80),
                     ),
                   ),
@@ -8132,9 +8132,9 @@ class _RightObjectRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 43, margin: const EdgeInsets.fromLTRB(2, 12, 5, 12),
-    decoration: BoxDecoration(color: studioPanel, borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: studioBorder), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 12, offset: Offset(0, 4))]),
+    width: 44, margin: const EdgeInsets.fromLTRB(2, 8, 5, 8),
+    decoration: BoxDecoration(color: studioPanel, borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: studioBorder), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3))]),
     child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
       _railIcon(Icons.visibility_outlined, 'Visibility', onVisibility, enabled: layer != null),
       _railIcon(layer?.locked == true ? Icons.lock_outline : Icons.lock_open_outlined, 'Lock', onLock, enabled: layer != null),
@@ -8160,12 +8160,12 @@ class _MobileToolRail extends StatelessWidget {
   Widget _tool(IconData icon, String label, VoidCallback onTap) => Tooltip(
     message: label,
     child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(6),
-      child: SizedBox(width: 58, height: 54, child: Column(
+      child: SizedBox(width: 56, height: 50, child: Column(
         mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, size: 21, color: const Color(0xFFF4EEEE)),
+          Icon(icon, size: 20, color: const Color(0xFFF4EEEE)),
           const SizedBox(height: 4),
           Text(label, maxLines: 1, style: const TextStyle(color: Color(0xFFBEB9BC),
-            fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: .45)),
+            fontSize: 8, fontWeight: FontWeight.w700, letterSpacing: .4)),
         ],
       )),
     ),
@@ -8173,11 +8173,11 @@ class _MobileToolRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     key: const ValueKey('mobile-tool-rail'), width: 60,
-    margin: const EdgeInsets.fromLTRB(4, 8, 2, 8),
+    margin: const EdgeInsets.fromLTRB(4, 6, 2, 6),
     decoration: BoxDecoration(
       color: hidden ? Colors.transparent : studioPanel,
       border: hidden ? null : const Border(right: BorderSide(color: studioBorder)),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
     ),
     child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
       if (!hidden) _tool(Icons.near_me_outlined, 'SELECT', onSelect),
