@@ -28,6 +28,27 @@ abstract final class LuminaActivity {
     };
   }
 
+  static Future<void> recordSessionStarted() async {
+    try {
+      final client = Supabase.instance.client;
+      final user = client.auth.currentUser;
+      if (user == null) return;
+      final profile = await client.from('lumina_profiles')
+          .select('analytics_consent')
+          .eq('user_id', user.id)
+          .maybeSingle();
+      if (profile?['analytics_consent'] != true) return;
+      await client.from('lumina_usage_events').insert({
+        'user_id': user.id,
+        'event_name': 'session_started',
+        'platform': _platform,
+        'properties': <String, Object?>{},
+      });
+    } catch (error) {
+      debugPrint('LUMINA session analytics skipped: $error');
+    }
+  }
+
   static Future<void> record(
     String eventName, {
     Map<String, Object?> properties = const {},
