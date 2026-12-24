@@ -6634,6 +6634,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
           onMore: showMoreTools,
           onUndo: undo,
           onRedo: redo,
+          onFullscreen: _toggleFocusMode,
           onDelete: selected == null ? null : () => deleteLayer(selectedId),
           zoom: zoom,
           zoomMode: zoomMode,
@@ -6666,6 +6667,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                 onMore: showMoreTools,
                 onUndo: undo,
                 onRedo: redo,
+                onFullscreen: _toggleFocusMode,
                 onDelete: selected == null ? null : () => deleteLayer(selectedId),
                 zoom: zoom,
                 zoomMode: zoomMode,
@@ -6830,9 +6832,9 @@ class _LuminaWelcomeMarkPainter extends CustomPainter {
 class _TopToolbar extends StatelessWidget {
   const _TopToolbar({required this.onAdd, required this.onSave, required this.onShare,
     required this.onText, required this.onQuotes, required this.onFonts, required this.onMore,
-    required this.onSaveProject, required this.onUndo, required this.onRedo, required this.onDelete, required this.zoom, required this.zoomMode,
+    required this.onSaveProject, required this.onUndo, required this.onRedo, required this.onFullscreen, required this.onDelete, required this.zoom, required this.zoomMode,
     required this.onZoomModeToggle, required this.onZoomIn, required this.onZoomOut, required this.onZoomReset, required this.onGrid, required this.onLayers});
-  final VoidCallback onAdd, onSave, onSaveProject, onShare, onText, onQuotes, onFonts, onMore, onUndo, onRedo, onGrid, onLayers;
+  final VoidCallback onAdd, onSave, onSaveProject, onShare, onText, onQuotes, onFonts, onMore, onUndo, onRedo, onFullscreen, onGrid, onLayers;
   final VoidCallback? onDelete;
   final double zoom;
   final bool zoomMode;
@@ -6878,13 +6880,14 @@ class _TopToolbar extends StatelessWidget {
           // The previous equal sixth-width cell forced FittedBox to shrink
           // the whole group, making the controls look unchanged on phones.
           final zoomWidth = constraints.maxWidth * .34;
-          final actionWidth = (constraints.maxWidth - zoomWidth) / 5;
+          final actionWidth = (constraints.maxWidth - zoomWidth) / 6;
           return SizedBox(
             width: constraints.maxWidth,
             child: Row(children: [
               _secondaryAction('SAVE', Icons.save_outlined, onSaveProject, width: actionWidth),
               _secondaryAction('UNDO', Icons.undo_rounded, onUndo, width: actionWidth),
               _secondaryAction('REDO', Icons.redo_rounded, onRedo, width: actionWidth),
+              _secondaryAction('FULL', Icons.fullscreen_rounded, onFullscreen, width: actionWidth),
               SizedBox(
                 width: zoomWidth,
                 height: double.infinity,
@@ -6994,7 +6997,7 @@ class _TopToolbar extends StatelessWidget {
   Widget _secondaryAction(String label, IconData icon, VoidCallback action, {required double width}) {
     final tooltip = switch (label) {
       'SAVE' => 'Save project', 'UNDO' => 'Undo', 'REDO' => 'Redo',
-      'GRID' => 'Grid', 'LAYERS' => 'Layers panel', _ => label,
+      'GRID' => 'Grid', 'LAYERS' => 'Layers panel', 'FULL' => 'Fullscreen editing view', _ => label,
     };
     return SizedBox(width: width, child: Tooltip(message: tooltip, child: InkWell(onTap: action, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, size: 18, color: const Color(0xFF8B0A01)),
