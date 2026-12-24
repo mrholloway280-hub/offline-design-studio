@@ -144364,7 +144364,7 @@ h.$3(a3,B.fl,new A.b_D(e,a4))
 h.$3(a0,B.cC,new A.b_E(e,a4))}break
 case 5:if(a4!=null){h.$3(a1,B.ey,new A.b_F(e))
 h.$3(a3,B.fl,new A.b_G(e,a4))}h.$3("Account",B.Yx,e.gaFy())
-if(e.ga5i())h.$3("Owner Control",B.xP,e.gaG_())
+if(e.ga5i())h.$3("Owner Dashboard",B.xP,e.gaG_())
 h.$3("Image size",B.pP,e.gaFC())
 h.$3("LUMINA PIXEL LABS",B.xU,e.gaFU())
 h.$3("Font Studio",B.y4,new A.b_H(e))
