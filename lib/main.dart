@@ -6972,6 +6972,7 @@ class _TopToolbar extends StatelessWidget {
         // than recreating the identity with a generic icon and text.
         Image.asset(
           'assets/branding/app_logo.png',
+          key: const ValueKey('lumina-editor-brand-logo'),
           height: compact ? 19 : 21,
           width: compact ? 104 : 116,
           fit: BoxFit.contain,
