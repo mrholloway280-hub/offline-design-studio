@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -67,6 +69,57 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
   double _number(String key) => (_summary[key] as num?)?.toDouble() ?? 0;
   String _money(String key) => 'USD ' + _number(key).toStringAsFixed(2);
   String _points(String key) => _number(key).toStringAsFixed(2);
+
+  String _requestUuid() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final hex = bytes.map((v) => v.toRadixString(16).padLeft(2, '0')).join();
+    return hex.substring(0, 8) + '-' + hex.substring(8, 12) + '-' + hex.substring(12, 16) + '-' + hex.substring(16, 20) + '-' + hex.substring(20);
+  }
+
+  Future<void> _convertPoints() async {
+    final maxPoints = _number('funded_redeemable_points');
+    if (maxPoints <= 0) {
+      _message('There are no funded points available to convert yet.');
+      return;
+    }
+    final controller = TextEditingController(text: maxPoints.toStringAsFixed(2));
+    final points = await showDialog<double>(context: context, builder: (dialogContext) => AlertDialog(
+      backgroundColor: _ownerPanel,
+      title: const Text('Convert funded points'),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text('Available funded points: ' + maxPoints.toStringAsFixed(2)),
+        const SizedBox(height: 12),
+        TextField(controller: controller, keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(labelText: 'Points to convert')),
+        const SizedBox(height: 8),
+        const Text('Only points backed by the available reward fund can be converted to withdrawable USD.',
+          style: TextStyle(color: Colors.white60, fontSize: 11)),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('CANCEL')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, double.tryParse(controller.text.trim())), child: const Text('CONVERT')),
+      ],
+    ));
+    if (points == null) return;
+    if (points <= 0 || points > maxPoints) {
+      _message('Enter a value within the funded points available.');
+      return;
+    }
+    try {
+      final result = await _client.rpc('lumina_owner_convert_funded_points', params: {
+        'p_points': points,
+        'p_request_key': _requestUuid(),
+      });
+      await _load();
+      final converted = (result as Map)['amount_usd'];
+      _message('Converted to USD ' + converted.toString() + '. This is withdrawable only after a payout provider is configured.');
+    } catch (error) {
+      _message('Conversion failed: ' + error.toString());
+    }
+  }
 
   void _message(String value) {
     if (!mounted) return;
@@ -216,13 +269,22 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
                   childAspectRatio: 1.7, crossAxisSpacing: 10, mainAxisSpacing: 10,
                   children: [
                     _metric('Lifetime activity points', _points('lifetime_activity_points'), Icons.stars_outlined),
+                    _metric('Funded redeemable points', _points('funded_redeemable_points'), Icons.verified_outlined),
                     _metric('Reward fund available', _money('available_fund_usd'), Icons.account_balance_wallet_outlined),
+                    _metric('Withdrawable USD', _money('available_withdrawal_usd'), Icons.account_balance_outlined),
                     _metric('Withdrawn', _money('withdrawn_usd'), Icons.payments_outlined),
                     _metric('AdMob SDK estimate (USD)', _money('sdk_paid_event_estimate_usd'), Icons.receipt_long_outlined),
                     _metric('Estimated AdMob report', _money('estimated_ad_revenue_usd'), Icons.insights_outlined),
                     _metric('Finalized AdMob', _money('finalized_ad_revenue_usd'), Icons.fact_check_outlined),
                     _metric('Settled AdMob', _money('settled_ad_revenue_usd'), Icons.verified_user_outlined),
                   ]),
+                const SizedBox(height: 8),
+                Align(alignment: Alignment.centerRight, child: FilledButton.icon(
+                  onPressed: _convertPoints,
+                  icon: const Icon(Icons.currency_exchange, size: 17),
+                  label: const Text('CONVERT FUNDED POINTS'),
+                  style: FilledButton.styleFrom(backgroundColor: _ownerRed, foregroundColor: Colors.white),
+                )),
                 const SizedBox(height: 8),
                 _panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('1 point = ' + (_settings['usd_per_point'] ?? 1).toString() + ' USD',
