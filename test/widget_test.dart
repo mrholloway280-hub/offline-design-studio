@@ -691,6 +691,27 @@ void main() {
     expect(find.text('bezier'), findsNothing);
   });
 
+  testWidgets('mobile Pen and FX rail tools open their real editor controls', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const DesignStudioApp(startInEditor: true));
+    expect(find.text('PEN'), findsOneWidget);
+    expect(find.text('FX'), findsOneWidget);
+
+    await tester.tap(find.text('PEN'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add node'), findsOneWidget);
+    expect(find.text('Close path'), findsOneWidget);
+
+    await tester.tap(find.text('FX'));
+    await tester.pumpAndSettle();
+    expect(find.text('OBJECT EFFECTS'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Bezier tool opens the logo path editor and creates a canvas layer', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
