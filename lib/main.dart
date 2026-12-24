@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'lumina_auth.dart';
+import 'lumina_activity.dart';
 import 'lumina_onboarding.dart';
 import 'bezier_engine.dart';
 import 'gradient_model.dart';
@@ -581,6 +582,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
   }
 
   void _startNewProject() {
+    unawaited(LuminaActivity.record('project_created'));
     // Enter a clean editor workspace. Adding an object is an explicit action
     // from the NEW toolbar control, not an automatic modal on project launch.
     setState(() => _showWelcome = false);
@@ -1830,6 +1832,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
       saved.insert(0, serializedEntry);
       if (saved.length > 50) saved.removeRange(50, saved.length);
       await prefs.setStringList('studio_projects_v1', saved);
+      unawaited(LuminaActivity.record('project_saved', properties: {'storage': 'local'}));
       toast('Project saved on this device.');
     } catch (error) { toast('Could not save project: $error'); }
   }
@@ -2386,7 +2389,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         allowedExtensions: ['png'],
         bytes: bytes,
       );
-      if (savedPath != null) toast('PNG exported successfully.');
+      if (savedPath != null) {
+        unawaited(LuminaActivity.record('project_exported', properties: {'format': 'png'}));
+        toast('PNG exported successfully.');
+      }
     } catch (error) {
       toast('PNG export failed: $error');
     }
@@ -2404,7 +2410,10 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         allowedExtensions: ['jpg', 'jpeg'],
         bytes: bytes,
       );
-      if (savedPath != null) toast('JPG exported successfully.');
+      if (savedPath != null) {
+        unawaited(LuminaActivity.record('project_exported', properties: {'format': 'jpg'}));
+        toast('JPG exported successfully.');
+      }
     } catch (error) {
       toast('JPG export failed: $error');
     }
@@ -5337,6 +5346,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
 
   void _openToolPanel(int index) {
+    unawaited(LuminaActivity.record('tool_used', properties: {'tool': 'panel_$index'}));
     if (index == 0) {
       _showColorStudio(
         initialColor: canvasBackgroundColors.isNotEmpty
