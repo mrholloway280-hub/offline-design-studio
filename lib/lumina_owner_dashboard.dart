@@ -6,14 +6,14 @@ const _ownerBg = Color(0xFF111111);
 const _ownerPanel = Color(0xFF1B1716);
 const _ownerBorder = Color(0xFF3A2422);
 
-class LuminaOwnerDashboard extends StatefulWidget {
-  const LuminaOwnerDashboard({super.key});
+class LuminaOwnerRewardsDashboard extends StatefulWidget {
+  const LuminaOwnerRewardsDashboard({super.key});
 
   @override
-  State<LuminaOwnerDashboard> createState() => _LuminaOwnerDashboardState();
+  State<LuminaOwnerRewardsDashboard> createState() => _LuminaOwnerRewardsDashboardState();
 }
 
-class _LuminaOwnerDashboardState extends State<LuminaOwnerDashboard> {
+class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboard> {
   bool _loading = true;
   String? _error;
   Map<String, dynamic> _summary = {};
