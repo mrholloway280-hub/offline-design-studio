@@ -4861,6 +4861,17 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
 
   void openImageTool() => _openToolPanel(3);
 
+  void openBezierTool() {
+    setState(() {
+      activeTab = 1;
+      inlineEditor = 'bezier';
+      quickTool = null;
+      showContextToolbar = true;
+    });
+  }
+
+  void openEffectsTool() => _openToolPanel(6);
+
   // Retained for the desktop advanced inspector.
   // ignore: unused_element
   Widget _buildToolPanel() {
@@ -6670,7 +6681,7 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
         ),
       Expanded(child: desktop
         ? Row(children: [
-            SizedBox(width: 72, child: _DesktopTools(onSelect: clearCanvasSelection, onText: openTextTool, onShape: openShapeTool, onImage: openImageTool, onMore: showMoreTools)),
+            SizedBox(width: 72, child: _DesktopTools(onSelect: clearCanvasSelection, onText: openTextTool, onShape: openShapeTool, onPen: openBezierTool, onImage: openImageTool, onEffects: openEffectsTool, onMore: showMoreTools)),
             Expanded(child: _CanvasArea(repaintKey: canvasKey, layers: layers, selectedId: exportingCanvas ? -1 : selectedId, zoom: zoom, zoomMode: zoomMode, grid: grid && !exportingCanvas, backgroundColors: canvasBackgroundColors, backgroundImageData: canvasBackgroundImageData, canvasWidth: canvasWidth, canvasHeight: canvasHeight, onSelect: openSelectedTools, onClearSelection: clearCanvasSelection, onDragSelect: selectLayer, onZoomStart: _beginCanvasZoom, onZoomScaleUpdate: _applyCanvasZoomScale, onMove: moveLayer, onMoveStart: _recordHistory, onMoveEnd: endLayerMove, onResize: resizeLayer, onWidthResize: stretchLayerWidth, onRotate: rotateLayer, verticalGuideX: exportingCanvas ? null : verticalGuideX, horizontalGuideY: exportingCanvas ? null : horizontalGuideY)),
             SizedBox(width: 270, child: _DesktopLayers(
               layers: layers, selectedId: selectedId, onSelect: openSelectedTools,
@@ -6698,7 +6709,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                           onSelect: clearCanvasSelection,
                           onText: openTextTool,
                           onShape: openShapeTool,
+                          onPen: openBezierTool,
                           onImage: openImageTool,
+                          onEffects: openEffectsTool,
                           onMore: showMoreTools,
                         ),
                 ),
@@ -6745,7 +6758,9 @@ class _StudioHomePageState extends fw.State<StudioHomePage> {
                     onSelect: clearCanvasSelection,
                     onText: openTextTool,
                     onShape: openShapeTool,
+                    onPen: openBezierTool,
                     onImage: openImageTool,
+                    onEffects: openEffectsTool,
                     onMore: showMoreTools,
                   ),
                 ),
@@ -8152,11 +8167,11 @@ class _MobileToolRail extends StatelessWidget {
   const _MobileToolRail({
     required this.hidden, required this.onToggleVisibility,
     required this.onSelect, required this.onText, required this.onShape,
-    required this.onImage, required this.onMore,
+    required this.onPen, required this.onImage, required this.onEffects, required this.onMore,
   });
   final bool hidden;
   final VoidCallback onToggleVisibility;
-  final VoidCallback onSelect, onText, onShape, onImage, onMore;
+  final VoidCallback onSelect, onText, onShape, onPen, onImage, onEffects, onMore;
   Widget _tool(IconData icon, String label, VoidCallback onTap) => Tooltip(
     message: label,
     child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(6),
@@ -8182,10 +8197,10 @@ class _MobileToolRail extends StatelessWidget {
     child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
       if (!hidden) _tool(Icons.near_me_outlined, 'SELECT', onSelect),
       if (!hidden) _tool(Icons.category_outlined, 'SHAPE', onShape),
-      if (!hidden) _tool(Icons.edit_outlined, 'PEN', onMore),
+      if (!hidden) _tool(Icons.gesture_rounded, 'PEN', onPen),
       if (!hidden) _tool(Icons.title_rounded, 'TEXT', onText),
       if (!hidden) _tool(Icons.image_outlined, 'MEDIA', onImage),
-      if (!hidden) _tool(Icons.auto_awesome_outlined, 'FX', onMore),
+      if (!hidden) _tool(Icons.auto_awesome_outlined, 'FX', onEffects),
       Semantics(button: true, label: hidden ? 'Show tools' : 'Hide tools',
         child: IconButton(
           key: const ValueKey('mobile-tool-rail-toggle'),
@@ -8202,9 +8217,9 @@ class _MobileToolRail extends StatelessWidget {
 class _DesktopTools extends StatelessWidget {
   const _DesktopTools({
     required this.onSelect, required this.onText, required this.onShape,
-    required this.onImage, required this.onMore,
+    required this.onPen, required this.onImage, required this.onEffects, required this.onMore,
   });
-  final VoidCallback onSelect, onText, onShape, onImage, onMore;
+  final VoidCallback onSelect, onText, onShape, onPen, onImage, onEffects, onMore;
 
   Widget _tool(IconData icon, String label, VoidCallback action) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
@@ -8248,7 +8263,9 @@ class _DesktopTools extends StatelessWidget {
       _tool(Icons.near_me_outlined, 'SELECT', onSelect),
       _tool(Icons.title_rounded, 'TEXT', onText),
       _tool(Icons.category_outlined, 'SHAPE', onShape),
+      _tool(Icons.gesture_rounded, 'PEN', onPen),
       _tool(Icons.image_outlined, 'MEDIA', onImage),
+      _tool(Icons.auto_awesome_outlined, 'FX', onEffects),
       const Spacer(),
       _tool(Icons.grid_view_rounded, 'MORE', onMore),
       const SizedBox(height: 10),
