@@ -683,6 +683,7 @@ void main() {
     expect(find.byTooltip('Drag or pinch canvas to zoom'), findsOneWidget);
     expect(find.byTooltip('Grid'), findsOneWidget);
     expect(find.byTooltip('Layers panel'), findsOneWidget);
+    expect(find.byTooltip('Fullscreen editing view'), findsOneWidget);
     for (final label in ['Color', 'Style', 'Shapes', 'Layers', 'Effects']) {
       expect(find.text(label).last, findsOneWidget);
     }
