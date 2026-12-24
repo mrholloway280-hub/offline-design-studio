@@ -328,7 +328,7 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
       return Expanded(child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(counts[index].toString(), style: const TextStyle(color: Colors.white54, fontSize: 9)),
         const SizedBox(height: 5),
-        Container(height: height.clamp(4.0, 80.0), width: 18,
+        Container(height: height.clamp(4.0, 80.0).toDouble(), width: 18,
           decoration: BoxDecoration(color: _ownerRed, borderRadius: BorderRadius.circular(5))),
         const SizedBox(height: 6),
         Text(['M','T','W','T','F','S','S'][day.weekday - 1],
