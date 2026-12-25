@@ -129,6 +129,9 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "approve_withdrawal") {
+      if (mode === "live" && Deno.env.get("PAYSTACK_LIVE_PAYOUTS_ENABLED") !== "true") {
+        return reply({ error: "Live payouts are locked. Set PAYSTACK_LIVE_PAYOUTS_ENABLED=true only after the owner completes live-mode compliance and balance checks." }, 403);
+      }
       const id = Number(body.withdrawal_id);
       if (!Number.isSafeInteger(id) || id <= 0) return reply({ error: "Invalid withdrawal request." }, 400);
       const { data: prepared, error: prepareError } = await userClient.rpc(
@@ -167,6 +170,9 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "finalize_transfer") {
+      if (mode === "live" && Deno.env.get("PAYSTACK_LIVE_PAYOUTS_ENABLED") !== "true") {
+        return reply({ error: "Live payouts are locked until the owner explicitly enables them in Supabase." }, 403);
+      }
       const id = Number(body.withdrawal_id);
       const otp = String(body.otp ?? "").trim();
       if (!Number.isSafeInteger(id) || id <= 0 || !/^\d{4,8}$/.test(otp)) {
