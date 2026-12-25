@@ -222,6 +222,7 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
                       'p_bank_name': recipient['bank_name'] ?? bankName,
                       'p_account_name': recipient['account_name'] ?? resolvedName,
                       'p_masked_account_number': recipient['masked_account_number'],
+                      'p_provider_mode': recipient['mode'],
                     });
                     if (!dialogContext.mounted) return;
                     Navigator.pop(dialogContext, true);
