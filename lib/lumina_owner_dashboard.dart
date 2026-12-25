@@ -21,6 +21,7 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
   bool _paystackChecking = false;
   bool _paystackVerified = false;
   bool _withdrawalBusy = false;
+  String _paystackMode = 'unknown';
   String? _paystackStatus;
   String? _error;
   Map<String, dynamic> _summary = {};
@@ -71,10 +72,11 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
       setState(() {
         _paystackStatus = message;
         _paystackVerified = payload['connected'] == true;
+        _paystackMode = (payload['mode'] ?? 'unknown').toString();
       });
       _message(message);
     } on FunctionException catch (error) {
-      if (mounted) setState(() => _paystackVerified = false);
+      if (mounted) setState(() { _paystackVerified = false; _paystackMode = 'unknown'; });
       final detail = error.details?.toString() ?? error.reasonPhrase ?? 'Request failed.';
       if (mounted) {
         setState(() => _paystackStatus = 'Paystack check failed: $detail');
@@ -82,7 +84,7 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
       }
     } catch (error) {
       if (mounted) {
-        setState(() { _paystackVerified = false; _paystackStatus = 'Paystack check failed: $error'; });
+        setState(() { _paystackVerified = false; _paystackMode = 'unknown'; _paystackStatus = 'Paystack check failed: $error'; });
         _message('Paystack check failed: $error');
       }
     } finally {
@@ -174,8 +176,10 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
                   Text(dialogError!, style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
                 ],
                 const SizedBox(height: 8),
-                const Text('Your full account number is sent securely to Paystack for verification and is not saved in LUMINA PIXEL. Use the exchange rate you have confirmed. Paystack transfer fees may apply.',
-                  style: TextStyle(color: Colors.white54, fontSize: 11, height: 1.4)),
+                Text(_paystackMode == 'test'
+                  ? 'TEST MODE: use Paystack test bank details only. Test transfers are simulations and will not send money to a real bank account. Your full account number is sent to Paystack for verification and is not saved in LUMINA PIXEL.'
+                  : 'Your full account number is sent securely to Paystack for verification and is not saved in LUMINA PIXEL. Use an exchange rate you have confirmed. Paystack transfer fees may apply.',
+                  style: const TextStyle(color: Colors.white54, fontSize: 11, height: 1.4)),
               ],
             )),
             actions: [
@@ -264,7 +268,7 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
         ' to ' + (entry['account_name'] ?? 'the verified account').toString() +
         ' at ' + (entry['bank_name'] ?? 'the selected bank').toString() +
         ' (' + (entry['masked_account_number'] ?? 'masked account').toString() + ').\n\n' +
-        'This is a real transfer if your Paystack key is live. Confirm only if the bank details and amount are correct.'),
+        ((entry['provider_mode'] ?? 'test').toString() == 'test' ? 'TEST MODE: this is a simulated transfer and will not send real money. ' : 'This is a live transfer. ') + 'Confirm only if the bank details and amount are correct.'),
       actions: [
         TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('CANCEL')),
         FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
