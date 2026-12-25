@@ -4,17 +4,20 @@
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="VELTRIX STUDIO — Create Without Limits. A professional offline-first creative studio.">
+  <meta name="description" content="LUMINA PIXEL — Professional Creative Studio. A professional offline-first creative studio.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="VELTRIX STUDIO">
+  <meta name="apple-mobile-web-app-title" content="LUMINA PIXEL">
   <meta name="theme-color" content="#000000">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
-  <title>VELTRIX STUDIO</title>
+  <title>LUMINA PIXEL</title>
   <style>
     html, body { margin: 0; min-width: 100%; min-height: 100%; background: #000; }
     body { overflow: hidden; }
@@ -27,7 +30,7 @@
 </head>
 <body>
   <div id="app-loading" role="status" aria-live="polite">
-    <div class="mark">VELTRIX STUDIO</div>
+    <div class="mark">LUMINA PIXEL</div>
     <div class="spinner" aria-hidden="true"></div>
     <div id="loading-message">Preparing your creative studio…</div>
     <div class="hint">The first load may take a little longer. Please keep this page open.</div>
@@ -49,6 +52,24 @@
         hint.textContent = 'If this screen remains, reload the page once. If it still does not open, send us this screen.';
       }
     }, 45000);
+  </script>
+<script>
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      var reloadKey = 'lumina-pixel-sw-refresh';
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        try {
+          if (sessionStorage.getItem(reloadKey) === 'done') return;
+          sessionStorage.setItem(reloadKey, 'done');
+        } catch (_) {}
+        window.location.reload();
+      });
+      navigator.serviceWorker.getRegistrations().then(function (registrations) {
+        registrations.forEach(function (registration) {
+          registration.update().catch(function () {});
+        });
+      }).catch(function () {});
+    })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
