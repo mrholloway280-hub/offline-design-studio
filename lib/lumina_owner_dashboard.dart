@@ -19,6 +19,8 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
   final SupabaseClient _client = Supabase.instance.client;
   bool _loading = true;
   bool _paystackChecking = false;
+  bool _paystackVerified = false;
+  bool _withdrawalBusy = false;
   String? _paystackStatus;
   String? _error;
   Map<String, dynamic> _summary = {};
@@ -66,7 +68,10 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
           payload['error'] ??
           'Paystack connection check completed (HTTP ${response.status}).').toString();
       if (!mounted) return;
-      setState(() => _paystackStatus = message);
+      setState(() {
+        _paystackStatus = message;
+        _paystackVerified = payload['connected'] == true;
+      });
       _message(message);
     } on FunctionException catch (error) {
       final detail = error.details?.toString() ?? error.reasonPhrase ?? 'Request failed.';
@@ -81,6 +86,243 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
       }
     } finally {
       if (mounted) setState(() => _paystackChecking = false);
+    }
+  }
+
+
+  Future<Map<String, dynamic>> _invokePaystack(Map<String, dynamic> body) async {
+    final response = await _client.functions.invoke('lumina-paystack', body: body);
+    if (response.data is Map) return Map<String, dynamic>.from(response.data as Map);
+    throw StateError('Unexpected Paystack response.');
+  }
+
+  Future<void> _requestWithdrawal() async {
+    if (!_paystackVerified) {
+      _message('Verify the Paystack connection before requesting a withdrawal.');
+      return;
+    }
+    if (_number('available_withdrawal_usd') <= 0) {
+      _message('There is no converted, funded USD balance available to withdraw.');
+      return;
+    }
+    setState(() => _withdrawalBusy = true);
+    try {
+      final bankResponse = await _invokePaystack({'action': 'list_banks'});
+      final banks = (bankResponse['banks'] as List? ?? const [])
+          .map((v) => Map<String, dynamic>.from(v as Map)).toList();
+      if (banks.isEmpty) throw StateError('Paystack did not return Nigerian banks. Try again later.');
+      if (!mounted) return;
+      final amount = TextEditingController(
+        text: _number('available_withdrawal_usd').toStringAsFixed(2));
+      final rate = TextEditingController();
+      final account = TextEditingController();
+      String? bankCode;
+      String? bankName;
+      String? resolvedName;
+      bool verifying = false;
+      bool saving = false;
+      String? dialogError;
+      final created = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            backgroundColor: _ownerPanel,
+            title: const Text('Request NGN withdrawal'),
+            content: SingleChildScrollView(child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Available: USD ' + _number('available_withdrawal_usd').toStringAsFixed(2),
+                  style: const TextStyle(color: Colors.white70)),
+                const SizedBox(height: 12),
+                TextField(controller: amount,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Withdrawal amount (USD)')),
+                TextField(controller: rate,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'NGN per 1 USD exchange rate')),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  value: bankCode,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Nigerian bank'),
+                  dropdownColor: _ownerPanel,
+                  items: banks.map((b) => DropdownMenuItem<String>(
+                    value: b['code'].toString(),
+                    child: Text(b['name'].toString(), overflow: TextOverflow.ellipsis),
+                  )).toList(),
+                  onChanged: saving ? null : (value) {
+                    setDialogState(() {
+                      bankCode = value;
+                      bankName = banks.firstWhere((b) => b['code'].toString() == value)['name'].toString();
+                      resolvedName = null;
+                      dialogError = null;
+                    });
+                  },
+                ),
+                TextField(controller: account, keyboardType: TextInputType.number,
+                  maxLength: 10,
+                  decoration: const InputDecoration(labelText: '10-digit account number')),
+                if (resolvedName != null) ...[
+                  const SizedBox(height: 8),
+                  Align(alignment: Alignment.centerLeft, child: Text('Verified account name: $resolvedName',
+                    style: const TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.w700))),
+                ],
+                if (dialogError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(dialogError!, style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
+                ],
+                const SizedBox(height: 8),
+                const Text('Your full account number is sent securely to Paystack for verification and is not saved in LUMINA PIXEL. Use the exchange rate you have confirmed. Paystack transfer fees may apply.',
+                  style: TextStyle(color: Colors.white54, fontSize: 11, height: 1.4)),
+              ],
+            )),
+            actions: [
+              TextButton(onPressed: saving ? null : () => Navigator.pop(dialogContext, false),
+                child: const Text('CANCEL')),
+              OutlinedButton(
+                onPressed: verifying || saving || bankCode == null || account.text.trim().length != 10
+                  ? null : () async {
+                    setDialogState(() { verifying = true; dialogError = null; resolvedName = null; });
+                    try {
+                      final result = await _invokePaystack({
+                        'action': 'resolve_account',
+                        'account_number': account.text.trim(),
+                        'bank_code': bankCode,
+                      });
+                      setDialogState(() => resolvedName = result['account_name']?.toString());
+                    } catch (error) {
+                      setDialogState(() => dialogError = error.toString());
+                    } finally {
+                      setDialogState(() => verifying = false);
+                    }
+                  },
+                child: Text(verifying ? 'VERIFYING…' : 'VERIFY BANK ACCOUNT')),
+              FilledButton(
+                onPressed: saving || resolvedName == null ? null : () async {
+                  final usd = double.tryParse(amount.text.trim());
+                  final fx = double.tryParse(rate.text.trim());
+                  if (usd == null || usd <= 0 || usd > _number('available_withdrawal_usd') ||
+                      fx == null || fx < 1 || fx > 10000) {
+                    setDialogState(() => dialogError = 'Enter a valid USD amount within your balance and a valid NGN/USD rate.');
+                    return;
+                  }
+                  setDialogState(() { saving = true; dialogError = null; });
+                  try {
+                    final recipient = await _invokePaystack({
+                      'action': 'create_recipient',
+                      'account_number': account.text.trim(),
+                      'bank_code': bankCode,
+                      'bank_name': bankName,
+                      'account_name': resolvedName,
+                    });
+                    final requestId = await _client.rpc('lumina_owner_request_withdrawal_ngn', params: {
+                      'p_amount_usd': usd,
+                      'p_exchange_rate_ngn_per_usd': fx,
+                      'p_recipient_code': recipient['recipient_code'],
+                      'p_bank_name': recipient['bank_name'] ?? bankName,
+                      'p_account_name': recipient['account_name'] ?? resolvedName,
+                      'p_masked_account_number': recipient['masked_account_number'],
+                    });
+                    if (!dialogContext.mounted) return;
+                    Navigator.pop(dialogContext, true);
+                    await _load();
+                    _message('Withdrawal request #$requestId saved. No money has been sent. Review it below and approve it separately when ready.');
+                  } catch (error) {
+                    setDialogState(() => dialogError = error.toString());
+                  } finally {
+                    if (dialogContext.mounted) setDialogState(() => saving = false);
+                  }
+                },
+                style: FilledButton.styleFrom(backgroundColor: _ownerRed),
+                child: Text(saving ? 'SAVING…' : 'CREATE REQUEST')),
+            ],
+          ),
+        ),
+      );
+      if (created == true) await _load();
+      amount.dispose();
+      rate.dispose();
+      account.dispose();
+    } catch (error) {
+      _message('Could not start withdrawal request: $error');
+    } finally {
+      if (mounted) setState(() => _withdrawalBusy = false);
+    }
+  }
+
+  Future<void> _approveWithdrawal(Map<String, dynamic> entry) async {
+    final id = (entry['id'] as num).toInt();
+    final ngnKobo = (entry['amount_ngn_kobo'] as num?)?.toInt() ?? 0;
+    final naira = ngnKobo / 100;
+    final confirm = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+      backgroundColor: _ownerPanel,
+      title: const Text('Approve Paystack transfer?'),
+      content: Text('This sends NGN ' + naira.toStringAsFixed(2) +
+        ' to ' + (entry['account_name'] ?? 'the verified account').toString() +
+        ' at ' + (entry['bank_name'] ?? 'the selected bank').toString() +
+        ' (' + (entry['masked_account_number'] ?? 'masked account').toString() + ').\n\n' +
+        'This is a real transfer if your Paystack key is live. Confirm only if the bank details and amount are correct.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('CANCEL')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+          style: FilledButton.styleFrom(backgroundColor: _ownerRed), child: const Text('APPROVE & SEND')),
+      ],
+    ));
+    if (confirm != true) return;
+    setState(() => _withdrawalBusy = true);
+    try {
+      final result = await _invokePaystack({'action': 'approve_withdrawal', 'withdrawal_id': id});
+      _message((result['message'] ?? 'Transfer submitted.').toString());
+      if (result['provider_status'] == 'otp' && mounted) {
+        await _enterTransferOtp(id);
+      }
+      await _load();
+    } catch (error) {
+      _message('Transfer was not confirmed: $error. Check status before retrying.');
+      await _load();
+    } finally {
+      if (mounted) setState(() => _withdrawalBusy = false);
+    }
+  }
+
+  Future<void> _enterTransferOtp(int id) async {
+    final otp = TextEditingController();
+    final code = await showDialog<String>(context: context, builder: (dialogContext) => AlertDialog(
+      backgroundColor: _ownerPanel,
+      title: const Text('Paystack transfer OTP'),
+      content: TextField(controller: otp, keyboardType: TextInputType.number, maxLength: 8,
+        decoration: const InputDecoration(labelText: 'OTP from Paystack')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('LATER')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, otp.text.trim()),
+          child: const Text('SUBMIT OTP')),
+      ],
+    ));
+    otp.dispose();
+    if (code == null || code.isEmpty) return;
+    try {
+      final result = await _invokePaystack({
+        'action': 'finalize_transfer', 'withdrawal_id': id, 'otp': code,
+      });
+      _message((result['message'] ?? 'OTP submitted.').toString());
+      await _load();
+    } catch (error) {
+      _message('OTP could not be submitted: $error');
+    }
+  }
+
+  Future<void> _verifyWithdrawal(Map<String, dynamic> entry) async {
+    final id = (entry['id'] as num).toInt();
+    setState(() => _withdrawalBusy = true);
+    try {
+      final result = await _invokePaystack({'action': 'verify_transfer', 'withdrawal_id': id});
+      _message((result['message'] ?? 'Transfer status checked.').toString() +
+        ' Current status: ' + (result['status'] ?? 'unknown').toString());
+      await _load();
+    } catch (error) {
+      _message('Could not verify transfer: $error');
+    } finally {
+      if (mounted) setState(() => _withdrawalBusy = false);
     }
   }
 
@@ -396,9 +638,17 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
                 ])),
                 const SizedBox(height: 18),
                 _section('WITHDRAWAL HISTORY'),
-                _panel(const Text('Payout processing is not enabled yet. No payout provider has been approved or connected. Withdrawal requests must remain disabled until a legitimate provider is configured.',
-                  style: TextStyle(color: Colors.white60, fontSize: 12, height: 1.5))),
-                if (_withdrawals.isEmpty) _empty('No withdrawal requests.')
+                if (_paystackVerified)
+                  Align(alignment: Alignment.centerRight, child: FilledButton.icon(
+                    onPressed: _withdrawalBusy ? null : _requestWithdrawal,
+                    icon: const Icon(Icons.account_balance_outlined, size: 17),
+                    label: const Text('REQUEST NGN WITHDRAWAL'),
+                    style: FilledButton.styleFrom(backgroundColor: _ownerRed, foregroundColor: Colors.white),
+                  ))
+                else
+                  _panel(const Text('Verify Paystack first to add a Nigerian bank account and create a withdrawal request. No payout is enabled until you approve an individual transfer.',
+                    style: TextStyle(color: Colors.white60, fontSize: 12, height: 1.5))),
+                if (_withdrawals.isEmpty) _empty('No withdrawal requests recorded yet.')
                 else ..._withdrawals.map(_withdrawalTile),
                 const SizedBox(height: 20),
                 _section('ADVERTISING REVENUE CONNECTION'),
@@ -527,15 +777,49 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
       style: const TextStyle(color: Color(0xFFE5B8B4), fontSize: 11, fontWeight: FontWeight.w800)),
   ]), padding: const EdgeInsets.all(11));
 
-  Widget _withdrawalTile(Map<String, dynamic> entry) => Padding(
-    padding: const EdgeInsets.only(top: 7),
-    child: _panel(Row(children: [
-      Expanded(child: Text('USD ' + entry['amount_usd'].toString() + ' • ' + entry['payout_destination_label'].toString(),
-        style: const TextStyle(color: Colors.white70, fontSize: 11))),
-      Text((entry['status'] ?? 'pending').toString().toUpperCase(),
-        style: const TextStyle(color: Colors.white54, fontSize: 9, fontWeight: FontWeight.w800)),
-    ]), padding: const EdgeInsets.all(11)),
-  );
+  Widget _withdrawalTile(Map<String, dynamic> entry) {
+    final id = (entry['id'] as num).toInt();
+    final status = (entry['status'] ?? 'pending').toString();
+    final providerStatus = (entry['provider_status'] ?? '').toString();
+    final amountNgn = ((entry['amount_ngn_kobo'] as num?)?.toDouble() ?? 0) / 100;
+    return Padding(
+      padding: const EdgeInsets.only(top: 7),
+      child: _panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text('Request #$id • USD ' + entry['amount_usd'].toString(),
+            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800))),
+          Text(status.toUpperCase(), style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.w900)),
+        ]),
+        const SizedBox(height: 5),
+        Text('NGN ' + amountNgn.toStringAsFixed(2) + ' • ' +
+          (entry['bank_name'] ?? '').toString() + ' • ' +
+          (entry['masked_account_number'] ?? entry['payout_destination_label'] ?? '').toString(),
+          style: const TextStyle(color: Colors.white60, fontSize: 11)),
+        if (providerStatus.isNotEmpty)
+          Padding(padding: const EdgeInsets.only(top: 4), child: Text('Paystack: ' + providerStatus.toUpperCase(),
+            style: const TextStyle(color: Colors.white54, fontSize: 10))),
+        if (entry['rejection_reason'] != null)
+          Padding(padding: const EdgeInsets.only(top: 4), child: Text(entry['rejection_reason'].toString(),
+            style: const TextStyle(color: Colors.redAccent, fontSize: 10))),
+        if (status == 'pending')
+          Align(alignment: Alignment.centerRight, child: TextButton(
+            onPressed: _withdrawalBusy ? null : () => _approveWithdrawal(entry),
+            child: const Text('APPROVE & SEND TRANSFER'),
+          )),
+        if (status == 'processing') ...[
+          if (providerStatus == 'otp')
+            Align(alignment: Alignment.centerRight, child: TextButton(
+              onPressed: _withdrawalBusy ? null : () => _enterTransferOtp(id),
+              child: const Text('ENTER TRANSFER OTP'),
+            )),
+          Align(alignment: Alignment.centerRight, child: TextButton(
+            onPressed: _withdrawalBusy ? null : () => _verifyWithdrawal(entry),
+            child: const Text('CHECK PAYSTACK STATUS'),
+          )),
+        ],
+      ]), padding: const EdgeInsets.all(12)),
+    );
+  }
 
   Widget _empty(String text) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 10),
