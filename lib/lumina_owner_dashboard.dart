@@ -74,6 +74,7 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
       });
       _message(message);
     } on FunctionException catch (error) {
+      if (mounted) setState(() => _paystackVerified = false);
       final detail = error.details?.toString() ?? error.reasonPhrase ?? 'Request failed.';
       if (mounted) {
         setState(() => _paystackStatus = 'Paystack check failed: $detail');
@@ -81,7 +82,7 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _paystackStatus = 'Paystack check failed: $error');
+        setState(() { _paystackVerified = false; _paystackStatus = 'Paystack check failed: $error'; });
         _message('Paystack check failed: $error');
       }
     } finally {
@@ -161,6 +162,7 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
                 ),
                 TextField(controller: account, keyboardType: TextInputType.number,
                   maxLength: 10,
+                  onChanged: (_) => setDialogState(() { resolvedName = null; dialogError = null; }),
                   decoration: const InputDecoration(labelText: '10-digit account number')),
                 if (resolvedName != null) ...[
                   const SizedBox(height: 8),
@@ -796,6 +798,9 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
           (entry['bank_name'] ?? '').toString() + ' • ' +
           (entry['masked_account_number'] ?? entry['payout_destination_label'] ?? '').toString(),
           style: const TextStyle(color: Colors.white60, fontSize: 11)),
+        if (entry['provider_mode'] != null)
+          Padding(padding: const EdgeInsets.only(top: 4), child: Text('Paystack mode: ' + entry['provider_mode'].toString().toUpperCase(),
+            style: const TextStyle(color: Colors.white38, fontSize: 9))),
         if (providerStatus.isNotEmpty)
           Padding(padding: const EdgeInsets.only(top: 4), child: Text('Paystack: ' + providerStatus.toUpperCase(),
             style: const TextStyle(color: Colors.white54, fontSize: 10))),
