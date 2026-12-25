@@ -20,10 +20,30 @@ Deno.serve(async (req: Request) => {
   if (!authHeader?.startsWith("Bearer ")) return reply({ error: "Authentication required" }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  // New Supabase projects expose named publishable keys as a JSON map.
+  // Keep the legacy anon-key fallback for older projects.
+  let anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!anonKey) {
+    const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+    if (publishableKeysRaw) {
+      try {
+        const publishableKeys = JSON.parse(publishableKeysRaw);
+        anonKey = publishableKeys.default ?? Object.values(publishableKeys)[0] as string | undefined;
+      } catch {
+        anonKey = undefined;
+      }
+    }
+  }
   const paystackKey = Deno.env.get("PAYSTACK_SECRET_KEY");
-  if (!supabaseUrl || !anonKey || !Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || !paystackKey) {
-    return reply({ error: "Server configuration incomplete", code: "CONFIG_MISSING" }, 503);
+  // Owner verification uses only the caller's JWT and app_metadata.
+  // No service-role key is needed for this read-only connection check.
+  if (!supabaseUrl || !anonKey || !paystackKey) {
+    const missing = [
+      !supabaseUrl ? "SUPABASE_URL" : null,
+      !anonKey ? "SUPABASE_PUBLISHABLE_KEYS/SUPABASE_ANON_KEY" : null,
+      !paystackKey ? "PAYSTACK_SECRET_KEY" : null,
+    ].filter(Boolean);
+    return reply({ error: "Server configuration incomplete", code: "CONFIG_MISSING", missing }, 503);
   }
 
   const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.57.0");
