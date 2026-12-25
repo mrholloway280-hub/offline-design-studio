@@ -18,6 +18,8 @@ class LuminaOwnerRewardsDashboard extends StatefulWidget {
 class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboard> {
   final SupabaseClient _client = Supabase.instance.client;
   bool _loading = true;
+  bool _paystackChecking = false;
+  String? _paystackStatus;
   String? _error;
   Map<String, dynamic> _summary = {};
   Map<String, dynamic> _settings = {};
@@ -32,6 +34,54 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
   void initState() {
     super.initState();
     _load();
+  }
+
+  Future<void> _verifyPaystackConnection() async {
+    final user = _client.auth.currentUser;
+    final session = _client.auth.currentSession;
+    if (user == null || session == null) {
+      _message('Please sign in to the owner account before checking Paystack.');
+      return;
+    }
+    if (user.appMetadata['lumina_role'] != 'owner') {
+      _message('Only the verified owner account can check the Paystack connection.');
+      return;
+    }
+    setState(() {
+      _paystackChecking = true;
+      _paystackStatus = null;
+    });
+    try {
+      // Supabase Flutter attaches the current session JWT and project API key.
+      // Never copy or expose the owner's access token in the UI.
+      final response = await _client.functions.invoke(
+        'lumina-paystack',
+        body: {'action': 'verify_connection'},
+      );
+      final data = response.data;
+      final payload = data is Map
+          ? Map<String, dynamic>.from(data)
+          : <String, dynamic>{'message': data.toString()};
+      final message = (payload['message'] ??
+          payload['error'] ??
+          'Paystack connection check completed (HTTP ${response.status}).').toString();
+      if (!mounted) return;
+      setState(() => _paystackStatus = message);
+      _message(message);
+    } on FunctionException catch (error) {
+      final detail = error.details?.toString() ?? error.reasonPhrase ?? 'Request failed.';
+      if (mounted) {
+        setState(() => _paystackStatus = 'Paystack check failed: $detail');
+        _message('Paystack check failed: $detail');
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _paystackStatus = 'Paystack check failed: $error');
+        _message('Paystack check failed: $error');
+      }
+    } finally {
+      if (mounted) setState(() => _paystackChecking = false);
+    }
   }
 
   Future<void> _load() async {
@@ -323,6 +373,28 @@ class _LuminaOwnerRewardsDashboardState extends State<LuminaOwnerRewardsDashboar
                 if (_ledger.isEmpty) _empty('No reward transactions recorded yet.')
                 else ..._ledger.map(_ledgerTile),
                 const SizedBox(height: 20),
+                _section('PAYSTACK CONNECTION'),
+                _panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Secure owner verification',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 7),
+                  const Text('This check uses your current signed-in owner session automatically. Your access token is not displayed or copied.',
+                    style: TextStyle(color: Colors.white60, fontSize: 12, height: 1.5)),
+                  const SizedBox(height: 12),
+                  SizedBox(width: double.infinity, child: FilledButton.icon(
+                    onPressed: _paystackChecking ? null : _verifyPaystackConnection,
+                    icon: _paystackChecking
+                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.verified_user_outlined),
+                    label: Text(_paystackChecking ? 'CHECKING PAYSTACK…' : 'VERIFY PAYSTACK CONNECTION'),
+                    style: FilledButton.styleFrom(backgroundColor: _ownerRed, foregroundColor: Colors.white),
+                  )),
+                  if (_paystackStatus != null) ...[
+                    const SizedBox(height: 10),
+                    Text(_paystackStatus!, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                  ],
+                ])),
+                const SizedBox(height: 18),
                 _section('WITHDRAWAL HISTORY'),
                 _panel(const Text('Payout processing is not enabled yet. No payout provider has been approved or connected. Withdrawal requests must remain disabled until a legitimate provider is configured.',
                   style: TextStyle(color: Colors.white60, fontSize: 12, height: 1.5))),
